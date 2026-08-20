@@ -116,4 +116,13 @@ export class MongoQuestionRepository implements QuestionRepository {
 
     return summaries.sort((a, b) => a.name.localeCompare(b.name));
   }
+
+  async getResultsByUser(userId: string): Promise<any[]> {
+    const { db } = await connectToDatabase();
+    const results = await db.collection('results')
+      .find({ userId })
+      .sort({ submittedAt: -1 })
+      .toArray();
+    return results;
+  }
 }

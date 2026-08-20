@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { gradeAnswers } from '@/lib/grading';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth';
+import clientPromise from '@/lib/mongodb';
 
 export async function POST(req: Request) {
   try {
@@ -13,6 +16,25 @@ export async function POST(req: Request) {
     }
     
     const result = await gradeAnswers(levelId, answers);
+
+    // Persist to MongoDB if user is logged in
+    const session = await getServerSession(authOptions);
+    if (session?.user) {
+      const client = await clientPromise;
+      const db = client.db();
+      
+      const resultDoc = {
+        userId: (session.user as any).id || session.user.email || null,
+        levelId,
+        totalScore: result.totalScore,
+        maxPossibleScore: result.maxPossibleScore,
+        categoryScores: result.categoryScores,
+        questionResults: result.questionResults,
+        submittedAt: new Date()
+      };
+      
+      await db.collection('results').insertOne(resultDoc);
+    }
 
     return NextResponse.json({
       success: true,

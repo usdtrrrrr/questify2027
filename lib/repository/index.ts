@@ -16,6 +16,7 @@ export interface QuestionRepository {
   getQuestionsByLevel(levelId: string): Promise<Question[]>;
   getQuestionsByCategory(category: string): Promise<Question[]>;
   listLevels(): Promise<LevelSummary[]>;
+  getResultsByUser?(userId: string): Promise<any[]>;
 }
 
 // Export the implementation to be used by the app.

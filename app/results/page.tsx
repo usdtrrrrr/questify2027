@@ -48,6 +48,59 @@ export default function ResultsPage() {
     );
   }
 
+  const renderAnswer = (q: any, answerData: unknown) => {
+    if (answerData === undefined || answerData === null) {
+      return <span className="italic text-[#94A3B8]">No answer provided</span>;
+    }
+
+    const arr = Array.isArray(answerData) ? answerData : [answerData];
+    if (arr.length === 0) {
+      return <span className="italic text-[#94A3B8]">No answer provided</span>;
+    }
+
+    if (q.questionType === 'ordering') {
+      return (
+        <ol className="list-decimal list-inside space-y-2">
+          {arr.map((a, i) => (
+            <li key={i}>{String(a)}</li>
+          ))}
+        </ol>
+      );
+    }
+
+    if (q.questionType === 'hotspot') {
+      return (
+        <ul className="list-disc list-inside space-y-2">
+          {arr.map((a, i) => {
+            const id = String(a);
+            const zone = q.zones?.find((z: any) => z.id === id);
+            return <li key={i}>{zone ? zone.label : id}</li>;
+          })}
+        </ul>
+      );
+    }
+
+    // Default for matching, multiple_true_false, matrix_choice, single_choice, multiple_choice
+    return (
+      <ul className="list-disc list-inside space-y-2">
+        {arr.map((a, i) => {
+          const str = String(a);
+          if (str.includes('|')) {
+            const [term, ...defParts] = str.split('|');
+            return (
+              <li key={i}>
+                <span className="font-bold">{term}</span>{' '}
+                <span className="text-[#94A3B8] mx-1">→</span>{' '}
+                <span className="text-[#475569]">{defParts.join('|')}</span>
+              </li>
+            );
+          }
+          return <li key={i}>{str}</li>;
+        })}
+      </ul>
+    );
+  };
+
   const percentage = result.maxPossibleScore > 0 
     ? Math.round((result.totalScore / result.maxPossibleScore) * 100) 
     : 0;
@@ -146,26 +199,7 @@ export default function ResultsPage() {
                   }`}>
                     <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">Your Answer</div>
                     <div className="font-medium text-sm text-[#1E1B4B]">
-                      {q.submittedAnswer ? (
-                        <ul className="list-disc list-inside space-y-2">
-                          {(Array.isArray(q.submittedAnswer) ? q.submittedAnswer : [q.submittedAnswer]).map((a, i) => {
-                            const str = String(a);
-                            if (str.includes('|')) {
-                              const [term, ...defParts] = str.split('|');
-                              return (
-                                <li key={i}>
-                                  <span className="font-bold">{term}</span>{' '}
-                                  <span className="text-[#94A3B8] mx-1">→</span>{' '}
-                                  <span className="text-[#475569]">{defParts.join('|')}</span>
-                                </li>
-                              );
-                            }
-                            return <li key={i}>{str}</li>;
-                          })}
-                        </ul>
-                      ) : (
-                        <span className="italic text-[#94A3B8]">No answer provided</span>
-                      )}
+                      {renderAnswer(q, q.submittedAnswer)}
                     </div>
                   </div>
                   
@@ -173,22 +207,7 @@ export default function ResultsPage() {
                     <div className="p-4 rounded-xl border-2 bg-white border-[#BBF7D0]">
                       <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">Correct Answer</div>
                       <div className="font-medium text-sm text-[#1E1B4B]">
-                        <ul className="list-disc list-inside space-y-2">
-                          {(Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer]).map((a, i) => {
-                            const str = String(a);
-                            if (str.includes('|')) {
-                              const [term, ...defParts] = str.split('|');
-                              return (
-                                <li key={i}>
-                                  <span className="font-bold">{term}</span>{' '}
-                                  <span className="text-[#94A3B8] mx-1">→</span>{' '}
-                                  <span className="text-[#475569]">{defParts.join('|')}</span>
-                                </li>
-                              );
-                            }
-                            return <li key={i}>{str}</li>;
-                          })}
-                        </ul>
+                        {renderAnswer(q, q.correctAnswer)}
                       </div>
                     </div>
                   )}

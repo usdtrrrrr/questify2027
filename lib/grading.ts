@@ -3,6 +3,7 @@ import { Question } from './types';
 
 export interface QuestionResult {
   id: string;
+  questionType?: string;
   questionText: string;
   correct: boolean;
   submittedAnswer: unknown;
@@ -10,6 +11,8 @@ export interface QuestionResult {
   explanation?: string;
   pointsAwarded: number;
   maxPoints: number;
+  options?: string[];
+  zones?: { id: string; label: string }[];
 }
 
 export interface CategoryScore {
@@ -110,13 +113,16 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
 
     questionResults.push({
       id: question.id,
+      questionType: question.question_type,
       questionText: question.question_text,
       correct,
       submittedAnswer: submitted || null,
       correctAnswer: correctAns,
       explanation: question.explanation,
       pointsAwarded,
-      maxPoints
+      maxPoints,
+      options: (question as any).options,
+      zones: (question as any).zones,
     });
   }
 
