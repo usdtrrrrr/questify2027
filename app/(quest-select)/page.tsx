@@ -16,13 +16,14 @@ export default async function QuestSelectPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {levels.map((level, index) => {
           // Format visually for the card badge, e.g. "LEVEL 1" or "LEVEL 01"
-          const match = level.id.match(/level(\d+)/);
+          const levelIdStr = level.id || '';
+          const match = levelIdStr.match(/level(\d+)/);
           const levelNum = match ? match[1].padStart(2, '0') : String(index + 1).padStart(2, '0');
 
           return (
             <Link
-              key={level.id}
-              href={`/quest/${level.id}`}
+              key={level.id || index}
+              href={`/quest/${level.id || 'unknown'}`}
               className="bg-white p-8 rounded-[2rem] border-4 border-[#E0E7FF] flex flex-col hover:border-[#FCD34D] transition-colors cursor-pointer relative overflow-hidden group block"
             >
               <div className="absolute -top-4 -right-4 w-24 h-24 bg-[#FCD34D] rounded-full opacity-10 group-hover:scale-150 transition-transform"></div>

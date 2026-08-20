@@ -65,6 +65,9 @@ export class MongoQuestionRepository implements QuestionRepository {
     // Pipeline to group by levelId, count total, and count by category
     const pipeline = [
       {
+        $match: { levelId: { $ne: null, $exists: true } }
+      },
+      {
         $group: {
           _id: "$levelId",
           questionCount: { $sum: 1 },
@@ -84,7 +87,7 @@ export class MongoQuestionRepository implements QuestionRepository {
     const results = await db.collection('questions').aggregate(pipeline).toArray();
 
     const summaries: LevelSummary[] = results.map(result => {
-      const levelId = result._id as string;
+      const levelId = (result._id as string) || 'unknown';
       const testDoc = result.testInfo?.[0];
       
       const match = levelId.match(/level(\d+)_gm_(\d+)/);
