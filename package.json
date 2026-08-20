@@ -11,10 +11,12 @@
     "normalize": "tsx scripts/normalize-csv.ts"
   },
   "dependencies": {
+    "@auth/mongodb-adapter": "^3.11.3",
     "@google/genai": "^2.4.0",
     "@hookform/resolvers": "^5.2.1",
     "@types/papaparse": "^5.5.2",
     "autoprefixer": "^10.4.21",
+    "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
@@ -22,6 +24,7 @@
     "mongodb": "^7.5.0",
     "motion": "^12.23.24",
     "next": "^15.4.9",
+    "next-auth": "^4.24.15",
     "papaparse": "^5.6.0",
     "postcss": "^8.5.6",
     "react": "^19.2.1",
@@ -31,6 +34,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.11",
     "@tailwindcss/typography": "^0.5.19",
+    "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
