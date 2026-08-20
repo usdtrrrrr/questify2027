@@ -3,7 +3,9 @@ import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
 export async function middleware(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET || 'questify-default-jwt-secret-key-123!' });
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error('NEXTAUTH_SECRET is not set');
+  const token = await getToken({ req, secret });
   const { pathname } = req.nextUrl;
 
   // Unauthenticated users trying to access protected routes

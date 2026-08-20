@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs"
 const useSecureCookies = !!process.env.APP_URL?.startsWith('https:');
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET || 'questify-default-jwt-secret-key-123!',
+  secret: process.env.NEXTAUTH_SECRET,
   adapter: MongoDBAdapter(clientPromise) as any,
   session: {
     strategy: "jwt",
