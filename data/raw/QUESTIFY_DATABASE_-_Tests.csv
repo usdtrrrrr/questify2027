@@ -1,0 +1,20 @@
+id,title,description,category,difficulty,duration,image_url,certificate_enabled,passing_threshold,tags,subject,grade_level,is_published
+level1_bs,LEVEL 1 - BỔ SUNG ,BS LV1,LV1,Hard,40m,,TRUE,95,,IC3 GS6 Digital Literacy,IC3 GS6 Level 1,FALSE
+level1_bs_1,LEVEL 1 - BỔ SUNG 1,BS LV1,LV1,Easy,23m,,TRUE,95,,,,FALSE
+level1_bs_2,LEVEL 1 - BỔ SUNG 2,BS LV1,LV1,Medium,20m,,FALSE,80,,IC3 GS6 Digital Literacy,IC3 GS6 Level 1,FALSE
+level1_gm_1,LEVEL 1 - GMETRIX 1,GM1,LV1,Easy,30m,,TRUE,95,,IC3 GS6 Digital Literacy,,FALSE
+level1_gm_2,LEVEL 1 - GMETRIX 2,GM2,LV1,Medium,30m,,TRUE,95,,IC3 GS6 Digital Literacy,,FALSE
+level1_ot_1,LEVEL 1 - ÔN TẬP 1,OT1,LV1,MEDIUM,20m,,TRUE,95,,IC3 GS6 Digital Literacy,,FALSE
+level1_ot_2,LEVEL 1 - ÔN TẬP 2,OT2,LV1,MEDIUM,20m,,TRUE,95,,IC3 GS6 Digital Literacy,,FALSE
+level1_ot_3,LEVEL 1 - ÔN TẬP 3,OT3,LV1,MEDIUM,20m,,TRUE,95,,IC3 GS6 Digital Literacy,,FALSE
+level1_ot_full,LEVEL 1  -  ÔN TẬP FULL,,LV1,Hard,60m,,FALSE,80,,IC3 GS6 Digital Literacy,IC3 GS6 Level 1,FALSE
+level2_bs,LEVEL 2 - BỔ SUNG,BS LV2,LV2,Hard,60m,,TRUE,95,,IC3 GS6 Digital Literacy,IC3 GS6 Level 2,FALSE
+level2_ot_1,LEVEL 2 - ÔN TẬP 1,OT1,LV2,Medium,60m,,TRUE,95,,,,FALSE
+level2_ot_2,LEVEL 2 - ÔN TẬP 2,OT2,LV2,Medium,60m,,TRUE,95,,,,FALSE
+level2_ot_3,LEVEL 2 - ÔN TẬP 3,OT3,LV2,Medium,60m,,TRUE,95,,,,FALSE
+level2_ot_4,LEVEL 2 - ÔN TẬP 4,OT4,LV2,Medium,60m,,TRUE,95,,,,FALSE
+level2_ot_5,LEVEL 2 - ÔN TẬP 5,OT5,LV2,Medium,60m,,TRUE,95,,,,FALSE
+level2_ot_full,LEVEL 2 - ÔN TẬP FULL,,LV2,Hard,90m,,TRUE,80,,IC3 GS6 Digital Literacy,IC3 GS6 Level 2,FALSE
+level2_gm_1,LEVEL 2 - GMETRIX 1,GM1,LV2,Medium,40m,,TRUE,95,,,,FALSE
+level2_gm_2,LEVEL 2 - GMETRIX 2,GM2,LV2,Medium,40m,,TRUE,95,,,,FALSE
+test7,TEST TEST 7,,dev,Easy,23m,,FALSE,20,,IC3 GS6 Digital Literacy,IC3 GS6 Level 2,TRUE

@@ -103,11 +103,15 @@
     "category": "Content Creation",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Tính linh hoạt khi sử dụng (Flexibility in Use): Thiết kế phù hợp với nhiều sở thích và khả năng của từng cá nhân",
       "Dễ dàng thay thế (Easy to replace): Thiết kế cho phép thay thế dễ dàng",
       "Nỗ lực thể chất thấp (Low Physical Effort): Thiết kế có thể được sử dụng hiệu quả, thoải mái và ít mệt mỏi",
       "Khả năng mở rộng (Scalable): Thiết kế dễ dàng nâng cấp và mở rộng"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -181,11 +185,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Bật webcam của bạn và tập trung vào màn hình để người nói, bạn cùng lớp và giáo viên có thể thấy rằng bạn đang chú ý",
       "Sử dụng biểu tượng 'Giơ tay' ('Raise Hand') khi thích hợp để đặt câu hỏi",
       "Tắt tiếng micrô (Mute) của bạn và chỉ bật tiếng khi bạn được gọi để thảo luận",
       "Luôn bật tiếng micrô của bạn để hướng dẫn viên có thể nghe thấy phản ứng của bạn"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -265,10 +273,14 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "mustang, camaro, -convertible: Các cụm từ tìm kiếm này sẽ trả về tất cả mustang và camaro không phải là loại mui trần (convertible)",
       "Ngựa OR bò OR lợn OR cừu: Các cụm từ tìm kiếm này sẽ trả về kết quả có chứa ngựa, bò, lợn hoặc cừu",
       "\"richest people in America\": Các cụm từ tìm kiếm này sẽ chỉ trả về kết quả có chứa cụm từ chính xác đó"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -293,6 +305,111 @@
     ]
   },
   {
+    "id": "GM020216",
+    "question_text": "Bạn đang phát nhạc qua loa máy tính xách tay trong khi làm việc trên bảng tính. Bạn muốn tăng âm lượng. Nhấp vào tính năng cho phép bạn điều chỉnh cài đặt âm lượng trên máy tính Windows này.",
+    "question_type": "hotspot",
+    "explanation": "- Trên máy tính Windows, góc dưới cùng bên phải màn hình có một thanh công cụ nhỏ gọi là Taskbar.\n- Ở đó, bạn sẽ thấy một biểu tượng hình chiếc loa nhỏ xinh xắn.\n- Chỉ cần nhấp chuột vào biểu tượng chiếc loa này, bạn có thể dễ dàng kéo thanh trượt để tăng hoặc giảm âm lượng bài hát yêu thích.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/Dy7qSXZy/LV2GM2C16.png",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1779507901064",
+        "label": "AM LUONG",
+        "x": 87.99250763838965,
+        "y": 92.5755256516123,
+        "width": 2.60723699976036,
+        "height": 6.816421585024372,
+        "isCorrect": true
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "volume_icon"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020217",
+    "question_text": "Bạn đang sử dụng điện thoại Android và muốn tắt âm lượng. Nhấp vào tính năng cho phép bạn tắt âm lượng trên điện thoại này.",
+    "question_type": "hotspot",
+    "explanation": "- Trên điện thoại Android, khi bạn vuốt từ trên đỉnh màn hình xuống, một bảng điều khiển sẽ hiện ra.\n- Trong bảng này có biểu tượng chiếc loa để chỉnh chế độ âm thanh.\n- Bạn chỉ cần chạm vào biểu tượng đó cho đến khi nó chuyển sang hình chiếc loa bị gạch chéo là điện thoại đã được tắt tiếng (Mute) rồi đấy.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/qqTvZyYH/LV2GM2C17.jpg",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1776220024704",
+        "label": "đúng",
+        "x": 51.76180783990644,
+        "y": 29.693713401452577,
+        "width": 23.72981570985911,
+        "height": 12.048630806835,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381724794",
+        "label": "sai",
+        "x": 25.77639751552795,
+        "y": 29.715858802974747,
+        "width": 23.75776397515528,
+        "height": 12.211634616489842,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381737594",
+        "label": "sai",
+        "x": 2.018633540372671,
+        "y": 82.16703640271727,
+        "width": 95.96273291925465,
+        "height": 5.5908688605616135,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "mute_toggle"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020218",
+    "question_text": "Bạn đang sử dụng điện thoại Android và muốn giảm độ sáng để tiết kiệm pin. Nhấp vào tính năng sẽ cho phép bạn điều chỉnh độ sáng trên điện thoại này.",
+    "question_type": "hotspot",
+    "explanation": "- Khi dùng điện thoại vào ban đêm, màn hình quá sáng sẽ làm chúng ta bị chói mắt và nhanh hết pin.\n- Bạn hãy vuốt từ trên màn hình xuống để mở bảng điều khiển nhanh nhé.\n- Ở đó sẽ có một thanh trượt nằm ngang với biểu tượng hình mặt trời, bạn chỉ cần kéo thanh trượt sang trái là màn hình sẽ tối đi ngay.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/0QmNfctQ/LV2GM2C18.jpg",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1776220056720",
+        "label": "đúng",
+        "x": 1.2002397260889934,
+        "y": 82.16269249619637,
+        "width": 97.8661026988307,
+        "height": 6.171249925452074,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381792138",
+        "label": "sai",
+        "x": 48.91304347826087,
+        "y": 42.29531373923838,
+        "width": 24.223602484472046,
+        "height": 11.990942424625572,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "brightness_slider"
+    ],
+    "order_group": []
+  },
+  {
     "id": "GM020219",
     "question_text": "Làm thế nào bạn có thể đánh giá mức độ liên quan của một kết quả tìm kiếm hoặc tạo tác kỹ thuật số? Hãy chọn Đúng nếu tuyên bố xác nhận mức độ liên quan hoặc Sai nếu không xác nhận.",
     "question_type": "multiple_true_false",
@@ -300,11 +417,15 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Sử dụng các tùy chọn nâng cao khi tìm kiếm",
       "Nó không khớp với thông tin bạn cần, nhưng nó có một tiêu đề thực sự thú vị",
       "Tất cả các kết quả trả về từ một công cụ tìm kiếm đều có liên quan",
       "Các tiêu đề, tóm tắt và năm xuất bản phù hợp với nhu cầu thông tin của bạn"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -321,11 +442,15 @@
     "category": "Collaboration",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Viết blog về công việc mà người sử dụng lao động đã giao cho bạn",
       "Yêu cầu công chúng trên mạng xã hội đăng ý tưởng của họ",
       "Gửi một cuộc khảo sát qua email cho tất cả nhân viên của công ty",
       "Đăng biểu mẫu trên trang web của công ty và mời tất cả nhân viên hoàn thành biểu mẫu"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -371,6 +496,27 @@
     ]
   },
   {
+    "id": "GM020223",
+    "question_text": "Bạn muốn theo dõi các thay đổi mà nhóm thực hiện đối với tài liệu Word đã chia sẻ. Thứ tự các bước được khuyến nghị để theo dõi các thay đổi là gì? (Kéo từ cột trái sang thứ tự bước chính xác ở bên phải)",
+    "question_type": "ordering",
+    "explanation": "- Khi làm bài tập nhóm trên Word, tính năng \"Track Changes\" (Theo dõi thay đổi) sẽ giúp bạn biết ai đã sửa những gì.\n- Đầu tiên, bạn phải bật tính năng này lên và chọn cách hiển thị những phần bị sửa đổi.\n- Sau khi mọi người sửa xong, bạn sẽ là người cuối cùng xem lại và quyết định \"Đồng ý\" (Accept) hay \"Từ chối\" (Reject) những thay đổi đó.",
+    "category": "Collaboration",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Từ thẻ Review, hãy bật Track Changes",
+      "Chọn cách bạn muốn Đánh dấu (Markup) được hiển thị",
+      "Lưu tài liệu và chia sẻ nó với nhóm của bạn",
+      "Chọn Accept (đồng ý) hay Reject (không đồng ý) với các thay đổi"
+    ],
+    "correct_answer": [
+      "Từ thẻ Review, hãy bật Track Changes",
+      "Chọn cách bạn muốn Đánh dấu (Markup) được hiển thị",
+      "Lưu tài liệu và chia sẻ nó với nhóm của bạn",
+      "Chọn Accept (đồng ý) hay Reject (không đồng ý) với các thay đổi"
+    ]
+  },
+  {
     "id": "GM020224",
     "question_text": "Khớp từng phím tắt với chức năng của nó. (Kéo từ cột trái sang cột phải)",
     "question_type": "matching",
@@ -394,11 +540,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Windows Ctrl+P / MacOS Cmd+P = Paste",
       "Windows Ctrl+X / MacOS Cmd+X = Cut",
       "Windows Ctrl+A / MacOS Cmd+A = Select All Text",
       "Windows Ctrl+E / MacOS Cmd+E = End of Document"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -434,11 +584,15 @@
     "category": "Content Creation",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Nhiều tập tin có thể được đóng gói bằng một tiện ích tạo một tập tin nén duy nhất có đuôi .zip hoặc .rar",
       "Tập tin nén chiếm nhiều dung lượng lưu trữ hơn tập tin gốc",
       "Một tập tin nén thường có kích thước nhỏ hơn tập tin gốc",
       "Chỉ có thể nén các tập tin hình ảnh"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -475,13 +629,17 @@
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Sao chép một tác phẩm chỉ để thưởng thức cá nhân",
       "Mục đích và đặc điểm sử dụng của bạn",
       "Loại tác phẩm đã được sao chép",
       "Số lượng và tính chất của phần được lấy",
       "Cho dù bản sao được sử dụng trong lớp học hay bởi học sinh hay giáo viên",
       "Ảnh hưởng của việc sử dụng sao chép đối với thị trường tiềm năng của tác phẩm gốc"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -539,11 +697,15 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Các tập tin .txt vẫn giữ nguyên định dạng khi được sao chép",
       "Hình ảnh động có phần mở rộng tập tin .jpg",
       "Các tập tin có phần mở rộng .pdf trông giống hệt như tập tin gốc nhưng không thể chỉnh sửa được",
       "Phần mở rộng tập tin thích hợp cho biểu trưng có nền trong suốt sẽ là .png"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -641,10 +803,14 @@
     "category": "Content Creation",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Chỉnh sửa đồng bộ xảy ra khi những người tham gia làm việc cùng nhau tại cùng một thời điểm, trong thời gian thực",
       "Chỉnh sửa đồng bộ tốt hơn chỉnh sửa không đồng bộ",
       "Chỉnh sửa không đồng bộ xảy ra khi những người tham gia cộng tác vào những thời điểm khác nhau"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -719,10 +885,14 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Đọc các bài đăng tiêu cực trên mạng xã hội có thể gây ra trầm cảm và lòng tự trọng thấp",
       "Hướng các bài đăng tiêu cực đến một cá nhân có thể bị coi là đe dọa trực tuyến",
       "Nếu bạn thực hiện quá nhiều bài đăng tiêu cực, nhà cung cấp dịch vụ điện thoại sẽ đóng tài khoản của bạn"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -738,10 +908,14 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Một ổ USB nhỏ bạn mang theo từ nhà",
       "Một ổ USB được công ty cung cấp cho bạn để không bao giờ rời khỏi cơ sở",
       "Máy tính bảng cá nhân của bạn"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",

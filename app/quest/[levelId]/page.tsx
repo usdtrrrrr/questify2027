@@ -128,7 +128,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             {currentQ.question_text}
           </h3>
           
-          {currentQ.image_url && (
+          {currentQ.image_url && currentQ.question_type !== 'hotspot' && (
             <div className="mb-8 rounded-xl overflow-hidden border-2 border-[#E0E7FF] bg-[#F9FAFB] flex justify-center p-2">
               <img 
                 src={currentQ.image_url} 
@@ -146,8 +146,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             />
           </div>
         </div>
-        
-        <div className="mt-8 flex items-center justify-between">
+      </main>
+
+      {/* Spacer so content doesn't get hidden under the fixed bar */}
+      <div className="h-32 shrink-0"></div>
+
+      <div className="fixed bottom-0 inset-x-0 bg-[#F8FAFC]/80 backdrop-blur-lg border-t-2 border-[#E0E7FF] p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
+        <div className="w-full max-w-3xl mx-auto flex items-center justify-between">
           <button
             onClick={handlePrev}
             disabled={currentIndex === 0}
@@ -162,7 +167,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
           
           {isLast ? (
             <div className="flex flex-col items-end gap-2">
-              {submitError && <span className="text-red-500 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg">{submitError}</span>}
+              {submitError && <span className="text-red-500 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg absolute -top-10">{submitError}</span>}
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
@@ -180,7 +185,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             </button>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

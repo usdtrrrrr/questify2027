@@ -24,11 +24,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Trình duyệt web là Internet",
       "Trình duyệt web là công cụ tìm kiếm (Search Engines)",
       "Trình duyệt web là các ứng dụng phần mềm lấy và trình bày thông tin từ World Wide Web (www)",
       "Trình duyệt web sử dụng URL để kết nối tới các tài nguyên như trang web, hình ảnh video"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -83,13 +87,17 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Mã nguồn mở đề cập đến mà nguồn có sẵn cho mọi người truy cập và sửa đổi",
       "Phần mềm độc quyền đề cập đến phần mềm được sở hữu bởi một cá nhân hoặc công ty đã phát triển nó",
       "Phần mềm độc quyền thường miễn phí",
       "Phần mềm nguồn mở thường được bán thương mại",
       "Phần mềm độc quyền thường có hỗ trợ kỹ thuật",
       "Phần mềm nguồn mở thường không có hỗ trợ kỹ thuật hoặc chỉ được hỗ trợ bởi các diễn đàn cộng đồng"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -130,11 +138,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Hệ điều hành cài trên khoảng 70% thiết bị di động trên thế giới là Android",
       "IOS có nhiều ứng dụng hơn cho Android",
       "Ứng dụng dành cho IOS có xu hướng ít gặp vấn đề bảo mật hơn ứng dụng dành cho Android",
       "Hệ điều hành IOS được cài trên thiết bị di động trên thế giới chiếm khoảng 30%"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -181,6 +193,31 @@
     ],
     "correct_answer": [
       "Mở trình duyệt"
+    ]
+  },
+  {
+    "id": "GM010110",
+    "question_text": " Các bước khắc phục sự cố Internet\n",
+    "question_type": "ordering",
+    "explanation": "• Quy trình khắc phục sự cố mạng đi từ kiểm tra vật lý đến phần mềm.\n• Bắt đầu bằng kiểm tra cáp/phần cứng, sau đó dùng các lệnh mạng như ipconfig và ping.\n• Cuối cùng, liên hệ ISP hoặc quét virus nếu các bước trên không giải quyết được.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Kiểm tra phần cứng",
+      "Sử dụng ipconfig",
+      "Sử dụng ping hay tracert",
+      "Thực hiện kiểm tra DNS",
+      "Liên hệ với ISP",
+      "Kiểm tra tính năng bảo vệ chống virus và phần mềm độc hại"
+    ],
+    "correct_answer": [
+      "Kiểm tra phần cứng",
+      "Sử dụng ipconfig",
+      "Sử dụng ping hay tracert",
+      "Thực hiện kiểm tra DNS",
+      "Liên hệ với ISP",
+      "Kiểm tra tính năng bảo vệ chống virus và phần mềm độc hại"
     ]
   },
   {
@@ -264,6 +301,83 @@
     ]
   },
   {
+    "id": "GM010115",
+    "question_text": "Bạn đã thu thập thông tin từ trang web để trích dẫn, nhưng nó thiếu một số thông tin.\nBạn cần thêm thông tin gì vào cuối trích dẫn sau trang web sau?\n\tTrích dẫn: Dịch vụ Công viên Quốc gia, tháng 3 năm 2020, Công viên Quốc gia Yellowstone: Động đất, truy cập ngày 1 tháng 7 năm 2020 từ trang web Công viên Quốc gia Yellowstone.\n",
+    "question_type": "hotspot",
+    "explanation": "• Trích dẫn nguồn từ internet cần đầy đủ thông tin để người đọc có thể kiểm chứng.\n• Tuyên bố truy cập bao gồm URL và ngày truy cập là rất quan trọng đối với nguồn web.\n• Điều này giúp xác định phiên bản của trang web tại thời điểm bạn lấy thông tin.",
+    "category": "Content Creation",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/dQ8DdG9D/LV1GM1C15.png",
+    "required": false,
+    "zones": [
+      {
+        "id": "zone_1777445044309",
+        "label": "URL ",
+        "x": 0.4658385093167702,
+        "y": 1.183175576589788,
+        "width": 82.14285714285714,
+        "height": 4.2660978536195175,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381242114",
+        "label": "Target 2",
+        "x": 59.3167701863354,
+        "y": 37.316691107852286,
+        "width": 4.813664596273291,
+        "height": 5.972536995067323,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381249274",
+        "label": "Target 3",
+        "x": 65.21739130434783,
+        "y": 37.316691107852286,
+        "width": 24.689440993788807,
+        "height": 5.972536995067323,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381256802",
+        "label": "Target 4",
+        "x": 11.024844720496894,
+        "y": 28.14458072257032,
+        "width": 31.83229813664596,
+        "height": 8.958805492600984,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381261034",
+        "label": "Target 5",
+        "x": 11.180124223602485,
+        "y": 49.688374883348885,
+        "width": 40.6832298136646,
+        "height": 5.1193174243434285,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381267418",
+        "label": "Target 6",
+        "x": 11.335403726708075,
+        "y": 55.234302093054254,
+        "width": 21.894409937888206,
+        "height": 5.1193174243434285,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381277770",
+        "label": "Target 7",
+        "x": 12.111801242236025,
+        "y": 64.40641247833622,
+        "width": 77.95031055900621,
+        "height": 35.40861218504199,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": []
+  },
+  {
     "id": "GM010116",
     "question_text": "Hãy chọn Đúng hoặc Sai cho mỗi phát biểu sau\n",
     "question_type": "multiple_true_false",
@@ -271,16 +385,43 @@
     "category": "Digital Citizenship",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Hộp tìm kiếm ở góc trên bên phải của Windows Explorer (PC) hoặc Finder (MacOS) có thể tìm thấy nội dung bên trong tập tin ",
       "Internet Explorer (PC) hoặc Safari (MacOS) có thể tìm kiếm nội dung trong tập tin chưa được mở trên ổ cứng của bạn",
       "Bất kỳ người dùng nào trên internet đều có thể định vị thông tin nội dung trong tập tin lưu trữ trên máy tính của bạn "
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
       "False",
       "False"
     ]
+  },
+  {
+    "id": "GM010117",
+    "question_text": "Bạn đang chỉnh sửa một tài liệu mà bạn đã viết trước đó. Bây giờ bạn muốn lưu các thay đổi của mình. Nhấp vào tính năng sẽ lưu các thay đổi bạn đã thực hiện đối với tài liệu này.\n",
+    "question_type": "hotspot",
+    "explanation": "• Để lưu các thay đổi trên tài liệu, bạn cần sử dụng tính năng Save.\n• Nút Save thường có biểu tượng đĩa mềm hoặc nằm trong menu File.\n• Việc lưu thường xuyên giúp tránh mất dữ liệu khi có sự cố.",
+    "category": "Content Creation",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/T2rhmncY/LV1GM1C17.png",
+    "required": false,
+    "zones": [
+      {
+        "id": "zone_1776998044793",
+        "label": "SAVE",
+        "x": 0.4200178229091781,
+        "y": -0.2801507388217904,
+        "width": 2.607236999760364,
+        "height": 4.01335639184255,
+        "isCorrect": true
+      }
+    ],
+    "options": [],
+    "correct_answer": []
   },
   {
     "id": "GM010118",
@@ -396,13 +537,17 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Facebook là trang web truyền thông xã hội phổ biến nhất để đăng và chia sẻ nội dung",
       "Không có yêu cầu về độ tuổi tối thiểu để có tài khoản trên YouTube",
       "Instagram chỉ khả dụng cho người dùng IOS của Apple",
       "WeChat đã được mô tả là \"ứng dụng cho mọi thứ\" của Trung Quốc",
       "Trong Snapchat, hình ảnh và tin nhắn chỉ khả dụng trong một thời gian ngắn trước khi không thể truy cập được",
       "Bạn chỉ có thể chia sẻ trên Pinterest nếu bạn tải lên một hình ảnh."
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -479,11 +624,15 @@
     "category": "Communication",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Cộng tác kỹ thuật số giúp tiết kiệm chi phí đi lại",
       "Cộng tác kỹ thuật số là cách tốt nhất để hình thành tình bạn thân thiết",
       "Cộng tác kỹ thuật số giúp việc thu hút những người có chuyên môn về các chủ đề cụ thể trở nên dễ dàng hơn",
       "Hợp tác kỹ thuật số kém linh hoạt hơn các cuộc họp trực tiếp"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -591,6 +740,68 @@
     "order_group": []
   },
   {
+    "id": "GM010133",
+    "question_text": "Bạn nghi ngờ mật khẩu yêu thích của mình đã bị xâm phạm trên một trong các trang mạng xã hội của bạn. Bạn sử dụng cùng một mật khẩu trên nhiều trang web, bao gồm cả trang web ngân hàng của bạn, vì vậy bạn muốn đặt lại mật khẩu của mình. Nhấp vào tính năng nào để đặt lại mật khẩu của mình?",
+    "question_type": "hotspot",
+    "explanation": "• Khi nghi ngờ mật khẩu bị lộ, việc đầu tiên cần làm là thay đổi mật khẩu ngay lập tức.\n• Hầu hết các trang web đều có tính năng \"Quên mật khẩu\" hoặc \"Đặt lại mật khẩu\" ở màn hình đăng nhập.\n• Không nên sử dụng chung một mật khẩu cho nhiều tài khoản quan trọng.",
+    "category": "Safety and Security",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/XNwXF9gv/LV1GM1C33.png",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1777445112324",
+        "label": "FORGOT PASSWORD",
+        "x": 76.68711656441718,
+        "y": 70.20812950280174,
+        "width": 8.128834355828218,
+        "height": 5.4078093035666654,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381323786",
+        "label": "Target 2",
+        "x": 77.48447204968944,
+        "y": 58.48041422782531,
+        "width": 20.807453416149073,
+        "height": 6.627645204862674,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381331066",
+        "label": "Target 3",
+        "x": 87.5776397515528,
+        "y": 66.83701035569564,
+        "width": 6.987577639751549,
+        "height": 3.7460603331832374,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381341274",
+        "label": "Target 4",
+        "x": 87.5776397515528,
+        "y": 71.4475461503827,
+        "width": 10.40372670807453,
+        "height": 4.610535794687081,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381353466",
+        "label": "Target 5",
+        "x": 76.5527950310559,
+        "y": 52.42908599729852,
+        "width": 14.75155279503106,
+        "height": 4.322377307519126,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "Reset Password Zone"
+    ],
+    "order_group": []
+  },
+  {
     "id": "GM010134",
     "question_text": "Quan sát hình ảnh. Chọn phát biểu Đúng hoặc Sai trong phát biểu dưới đây:",
     "question_type": "multiple_true_false",
@@ -599,12 +810,16 @@
     "points": 10,
     "image_url": "https://i.postimg.cc/mZQhM7SZ/LV1GM1C34.png",
     "required": true,
-    "options": [
+    "statements": [
       "Hình ảnh A là một USB-C thường được sử dụng trên các thiết bị mới hơn",
       "Hình ảnh B là một micro USB thường được sử dụng trên điện thoại, tai nghe, thiết bị bluetooth và pin dự phòng",
       "Hình ảnh C là một trình kết nối firewire được sử dụng với IPhone",
       "Hình ảnh D là đầu nối lightning được sử dụng với các sản phẩm của Apple",
       "Hình ảnh E là một USB-C thường được sử dụng trên các thiết bị mới hơn"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -623,10 +838,14 @@
     "points": 10,
     "image_url": "https://i.postimg.cc/3rgWp2ZR/LV1GM1C35.png",
     "required": true,
-    "options": [
+    "statements": [
       "Hình ảnh A là một ổ đĩa thể rắn (SSD)",
       "Hình ảnh B là bộ nhớ",
       "Hình ảnh C là một Đơn vị xử lí trung tâm CPU"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -699,11 +918,15 @@
     "category": "Content Creation",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Bạn đang viết ý kiến của bạn",
       "Bạn sao chép một đoạn từ một trang web",
       "Bạn mô tả một sự kiện hiện tại mà bạn đã xem trên tin tức",
       "Bạn trích dẫn lời bài hát"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -720,10 +943,14 @@
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Hình ảnh từ một cuốn sách bạn muốn sử dụng đã được xuất bản vào năm 1992",
       "Một bức ảnh bạn muốn sử dụng đã được tạo ra cách đây 100 năm bởi một nhiếp ảnh gia đã qua đời 10 năm sau đó",
       "Lời bài hát bạn muốn sử dụng chưa được đăng ký bản quyền"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",

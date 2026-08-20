@@ -61,7 +61,12 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
   for (const question of questions) {
     const submitted = answers[question.id];
     // Cast to access correct_answer, which is hidden from the client type but exists in the DB JSON
-    const correctAns = (question as any).correct_answer || [];
+    let correctAns = (question as any).correct_answer || [];
+    if (question.question_type === 'hotspot') {
+      correctAns = ((question as any).zones || [])
+        .filter((z: any) => z.isCorrect)
+        .map((z: any) => z.id);
+    }
     const maxPoints = question.points || 10; // Default to 10 points
     
     let correct = false;
@@ -78,9 +83,12 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
           correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
           break;
         case 'multiple_true_false':
+        case 'matrix_choice':
+        case 'ordering':
           correct = isArrayEqual(submitted as unknown[], correctAns as unknown[]);
           break;
         case 'matching':
+        case 'hotspot':
           correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
           break;
         default:

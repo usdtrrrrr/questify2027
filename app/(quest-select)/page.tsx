@@ -28,9 +28,21 @@ export default async function QuestSelectPage() {
               <div className="absolute -top-4 -right-4 w-24 h-24 bg-[#FCD34D] rounded-full opacity-10 group-hover:scale-150 transition-transform"></div>
               <div className="w-14 h-14 bg-[#FCD34D] rounded-2xl mb-6 flex items-center justify-center text-2xl">🔥</div>
               <h3 className="text-xl font-black text-[#1E1B4B] mb-2">{level.name}</h3>
-              <p className="text-sm text-[#475569] mb-4 leading-relaxed">
-                Total Questions: <span className="font-bold text-[#1E1B4B]">{level.questionCount}</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Total Questions: <span className="font-bold text-[#1E1B4B]">{level.questionCount}</span>
+                </p>
+                {level.difficulty && (
+                  <span className="px-2 py-0.5 bg-[#EEF2FF] text-[#4F46E5] text-[10px] font-bold rounded-md uppercase tracking-wider">
+                    {level.difficulty}
+                  </span>
+                )}
+                {level.duration && (
+                  <span className="text-sm font-semibold text-[#6366F1] flex items-center gap-1">
+                    ⏱ {level.duration}
+                  </span>
+                )}
+              </div>
               
               <div className="grid grid-cols-2 gap-2 mb-6">
                 {level.stats.map(stat => (

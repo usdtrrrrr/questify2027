@@ -24,12 +24,16 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Chuột là thiết bị nhập",
       "Màn hình là một thiết bị nhập",
       "Loa là một thiết bị nhập",
       "Bàn phím là một thiết bị nhập",
       "Micro là một thiết bị nhập"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -47,12 +51,16 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Headphone là một thiết bị xuất",
       "Bàn phím là một thiết bị xuất",
       "Máy in là một thiết bị xuất",
       "Máy quét là một thiết bị xuất",
       "Headset là một thiết bị xuất"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -94,6 +102,27 @@
       "Đưa các chương trình thực thi vào thiết bị máy tính của bạn|Installing",
       "Quá trình di chuyển một tập tin từ nguồn trực tuyến của nó sang thiết bị máy tính|Downloading",
       "Quá trình lấy một tập tin từ thiết bị máy tính của bạn và gửi tập tin đó đến một vị trí trực tuyến|Uploading"
+    ]
+  },
+  {
+    "id": "GM010206",
+    "question_text": "Xếp hạng các thiết bị máy tính từ mạnh đến kém nhất",
+    "question_type": "ordering",
+    "explanation": "• Sức mạnh xử lý của thiết bị thường tỷ lệ thuận với kích thước và khả năng tản nhiệt của chúng.\n• Máy tính để bàn (Desktop) thường có hiệu năng cao nhất do không bị giới hạn về kích thước linh kiện.\n• Điện thoại thông minh (SmartPhone) nhỏ gọn nhất nên sức mạnh xử lý thường thấp nhất trong nhóm.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Desktop Computer",
+      "Laptop",
+      "Tablet",
+      "SmartPhone"
+    ],
+    "correct_answer": [
+      "Desktop Computer",
+      "Laptop",
+      "Tablet",
+      "SmartPhone"
     ]
   },
   {
@@ -347,6 +376,59 @@
     "order_group": []
   },
   {
+    "id": "GM010219",
+    "question_text": "Nhấp vào tính năng trên trang web này đại diện cho URL?",
+    "question_type": "hotspot",
+    "explanation": "• URL (Uniform Resource Locator) là địa chỉ web duy nhất của một trang trên internet.\n• URL luôn được hiển thị trên thanh địa chỉ (Address Bar) ở phần trên cùng của trình duyệt web.\n• Nhấp vào thanh địa chỉ cho phép bạn sao chép, chỉnh sửa hoặc nhập một URL mới.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/KYJRKb7w/LV1GM2C19.png",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1777444902069",
+        "label": "url - address box",
+        "x": 15.490797546012269,
+        "y": 0.2590795609779076,
+        "width": 66.25766871165645,
+        "height": 5.426539168119082,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381391666",
+        "label": "Target 2",
+        "x": 11.801242236024844,
+        "y": 13.41329645173598,
+        "width": 32.45341614906832,
+        "height": 12.514307516215185,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381398938",
+        "label": "Target 3",
+        "x": 11.956521739130435,
+        "y": 25.927603967951164,
+        "width": 75,
+        "height": 7.325448302174742,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381405794",
+        "label": "Target 4",
+        "x": 11.956521739130435,
+        "y": 66.82802365509347,
+        "width": 74.06832298136646,
+        "height": 32.96451735978634,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "Address Bar Zone"
+    ],
+    "order_group": []
+  },
+  {
     "id": "GM010220",
     "question_text": "Ba cách nào để một tác phẩm sáng tạo có thể xuất hiện trong miền công cộng (Chọn ba)?",
     "question_type": "multiple_choice",
@@ -387,6 +469,32 @@
     "correct_answer": [
       "Creative Commons (CC) là một tổ chức chia sẻ các tác phẩm sáng tạo",
       "Giấy phép Creative Commons (CC) miễn phí cho công chúng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010222",
+    "question_text": "Bạn muốn thay đổi kích thước trang trình chiếu trước khi in trên giấy khổ Letter. Bạn cần chọn Tab nào?",
+    "question_type": "hotspot",
+    "explanation": "• Để thay đổi kích thước của trang trình chiếu (ví dụ từ tỷ lệ 16:9 sang 4:3 hoặc khổ A4), bạn cần vào tab Design.\n• Tab này chứa các công cụ thiết lập bố cục và kích thước tổng thể của bài thuyết trình.\n• Các thiết lập này ảnh hưởng trực tiếp đến kết quả khi in ra giấy.",
+    "category": "Content Creation",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/d04L7FRX/LV1GM2C22.png",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1777444867238",
+        "label": "design",
+        "x": 10.736196319018406,
+        "y": 2.8806773733376283,
+        "width": 4.447852760736197,
+        "height": 7.068243523077632,
+        "isCorrect": true
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "Design"
     ],
     "order_group": []
   },
@@ -439,12 +547,16 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Tên tập tin phải có khoảng cách giữa các từ khóa",
       "Không sử dụng ký tự đặc biệt",
       "Nếu ngày được bao gồm, hãy sử dụng định dạng: YYYY-MM-DD",
       "Bạn không thể đánh số tập tin",
       "Không viết hoa toàn bộ tên tập tin"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -503,13 +615,17 @@
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Các chính sách sử dụng được chấp nhận trong trường học nói chung sẽ bao gồm các quy tắc về đe dọa trực tuyến",
       "Chính sách sử dụng được chấp nhận là các quy tắc về những gì bạn có thể và không thể thực hiện trực tuyến bằng máy tính của trường học hoặc cơ quan",
       "Các chính sách sử dụng được chấp nhận cho các trường học và doanh nghiệp thường bao gồm các quy tắc về việc sử dụng các trang mạng xã hội",
       "Vi phạm chính sách sử dụng được chấp nhận thường dẫn đến việc tài khoản của bạn bị xoá như một hình phạt",
       "Chính sách sử dụng được chấp nhận dành cho người lớn giống với chính sách dành cho trẻ vị thành niên",
       "Chính sách sử dụng được chấp nhận không thể hạn chế bạn đăng bất kỳ thứ gì bạn muốn vì bạn có quyền của sửa đổi một lần"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -544,11 +660,15 @@
     "category": "Communication",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Gửi email bằng tất cả các chữ cái viết hoa",
       "Quảng cáo thứ gì đó bạn bán trong một nhóm Facebook không liên quan",
       "Sử dụng dấu câu và định dạng thích hợp",
       "Tôn trọng bằng cách diễn đạt các bài đăng và nhận xét theo cách không đối đầu"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -634,6 +754,53 @@
     "order_group": []
   },
   {
+    "id": "GM010235",
+    "question_text": "Nhấp vào tính năng sẽ cho phép bạn khóa máy tính của mình trong trường hợp này",
+    "question_type": "hotspot",
+    "explanation": "• Khóa màn hình (Lock) là thao tác bảo mật cơ bản khi bạn tạm thời rời khỏi máy tính.\n• Nó ngăn người khác truy cập trái phép vào dữ liệu của bạn mà không cần đóng các ứng dụng đang mở.\n• Thường được thực hiện qua menu Start hoặc phím tắt (ví dụ: Win + L).",
+    "category": "Safety and Security",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/k5fBVCNk/LV1GM2C35.png",
+    "required": true,
+    "zones": [
+      {
+        "id": "zone_1777444960589",
+        "label": "profile",
+        "x": 0,
+        "y": 56.11243701935826,
+        "width": 3.9877300613496933,
+        "height": 8.825245293025723,
+        "isCorrect": true
+      }
+    ],
+    "options": [],
+    "correct_answer": [
+      "Lock System Zone"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010236",
+    "question_text": "Sắp xếp các bước xóa cài đặt trình duyệt theo đúng trình tự",
+    "question_type": "ordering",
+    "explanation": "• Quy trình chuẩn để xóa dữ liệu duyệt web (lịch sử, cookie, cache) trên hầu hết các trình duyệt hiện đại.\n• Bắt đầu từ menu chính, truy cập phần cài đặt (Settings), tìm đến mục Quyền riêng tư và Bảo mật (Privacy and Security).\n• Cuối cùng, chọn loại dữ liệu và khoảng thời gian muốn xóa.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Nhấp vào Menu 3 chấm góc trên bên phải của trình duyệt",
+      "Chọn Settings hay Options",
+      "Chọn Privacy and Security",
+      "Chọn Cài đặt nào của trình duyệt để xóa"
+    ],
+    "correct_answer": [
+      "Nhấp vào Menu 3 chấm góc trên bên phải của trình duyệt",
+      "Chọn Settings hay Options",
+      "Chọn Privacy and Security",
+      "Chọn Cài đặt nào của trình duyệt để xóa"
+    ]
+  },
+  {
     "id": "GM010237",
     "question_text": "Rủi ro sức khỏe về tinh thần lớn nhất ở trẻ em và thanh thiếu niên sử dụng công nghệ trực tuyến là gì?",
     "question_type": "single_choice",
@@ -681,11 +848,15 @@
     "category": "Safety and Security",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Cookie có thể hữu ích, như lưu trữ username hoặc sở thích của bạn cho 1 trang web cụ thể",
       "Lịch sử trình duyệt có thể được sử dụng để theo dõi mọi trang web bạn đã truy cập và khi bạn đã truy cập",
       "Dấu trang cho phép bạn lưu 1 trang web để truy cập sau",
       "Khi bạn đặt tùy chọn trên một trang web thông tin sẽ được lưu trữ trên trang web"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -702,11 +873,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "iOS được phát triển và tiếp thị bởi Android",
       "Google không phát triển hệ điều hành",
       "Apple là chủ sở hữu đã đăng ký của MacOS",
       "Hệ điều hành Windows là một sản phẩm của MicroSoft"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -723,12 +898,16 @@
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Một hệ thống quản lý cơ sở dữ liệu truy cập thông tin trên internet",
       "Phần mềm trình chiếu hiển thị văn bản, hình ảnh và đa phương tiện dưới dạng trình chiếu",
       "Mục đích của trình duyệt web là lưu trữ, sắp xếp và thao tác các tập dữ liệu liên quan",
       "Phần mềm bảng tính phân tích và thực hiện các phép tính, đồng thời hiển thị dữ liệu dưới dạng biểu đồ",
       "Một chương trình xử lý văn bản xuất ra văn bản ở định dạng tài liệu"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -784,10 +963,14 @@
     "category": "Information Management",
     "points": 10,
     "required": true,
-    "options": [
+    "statements": [
       "Trang web có ngữ pháp tiếng Anh kém và nêu một số tuyên bố không thực tế",
       "Trang web có tên miền .gov hoặc .edu",
       "Các tài liệu tham khảo trên trang web chuyển đến các trang web tương tự của các tài liệu tham khảo thay vì nguồn tin ban đầu"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",

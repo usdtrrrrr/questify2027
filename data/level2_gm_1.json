@@ -207,11 +207,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Chú ý đến những định kiến và thành kiến của chính bạn ",
       "Đặt câu hỏi thay vì đưa ra giả định.",
       "Mua một bộ quần áo thiêng liêng được mặc bởi một nền văn hóa khác và mặc nó để thể hiện rằng bạn muốn trở thành bạn của nhau.",
       "Đăng nhiều câu chuyện về một nền văn hóa khác trên các trang mạng xã hội của bạn."
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -301,6 +305,237 @@
     "order_group": []
   },
   {
+    "id": "GM020116",
+    "question_text": "Bạn muốn giảm độ sáng của màn hình trên máy tính. Nhấp vào tính năng cho phép bạn điều chỉnh cài đặt độ sáng trên máy tính Windows này. \n",
+    "question_type": "hotspot",
+    "explanation": "* Để chỉnh độ sáng trên máy tính Windows, bạn cần vào phần cài đặt màn hình (Display).\n* Tại đây sẽ có thanh trượt giúp bạn kéo qua lại để tăng hoặc giảm độ sáng tùy mắt nhìn.\n* Chỉnh độ sáng phù hợp sẽ giúp mắt bạn đỡ mỏi khi học tập lâu trên máy tính đấy!",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/JnJhqPT1/LV2GM1C16.png",
+    "required": false,
+    "zones": [
+      {
+        "id": "zone_1778381485650",
+        "label": "display",
+        "x": 0.15527950310559005,
+        "y": 30.472772914521112,
+        "width": 35.09316770186336,
+        "height": 6.179196704428424,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381496922",
+        "label": "sai",
+        "x": 36.64596273291926,
+        "y": 73.52117662203914,
+        "width": 16.61490683229814,
+        "height": 21.00926879505664,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381507538",
+        "label": "sai",
+        "x": 0.3105590062111801,
+        "y": 36.85794284243048,
+        "width": 34.93788819875777,
+        "height": 6.179196704428428,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381517906",
+        "label": "sai",
+        "x": 0.3105590062111801,
+        "y": 44.27297888774459,
+        "width": 34.93788819875777,
+        "height": 5.973223480947482,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381531634",
+        "label": "sai",
+        "x": 38.04347826086957,
+        "y": 32.12055870236869,
+        "width": 56.677018633540364,
+        "height": 36.04531410916581,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": []
+  },
+  {
+    "id": "GM020117",
+    "question_text": "Bạn muốn thay đổi độ tương phản của màn hình trên máy tính. Nhấp vào tính năng sẽ cho phép bạn điều chỉnh cài đặt độ tương phản trên máy tính Windows này.",
+    "question_type": "hotspot",
+    "explanation": "* Độ tương phản giúp phân biệt rõ hơn giữa các màu sáng và tối trên màn hình.\n* Trên Windows, bạn có thể tìm thấy cài đặt này trong phần \"Ease of Access\" (Trợ năng).\n* Tính năng này cực kỳ hữu ích cho những ai cần nhìn rõ văn bản hoặc hình ảnh hơn.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/DZszgBCz/LV2GM1C17.png",
+    "required": false,
+    "zones": [
+      {
+        "id": "zone_1775629250380",
+        "label": "EASE OF ACCESS",
+        "x": 4.851425832734244,
+        "y": 68.36300063572791,
+        "width": 26.379103762281332,
+        "height": 15.054036872218688,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381559834",
+        "label": "sai",
+        "x": 4.192546583850932,
+        "y": 23.057736869207,
+        "width": 28.41614906832298,
+        "height": 13.594232749742535,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381567298",
+        "label": "sai",
+        "x": 33.69565217391305,
+        "y": 22.43981719876416,
+        "width": 29.347826086956523,
+        "height": 14.212152420185376,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381569106",
+        "label": "sai",
+        "x": 65.06211180124224,
+        "y": 22.645790422245106,
+        "width": 30.124223602484463,
+        "height": 14.83007209062822,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381571850",
+        "label": "sai",
+        "x": 3.7267080745341614,
+        "y": 37.063916065911435,
+        "width": 27.63975155279503,
+        "height": 13.18228630278064,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381573786",
+        "label": "sai",
+        "x": 34.47204968944099,
+        "y": 37.887808959835226,
+        "width": 28.881987577639748,
+        "height": 12.77033985581874,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381576251",
+        "label": "sai",
+        "x": 65.37267080745342,
+        "y": 38.71170185375901,
+        "width": 30.434782608695656,
+        "height": 12.564366632337794,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381579498",
+        "label": "sai",
+        "x": 4.192546583850932,
+        "y": 51.89398815653965,
+        "width": 27.484472049689437,
+        "height": 15.036045314109174,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381581714",
+        "label": "sai",
+        "x": 34.47204968944099,
+        "y": 52.511907826982494,
+        "width": 29.503105590062113,
+        "height": 14.418125643666329,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381584066",
+        "label": "sai",
+        "x": 65.83850931677019,
+        "y": 53.54177394438723,
+        "width": 30.124223602484477,
+        "height": 14.006179196704423,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381586994",
+        "label": "sai",
+        "x": 34.93788819875777,
+        "y": 68.57781925849639,
+        "width": 28.72670807453416,
+        "height": 14.212152420185376,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381589994",
+        "label": "sai",
+        "x": 66.14906832298136,
+        "y": 68.9897657054583,
+        "width": 29.968944099378874,
+        "height": 14.418125643666329,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381592826",
+        "label": "sai",
+        "x": 4.813664596273292,
+        "y": 84.84970391349125,
+        "width": 26.86335403726708,
+        "height": 14.006179196704423,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": []
+  },
+  {
+    "id": "GM020118",
+    "question_text": " Bạn đang sử dụng điện thoại Android và muốn thay đổi độ tương phản. Nhấp vào tính năng sẽ cho phép bạn điều chỉnh độ tương phản trên điện thoại này:\n",
+    "question_type": "hotspot",
+    "explanation": "* Trên điện thoại Android, cài đặt độ tương phản thường nằm trong mục Trợ năng (Accessibility) hoặc Hiển thị (Display).\n* Bật tính năng tương phản cao sẽ làm chữ và viền biểu tượng đậm hơn, dễ nhìn hơn.\n* Đây là một mẹo nhỏ giúp các bạn bảo vệ mắt khi dùng điện thoại quá lâu.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/26v5w2H8/LV2GM1C18.png",
+    "required": false,
+    "zones": [
+      {
+        "id": "zone_1775632192569",
+        "label": "đúng",
+        "x": 0.8739393939393939,
+        "y": 73.87662802347215,
+        "width": 98.2109090909091,
+        "height": 8.133963074280828,
+        "isCorrect": true
+      },
+      {
+        "id": "zone_1778381655554",
+        "label": "sai",
+        "x": 1.2422360248447204,
+        "y": 54.48748066235031,
+        "width": 97.98136645962734,
+        "height": 9.020798716553038,
+        "isCorrect": false
+      },
+      {
+        "id": "zone_1778381671330",
+        "label": "sai",
+        "x": 0,
+        "y": 45.9800607345442,
+        "width": 99.37888198757764,
+        "height": 8.214060619950722,
+        "isCorrect": false
+      }
+    ],
+    "options": [],
+    "correct_answer": []
+  },
+  {
     "id": "GM020119",
     "question_text": "Giáo viên của bạn đã giao cho bạn một nhiệm vụ để xác nhận quan điểm của kết quả tìm kiếm và tạo tác kỹ thuật số. Đối với mỗi tuyên bố về quan điểm xác thực, hãy Chọn Đúng nếu tuyên bố đúng hoặc Sai nếu tuyên bố sai. \n",
     "question_type": "multiple_true_false",
@@ -308,23 +543,98 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "statements": [
+      "Những câu chuyện được đăng tải bởi một mạng lưới truyền thông lớn luôn thể hiện cả hai mặt và một góc nhìn bình đẳng ",
+      "Một khuynh hướng cánh tả ủng hộ bình đẳng xã hội, chủ nghĩa tự do và các ý tưởng cách mạng ",
+      "Thành kiến của cánh hữu ủng hộ các doanh nghiệp tự do, quyền sở hữu tư nhân và các ý tưởng bảo thủ về mặt xã hội ",
+      "Tất cả các câu chuyện đăng trên internet đều có quan điểm trung lập "
+    ],
     "options": [
-      "Những câu chuyện được đăng tải bởi một mạng lưới truyền thông lớn luôn thể hiện cả hai mặt và một góc nhìn bình đẳng",
-      "Một khuynh hướng cánh tả ủng hộ bình đẳng xã hội, chủ nghĩa tự do và các ý tưởng cách mạng",
-      "Thành kiến của cánh hữu ủng hộ các doanh nghiệp tự do, quyền sở hữu tư nhân và các ý tưởng bảo thủ về mặt xã hội",
-      "Tất cả các câu chuyện đăng trên internet đều có quan điểm trung lập"
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
       "True",
       "True",
       "False"
+    ]
+  },
+  {
+    "id": "GM020120",
+    "question_text": "Trong khi nghiên cứu một chủ đề bạn không biết gì, kết quả tìm kiếm của bạn mang lại một số bài báo thuyết phục. Làm thế nào để bạn biết liệu bất kỳ bài báo nào trong số này là thiên vị? \nĐối với mỗi phát biểu về việc đánh giá sự thiên vị của kết quả tìm kiếm, Chọn Đúng nếu nó là không thiên vị hoặc Sai nếu nó thiên vị. \n",
+    "question_type": "matrix_choice",
+    "explanation": "* Để biết bài báo có đáng tin hay không, hãy xem tác giả có đưa ra lập luận công bằng cho cả hai phía không.\n* Bạn cũng nên kiểm tra nguồn báo đó trên các trang web đánh giá độ uy tín của truyền thông.\n* Số lượt \"thích\" hay chia sẻ trên mạng xã hội không chứng minh được bài báo đó là đúng sự thật đâu!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "statements": [
+      "Tác giả của bài báo đưa ra những lập luận ngang nhau của cả hai quan điểm ",
+      "Bài báo đã được đăng trên một tạp chí uy tín, được đánh giá chuyên nghiệp ",
+      "Kiểm tra các bài viết trên mediabiasfactcheck.com hoặc newsfactsnetwork.com ",
+      "Kiểm tra tốc độ thịnh hành của bài viết và số lượt thích trên mạng xã hội ",
+      "Bài báo đã được xuất bản bởi một trong những nguồn truyền thông được liệt kê trên biểu đồ thiên vị truyền thông (Media Bias Chart) "
     ],
-    "order_group": [
-      "Những câu chuyện được đăng tải bởi một mạng lưới truyền thông lớn luôn thể hiện cả hai mặt và một góc nhìn bình đẳng ",
-      "Một khuynh hướng cánh tả ủng hộ bình đẳng xã hội, chủ nghĩa tự do và các ý tưởng cách mạng ",
-      "Thành kiến của cánh hữu ủng hộ các doanh nghiệp tự do, quyền sở hữu tư nhân và các ý tưởng bảo thủ về mặt xã hội ",
-      "Tất cả các câu chuyện đăng trên internet đều có quan điểm trung lập "
+    "options": [
+      "Đúng",
+      "Sai"
+    ],
+    "correct_answer": [
+      "Đúng",
+      "Đúng",
+      "Đúng",
+      "Sai",
+      "Đúng"
+    ]
+  },
+  {
+    "id": "GM020121",
+    "question_text": "Bạn đang tìm kiếm các dữ kiện để hỗ trợ một bài thuyết trình mà bạn đang xây dựng cho lớp khoa học của mình. Bạn tìm thấy một nghiên cứu khoa học liên quan đến chủ đề của bạn. Làm thế nào để bạn biết liệu nghiên cứu có đáng tin cậy hay không? \nĐối với mỗi tuyên bố, hãy Chọn Đúng nếu bạn nên cân nhắc khi xác định độ tin cậy của nghiên cứu hoặc Sai nếu không. \n",
+    "question_type": "matrix_choice",
+    "explanation": "* Một nghiên cứu đáng tin cậy phải đến từ tác giả có chuyên môn và bạn có thể tự mình kiểm tra các nguồn tài liệu họ dùng.\n* Việc tác giả am hiểu thông tin địa phương cũng làm tăng độ chính xác của bài viết.\n* Giống như tin tức, việc bài viết được chia sẻ nhiều trên mạng không có nghĩa là kiến thức khoa học đó chính xác.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "statements": [
+      " Chuyên môn và uy tín của nhà báo ",
+      "Có bao nhiêu người đã chia sẻ nghiên cứu trên mạng xã hội  ",
+      "Bạn có thể tìm và truy cập các nguồn ",
+      "Nhà báo sử dụng kiến thức địa phương "
+    ],
+    "options": [
+      "Đúng",
+      "Sai"
+    ],
+    "correct_answer": [
+      "Đúng",
+      "Sai",
+      "Đúng",
+      "Đúng"
+    ]
+  },
+  {
+    "id": "GM020122",
+    "question_text": "Khi điền vào biểu mẫu, điều nào sau đây là đúng? \nĐối với mỗi tuyên bố về việc điền vào biểu mẫu, hãy Chọn Đúng nếu tuyên bố là đúng hoặc Sai nếu sai. \n",
+    "question_type": "matrix_choice",
+    "explanation": "* Khi gặp danh sách thả xuống (dropdown), bạn có thể giữ phím Ctrl để chọn nhiều mục cùng lúc.\n* Nhớ rằng thông tin bạn điền sẽ chỉ được ghi nhận sau khi bạn bấm nút \"Gửi\" (Submit).\n* Đối với hộp kiểm (checkbox), bạn được chọn nhiều cái, nhưng nút tròn (radio) thì chỉ được chọn một cái duy nhất thôi.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "statements": [
+      "Khi được Chọn trong nhiều hộp kiểm, bạn chỉ có thể Chọn một ",
+      "Nếu bạn giữ phím Ctrl, bạn có thể Chọn nhiều mục từ danh sách thả xuống ",
+      "Sau khi điền vào biểu mẫu, câu trả lời của bạn sẽ không được ghi lại cho đến khi bạn nhấp vào nút gửi ",
+      "Khi được Chọn nhiều radio trong bộ Chọn, nếu bạn giữ phím Ctrl, bạn có thể Chọn nhiều hơn một "
+    ],
+    "options": [
+      "Đúng",
+      "Sai"
+    ],
+    "correct_answer": [
+      "Sai",
+      "Đúng",
+      "Đúng",
+      "Sai"
     ]
   },
   {
@@ -346,6 +656,54 @@
       "Navigation Pane"
     ],
     "order_group": []
+  },
+  {
+    "id": "GM020124",
+    "question_text": " Thứ tự các bước khuyến nghị bạn nên thực hiện để tạo bản trình bày slide là gì? Để trả lời, hãy kéo từng hành động từ cột bên trái sang thứ tự bước chính xác ở bên phải.\n",
+    "question_type": "ordering",
+    "explanation": "* Đầu tiên, bạn phải có dàn ý nội dung rõ ràng rồi mới đưa vào slide và tạo trang tiêu đề.\n* Tiếp theo là chọn thiết kế, sắp xếp bố cục cho gọn gàng dễ đọc.\n* Cuối cùng mới thêm hình ảnh, biểu đồ và các hiệu ứng chuyển động cho slide thêm sinh động nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tạo một dàn ý có cấu trúc",
+      "Nhập một dàn ý vào bản trình bày",
+      "Chọn một thiết kế",
+      "Tạo trang tiêu đề",
+      "Áp dụng bố cục trang chiếu (Slide layouts) cho nội dung",
+      "Thêm đồ họa, biểu đồ và hoạt ảnh (Animations)",
+      "Áp dụng quá trình chuyển đổi (Transitions)"
+    ],
+    "correct_answer": [
+      "Tạo một dàn ý có cấu trúc",
+      "Nhập một dàn ý vào bản trình bày",
+      "Chọn một thiết kế",
+      "Tạo trang tiêu đề",
+      "Áp dụng bố cục trang chiếu (Slide layouts) cho nội dung",
+      "Thêm đồ họa, biểu đồ và hoạt ảnh (Animations)",
+      "Áp dụng quá trình chuyển đổi (Transitions)"
+    ]
+  },
+  {
+    "id": "GM020125",
+    "question_text": "Để trả lời, hãy kéo từng hành động từ cột bên trái sang thứ tự bước chính xác ở bên phải. \n",
+    "question_type": "ordering",
+    "explanation": "* Khi lập bảng theo dõi, việc đầu tiên là tạo trang tính và viết các tiêu đề cột cho rõ ràng.\n* Sau đó, bạn điền danh sách tên người chơi vào cột tương ứng để chuẩn bị ghi chép.\n* Cuối cùng, chỉ cần sao chép trang tính này ra nhiều bản để dùng cho các trận đấu khác nhau là xong!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tạo một trang tính",
+      "Tạo tiêu đề cột cho Người chơi, Lượt truy cập, Lượt chạy và Lỗi",
+      "Điền tên vào cột Người chơi",
+      "Sao chép trang tính cho mỗi trò chơi"
+    ],
+    "correct_answer": [
+      "Tạo một trang tính",
+      "Tạo tiêu đề cột cho Người chơi, Lượt truy cập, Lượt chạy và Lỗi",
+      "Điền tên vào cột Người chơi",
+      "Sao chép trang tính cho mỗi trò chơi"
+    ]
   },
   {
     "id": "GM020126",
@@ -397,6 +755,31 @@
     "correct_answer": [
       "Một tập tin được đặt thành chỉ đọc (Read only) có thể được xem nhưng không được sửa đổi",
       "Người dùng khác (Other) có thể thay đổi tập tin thành Đọc-Ghi (Read-Write)"
+    ]
+  },
+  {
+    "id": "GM020129",
+    "question_text": "Bạn muốn triển khai bảo vệ bằng mật khẩu trên tập tin Microsoft Office của mình. Thứ tự các bước bạn nên thực hiện để bảo vệ bằng mật khẩu tập tin Word, Excel hoặc PowerPoint là gì? \nĐể trả lời, hãy kéo từng hành động từ cột bên trái sang thứ tự bước chính xác ở bên phải. \n",
+    "question_type": "ordering",
+    "explanation": "* Để đặt mật khẩu cho file Word hay Excel, bạn vào tab File rồi chọn mục Info (Thông tin).\n* Sau đó, tìm nút Protect (Bảo vệ) và chọn Encrypt with Password (Mã hóa bằng mật khẩu).\n* Máy sẽ yêu cầu bạn nhập mật khẩu 2 lần để đảm bảo bạn không gõ nhầm, bấm OK là xong!",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Chọn tab File",
+      "Mở bảng Info",
+      "Bấm nút Protect",
+      "Chọn Encrypt with Password",
+      "Nhập mật khẩu hai lần",
+      "Bấm OK"
+    ],
+    "correct_answer": [
+      "Chọn tab File",
+      "Mở bảng Info",
+      "Bấm nút Protect",
+      "Chọn Encrypt with Password",
+      "Nhập mật khẩu hai lần",
+      "Bấm OK"
     ]
   },
   {
@@ -577,11 +960,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Tăng khả năng sáng tạo và tư duy vượt trội  ",
       "Làm giảm năng suất của nhân viên",
       "Tăng khả năng học tập",
       "Phạm vi địa lý lớn hơn "
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -598,11 +985,15 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Để tránh mỏi mắt, bạn nên chớp mắt thường xuyên và nghỉ \"20-20-20\" ",
       "Để giúp tránh rối loạn giấc ngủ, trước khi đi ngủ, hãy sạc điện thoại ở nơi bạn không thể tiếp cận nhưng vẫn có thể nghe thấy ",
       "Để tránh nghiện mạng xã hội, bạn nên dành thời gian của mình giữa ít nhất 3-5 trang mạng xã hội ",
       "Để chống lại tình trạng lười vận động, hãy mua một chiếc đồng hồ thể dục để đeo đến trường "
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",
@@ -638,10 +1029,14 @@
     "category": "Safety and Security",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "FOMO là một chứng rối loạn do đeo khẩu trang trong khi sử dụng mạng xã hội",
       "FOMO là \"cảm giác bỏ lỡ\"",
       "Mặc dù FOMO không được coi là một rối loạn sức khỏe tâm thần, nó được gây ra bởi một nhóm cảm xúc rất thực và mang lại những tác động thực sự"
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -657,10 +1052,14 @@
     "category": "Safety and Security",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Bạn là người tích cực tham gia một khóa học trực tuyến ",
       "Bạn đang xem một cách thụ động một bài giảng trực tuyến với hàng trăm người xem khác ",
       "Bất cứ lúc nào một ứng dụng yêu cầu quyền truy cập vào máy ảnh của bạn và không có lý do gì để cần nó "
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "False",
@@ -676,10 +1075,14 @@
     "category": "Technology Basics",
     "points": 10,
     "required": false,
-    "options": [
+    "statements": [
       "Trong Microsoft Excel, bạn có các lựa chọn để bảo vệ bằng mật khẩu chỉ các phần của sổ làm việc hoặc toàn bộ sổ làm việc ",
       "Trong Adobe, bạn có thể bảo vệ bằng mật khẩu khi mở tài liệu .pdf ",
       "Trong Windows 10 và các phiên bản mới hơn, bạn có thể bảo vệ các tập tin và thư mục riêng lẻ bằng mật khẩu "
+    ],
+    "options": [
+      "True",
+      "False"
     ],
     "correct_answer": [
       "True",

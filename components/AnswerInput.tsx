@@ -5,6 +5,8 @@ import { SingleChoiceInput } from './renderers/SingleChoiceInput';
 import { MultipleChoiceInput } from './renderers/MultipleChoiceInput';
 import { MultipleTrueFalseInput } from './renderers/MultipleTrueFalseInput';
 import { MatchingInput } from './renderers/MatchingInput';
+import { OrderingInput } from './renderers/OrderingInput';
+import { HotspotInput } from './renderers/HotspotInput';
 
 interface AnswerInputProps {
   question: Question;
@@ -19,9 +21,14 @@ export function AnswerInput({ question, value, onChange }: AnswerInputProps) {
     case 'multiple_choice':
       return <MultipleChoiceInput question={question} value={value} onChange={onChange} />;
     case 'multiple_true_false':
-      return <MultipleTrueFalseInput question={question} value={value} onChange={onChange} />;
+    case 'matrix_choice':
+      return <MultipleTrueFalseInput question={question as any} value={value} onChange={onChange} />;
     case 'matching':
       return <MatchingInput question={question} value={value} onChange={onChange} />;
+    case 'ordering':
+      return <OrderingInput question={question as any} value={value} onChange={onChange} />;
+    case 'hotspot':
+      return <HotspotInput question={question as any} value={value} onChange={onChange} />;
     default: {
       const fallbackType = (question as any)?.question_type || 'unsupported';
       return (

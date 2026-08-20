@@ -24,8 +24,17 @@ function isValidQuestion(q: any): q is Question {
       if (q.correct_answer.some((a: any) => typeof a !== 'string' || !a.includes('|'))) return false;
       break;
     case 'multiple_true_false':
-      if (!Array.isArray(q.options)) return false;
+    case 'matrix_choice':
+      if (!Array.isArray(q.statements)) return false;
+      if (!Array.isArray(q.options) || q.options.length !== 2) return false;
       if (!Array.isArray(q.correct_answer)) return false;
+      break;
+    case 'ordering':
+      if (!Array.isArray(q.options) || q.options.length === 0) return false;
+      if (!Array.isArray(q.correct_answer) || q.correct_answer.length === 0) return false;
+      break;
+    case 'hotspot':
+      if (!Array.isArray(q.zones) || q.zones.length === 0) return false;
       break;
     case 'multiple_choice':
     case 'single_choice':
@@ -97,10 +106,34 @@ function processFile(filename: string): { processed: number, written: number, re
       let correctAnswer = safeParseJSON(record.correct_answer);
       let orderGroup = safeParseJSON(record.order_group);
 
-      // Fix multiple_true_false mapping
-      if (q.question_type === 'multiple_true_false' && (!options || options.length === 0) && orderGroup && orderGroup.length > 0) {
-        options = orderGroup;
+      // Map multiple_true_false and matrix_choice
+      if (q.question_type === 'multiple_true_false' || q.question_type === 'matrix_choice') {
+        let statements = orderGroup || [];
+        let labels = options || [];
+
+        if (q.question_type === 'multiple_true_false') {
+          // Previously, multiple_true_false statements were sometimes in options if orderGroup was empty
+          if (statements.length === 0 && labels.length > 2) {
+            statements = labels;
+            labels = ["True", "False"];
+          } else if (labels.length !== 2) {
+            labels = ["True", "False"];
+          }
+        }
+
+        if (labels.length !== 2) {
+          labels = ["True", "False"]; // Safety fallback
+        }
+
+        q.statements = statements;
+        q.options = labels;
+        options = undefined;
         orderGroup = undefined;
+      }
+
+      if (q.question_type === 'hotspot') {
+        q.zones = q.metadata || [];
+        q.metadata = undefined;
       }
 
       // Fix matching duplicate order_group

@@ -1,8 +1,11 @@
 export type QuestionType =
   | 'matching'
   | 'multiple_true_false'
+  | 'matrix_choice'
   | 'multiple_choice'
-  | 'single_choice';
+  | 'single_choice'
+  | 'ordering'
+  | 'hotspot';
 
 export interface BaseQuestion {
   id: string;
@@ -15,6 +18,21 @@ export interface BaseQuestion {
   required?: boolean;
 }
 
+export interface HotspotZone {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  isCorrect?: boolean;
+}
+
+export interface HotspotQuestion extends BaseQuestion {
+  question_type: 'hotspot';
+  zones: HotspotZone[];
+}
+
 export interface MatchingQuestion extends BaseQuestion {
   question_type: 'matching';
   correct_answer?: string[]; // e.g., ["Driver|Một chương trình...", "Boot|Quá trình..."]
@@ -23,9 +41,10 @@ export interface MatchingQuestion extends BaseQuestion {
 }
 
 export interface MultipleTrueFalseQuestion extends BaseQuestion {
-  question_type: 'multiple_true_false';
-  options: string[]; // the statements to evaluate
-  correct_answer?: string[]; // true/false array, e.g., ["False", "True"]
+  question_type: 'multiple_true_false' | 'matrix_choice';
+  statements: string[]; // the statements to evaluate
+  options: string[]; // the toggle labels, e.g., ["True", "False"] or ["Đúng", "Sai"]
+  correct_answer?: string[]; // true/false array matching statements
 }
 
 export interface MultipleChoiceQuestion extends BaseQuestion {
@@ -40,11 +59,19 @@ export interface SingleChoiceQuestion extends BaseQuestion {
   correct_answer?: string[]; // single-select one-element array
 }
 
+export interface OrderingQuestion extends BaseQuestion {
+  question_type: 'ordering';
+  options: string[];
+  correct_answer?: string[];
+}
+
 export type Question =
   | MatchingQuestion
   | MultipleTrueFalseQuestion
   | MultipleChoiceQuestion
-  | SingleChoiceQuestion;
+  | SingleChoiceQuestion
+  | OrderingQuestion
+  | HotspotQuestion;
 
 /**
  * Strips sensitive answer keys from a question object before sending it to the client.
@@ -76,6 +103,32 @@ export function stripAnswerKey(question: Question): Question {
       terms,
       shuffledDefinitions,
     } as MatchingQuestion;
+  }
+
+  if (question.question_type === 'ordering') {
+    const shuffledOptions = [...(question.options || [])];
+    let seed = 0;
+    for (let i = 0; i < (question.id || '').length; i++) {
+      seed = (seed << 5) - seed + (question.id || '').charCodeAt(i);
+    }
+    for (let i = shuffledOptions.length - 1; i > 0; i--) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const rnd = seed / 233280;
+      const j = Math.floor(rnd * (i + 1));
+      [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+    }
+
+    return {
+      ...rest,
+      options: shuffledOptions,
+    } as OrderingQuestion;
+  }
+
+  if (question.question_type === 'hotspot') {
+    return {
+      ...rest,
+      zones: question.zones?.map(({ isCorrect, ...zone }) => zone) || [],
+    } as HotspotQuestion;
   }
 
   return rest as Question;
