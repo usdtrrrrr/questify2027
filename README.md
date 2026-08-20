@@ -1,11 +1,24 @@
-<div align="center">
+# Questify
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A Next.js, TypeScript, and Tailwind CSS application for running structured quests/quizzes.
 
-  <h1>Built with AI Studio</h2>
+## Architecture & Structure
+- `/app`: Application routes.
+  - `/(quest-select)/page.tsx`: Quest selection landing page.
+  - `/quest/[levelId]/page.tsx`: The active quest interface placeholder.
+  - `/results/page.tsx`: Quest completion placeholder.
+- `/lib/repository`: Data access layer. Uses a JSON-backed repository pattern that implements the `QuestionRepository` interface. Designed to be swapped seamlessly for a MongoDB or other database implementation later.
+- `/lib/types`: TypeScript definitions, including discriminated unions for the specific `Question` shapes (`matching`, `multiple_true_false`, `multiple_choice`, `single_choice`).
+- `/data`: Static JSON data serving as the initial question database payload.
+- `/components`: Reusable UI components (currently pending).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Core Requirements Implemented
+- Strict structure only (no question runner or scoring logic).
+- Repository interface `getQuestions()`, `getQuestionsByLevel()`, `getQuestionsByCategory()`.
+- Discriminated union types capturing exact shapes required by the provided data structure.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Scripts
+- **CSV Normalization**: We include a utility to safely parse and validate new quest payloads.
+  1. Drop your raw CSV file into `/data/raw/level1_gm_1.csv`
+  2. Run `npm run normalize`
+  3. The script parses defensively, ignoring malformed JSON and skipping invalid rows. Valid rows matching the `Question` type exactly are exported to `/data/level1_gm_1.json`, while bad rows are logged to `/data/raw/normalize-errors.log`.

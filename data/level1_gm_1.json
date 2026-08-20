@@ -1,0 +1,829 @@
+[
+  {
+    "id": "GM010101",
+    "question_text": "Ghép nối tên và các định nghĩa\n",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi yêu cầu ghép nối các thuật ngữ hệ điều hành với định nghĩa tương ứng.\n• Driver giúp hệ điều hành giao tiếp với phần cứng, Boot là quá trình khởi động.\n• Access Token chứa thông tin xác thực, Daemon chạy ngầm hỗ trợ đa nhiệm, và Open Source là phần mềm mã nguồn mở miễn phí.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [],
+    "correct_answer": [
+      "Driver|Một chương trình phần mềm nho nhỏ cho phép hệ điều hành và thiết bị giao tiếp với nhau",
+      "Boot|Quá trình khởi động của một hệ điều hành. Trong quá trình này hệ điều hành tải tất cả các trình điều khiển phần mềm cho phép các thành phần phần cứng của máy tính giao tiếp với nhau",
+      "Access Token|Chứa thông tin xác thực bảo mật cho một phiên đăng nhập và xác định người dung và các đặc quyền của người dùng",
+      "Daemon|Bắt đầu thời gian khởi động và chạy như một quy trình nền để hỗ trợ đa nhiệm",
+      "Open Source|Bất kì ai cũng có thể lấy mã nguồn và sửa đổi phần mềm miễn phí."
+    ]
+  },
+  {
+    "id": "GM010102",
+    "question_text": "Chọn đúng hoặc sai cho mỗi phát biểu\n",
+    "question_type": "multiple_true_false",
+    "explanation": "• Cần xác định tính đúng sai của các phát biểu về máy tính.\n• Dựa vào kiến thức cơ bản về hệ điều hành và phần cứng để đánh giá.\n• Các đáp án True/False phản ánh chính xác đặc điểm của từng khái niệm được nhắc đến.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Trình duyệt web là Internet",
+      "Trình duyệt web là công cụ tìm kiếm (Search Engines)",
+      "Trình duyệt web là các ứng dụng phần mềm lấy và trình bày thông tin từ World Wide Web (www)",
+      "Trình duyệt web sử dụng URL để kết nối tới các tài nguyên như trang web, hình ảnh video"
+    ],
+    "correct_answer": [
+      "False",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010103",
+    "question_text": " Bạn vừa đăng ký tài khoản Google. Tài khoản của bạn sử dụng đăng nhập một lần SSO.\n Ba lợi ích của đăng nhập một lần.\n",
+    "question_type": "multiple_choice",
+    "explanation": "• SSO (Single Sign-On) cho phép người dùng đăng nhập một lần để truy cập nhiều dịch vụ.\n• Lợi ích chính là giảm số lượng mật khẩu cần nhớ và quản lý quyền truy cập tập trung.\n• Nó cũng giúp tăng cường bảo mật khi kết hợp với các biện pháp xác thực mạnh.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Bạn có bảo mật mạnh mẽ hơn.",
+      "Bạn chỉ cần nhớ một tập hợp các chi tiết đăng nhập.",
+      "SSO thuộc sở hữu và điều hành của chính phủ",
+      "Sau khi đăng nhập, bạn có thể truy cập email bộ nhớ tài liệu, ứng dụng và các trang web khác của  mình với toàn quyền truy cập.",
+      "Thông tin xác thực được lưu trữ trên Amazon, Facebook, và Google",
+      "Bạn có thể đăng nhập mà không cần sử dụng mật khẩu"
+    ],
+    "correct_answer": [
+      "Bạn chỉ cần nhớ một tập hợp các chi tiết đăng nhập.",
+      "Bạn có bảo mật mạnh mẽ hơn.",
+      "Sau khi đăng nhập, bạn có thể truy cập email bộ nhớ tài liệu, ứng dụng và các trang web khác của  mình với toàn quyền truy cập."
+    ]
+  },
+  {
+    "id": "GM010104",
+    "question_text": " Ghép từng khái niệm về ứng dụng phần mềm với định nghĩa của nó\n",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi phân biệt các loại phần mềm khác nhau.\n• Application đa chức năng, App thường đơn chức năng.\n• Web-based chạy trên đám mây, còn Desktop phải cài đặt cục bộ trên máy.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [],
+    "correct_answer": [
+      "Application|Được thiết kế để thực hiện nhiều chức năng khác nhau",
+      "App|Được thiết kế cho một  mục đích duy nhất",
+      "Web-based Applications|Chạy từ đám mây",
+      "Desktop Application|Phải được cài đặt lên máy tính trước khi nó có thể chạy"
+    ]
+  },
+  {
+    "id": "GM010105",
+    "question_text": "Phát biểu liên quan đến phần mềm mã nguồn mở và độc quyền. Chọn Đúng hoặc Sai:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Mã nguồn mở cho phép người dùng tự do xem và sửa đổi mã nguồn.\n• Phần mềm độc quyền thuộc sở hữu của một cá nhân hoặc tổ chức và bị hạn chế quyền sửa đổi.\n• Các đáp án đúng/sai phản ánh đúng bản quyền và quyền hạn của từng loại phần mềm.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Mã nguồn mở đề cập đến mà nguồn có sẵn cho mọi người truy cập và sửa đổi",
+      "Phần mềm độc quyền đề cập đến phần mềm được sở hữu bởi một cá nhân hoặc công ty đã phát triển nó",
+      "Phần mềm độc quyền thường miễn phí",
+      "Phần mềm nguồn mở thường được bán thương mại",
+      "Phần mềm độc quyền thường có hỗ trợ kỹ thuật",
+      "Phần mềm nguồn mở thường không có hỗ trợ kỹ thuật hoặc chỉ được hỗ trợ bởi các diễn đàn cộng đồng"
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "False",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010106",
+    "question_text": "Bạn chụp rất nhiều ảnh và cần thêm dung lượng lưu trữ dữ liệu trên máy tính của mình. Bạn chọn thiết bị lưu trữ nào ? (Chọn 3)\n",
+    "question_type": "multiple_choice",
+    "explanation": "• HDD, SSD và USB là các thiết bị lưu trữ dữ liệu không bay hơi.\n• RAM và ROM là bộ nhớ trong, không dùng để lưu trữ dữ liệu cá nhân lâu dài.\n• Do đó, HDD, SSD và USB là các lựa chọn chính xác để tăng dung lượng lưu trữ.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Hard Disk Drive (HDD)",
+      "Flash ROM",
+      "ROM",
+      "Solid State Drive (SSD)",
+      "USB Flash Drive",
+      "RAM"
+    ],
+    "correct_answer": [
+      "Hard Disk Drive (HDD)",
+      "Solid State Drive (SSD)",
+      "USB Flash Drive"
+    ]
+  },
+  {
+    "id": "GM010107",
+    "question_text": " Đối với mỗi phát biểu liên quan đến hệ điều hành thiết bị di động, hãy chọn Đúng hoặc Sai:\n",
+    "question_type": "multiple_true_false",
+    "explanation": "• Hệ điều hành di động được thiết kế riêng cho điện thoại thông minh và máy tính bảng.\n• Chúng quản lý tài nguyên và cung cấp giao diện người dùng cảm ứng.\n• Các phát biểu đúng mô tả chính xác tính năng của hệ điều hành di động.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Hệ điều hành cài trên khoảng 70% thiết bị di động trên thế giới là Android",
+      "IOS có nhiều ứng dụng hơn cho Android",
+      "Ứng dụng dành cho IOS có xu hướng ít gặp vấn đề bảo mật hơn ứng dụng dành cho Android",
+      "Hệ điều hành IOS được cài trên thiết bị di động trên thế giới chiếm khoảng 30%"
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010108",
+    "question_text": "Có ba Hệ điều hành máy tính để bàn chính: Windows, MacOS, và Linux. Các Hệ điều hành này có các chức năng chính gì ? (Chọn 3)\n",
+    "question_type": "multiple_choice",
+    "explanation": "• Hệ điều hành là phần mềm nền tảng quản lý phần cứng và phần mềm.\n• Chức năng chính bao gồm cung cấp giao diện người dùng và quản lý tài nguyên (CPU, RAM).\n• Nó cũng cung cấp các dịch vụ cần thiết cho phần mềm ứng dụng hoạt động.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Cung cấp giao diện người dùng",
+      "Cung cấp dịch vụ cho phần mềm ứng dụng",
+      "Cung cấp bảo mật chống hack 100%",
+      "Cung cấp trò chơi điện tử",
+      "Quản lý các dịch vụ điện thoại và nhắn tin",
+      "Quản lý tài nguyên, chẳng hạn như CPU, bộ nhớ, ỗ đĩa và thiết bị ngoại vi"
+    ],
+    "correct_answer": [
+      "Cung cấp giao diện người dùng",
+      "Cung cấp dịch vụ cho phần mềm ứng dụng",
+      "Quản lý tài nguyên, chẳng hạn như CPU, bộ nhớ, ỗ đĩa và thiết bị ngoại vi"
+    ]
+  },
+  {
+    "id": "GM010109",
+    "question_text": "Bạn đang gặp khó khăn khi gửi và nhận thông tin. Làm cách nào có thể xác định xem thiết bị của mình có kết nối internet hay không?\n",
+    "question_type": "single_choice",
+    "explanation": "• Mở trình duyệt và truy cập một trang web là cách nhanh nhất để kiểm tra kết nối.\n• Nếu trang web tải thành công, thiết bị đã được kết nối internet.\n• Các phương pháp khác như gửi tin nhắn có thể phụ thuộc vào dịch vụ mạng di động.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Mở trình duyệt",
+      "Hãy thử gửi một tin nhắn",
+      "Tải xuống ứng dụng SpeedTest",
+      "Thử lưu một tập tin"
+    ],
+    "correct_answer": [
+      "Mở trình duyệt"
+    ]
+  },
+  {
+    "id": "GM010111",
+    "question_text": " Bạn vừa mở một tài khoản facebook.  Một trong những người bạn của bạn tuyên bố rằng cô ấy đã bị đánh cắp danh tính của mình trên một trang mạng xã hội và không muốn điều đó xảy ra với mình.\nBạn nên thực hiện 3 biện pháp phòng ngừa nào để bảo vệ dữ liệu cá nhân của mình khi trực tuyến?\n",
+    "question_type": "multiple_choice",
+    "explanation": "• Thông tin cá nhân nhạy cảm như năm sinh, địa chỉ, số điện thoại có thể bị kẻ gian lợi dụng.\n• Hạn chế chia sẻ công khai các thông tin này giúp ngăn chặn đánh cắp danh tính.\n• Luôn kiểm tra thiết lập quyền riêng tư trên các trang mạng xã hội.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Đừng công khai năm sinh của bạn",
+      "Không đăng bất kỳ ảnh nào của bạn",
+      "Sử dụng tên và vị trí giả",
+      "Không đăng địa chỉ đường phố của bạn",
+      "Không bao giờ sử dụng thẻ tín dụng để thanh toán bất cứ thứ gì trực tuyến",
+      "Nếu trang web yêu cầu số điện thoại của bạn hãy đảm bảo rằng nó sẽ được giữ kín"
+    ],
+    "correct_answer": [
+      "Đừng công khai năm sinh của bạn",
+      "Không đăng địa chỉ đường phố của bạn",
+      "Nếu trang web yêu cầu số điện thoại của bạn hãy đảm bảo rằng nó sẽ được giữ kín"
+    ]
+  },
+  {
+    "id": "GM010112",
+    "question_text": " Giáo viên đã cảnh báo bạn về việc bảo vệ danh tính trực tuyến của bạn. Ba hoạt động nào giúp xác định danh tính kỹ thuật số của bạn?\nChọn 3",
+    "question_type": "multiple_choice",
+    "explanation": "• Danh tính kỹ thuật số được hình thành từ mọi hoạt động của bạn trên internet.\n• Bao gồm thông tin trên hồ sơ cá nhân, các bài đăng, bình luận và nội dung bạn chia sẻ.\n• Những thông tin này tạo nên hình ảnh trực tuyến của bạn trong mắt người khác.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Có nhiều tài khoản email",
+      "Chỉ đăng từ điện thoại không bao giờ đăng nhập từ máy tính",
+      "Phương tiện được đăng bởi những người khác, mà bạn chia sẻ với bạn bè của mình",
+      "Nhận xét bạn đăng hoặc tweet",
+      "Hồ sơ của bạn (Your profile)",
+      "Sử dụng twitter và Snapchat thay vì Facebook"
+    ],
+    "correct_answer": [
+      "Phương tiện được đăng bởi những người khác, mà bạn chia sẻ với bạn bè của mình",
+      "Nhận xét bạn đăng hoặc tweet",
+      "Hồ sơ của bạn (Your profile)"
+    ]
+  },
+  {
+    "id": "GM010113",
+    "question_text": "Tại sao bạn nên tránh đăng ảnh hạ nhục, quấy rối mọi người hoặc ủng hộ những ý tưởng tiêu cực như tự sát hoặc khủng bố trực tuyến?\n",
+    "question_type": "single_choice",
+    "explanation": "• Mọi nội dung bạn đăng tải đều góp phần xây dựng danh tính kỹ thuật số của bạn.\n• Đăng nội dung tiêu cực, hạ nhục người khác sẽ để lại ấn tượng xấu và hậu quả lâu dài.\n• Internet lưu trữ thông tin vĩnh viễn, do đó cần cẩn trọng với mọi phát ngôn.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Bạn có thể bị phạt",
+      "Bạn có thể chọc giận nhầm người",
+      "Không hợp pháp",
+      "Danh tính trực tuyến của bạn được hình thành bởi những gì bạn đăng"
+    ],
+    "correct_answer": [
+      "Danh tính trực tuyến của bạn được hình thành bởi những gì bạn đăng"
+    ]
+  },
+  {
+    "id": "GM010114",
+    "question_text": "Một bài đăng trên Facebook đưa ra một số câu nói đang được rất nhiều người chia sẻ. Làm thế nào bạn có thể xác định liệu các câu nói đó là đúng?",
+    "question_type": "single_choice",
+    "explanation": "• Thông tin trên mạng xã hội thường chưa được kiểm chứng và dễ bị sai lệch.\n• Cần đối chiếu thông tin với các nguồn tin cậy và tìm kiếm bản gốc để xác minh.\n• Không nên tin tưởng mù quáng vào số lượng lượt chia sẻ hay bình luận.",
+    "category": "Information Management",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tìm kiếm thông tin trực tuyến và cố gắng tìm tài nguyên gốc của nó",
+      "Tất cả mọi thứ được đăng trên internet là sự thật",
+      "Nếu tôi muốn tin thì thông tin đó phải là sự thật",
+      "Nếu nhiều người đang chia sẻ và bình luận thì thông tin đó phải là sự thật"
+    ],
+    "correct_answer": [
+      "Tìm kiếm thông tin trực tuyến và cố gắng tìm tài nguyên gốc của nó"
+    ]
+  },
+  {
+    "id": "GM010116",
+    "question_text": "Hãy chọn Đúng hoặc Sai cho mỗi phát biểu sau\n",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên kiến thức tin học cơ bản.\n• Các đáp án True/False phản ánh đúng hoặc sai bản chất của vấn đề được nêu.\n• Đọc kỹ từng phát biểu để đưa ra lựa chọn chính xác.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Hộp tìm kiếm ở góc trên bên phải của Windows Explorer (PC) hoặc Finder (MacOS) có thể tìm thấy nội dung bên trong tập tin ",
+      "Internet Explorer (PC) hoặc Safari (MacOS) có thể tìm kiếm nội dung trong tập tin chưa được mở trên ổ cứng của bạn",
+      "Bất kỳ người dùng nào trên internet đều có thể định vị thông tin nội dung trong tập tin lưu trữ trên máy tính của bạn "
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010118",
+    "question_text": "Cách tốt nhất để xác định vị trí tham khảo và ghi công các nguồn trực tuyến là gì?\n",
+    "question_type": "single_choice",
+    "explanation": "• Công cụ tìm kiếm (như Google, Bing) là phương tiện hiệu quả nhất để tìm kiếm thông tin trên internet.\n• Chúng lập chỉ mục hàng tỷ trang web, giúp bạn nhanh chóng tìm thấy các nguồn tài liệu cần thiết.\n• Các thư viện hay mạng xã hội có phạm vi tìm kiếm hạn chế hơn.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tài liệu nghiên cứu của người khác",
+      "Thư viện trường học (School library)",
+      "Các trang mạng xã hội",
+      "Công cụ tìm kiếm (Search engines)"
+    ],
+    "correct_answer": [
+      "Công cụ tìm kiếm (Search engines)"
+    ]
+  },
+  {
+    "id": "GM010119",
+    "question_text": " Khi trích dẫn thông tin được xuất bản trên web, bạn nên bao gồm một tuyên bố truy cập cho biết khi nào và ở đâu trên web mà bạn đã truy cập thông tin.\nBạn nên đưa ba mục nào trong tuyên bố truy cập trích dẫn của mình? (Chọn ba)\n",
+    "question_type": "multiple_choice",
+    "explanation": "• Tuyên bố truy cập cho biết chính xác vị trí và thời điểm bạn lấy thông tin.\n• URL cung cấp địa chỉ trực tiếp đến trang web.\n• Ngày truy cập rất quan trọng vì nội dung trang web có thể thay đổi theo thời gian.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tên của trang web",
+      "Tên tác giả hoặc tổ chức",
+      "Ngày trang được đăng",
+      "Chủ đề bạn đang tìm kiếm",
+      "URL hoặc địa chỉ của trang web",
+      "Ngày bạn truy cập trang web",
+      "Chủ đề  bạn đang tìm kiếm"
+    ],
+    "correct_answer": [
+      "URL hoặc địa chỉ của trang web",
+      "Ngày bạn truy cập trang web",
+      "Tên của trang web"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010120",
+    "question_text": "Bạn vừa nhận được một điện thoại thông minh mới và muốn đảm bảo rằng mọi tập tin cá nhân sẽ không bị mất nếu điện thoại của bạn bị mất hoặc hỏng.Bạn quyết định bật tính năng tự động sao lưu bằng dịch vụ đám mây đi kèm với điện thoại của mình. Bạn nên thường xuyên sao lưu mục nào trên điện thoại thông minh của mình?\nChọn 3",
+    "question_type": "multiple_choice",
+    "explanation": "• Dữ liệu cá nhân như tin nhắn, hình ảnh và danh bạ là những thông tin quan trọng và khó khôi phục nhất.\n• Hệ điều hành và ứng dụng có thể dễ dàng tải lại từ cửa hàng ứng dụng.\n• Sao lưu thường xuyên giúp bảo vệ dữ liệu cá nhân khỏi mất mát do hỏng hóc thiết bị.",
+    "category": "Information Management",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Hệ điều hành",
+      "Ứng dụng",
+      "Thẻ SIM",
+      "Các tin nhắn",
+      "Hình ảnh",
+      "Danh bạ liên hệ"
+    ],
+    "correct_answer": [
+      "Các tin nhắn",
+      "Hình ảnh",
+      "Danh bạ liên hệ"
+    ]
+  },
+  {
+    "id": "GM010121",
+    "question_text": "Hai thông số nào thường dùng cài đặt khi in? Chọn 2",
+    "question_type": "multiple_choice",
+    "explanation": "• Khi in tài liệu hoặc bài thuyết trình, bạn có thể tùy chỉnh bố cục in để tiết kiệm giấy.\n• Tùy chọn in nhiều trang trình chiếu hoặc nhiều trang tài liệu trên một tờ giấy là rất phổ biến.\n• Các tùy chọn này giúp tối ưu hóa việc sử dụng giấy và mực in.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "In trong suốt",
+      "In hai dòng cùng một lúc",
+      "Số trang trình chiếu Slide trên mỗi trang",
+      "In bao nhiêu trang trên mỗi tờ",
+      "In ba dòng cùng một lúc"
+    ],
+    "correct_answer": [
+      "Số trang trình chiếu Slide trên mỗi trang",
+      "In bao nhiêu trang trên mỗi tờ"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010122",
+    "question_text": "Lựa chọn nào là hai phương pháp in? (Chọn hai)",
+    "question_type": "multiple_choice",
+    "explanation": "• In không chỉ giới hạn ở việc xuất ra giấy vật lý.\n• \"In đến PDF\" (Print to PDF) là một phương pháp lưu tài liệu dưới dạng tệp PDF điện tử.\n• In trực tiếp từ trình duyệt web cũng là một phương pháp phổ biến để xuất thông tin trực tuyến.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "In đến một tập tin PDF",
+      "In từ web",
+      "In từ máy vẽ",
+      "In đến một DVD",
+      "In đến một email"
+    ],
+    "correct_answer": [
+      "In đến một tập tin PDF",
+      "In từ web"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010123",
+    "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu sau:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Các phát biểu kiểm tra kiến thức về các thao tác và khái niệm máy tính cơ bản.\n• Đáp án phản ánh tính chính xác của từng nhận định được đưa ra.\n• Cần hiểu rõ chức năng của từng thành phần để đánh giá đúng/sai.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Facebook là trang web truyền thông xã hội phổ biến nhất để đăng và chia sẻ nội dung",
+      "Không có yêu cầu về độ tuổi tối thiểu để có tài khoản trên YouTube",
+      "Instagram chỉ khả dụng cho người dùng IOS của Apple",
+      "WeChat đã được mô tả là \"ứng dụng cho mọi thứ\" của Trung Quốc",
+      "Trong Snapchat, hình ảnh và tin nhắn chỉ khả dụng trong một thời gian ngắn trước khi không thể truy cập được",
+      "Bạn chỉ có thể chia sẻ trên Pinterest nếu bạn tải lên một hình ảnh."
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "False",
+      "True",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010124",
+    "question_text": "Bạn vừa tạo một tài khoản mới trên một trang mạng xã hội. Bạn phải cân nhắc điều gì trước khi đăng và chia sẻ trên một trang mạng xã hội? (Chọn hai)",
+    "question_type": "multiple_choice",
+    "explanation": "• Mỗi nền tảng mạng xã hội có các điều khoản dịch vụ và độ tuổi tối thiểu khác nhau.\n• Người dùng phải tuân thủ các nguyên tắc cộng đồng riêng biệt của từng trang web.\n• Không phải mọi nội dung đều được phép đăng tải tự do trên tất cả các nền tảng.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Yêu cầu về độ tuổi tối thiểu có thể khác nhau trên mỗi trang mạng xã hội",
+      "Yêu cầu độ tuổi tối thiểu trên tất cả các trang mạng xã hội là 13 tuổi",
+      "Mỗi trang mạng xã hội đều có những nguyên tắc riêng mà bạn phải tuân theo",
+      "Bạn có thể đăng và chia sẻ bất cứ thứ gì bạn muốn trên một trang mạng xã hội",
+      "Tất cả các trang mạng xã hội đều có các nguyên tắc giống nhau mà bạn phải tuân theo"
+    ],
+    "correct_answer": [
+      "Yêu cầu về độ tuổi tối thiểu có thể khác nhau trên mỗi trang mạng xã hội",
+      "Mỗi trang mạng xã hội đều có những nguyên tắc riêng mà bạn phải tuân theo"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010125",
+    "question_text": "Câu nào sau đây chứng tỏ việc sử dụng ngôn ngữ hòa nhập (không phân biệt giới tính)?",
+    "question_type": "single_choice",
+    "explanation": "• Ngôn ngữ hòa nhập tránh sử dụng các từ ngữ phân biệt giới tính hoặc chỉ hướng tới một nhóm cụ thể.\n• \"Mọi người\" là một từ trung tính, bao hàm tất cả các đối tượng tham gia.\n• Các từ như \"bros\", \"các bạn gái\", \"guys\" mang tính phân biệt giới tính hoặc thân mật quá mức.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Hey, bros! Where are we meeting? Này, anh em (bros)! Chúng ta gặp nhau ở đâu?",
+      "Này, các bạn gái! Chúng ta gặp nhau ở đâu?",
+      "Xin chào mọi người! Chúng ta gặp nhau ở đâu?",
+      "Chào các cậu (guys)! Chúng ta gặp nhau ở đâu?"
+    ],
+    "correct_answer": [
+      "Xin chào mọi người! Chúng ta gặp nhau ở đâu?"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010126",
+    "question_text": "Ghép phản hồi email với phát biểu thích hợp",
+    "question_type": "matching",
+    "explanation": "• Các tính năng email phục vụ các mục đích gửi và phản hồi khác nhau.\n• Reply gửi lại cho người gửi, Reply All gửi cho tất cả mọi người trong luồng.\n• Cc dùng để đồng kính gửi, Bcc dùng để gửi ẩn danh sách người nhận.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Reply|Được sử dụng khi bạn chỉ trả lời người gửi email.",
+      "Bcc|Được sử dụng khi bạn muốn gửi cho ai đó một bản sao của email nhưng không muốn những người nhận khác thấy chúng đã được bao gồm.",
+      "Forward|Được sử dụng khi bạn muốn gửi một email bạn đã nhận được cho người khác.",
+      "Reply All|Được sử dụng khi tất cả người nhận email gốc cần xem phản hồi của bạn.",
+      "To|Được sử dụng khi bạn soạn email và gửi email đến người nhận.",
+      "Cc|Được sử dụng khi bạn muốn đưa sếp của mình vào phản hồi email của đồng nghiệp"
+    ]
+  },
+  {
+    "id": "GM010127",
+    "question_text": "Chọn Đúng hoặc Sai mỗi phát biểu sau:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu về giao tiếp và an toàn trực tuyến.\n• Các đáp án được xác định dựa trên các nguyên tắc cơ bản về bảo mật và nghi thức mạng.\n• Hiểu rõ các khái niệm này giúp giao tiếp an toàn và hiệu quả hơn.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Cộng tác kỹ thuật số giúp tiết kiệm chi phí đi lại",
+      "Cộng tác kỹ thuật số là cách tốt nhất để hình thành tình bạn thân thiết",
+      "Cộng tác kỹ thuật số giúp việc thu hút những người có chuyên môn về các chủ đề cụ thể trở nên dễ dàng hơn",
+      "Hợp tác kỹ thuật số kém linh hoạt hơn các cuộc họp trực tiếp"
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010128",
+    "question_text": "Phát biểu nào nói về truyền thông đồng bộ và truyền thông không đồng bộ là đúng? Chọn 2",
+    "question_type": "multiple_choice",
+    "explanation": "• Truyền thông đồng bộ diễn ra theo thời gian thực, yêu cầu các bên tham gia cùng lúc (ví dụ: gọi điện).\n• Truyền thông không đồng bộ cho phép phản hồi sau một khoảng thời gian (ví dụ: email, tin nhắn).\n• Cả hai phương pháp đều có ưu điểm riêng và được sử dụng rộng rãi.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Truyền thông đồng bộ là công nghệ cũ và không còn được sử dụng",
+      "Truyền thông không đồng bộ không sử dụng đồng bộ thời gian thực, chẳng hạn như email hoặc nhắn tin",
+      "Không đồng bộ đắt hơn truyền thông đồng bộ",
+      "Truyền thông không đồng bộ nhanh hơn đồng bộ",
+      "Truyền thông đồng bộ trong thời gian thực, chẳng hạn như một cuộc gọi điện thoại"
+    ],
+    "correct_answer": [
+      "Truyền thông không đồng bộ không sử dụng đồng bộ thời gian thực, chẳng hạn như email hoặc nhắn tin",
+      "Truyền thông đồng bộ trong thời gian thực, chẳng hạn như một cuộc gọi điện thoại"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010129",
+    "question_text": "Ghép tên với các định nghĩa tương ứng.",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi yêu cầu phân biệt các loại phần mềm độc hại phổ biến.\n• Ransomware tống tiền, Trojan giả mạo phần mềm hợp pháp, Virus tự sao chép.\n• Spyware đánh cắp thông tin, Phishing lừa đảo người dùng cung cấp dữ liệu nhạy cảm.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Ransomware|Khóa máy tính của bạn cho đến khi thu được một khoản tiền thanh toán",
+      "Trojan|Phần mềm độc hại tự mô tả sai để có vẻ hữu ích, quen thuộc hoặc thú vị nhằm thuyết phục nạn nhân cài đặt phần mềm đó",
+      "Malware|Một thuật ngữ rộng dùng để chỉ nhiều loại chương trình độc hại, chẳng hạn như adware, bots, bugs, rootkits, spyware, Trojan horses, viruses, và worms.",
+      "Spyware|Được cài đặt trên máy tính mà chủ sở hữu không biết để thu thập thông tin cá nhân của chủ sở hữu",
+      "Virus|Một chương trình máy tính độc hại tự tái tạo bằng cách sao chép chính nó sang một chương trình khác",
+      "Phishing|Cố gắng đánh lừa ai đó chia sẻ thông tin nhạy cảm như mật khẩu và số thẻ tín dụng"
+    ]
+  },
+  {
+    "id": "GM010130",
+    "question_text": "Bạn có một chiếc điện thoại thông minh. Bạn bè của bạn đã phát hiện ra một ứng dụng có thể hiển thị trên bản đồ nơi đặt điện thoại thông minh của bạn. Họ muốn bạn tải xuống cùng một ứng dụng để họ có thể biết vị trí của bạn mọi lúc. >>> Ứng dụng có thể lập bản đồ vị trí điện thoại thông minh của bạn sử dụng công nghệ nào?",
+    "question_type": "single_choice",
+    "explanation": "• Navigation Tracking (Theo dõi điều hướng) sử dụng GPS và dữ liệu mạng để xác định vị trí thiết bị.\n• Tính năng này cho phép các ứng dụng bản đồ hiển thị vị trí của bạn theo thời gian thực.\n• Nó cũng tiềm ẩn rủi ro về quyền riêng tư nếu bị lạm dụng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Navigation Tracking",
+      "Spyware",
+      "Social media",
+      "Mapping"
+    ],
+    "correct_answer": [
+      "Navigation Tracking"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010131",
+    "question_text": "Bạn có một chiếc điện thoại thông minh. Trong buổi học hôm nay, bạn đã học về các vấn đề bảo mật cá nhân liên quan đến tính năng theo dõi điều hướng. Hai hoạt động trực tuyến phổ biến nào cho biết khả năng bảo mật cá nhân của bạn bằng cách theo dõi điều hướng ? Chọn 2",
+    "question_type": "multiple_choice",
+    "explanation": "• Đăng ảnh có gắn thẻ địa lý (geotag) vô tình tiết lộ vị trí hiện tại của bạn.\n• Việc \"check-in\" trên mạng xã hội công khai trực tiếp nơi bạn đang ở.\n• Những hành động này có thể gây rủi ro về an ninh cá nhân nếu bị kẻ xấu theo dõi.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Đăng lên Blog",
+      "Chơi trò chơi trực tuyến",
+      "Tải lên ảnh nghỉ hè năm ngoái",
+      "Đăng thông tin vị trí với một bức ảnh tự sướng vừa chụp",
+      "Check in vị trí thực của bạn trên các trang mạng xã hội"
+    ],
+    "correct_answer": [
+      "Đăng thông tin vị trí với một bức ảnh tự sướng vừa chụp",
+      "Check in vị trí thực của bạn trên các trang mạng xã hội"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010132",
+    "question_text": "Một trong những giáo viên của bạn nói rằng bạn nên thay đổi cài đặt trình duyệt của mình để sử dụng chế độ duyệt web ở chế độ riêng tư. Lợi ích của duyệt web ở chế độ riêng tư là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Chế độ duyệt web ẩn danh/riêng tư ngăn trình duyệt lưu lại lịch sử truy cập, cookie và dữ liệu biểu mẫu.\n• Tính năng này giúp bảo vệ quyền riêng tư khi sử dụng máy tính chung.\n• Tuy nhiên, nó không ẩn hoạt động của bạn khỏi nhà cung cấp dịch vụ mạng hoặc trang web bạn truy cập.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Không thể nhìn thấy các gói tin được gửi nhận qua mạng trường học của bạn",
+      "Tên của bạn được giữ kín",
+      "Không có lịch sử, cookie, mật khẩu hoặc tệp tạm thời nào được ghi lại trên máy tính",
+      "Đăng nhập máy tính và mật khẩu của bạn bị vô hiệu hóa"
+    ],
+    "correct_answer": [
+      "Không có lịch sử, cookie, mật khẩu hoặc tệp tạm thời nào được ghi lại trên máy tính"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010134",
+    "question_text": "Quan sát hình ảnh. Chọn phát biểu Đúng hoặc Sai trong phát biểu dưới đây:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên thông tin từ hình ảnh được cung cấp.\n• Cần quan sát kỹ các chi tiết trong hình ảnh để đối chiếu với từng nhận định.\n• Các đáp án True/False phản ánh sự phù hợp giữa phát biểu và hình ảnh.",
+    "category": "Safety and Security",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/mZQhM7SZ/LV1GM1C34.png",
+    "required": true,
+    "options": [
+      "Hình ảnh A là một USB-C thường được sử dụng trên các thiết bị mới hơn",
+      "Hình ảnh B là một micro USB thường được sử dụng trên điện thoại, tai nghe, thiết bị bluetooth và pin dự phòng",
+      "Hình ảnh C là một trình kết nối firewire được sử dụng với IPhone",
+      "Hình ảnh D là đầu nối lightning được sử dụng với các sản phẩm của Apple",
+      "Hình ảnh E là một USB-C thường được sử dụng trên các thiết bị mới hơn"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010135",
+    "question_text": "Quan sát hình ảnh. Chọn phát biểu Đúng hoặc Sai phù hợp với hình ảnh:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Tương tự câu trên, cần phân tích hình ảnh để xác định tính đúng sai của các phát biểu.\n• Hình ảnh có thể chứa các thông tin về giao diện phần mềm hoặc tình huống cụ thể.\n• Đọc kỹ và so sánh để đưa ra kết luận chính xác.",
+    "category": "Safety and Security",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/3rgWp2ZR/LV1GM1C35.png",
+    "required": true,
+    "options": [
+      "Hình ảnh A là một ổ đĩa thể rắn (SSD)",
+      "Hình ảnh B là bộ nhớ",
+      "Hình ảnh C là một Đơn vị xử lí trung tâm CPU"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010136",
+    "question_text": "Điều nào sau đây sẽ là đặc điểm của cơ sở hạ tầng mạng tốt nhất cho trường học?",
+    "question_type": "single_choice",
+    "explanation": "• Mạng trường học cần có khả năng mở rộng linh hoạt (scalability) để đáp ứng số lượng học sinh và thiết bị ngày càng tăng.\n• Một cơ sở hạ tầng tốt cho phép thêm mới thiết bị mà không làm giảm hiệu suất mạng.\n• Các chính sách bảo mật và kiểm soát truy cập vẫn là bắt buộc.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Chính sách sử dụng được chấp nhận (Acceptable Use Policy) là không bắt buộc",
+      "Hỗ trợ đăng nhập ẩn danh",
+      "Dễ dàng mở rộng mạng lưới khi số lượng học sinh tăng",
+      "Cho phép mọi người truy cập mạng từ mọi nơi"
+    ],
+    "correct_answer": [
+      "Dễ dàng mở rộng mạng lưới khi số lượng học sinh tăng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010137",
+    "question_text": "Dấu chân kỹ thuật số của bạn là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Dấu chân kỹ thuật số là tổng hợp tất cả dữ liệu bạn để lại trên internet.\n• Bao gồm mọi thứ bạn chủ động đăng tải như bài viết, hình ảnh, và bình luận.\n• Nó cũng bao gồm dữ liệu thụ động như lịch sử duyệt web và địa chỉ IP.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "﻿﻿Chữ ký số",
+      "﻿﻿Nhận xét, hình ảnh và thông tin khác mà bạn đăng trực tuyến",
+      "Sinh trắc học được sử dụng để đăng nhập vào tài khoản",
+      "Thông tin cá nhân về bạn, chẳng hạn như tên, ngày sinh và số điện thoại"
+    ],
+    "correct_answer": [
+      "﻿﻿Nhận xét, hình ảnh và thông tin khác mà bạn đăng trực tuyến"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010138",
+    "question_text": "Tại sao bạn nên tránh đăng hình chế \\\"meme\\\" xúc phạm người khác lên",
+    "question_type": "single_choice",
+    "explanation": "• Internet lưu trữ thông tin vô thời hạn; nội dung đã đăng rất khó để xóa bỏ hoàn toàn.\n• Đăng nội dung xúc phạm có thể gây tổn thương cho người khác và ảnh hưởng xấu đến danh tiếng của chính bạn.\n• Dấu chân kỹ thuật số tiêu cực có thể cản trở cơ hội học tập và việc làm trong tương lai.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Nó vi phạm bản quyền",
+      "Không phải ai cũng chia sẻ khiếu hài hước của bạn",
+      "Các tác động tiêu cực vẫn tồn tại vĩnh viễn trên mạng",
+      "Nó chống lại Chính sách sử dụng được chấp nhận (Acceptable Use Policies) trên mạng xã hội"
+    ],
+    "correct_answer": [
+      "Các tác động tiêu cực vẫn tồn tại vĩnh viễn trên mạng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010139",
+    "question_text": "Bạn phải trích dẫn tài liệu tham khảo trong trường hợp nào. Đối với mỗi tình huống, hãy chọn Đúng nếu bạn phải thêm tham chiếu hoặc Sai nếu bạn không cần thêm.",
+    "question_type": "multiple_true_false",
+    "explanation": "• Khi sử dụng ý tưởng, trích dẫn trực tiếp hoặc số liệu từ nguồn khác, bạn bắt buộc phải trích dẫn.\n• Các kiến thức chung, phổ thông không cần phải trích dẫn.\n• Việc trích dẫn đúng cách giúp tránh đạo văn và tôn trọng bản quyền tác giả.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Bạn đang viết ý kiến của bạn",
+      "Bạn sao chép một đoạn từ một trang web",
+      "Bạn mô tả một sự kiện hiện tại mà bạn đã xem trên tin tức",
+      "Bạn trích dẫn lời bài hát"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010140",
+    "question_text": "Đối với mỗi tuyên bố về bản quyền, hãy chọn Đúng nếu bạn có thể sử dụng hợp pháp tác phẩm sáng tạo mà không được cấp phép hoặc Sai nếu không thể.",
+    "question_type": "multiple_true_false",
+    "explanation": "• Luật bản quyền bảo vệ các tác phẩm sáng tạo khỏi việc sao chép và phân phối trái phép.\n• Khái niệm \"Sử dụng hợp lý\" (Fair Use) cho phép sử dụng một phần nhỏ tác phẩm cho mục đích giáo dục, bình luận mà không cần xin phép.\n• Đánh giá tính đúng/sai dựa trên các nguyên tắc cơ bản của luật bản quyền.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Hình ảnh từ một cuốn sách bạn muốn sử dụng đã được xuất bản vào năm 1992",
+      "Một bức ảnh bạn muốn sử dụng đã được tạo ra cách đây 100 năm bởi một nhiếp ảnh gia đã qua đời 10 năm sau đó",
+      "Lời bài hát bạn muốn sử dụng chưa được đăng ký bản quyền"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010141",
+    "question_text": "Điều nào sau đây được phép với Giấy phép CC-BY Creative Commons?",
+    "question_type": "single_choice",
+    "explanation": "• Giấy phép Creative Commons CC-BY cho phép người khác phân phối, phối trộn và xây dựng dựa trên tác phẩm của bạn.\n• Điều kiện duy nhất là phải ghi công (attribution) cho tác giả gốc.\n• Việc sử dụng ảnh trong lớp học hoàn toàn hợp lệ dưới giấy phép này nếu có ghi công.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Tham gia vào tác phẩm nghệ thuật của người khác như của chính bạn trong một cuộc thi nghệ thuật",
+      "Viết ý kiến của riêng bạn và gửi nó lên blog cộng đồng",
+      "Hiển thị một bức ảnh trong một buổi thuyết trình trong lớp học mà không được phép của nhiếp ảnh gia",
+      "Phân phối bài hát của ai đó trực tuyến mà không cần ghi công"
+    ],
+    "correct_answer": [
+      "Hiển thị một bức ảnh trong một buổi thuyết trình trong lớp học mà không được phép của nhiếp ảnh gia"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010142",
+    "question_text": "Phát biểu nào sau đây là một ví dụ về ngôn ngữ viết tắt và tiếng lóng “textspeak”?",
+    "question_type": "single_choice",
+    "explanation": "• Textspeak là ngôn ngữ viết tắt, tiếng lóng thường được sử dụng trong tin nhắn văn bản để gõ nhanh hơn.\n• \"R U coming 2\" là viết tắt của \"Are you coming too?\".\n• Loại ngôn ngữ này không phù hợp trong giao tiếp chính thức hoặc email công việc.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "R U coming 2",
+      "Gửi một văn bản nhanh thay vì một email dài",
+      "Gửi ảnh dưới dạng phản hồi cho tin nhắn văn bản",
+      "Nói vào điện thoại của bạn và cho phép nó chuyển lời nói của bạn thành văn bản"
+    ],
+    "correct_answer": [
+      "R U coming 2"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010143",
+    "question_text": "Đại dịch tạm thời đóng cửa trường học của bạn, vì vậy các bài học của bạn được giảng dạy trực tuyến…..Bạn tham gia các buổi học từ thiết bị máy tính của bạn ở nhà. Bạn phải tuân thủ theo các tiêu chuẩn nghi thức kỹ thuật số thích hợp trong các lớp video này. Điều nào sau đây thể hiện nghi thức kỹ thuật số thích hợp, cho việc cộng tác bằng hình ảnh?",
+    "question_type": "single_choice",
+    "explanation": "• Trong các cuộc họp hoặc lớp học trực tuyến, việc giao tiếp bằng mắt (nhìn vào camera/màn hình) thể hiện sự tôn trọng và tập trung.\n• Giới thiệu bản thân trước khi nói giúp mọi người dễ dàng nhận biết ai đang phát biểu.\n• Tuân thủ các nghi thức này giúp môi trường học tập trực tuyến chuyên nghiệp hơn.",
+    "category": "Collaboration",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Không sử dụng tất cả các chữ cái viết hoa khi đến lượt bạn nói vì nó giống như la hét",
+      "Khi đến lượt bạn phát biểu, hãy giới thiệu bản thân và nhìn vào hình ảnh trên màn hình của người mà bạn đang nói chuyện",
+      "Không sử dụng textspeak",
+      "Hạn chế sử dụng biểu tượng cảm xúc"
+    ],
+    "correct_answer": [
+      "Khi đến lượt bạn phát biểu, hãy giới thiệu bản thân và nhìn vào hình ảnh trên màn hình của người mà bạn đang nói chuyện"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010144",
+    "question_text": "Khởi đầu một năm học mới. Bạn đã hướng dẫn tạo một mật khẩu mới để sử dụng với tài khoản của mình trên mạng của trường. Nội dung nào sau đây nên được sử dụng trong mật khẩu mới của bạn?",
+    "question_type": "single_choice",
+    "explanation": "• Một mật khẩu mạnh cần có độ dài tối thiểu (thường là 8 ký tự) và độ phức tạp cao.\n• Việc kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt giúp chống lại các cuộc tấn công dò mật khẩu.\n• Tránh sử dụng các thông tin cá nhân dễ đoán như tên, ngày sinh làm mật khẩu.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Tên của người bạn thân nhất hiện tại của bạn, để bạn sẽ không quên họ",
+      "Linh vật (Mascot) của đội thể thao yêu thích của bạn để dễ nhớ",
+      "Ngày sinh của bạn hoặc số an sinh xã hội để nhận dạng duy nhất bạn",
+      "Ít nhất 8 ký tự số, bao gồm ký hiệu, và một kết hợp của chữ hoa và chữ thường"
+    ],
+    "correct_answer": [
+      "Ít nhất 8 ký tự số, bao gồm ký hiệu, và một kết hợp của chữ hoa và chữ thường"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010145",
+    "question_text": "Trường hợp nào sau đây là ví dụ về đe dọa trực tuyến?",
+    "question_type": "single_choice",
+    "explanation": "• Bắt nạt hoặc đe dọa trực tuyến (cyberbullying) bao gồm việc sử dụng công nghệ để quấy rối, đe dọa hoặc bôi nhọ người khác.\n• Việc chiếm đoạt tài khoản và mạo danh người khác để đăng nội dung xấu là một hình thức đe dọa trực tuyến nghiêm trọng.\n• Các hành động bày tỏ quan điểm cá nhân một cách hợp pháp không bị coi là đe dọa.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Đăng các bài hát của nghệ sĩ yêu thích của bạn trực tuyến và tính phí bạn bè của bạn, để tải chúng xuống.",
+      "Viết một bài báo quan điểm về các yêu cầu không công bằng đối với hoạt động thử của đội cổ vũ và gửi lên trang web tin tức của trường bạn.",
+      "Đánh cắp mật khẩu của ai đó và giả làm người đó khi đăng tweet hoặc đăng nội dung trực tuyến.",
+      "Giúp đỡ một người bạn bằng cách đăng các bài báo đã nghiên cứu về bắt nạt lên blog của họ."
+    ],
+    "correct_answer": [
+      "Đánh cắp mật khẩu của ai đó và giả làm người đó khi đăng tweet hoặc đăng nội dung trực tuyến."
+    ],
+    "order_group": []
+  }
+]

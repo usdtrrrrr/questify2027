@@ -1,0 +1,127 @@
+import { repository } from './repository';
+import { Question } from './types';
+
+export interface QuestionResult {
+  id: string;
+  questionText: string;
+  correct: boolean;
+  submittedAnswer: unknown;
+  correctAnswer: unknown;
+  explanation?: string;
+  pointsAwarded: number;
+  maxPoints: number;
+}
+
+export interface CategoryScore {
+  category: string;
+  score: number;
+  maxScore: number;
+}
+
+export interface GradeResult {
+  totalScore: number;
+  maxPossibleScore: number;
+  categoryScores: CategoryScore[];
+  questionResults: QuestionResult[];
+}
+
+// Order-independent set equality for arrays of strings
+function isSetEqual(arr1: unknown[], arr2: unknown[]): boolean {
+  if (!Array.isArray(arr1) || !Array.isArray(arr2)) return false;
+  if (arr1.length !== arr2.length) return false;
+  const set1 = new Set(arr1.map(v => String(v).trim()));
+  const set2 = new Set(arr2.map(v => String(v).trim()));
+  if (set1.size !== set2.size) return false;
+  for (const item of set1) {
+    if (!set2.has(item)) return false;
+  }
+  return true;
+}
+
+// Order-dependent exact match for arrays of strings
+function isArrayEqual(arr1: unknown[], arr2: unknown[]): boolean {
+  if (!Array.isArray(arr1) || !Array.isArray(arr2)) return false;
+  if (arr1.length !== arr2.length) return false;
+  return arr1.every((val, idx) => String(val).trim() === String(arr2[idx]).trim());
+}
+
+export async function gradeAnswers(levelId: string, answers: Record<string, unknown>): Promise<GradeResult> {
+  // Load full unstripped questions from repository (contains correct_answer)
+  const questions = await repository.getQuestionsByLevel(levelId);
+  
+  if (!questions || questions.length === 0) {
+    throw new Error(`No questions found for level: ${levelId}`);
+  }
+  
+  let totalScore = 0;
+  let maxPossibleScore = 0;
+  const categoryMap = new Map<string, { score: number, max: number }>();
+  const questionResults: QuestionResult[] = [];
+
+  for (const question of questions) {
+    const submitted = answers[question.id];
+    // Cast to access correct_answer, which is hidden from the client type but exists in the DB JSON
+    const correctAns = (question as any).correct_answer || [];
+    const maxPoints = question.points || 10; // Default to 10 points
+    
+    let correct = false;
+
+    if (submitted !== undefined && submitted !== null) {
+      switch (question.question_type) {
+        case 'single_choice':
+          correct = Array.isArray(submitted) && 
+                    Array.isArray(correctAns) && 
+                    submitted.length > 0 && 
+                    String(submitted[0]).trim() === String(correctAns[0]).trim();
+          break;
+        case 'multiple_choice':
+          correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+          break;
+        case 'multiple_true_false':
+          correct = isArrayEqual(submitted as unknown[], correctAns as unknown[]);
+          break;
+        case 'matching':
+          correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+          break;
+        default:
+          correct = false; // Graceful fallback for unsupported types
+      }
+    }
+
+    const pointsAwarded = correct ? maxPoints : 0;
+    totalScore += pointsAwarded;
+    maxPossibleScore += maxPoints;
+
+    const cat = question.category || 'Uncategorized';
+    if (!categoryMap.has(cat)) {
+      categoryMap.set(cat, { score: 0, max: 0 });
+    }
+    const catStats = categoryMap.get(cat)!;
+    catStats.score += pointsAwarded;
+    catStats.max += maxPoints;
+
+    questionResults.push({
+      id: question.id,
+      questionText: question.question_text,
+      correct,
+      submittedAnswer: submitted || null,
+      correctAnswer: correctAns,
+      explanation: question.explanation,
+      pointsAwarded,
+      maxPoints
+    });
+  }
+
+  const categoryScores: CategoryScore[] = Array.from(categoryMap.entries()).map(([category, stats]) => ({
+    category,
+    score: stats.score,
+    maxScore: stats.max
+  }));
+
+  return {
+    totalScore,
+    maxPossibleScore,
+    categoryScores,
+    questionResults
+  };
+}

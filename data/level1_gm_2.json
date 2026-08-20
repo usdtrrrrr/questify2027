@@ -1,0 +1,817 @@
+[
+  {
+    "id": "GM010201",
+    "question_text": "Ghép nối thuật ngữ với định nghĩa của nó cho phù hợp?",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi yêu cầu phân biệt các khái niệm cơ bản về web và internet.\n• Breadcrumb giúp điều hướng, DNS phân giải tên miền, HTML là ngôn ngữ tạo trang web.\n• Cookie theo dõi hoạt động người dùng, và ISP là nhà cung cấp dịch vụ internet.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Cho phép người dùng truy xuất lại các bước của họ trên một trang web|Breadcrumb",
+      "Một thư mục phân cấp ánh xạ vị trí của các tài nguyên trên internet|Domain Name service(DNS)",
+      "Một ngôn ngữ đánh dấu được sử dụng để tạo các trang web|HyperText Markup Language (HTML)",
+      "Một tập tin văn bản theo dõi hoạt động của người dùng trên một trang web|Cookie",
+      "Một công ty kết nối người dùng với internet|Internet Service Provider (ISP)"
+    ]
+  },
+  {
+    "id": "GM010202",
+    "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu về thiết bị nhập:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Thiết bị nhập (Input devices) dùng để đưa dữ liệu và lệnh vào máy tính (ví dụ: bàn phím, chuột, micro).\n• Đánh giá tính đúng/sai của phát biểu dựa trên chức năng của từng thiết bị được nêu.\n• Cần phân biệt rõ giữa thiết bị nhập và thiết bị xuất.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Chuột là thiết bị nhập",
+      "Màn hình là một thiết bị nhập",
+      "Loa là một thiết bị nhập",
+      "Bàn phím là một thiết bị nhập",
+      "Micro là một thiết bị nhập"
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010203",
+    "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu về thiết bị xuất:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Thiết bị xuất (Output devices) dùng để hiển thị hoặc xuất dữ liệu từ máy tính ra bên ngoài (ví dụ: màn hình, máy in, loa).\n• Đánh giá tính đúng/sai của phát biểu dựa trên chức năng của từng thiết bị.\n• Màn hình cảm ứng có thể đóng vai trò cả thiết bị nhập và xuất.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Headphone là một thiết bị xuất",
+      "Bàn phím là một thiết bị xuất",
+      "Máy in là một thiết bị xuất",
+      "Máy quét là một thiết bị xuất",
+      "Headset là một thiết bị xuất"
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "True",
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010204",
+    "question_text": "Ghép nối các cổng với tên của nó",
+    "question_type": "matching",
+    "explanation": "• Các cổng kết nối trên máy tính phục vụ các mục đích truyền tải dữ liệu khác nhau.\n• HDMI truyền cả hình ảnh và âm thanh, Ethernet dùng cho mạng có dây, USB kết nối thiết bị ngoại vi đa năng.\n• Cần nhận diện đúng hình dáng và chức năng của từng loại cổng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "image_url": "https://i.postimg.cc/CKmzZ0C2/LV1GM2C4.png",
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "HDMI|C",
+      "Ethernet|B",
+      "USB|D",
+      "Display Only|A",
+      "Audio Only|E"
+    ]
+  },
+  {
+    "id": "GM010205",
+    "question_text": "Ghép nối tên với các phát biểu tương ứng",
+    "question_type": "matching",
+    "explanation": "• Các thuật ngữ này mô tả cách người dùng tương tác với phần mềm và dữ liệu.\n• Subscribing là thuê bao phần mềm, Installing là cài đặt cục bộ.\n• Downloading là tải dữ liệu về máy, Uploading là đưa dữ liệu lên mạng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Phần mềm được lưu trữ trên đám mây và được trả tiền hàng năm hoặc hàng tháng|Subscribing",
+      "Đưa các chương trình thực thi vào thiết bị máy tính của bạn|Installing",
+      "Quá trình di chuyển một tập tin từ nguồn trực tuyến của nó sang thiết bị máy tính|Downloading",
+      "Quá trình lấy một tập tin từ thiết bị máy tính của bạn và gửi tập tin đó đến một vị trí trực tuyến|Uploading"
+    ]
+  },
+  {
+    "id": "GM010207",
+    "question_text": "Bạn có 1 máy tính để bàn và muốn tăng tốc độ của nó để có trải nghiệm chơi game tốt hơn. Bạn quyết định tăng thêm bộ nhớ. Đó là bộ nhớ nào (Chọn 2) ?",
+    "question_type": "multiple_choice",
+    "explanation": "• Nâng cấp RAM giúp máy tính xử lý đa nhiệm tốt hơn và chạy các ứng dụng nặng mượt mà hơn.\n• Ổ cứng SSD có tốc độ đọc/ghi dữ liệu nhanh hơn rất nhiều so với HDD, giúp giảm thời gian khởi động và tải ứng dụng.\n• Cả hai linh kiện này đều ảnh hưởng trực tiếp đến tốc độ và hiệu suất tổng thể.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "RAM",
+      "Ổ cứng (Hard Drive)",
+      "Ổ đĩa Flash USB (USB Flash Drive)",
+      "Ổ cứng thể rắn (Solid State Drive)",
+      "ROM"
+    ],
+    "correct_answer": [
+      "RAM",
+      "Ổ cứng thể rắn (Solid State Drive)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010208",
+    "question_text": "Ghép nối các khái niệm về mạng:",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi kiểm tra kiến thức về các thiết bị và công nghệ kết nối mạng.\n• Modem chuyển đổi tín hiệu, Router định tuyến dữ liệu giữa các mạng.\n• Ethernet là mạng cục bộ có dây, DSL và Cable là các công nghệ kết nối internet băng thông rộng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Bản mạch cho phép máy tính bàn kết nối mạng|Network Adapter",
+      "Một thiết bị gửi và nhận thông tin giữa nhà của bạn và ISP thông qua đường dây điện thoại hoặc cáp quang, cáp đồng trục|Modem",
+      "Một công nghệ kết nối các máy tính với nhau trong mạng cục bộ|Ethernet",
+      "Kết nối nhiều mạng và chuyển tiếp các gói giữa chúng|Router",
+      "Một công nghệ mạng chạy trên dây điện thoại|Digital Subscriber Line-DSL",
+      "Một công nghệ mạng chạy trên cáp đồng trục của TV|Cable Service"
+    ]
+  },
+  {
+    "id": "GM010209",
+    "question_text": "Bạn muốn sử dụng điện thoại thông minh của mình để duyệt internet. Một điện thoại thông minh có thể kết nối internet bằng cách nào(Chọn 2)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Điện thoại thông minh có hai phương thức kết nối internet chính.\n• Sử dụng mạng di động (3G/4G/5G) thông qua gói dữ liệu của nhà mạng.\n• Kết nối vào mạng không dây (Wi-Fi) cục bộ để truy cập internet.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Cloud",
+      "Ứng dụng mobile",
+      "Gói dữ liệu từ nhà cung cấp dịch vụ di động",
+      "Wifi",
+      "Ethernet"
+    ],
+    "correct_answer": [
+      "Gói dữ liệu từ nhà cung cấp dịch vụ di động",
+      "Wifi"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010210",
+    "question_text": "Bạn đang phân vân để quyết định kết nối internet với máy tính xách tay của mình bằng Wifi hay kết nối có dây. Hai ưu điểm của mạng có dây so với mạng Wi-Fi là gì (Chọn hai)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Mạng có dây (Ethernet) cung cấp kết nối ổn định và tốc độ truyền tải dữ liệu thường nhanh hơn Wi-Fi.\n• Nó cũng an toàn hơn vì khó bị đánh chặn tín hiệu từ bên ngoài hơn so với mạng không dây.\n• Tuy nhiên, mạng có dây thiếu tính di động và linh hoạt.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Tốn ít tiền hơn để truyền dữ liệu",
+      "Cài đặt (Installation)",
+      "Tốc độ nhanh hơn",
+      "Bảo mật (Security)",
+      "Tính di động (Mobility)"
+    ],
+    "correct_answer": [
+      "Tốc độ nhanh hơn",
+      "Bảo mật (Security)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010211",
+    "question_text": "Cơ sở hạ tầng mạng là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Cơ sở hạ tầng mạng bao gồm toàn bộ các thành phần vật lý và logic cần thiết để mạng hoạt động.\n• Nó bao gồm cáp, router, switch (phần cứng) và các giao thức, hệ điều hành mạng (phần mềm).\n• Các thành phần này phối hợp để truyền tải dữ liệu giữa các thiết bị.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "A. Nơi đặt các máy chủ",
+      "B. Phần cứng và phần mềm di chuyển dữ liệu cùng một mạng",
+      "C. Một loạt các loại cáp",
+      "D. Chi phí của việc cấp phép một mạng"
+    ],
+    "correct_answer": [
+      "B. Phần cứng và phần mềm di chuyển dữ liệu cùng một mạng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010212",
+    "question_text": "Bạn có tài khoản mạng xã hội trên Facebook, Instagram, Twitter và Snap-chat... Bạn có thể thực hiện ba hành động nào để giúp duy trì quyền riêng tư và bảo mật kỹ thuật số (Chọn ba)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Để bảo vệ thông tin cá nhân, cần thiết lập quyền riêng tư chặt chẽ để hạn chế người xem hồ sơ.\n• Tránh lưu trữ các tài liệu nhạy cảm trên các nền tảng chia sẻ công cộng.\n• Sử dụng mật khẩu mạnh và duy nhất cho mỗi tài khoản là biện pháp bảo mật cơ bản nhất.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Chỉ đăng từ điện thoại, không bao giờ đăng từ máy tính",
+      "Sử dụng Twitter và Snapchat thay vì Facebook",
+      "Thay đổi cài đặt quyền riêng tư trên các tài khoản mạng xã hội của bạn",
+      "Có nhiều tài khoản email",
+      "Không lưu trữ dữ liệu cá nhân trên một dịch vụ trực tuyến dùng để chia sẻ",
+      "Sử dụng mật khẩu an toàn"
+    ],
+    "correct_answer": [
+      "Thay đổi cài đặt quyền riêng tư trên các tài khoản mạng xã hội của bạn",
+      "Không lưu trữ dữ liệu cá nhân trên một dịch vụ trực tuyến dùng để chia sẻ",
+      "Sử dụng mật khẩu an toàn"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010213",
+    "question_text": "Làm thế nào bạn có thể chắc chắn rằng các bức ảnh đã được xóa hoàn toàn khỏi internet?",
+    "question_type": "single_choice",
+    "explanation": "• Một khi nội dung được đăng tải lên internet, bạn sẽ mất quyền kiểm soát hoàn toàn đối với nó.\n• Người khác có thể dễ dàng tải xuống, chụp màn hình hoặc chia sẻ lại bức ảnh đó.\n• Do đó, dù bạn xóa bản gốc, các bản sao vẫn có thể tồn tại vĩnh viễn trên mạng.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Bạn không thể. Các bản sao và đăng lại có thể giữ cho các bức ảnh lưu hành trực tuyến vô thời hạn",
+      "Bạn có thể chỉ cần xóa những bức ảnh bạn đã đăng",
+      "Bạn có thể liên hệ với cơ quan quản lý internet và họ sẽ xóa tất cả ảnh cho bạn",
+      "Bạn có 24 giờ để xóa ảnh trước khi chúng hiển thị cho bất kỳ ai khác"
+    ],
+    "correct_answer": [
+      "Bạn không thể. Các bản sao và đăng lại có thể giữ cho các bức ảnh lưu hành trực tuyến vô thời hạn"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010214",
+    "question_text": "Ba yếu tố nào được sử dụng để đánh giá quyền sử dụng hợp lý (Fair Use) (Chọn ba)?",
+    "question_type": "multiple_choice",
+    "explanation": "• \"Sử dụng hợp lý\" (Fair Use) được đánh giá dựa trên 4 yếu tố pháp lý.\n• Bao gồm: Mục đích sử dụng (giáo dục hay thương mại), bản chất tác phẩm, tỷ lệ sao chép, và ảnh hưởng đến giá trị thị trường của tác phẩm gốc.\n• Không có quy tắc tuyệt đối, mỗi trường hợp được đánh giá riêng biệt.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Ảnh hưởng của việc sử dụng của bạn đối với thị trường tiềm năng của tác phẩm được sao chép",
+      "Lấy từ một trang web đăng ký",
+      "Mục đích sử dụng của bạn",
+      "Được sao chép từ tác phẩm do một người bạn của bạn đã mua",
+      "Lượng tác phẩm được sao chép",
+      "Nếu nó được sử dụng bởi một giáo viên hoặc học sinh"
+    ],
+    "correct_answer": [
+      "Ảnh hưởng của việc sử dụng của bạn đối với thị trường tiềm năng của tác phẩm được sao chép",
+      "Mục đích sử dụng của bạn",
+      "Lượng tác phẩm được sao chép"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010215",
+    "question_text": "Hai lý do thích hợp để sử dụng bí danh trực tuyến thay vì tên thật của bạn là gì(Chọn hai)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Bí danh (pseudonym) giúp bảo vệ danh tính thật trong một số trường hợp hợp pháp.\n• Giúp phân biệt bản thân nếu bạn có một cái tên quá phổ biến.\n• Giúp tách biệt rõ ràng giữa hình ảnh cá nhân và hồ sơ công việc/kinh doanh chuyên nghiệp.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Bạn đang tải xuống phương tiện vi phạm bản quyền",
+      "Bạn có một tên thông thường và một bí danh có thể khiến bạn khác biệt với những người khác",
+      "Bạn muốn giả làm người khác",
+      "Bạn muốn bình luận theo cách mà bạn thường không gặp trực tiếp",
+      "Bạn đang cố gắng giữ riêng biệt danh tính cá nhân và danh tính doanh nghiệp"
+    ],
+    "correct_answer": [
+      "Bạn có một tên thông thường và một bí danh có thể khiến bạn khác biệt với những người khác",
+      "Bạn đang cố gắng giữ riêng biệt danh tính cá nhân và danh tính doanh nghiệp"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010216",
+    "question_text": "Giá trị của việc không phản hồi đối với giao tiếp tiêu cực là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Phản ứng lại các bình luận tiêu cực hoặc khiêu khích (troll) thường làm tình hình tồi tệ hơn.\n• Im lặng và không phản hồi giúp tránh bị cuốn vào các cuộc tranh cãi vô bổ trực tuyến.\n• Nó cũng giúp bảo vệ cảm xúc và sức khỏe tinh thần của chính bạn.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Giữ danh tính của bạn ẩn danh",
+      "Tiết kiệm tiền",
+      "Tránh xung đột hoặc làm tổn thương cảm xúc của ai đó",
+      "Khiến bạn cảm thấy tồi tệ"
+    ],
+    "correct_answer": [
+      "Tránh xung đột hoặc làm tổn thương cảm xúc của ai đó"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010217",
+    "question_text": "Bạn đã được chỉ định viết một bài báo nghiên cứu. Ba loại thông tin nào được yêu cầu để bạn hoàn thành nhiệm vụ này (Chọn ba)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Bước đầu tiên của nghiên cứu là xác định rõ chủ đề và mục tiêu cần đạt được.\n• Lập kế hoạch thời gian (lịch trình) giúp quản lý tiến độ công việc hiệu quả.\n• Xác định các nguồn tài liệu và công cụ hỗ trợ có sẵn là cần thiết để bắt đầu thu thập thông tin.",
+    "category": "Information Management",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Xác định chủ đề hoặc mục tiêu",
+      "Có được một đối tác",
+      "Thiết lập một lịch trình",
+      "Xác định các nguồn lực sẵn có",
+      "Mở tài khoản mạng xã hội"
+    ],
+    "correct_answer": [
+      "Xác định chủ đề hoặc mục tiêu",
+      "Thiết lập một lịch trình",
+      "Xác định các nguồn lực sẵn có"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010218",
+    "question_text": "Ba bước nào sẽ giúp bạn phân biệt giữa kết quả tìm kiếm có liên quan và không liên quan đến một chủ đề cụ thể ?",
+    "question_type": "multiple_choice",
+    "explanation": "• Kỹ năng tìm kiếm hiệu quả đòi hỏi việc phân tích và chọn lọc kết quả từ công cụ tìm kiếm.\n• Kiểm tra xem kết quả có chứa các từ khóa trọng tâm của chủ đề hay không.\n• Sử dụng các toán tử tìm kiếm để loại trừ các trang chứa từ khóa không mong muốn giúp thu hẹp phạm vi.",
+    "category": "Information Management",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Xác định các từ khóa trong kết quả dường như có liên quan đến chủ đề",
+      "Nhờ một giáo viên giúp đỡ",
+      "Không có gì trên Internet có liên quan, vì vậy bạn nên sử dụng các tài nguyên khác",
+      "Mọi thứ luôn có liên quan, đọc tất cả",
+      "Xác định chủ đề chính và tìm kiếm nó",
+      "Xác định các kết quả không chứa các từ khóa liên quan đến chủ đề chính"
+    ],
+    "correct_answer": [
+      "Xác định các từ khóa trong kết quả dường như có liên quan đến chủ đề",
+      "Xác định chủ đề chính và tìm kiếm nó",
+      "Xác định các kết quả không chứa các từ khóa liên quan đến chủ đề chính"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010220",
+    "question_text": "Ba cách nào để một tác phẩm sáng tạo có thể xuất hiện trong miền công cộng (Chọn ba)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Miền công cộng (Public Domain) bao gồm các tác phẩm không bị ràng buộc bởi luật bản quyền.\n• Tác phẩm tự động vào miền công cộng khi thời hạn bản quyền hết hạn.\n• Tác giả cũng có thể chủ động từ bỏ mọi quyền lợi, hoặc tác phẩm thuộc loại không được bảo hộ bản quyền.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Bản quyền đã không được nộp cho chính phủ",
+      "Quyền đã hết hạn",
+      "Các quyền đã được từ bỏ một cách rõ ràng",
+      "Quyền không thể áp dụng",
+      "Quyền không bao giờ bị từ chối",
+      "Quyền không bao giờ được yêu cầu"
+    ],
+    "correct_answer": [
+      "Quyền đã hết hạn",
+      "Các quyền đã được từ bỏ một cách rõ ràng",
+      "Quyền không thể áp dụng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010221",
+    "question_text": "Chọn phát biểu đúng khi nói về Creative Commons (CC) là gì (Chọn hai).?",
+    "question_type": "multiple_choice",
+    "explanation": "• Creative Commons (CC) là một tổ chức phi lợi nhuận cung cấp các công cụ pháp lý miễn phí.\n• Giấy phép CC cho phép tác giả cấp quyền sử dụng tác phẩm của họ cho công chúng một cách linh hoạt.\n• Nó thúc đẩy việc chia sẻ và sử dụng lại các tác phẩm sáng tạo một cách hợp pháp.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Creative Commons (CC) là phần mềm độc quyền",
+      "Creative Commons (CC) là một trường nghệ thuật",
+      "Creative Commons (CC) là một tổ chức chia sẻ các tác phẩm sáng tạo",
+      "Giấy phép Creative Commons (CC) miễn phí cho công chúng",
+      "Creative Commons (CC) là một tổ chức dành để kiếm tiền từ các tác phẩm sáng tạo"
+    ],
+    "correct_answer": [
+      "Creative Commons (CC) là một tổ chức chia sẻ các tác phẩm sáng tạo",
+      "Giấy phép Creative Commons (CC) miễn phí cho công chúng"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010223",
+    "question_text": "Điều nào là ghi công và tham khảo(Chọn hai)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Ghi công (Attribution) là việc ghi nhận đích danh tác giả của hình ảnh hoặc tài liệu bạn sử dụng.\n• Tham khảo (Citation/Referencing) là việc chỉ rõ nguồn gốc thông tin ngay trong bài viết và liệt kê chi tiết ở danh mục tài liệu tham khảo.\n• Cả hai đều là tiêu chuẩn bắt buộc trong học thuật và tôn trọng bản quyền.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Ghi công là ghi nhận nguồn của bạn trong nội dung tác phẩm của bạn và liên kết các trích dẫn của bạn với một thư mục",
+      "Tham khảo là ghi công cho người tạo ra hình ảnh hoặc tài liệu khác",
+      "Tham khảo là khi tác giả của một tác phẩm chỉ rõ cách họ muốn bạn ghi công cho tác phẩm của họ",
+      "Ghi nhận tác giả là ghi công cho người tạo ra hình ảnh hoặc tài liệu khác",
+      "Ghi nhận tác giả là mô tả loại hình ảnh được sử dụng",
+      "Tham khảo là ghi nhận nguồn trong nội dung tác phẩm của bạn và liên kết đến trích dẫn của bạn trong danh mục tác giả (Bibliography)"
+    ],
+    "correct_answer": [
+      "Ghi nhận tác giả là ghi công cho người tạo ra hình ảnh hoặc tài liệu khác",
+      "Tham khảo là ghi nhận nguồn trong nội dung tác phẩm của bạn và liên kết đến trích dẫn của bạn trong danh mục tác giả (Bibliography)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010224",
+    "question_text": "Mục đích của ghi nhận và tham chiếu là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Việc trích dẫn nguồn nhằm mục đích minh bạch hóa nguồn gốc thông tin trong tác phẩm của bạn.\n• Nó thể hiện sự tôn trọng đối với công sức và quyền sở hữu trí tuệ của tác giả gốc.\n• Đồng thời, nó giúp người đọc có thể tìm kiếm và xác minh lại thông tin bạn đã sử dụng.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Mục đích là để mua tác phẩm từ các tác giả và người sáng tạo",
+      "Nó giúp các tác giả và người sáng tạo duy trì bản quyền của họ",
+      "Tác giả người sáng tạo càng có nhiều ghi nhận và tham chiếu, họ càng nhẫn được nhiều tiền",
+      "Mục đích là để công nhận các tác giả và người sáng tạo ra tác phẩm không bắt nguồn từ bạn"
+    ],
+    "correct_answer": [
+      "Mục đích là để công nhận các tác giả và người sáng tạo ra tác phẩm không bắt nguồn từ bạn"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010225",
+    "question_text": "Hãy chọn Đúng hoặc Sai với mỗi phát biểu liên quan đến quy ước đặt tên ?",
+    "question_type": "multiple_true_false",
+    "explanation": "• Quy ước đặt tên tập tin (Naming conventions) giúp quản lý và tìm kiếm dữ liệu dễ dàng hơn.\n• Đánh giá tính đúng/sai của các phát biểu dựa trên các thực hành tốt nhất về đặt tên (ngắn gọn, rõ ràng, nhất quán).\n• Tránh sử dụng các ký tự đặc biệt có thể gây lỗi hệ thống.",
+    "category": "Information Management",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Tên tập tin phải có khoảng cách giữa các từ khóa",
+      "Không sử dụng ký tự đặc biệt",
+      "Nếu ngày được bao gồm, hãy sử dụng định dạng: YYYY-MM-DD",
+      "Bạn không thể đánh số tập tin",
+      "Không viết hoa toàn bộ tên tập tin"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "True",
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010226",
+    "question_text": "Mô tả nào dưới đây là đúng với hướng dọc, hướng ngang (chọn 2)?",
+    "question_type": "multiple_choice",
+    "explanation": "• Portrait (Hướng dọc) là hướng trang giấy mặc định, chiều cao lớn hơn chiều rộng.\n• Landscape (Hướng ngang) có chiều rộng lớn hơn chiều cao, thường dùng để in bảng biểu rộng hoặc hình ảnh.\n• Chọn đúng hướng in giúp nội dung hiển thị trọn vẹn và thẩm mỹ trên trang giấy.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Landscape là hướng ngang",
+      "Landscape là hướng dọc",
+      "Landscape là hướng chéo",
+      "Portrait là đường chéo",
+      "Portrait là hướng dọc",
+      "Portrait là hướng ngang"
+    ],
+    "correct_answer": [
+      "Landscape là hướng ngang",
+      "Portrait là hướng dọc"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010227",
+    "question_text": "Một thuật ngữ khác để nói về việc in hai mặt là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Duplex printing là thuật ngữ kỹ thuật chỉ việc máy in tự động in nội dung lên cả hai mặt của tờ giấy.\n• Tính năng này giúp tiết kiệm 50% lượng giấy tiêu thụ.\n• Simplex printing là in một mặt thông thường.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Duplex printing",
+      "Printing two lines at a time",
+      "Simplex printing",
+      "Printing with a gutter for binding books"
+    ],
+    "correct_answer": [
+      "Duplex printing"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010228",
+    "question_text": "Đối với mỗi tuyên bố liên quan đến chính sách sử dụng được chấp nhận (Acceptable Use Policies), hãy chọn Đúng/Sai:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Chính sách sử dụng được chấp nhận (AUP) quy định các hành vi được phép và bị cấm khi sử dụng mạng/thiết bị của tổ chức.\n• Nó thường bao gồm các quy định về bảo mật, bản quyền, và hành vi trực tuyến.\n• Đánh giá tính đúng/sai dựa trên mục đích bảo vệ hệ thống và người dùng của AUP.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Các chính sách sử dụng được chấp nhận trong trường học nói chung sẽ bao gồm các quy tắc về đe dọa trực tuyến",
+      "Chính sách sử dụng được chấp nhận là các quy tắc về những gì bạn có thể và không thể thực hiện trực tuyến bằng máy tính của trường học hoặc cơ quan",
+      "Các chính sách sử dụng được chấp nhận cho các trường học và doanh nghiệp thường bao gồm các quy tắc về việc sử dụng các trang mạng xã hội",
+      "Vi phạm chính sách sử dụng được chấp nhận thường dẫn đến việc tài khoản của bạn bị xoá như một hình phạt",
+      "Chính sách sử dụng được chấp nhận dành cho người lớn giống với chính sách dành cho trẻ vị thành niên",
+      "Chính sách sử dụng được chấp nhận không thể hạn chế bạn đăng bất kỳ thứ gì bạn muốn vì bạn có quyền của sửa đổi một lần"
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "True",
+      "True",
+      "False",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010229",
+    "question_text": "Hãy ghép từng tương tác kỹ thuật số với phát biểu tương ứng.",
+    "question_type": "matching",
+    "explanation": "• Câu hỏi yêu cầu ghép các phương thức giao tiếp với tình huống sử dụng phù hợp nhất.\n• Live chat phù hợp hỗ trợ tức thời, Video conferencing cho họp nhóm từ xa.\n• Tin nhắn văn bản dùng cho thông báo ngắn gọn, Email dùng cho thông tin chi tiết, trang trọng.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [],
+    "correct_answer": [
+      "Live chat|Liên hệ với bộ phận hỗ trợ trực tuyến để được hỗ trợ",
+      "Video conferencing|Họp nhóm của các thành viên ở các địa điểm khác nhau",
+      "Text message|Thông báo cho bạn bè rằng bạn sẽ đến muộn vài phút",
+      "Email|Cung cấp hướng dẫn từng bước cho đối tác về một dự án"
+    ]
+  },
+  {
+    "id": "GM010230",
+    "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu liên quan đến tương tác kỹ thuật số:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các nhận định về ưu/nhược điểm của các hình thức giao tiếp trực tuyến.\n• Mỗi hình thức (email, chat, video) có mức độ trang trọng và tốc độ phản hồi khác nhau.\n• Lựa chọn phương thức phù hợp phụ thuộc vào ngữ cảnh và đối tượng giao tiếp.",
+    "category": "Communication",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Gửi email bằng tất cả các chữ cái viết hoa",
+      "Quảng cáo thứ gì đó bạn bán trong một nhóm Facebook không liên quan",
+      "Sử dụng dấu câu và định dạng thích hợp",
+      "Tôn trọng bằng cách diễn đạt các bài đăng và nhận xét theo cách không đối đầu"
+    ],
+    "correct_answer": [
+      "False",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010231",
+    "question_text": "Phương pháp cộng tác hiệu quả nào bạn có thể sử dụng để nhận phản hồi về blog của mình trước khi đăng nó?",
+    "question_type": "single_choice",
+    "explanation": "• Đánh giá ngang hàng (Peer review) là quá trình nhờ đồng nghiệp hoặc bạn bè xem xét và góp ý cho tác phẩm của mình.\n• Nó giúp phát hiện lỗi sai, cải thiện chất lượng nội dung trước khi công bố rộng rãi.\n• Đây là một phương pháp cộng tác mang tính xây dựng và rất hiệu quả.",
+    "category": "Collaboration",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Peer review (Đánh giá ngang hàng)",
+      "Đăng nó và sau đó yêu cầu phản hồi",
+      "Paid review (Đánh giá có trả tiền)",
+      "Gửi cho ban tổ chức hội chợ khoa học"
+    ],
+    "correct_answer": [
+      "Peer review (Đánh giá ngang hàng)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010232",
+    "question_text": "Câu nào dưới đây thể hiện nghi thức kỹ thuật số thích hợp?",
+    "question_type": "single_choice",
+    "explanation": "• Nghi thức mạng (Netiquette) yêu cầu giao tiếp lịch sự, rõ ràng và tôn trọng người khác.\n• Sử dụng \"Reply All\" đúng lúc giúp mọi người trong nhóm cùng theo dõi luồng thảo luận.\n• Tránh dùng toàn chữ in hoa (giống như la hét) hoặc dùng từ lóng, viết tắt khó hiểu trong công việc.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Nè mọi người (Hey, everyone)! Vui lòng gửi ý tưởng của bạn bằng cách sử dụng \"Reply All\" để chúng ta có thể thảo luận. Cảm ơn!",
+      "Xin chào, các boneheads, tôi đoán việc này sẽ được thực hiện vào tuần tới vì vậy chúng ta nên khẩn trương hơn",
+      "u guys r so spcl 2 me. My new BFFs!",
+      "HI, ĐÂY LÀ NHỮNG HƯỚNG DẪN TÔI NHẬN ĐƯỢC VỀ DỰ ÁN CỦA CHÚNG TÔI"
+    ],
+    "correct_answer": [
+      "Nè mọi người (Hey, everyone)! Vui lòng gửi ý tưởng của bạn bằng cách sử dụng \"Reply All\" để chúng ta có thể thảo luận. Cảm ơn!"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010233",
+    "question_text": "Những hành vi nào sau đây bạn nên cẩn thận khi tham gia vào cuộc họp lớp ảo?",
+    "question_type": "single_choice",
+    "explanation": "• Trong các cuộc gọi video, hình ảnh của bạn được truyền tải trực tiếp đến người khác.\n• Biểu cảm khuôn mặt và ngôn ngữ cơ thể thể hiện sự chú ý, thái độ và sự chuyên nghiệp của bạn.\n• Cần kiểm soát các yếu tố phi ngôn ngữ này để tạo ấn tượng tốt trong môi trường ảo.",
+    "category": "Collaboration",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Biểu cảm khuôn mặt và ngôn ngữ cơ thể",
+      "Mặc quần áo cổ vũ đội thể thao yêu thích của bạn",
+      "Chính tả và chữ viết tay",
+      "Mỉm cười quá nhiều"
+    ],
+    "correct_answer": [
+      "Biểu cảm khuôn mặt và ngôn ngữ cơ thể"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010234",
+    "question_text": "Mật khẩu nào sau đây là mật khẩu mạnh nhất?",
+    "question_type": "single_choice",
+    "explanation": "• Một mật khẩu mạnh phải khó đoán và kết hợp nhiều loại ký tự.\n• \"pa$$w0rd\" kết hợp chữ cái thường, số và ký tự đặc biệt ($), tạo độ phức tạp cao hơn các lựa chọn còn lại.\n• Các lựa chọn khác quá ngắn, chỉ có số, hoặc chứa các từ quá phổ biến.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "1234ABCD",
+      "8675309",
+      "pa$$w0rd",
+      "Love-U"
+    ],
+    "correct_answer": [
+      "pa$$w0rd"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010237",
+    "question_text": "Rủi ro sức khỏe về tinh thần lớn nhất ở trẻ em và thanh thiếu niên sử dụng công nghệ trực tuyến là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Bắt nạt trên mạng (Cyberbullying) là mối đe dọa lớn nhất đối với sức khỏe tinh thần của giới trẻ trực tuyến.\n• Nó có thể xảy ra liên tục 24/7 và lan truyền với tốc độ chóng mặt trên mạng xã hội.\n• Hậu quả có thể dẫn đến trầm cảm, lo âu và các vấn đề tâm lý nghiêm trọng khác.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Chấn thương do nhắn tin khi đi bộ",
+      "Nghiện chơi game",
+      "Bắt nạt trên mạng(Cyberbullying)",
+      "Mệt mỏi"
+    ],
+    "correct_answer": [
+      "Bắt nạt trên mạng(Cyberbullying)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010238",
+    "question_text": "Mối đe dọa sức khỏe thể chất nào có liên quan đến việc sử dụng máy tính và thiết bị máy tính trong thời gian dài?",
+    "question_type": "multiple_choice",
+    "explanation": "• Sử dụng máy tính liên tục trong thời gian dài gây căng thẳng cho cơ thể.\n• Các vấn đề phổ biến nhất bao gồm mỏi mắt, suy giảm thị lực và các hội chứng đau cơ xương khớp (cổ, vai, cổ tay).\n• Việc duy trì tư thế ngồi đúng và nghỉ ngơi thường xuyên là rất quan trọng.",
+    "category": "Digital Citizenship",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Các vấn đề về cơ bắp",
+      "Các vấn đề về thị lực",
+      "Các vấn đề về xã hội",
+      "Chơi game kiệt sức",
+      "Bàn phím hư hỏng"
+    ],
+    "correct_answer": [
+      "Các vấn đề về cơ bắp",
+      "Các vấn đề về thị lực"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010239",
+    "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu liên quan đến vấn đề an ninh kỹ thuật số:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu về bảo vệ dữ liệu và an toàn mạng.\n• Bao gồm kiến thức về phần mềm diệt virus, tường lửa, và các thực hành duyệt web an toàn.\n• Nhận biết đúng các rủi ro bảo mật giúp phòng tránh hiệu quả.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Cookie có thể hữu ích, như lưu trữ username hoặc sở thích của bạn cho 1 trang web cụ thể",
+      "Lịch sử trình duyệt có thể được sử dụng để theo dõi mọi trang web bạn đã truy cập và khi bạn đã truy cập",
+      "Dấu trang cho phép bạn lưu 1 trang web để truy cập sau",
+      "Khi bạn đặt tùy chọn trên một trang web thông tin sẽ được lưu trữ trên trang web"
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010240",
+    "question_text": "Chọn Đúng hoặc Sai cho các hệ điều hành phổ biến:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu về các hệ điều hành phổ biến (Windows, macOS, Linux, Android, iOS).\n• Cần nắm rõ đặc điểm, nhà phát triển và thiết bị đích của từng hệ điều hành.\n• Phân biệt rõ giữa hệ điều hành cho máy tính để bàn và thiết bị di động.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "iOS được phát triển và tiếp thị bởi Android",
+      "Google không phát triển hệ điều hành",
+      "Apple là chủ sở hữu đã đăng ký của MacOS",
+      "Hệ điều hành Windows là một sản phẩm của MicroSoft"
+    ],
+    "correct_answer": [
+      "False",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010241",
+    "question_text": "Chọn Đúng hoặc Sai cho các phát biểu về phần mềm:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Đánh giá tính chính xác của các phát biểu liên quan đến khái niệm, bản quyền và loại phần mềm.\n• Phân biệt giữa phần mềm hệ thống và phần mềm ứng dụng.\n• Hiểu rõ các khái niệm về phần mềm miễn phí, phần mềm chia sẻ và phần mềm thương mại.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Một hệ thống quản lý cơ sở dữ liệu truy cập thông tin trên internet",
+      "Phần mềm trình chiếu hiển thị văn bản, hình ảnh và đa phương tiện dưới dạng trình chiếu",
+      "Mục đích của trình duyệt web là lưu trữ, sắp xếp và thao tác các tập dữ liệu liên quan",
+      "Phần mềm bảng tính phân tích và thực hiện các phép tính, đồng thời hiển thị dữ liệu dưới dạng biểu đồ",
+      "Một chương trình xử lý văn bản xuất ra văn bản ở định dạng tài liệu"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM010242",
+    "question_text": "Mục đích của thanh Taskbar trong hệ điều hành Windows là gì?",
+    "question_type": "single_choice",
+    "explanation": "• Taskbar (Thanh tác vụ) trong Windows là thanh giao diện chính nằm ở cạnh dưới màn hình.\n• Nó chứa nút Start, các biểu tượng chương trình được ghim để khởi chạy nhanh, và hiển thị các ứng dụng đang chạy.\n• Nó giúp người dùng chuyển đổi qua lại giữa các cửa sổ làm việc một cách dễ dàng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Cho phép bạn khởi chạy chương trình hoặc xem bất kỳ chương trình nào đang mở",
+      "Duyệt Internet",
+      "Duyệt các tập tin được lưu trữ trên máy tính của bạn",
+      "Cho phép bạn tìm kiếm nội dung trong 1 tập tin"
+    ],
+    "correct_answer": [
+      "Cho phép bạn khởi chạy chương trình hoặc xem bất kỳ chương trình nào đang mở"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010243",
+    "question_text": "Điều nào sau đây sẽ bảo vệ quyền riêng tư kỹ thuật số của bạn và tăng cường bảo mật khi duyệt các trang web?",
+    "question_type": "single_choice",
+    "explanation": "• Các trang web thường sử dụng trình theo dõi (trackers) để thu thập dữ liệu hành vi người dùng.\n• Cài đặt các tiện ích mở rộng chống theo dõi (anti-tracking extensions) giúp ngăn chặn việc này.\n• Nó bảo vệ quyền riêng tư kỹ thuật số và giảm bớt các quảng cáo hướng đối tượng.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Tiện ích mở rộng trình duyệt chống theo dõi",
+      "Xóa lịch sử trình duyệt của bạn",
+      "Một giấy phép Creative Commons",
+      "Chuyển sang trình duyệt nguồn mở"
+    ],
+    "correct_answer": [
+      "Tiện ích mở rộng trình duyệt chống theo dõi"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM010244",
+    "question_text": "Chọn Đúng hoặc Sai về độ tin cậy của trang web:",
+    "question_type": "multiple_true_false",
+    "explanation": "• Không phải mọi thông tin trên internet đều chính xác và đáng tin cậy.\n• Đánh giá độ tin cậy dựa trên tác giả, tổ chức xuất bản, ngày cập nhật và tính khách quan của nội dung.\n• Các tên miền như .gov, .edu thường có độ tin cậy cao hơn.",
+    "category": "Information Management",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Trang web có ngữ pháp tiếng Anh kém và nêu một số tuyên bố không thực tế",
+      "Trang web có tên miền .gov hoặc .edu",
+      "Các tài liệu tham khảo trên trang web chuyển đến các trang web tương tự của các tài liệu tham khảo thay vì nguồn tin ban đầu"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "GM010245",
+    "question_text": "Lựa chọn nào sau đây thường được các trang web sử dụng để theo dõi thói quen duyệt web của khách truy cập?",
+    "question_type": "single_choice",
+    "explanation": "• Cookie là các tệp văn bản nhỏ được trang web lưu trên máy tính của người dùng.\n• Chúng được sử dụng để ghi nhớ thông tin đăng nhập, tùy chọn trang web, và theo dõi hành vi duyệt web.\n• Cookie của bên thứ ba thường được dùng cho mục đích quảng cáo theo dõi người dùng xuyên suốt nhiều trang web.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": true,
+    "options": [
+      "Cookies",
+      "Đánh dấu (Bookmarks)",
+      "Nhận dạng khuôn mặt",
+      "Đường hầm VPN"
+    ],
+    "correct_answer": [
+      "Cookies"
+    ],
+    "order_group": []
+  }
+]

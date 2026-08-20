@@ -1,0 +1,20 @@
+import { Question } from '../types';
+import { JsonQuestionRepository } from './json-repository';
+
+export interface LevelSummary {
+  id: string;
+  name: string;
+  questionCount: number;
+  stats: { name: string; count: number }[];
+}
+
+export interface QuestionRepository {
+  getQuestions(): Promise<Question[]>;
+  getQuestionsByLevel(levelId: string): Promise<Question[]>;
+  getQuestionsByCategory(category: string): Promise<Question[]>;
+  listLevels(): Promise<LevelSummary[]>;
+}
+
+// Export the implementation to be used by the app.
+// Can be swapped to a MongoDB implementation later without changing callers.
+export const repository: QuestionRepository = new JsonQuestionRepository();

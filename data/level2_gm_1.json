@@ -1,0 +1,690 @@
+[
+  {
+    "id": "GM020101",
+    "question_text": "Mẹ của bạn thị lực kém. Mỗi khi nhận được điện thoại hoặc thiết bị máy tính mới, cô ấy sẽ yêu cầu bạn định cấu hình cài đặt để giúp cô ấy xem dễ dàng hơn. Bạn nên thay đổi cài đặt nào để giúp thiết bị của mẹ xem dễ dàng hơn ?\n",
+    "question_type": "multiple_choice",
+    "explanation": "* Để giúp mẹ nhìn rõ hơn trên màn hình, chúng ta cần điều chỉnh kích thước chữ lớn hơn.\n* Ngoài ra, việc thay đổi màu sắc và độ tương phản cũng giúp các chi tiết nổi bật và dễ nhìn hơn.\n* Âm lượng hay nhạc chuông chỉ liên quan đến âm thanh, không giúp ích cho thị lực nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Cỡ chữ (Font size)",
+      "Âm lượng (Volume)",
+      "Màu sắc (Colors)",
+      "Nhạc chuông (Ringtones)"
+    ],
+    "correct_answer": [
+      "Cỡ chữ (Font size)",
+      "Màu sắc (Colors)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020102",
+    "question_text": "Hai tính năng gì cho phép bạn kiểm soát việc hiển thị thông tin cụ thể trên lịch cá nhân của mình? Chọn 2\n",
+    "question_type": "multiple_choice",
+    "explanation": "* Khi bạn chọn \"Giữ riêng tư\", người khác sẽ không thể xem được chi tiết các sự kiện cá nhân của bạn.\n* Tính năng \"Lọc theo danh mục\" giúp bạn chỉ hiển thị những loại sự kiện mình muốn xem, ví dụ như chỉ xem lịch học.\n* Các tính năng này giúp lịch của bạn luôn gọn gàng và bảo mật thông tin tốt hơn!",
+    "category": "Collaboration",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Giữ riêng tư (Keep private)",
+      "Lọc theo danh mục sự kiện (Filter by event category)",
+      "Tắt lịch (Disable calendar)",
+      "Chia sẻ (Share)"
+    ],
+    "correct_answer": [
+      "Giữ riêng tư (Keep private)",
+      "Lọc theo danh mục sự kiện (Filter by event category)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020103",
+    "question_text": "Trong Công nghệ thông tin, thuật ngữ chính xác cho việc sử dụng phần mềm để tạo ra các hướng dẫn và quy trình lặp lại để thay thế sự tương tác của con người là gì? \n",
+    "question_type": "single_choice",
+    "explanation": "* \"Tự động hóa\" là khi máy tính tự làm các công việc lặp đi lặp lại thay cho con người.\n* Việc này giúp tiết kiệm thời gian và giảm bớt sai sót do con người tạo ra.\n* Các lựa chọn khác như bảo mật hay người máy học không phải là thuật ngữ chỉ việc thay thế quy trình lặp lại này.",
+    "category": "Information Management",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tự động hóa (Automation)",
+      "Bảo mật (Security)",
+      "Không đồng bộ (Asynchronous)",
+      "Người máy học (Robotics)"
+    ],
+    "correct_answer": [
+      "Tự động hóa (Automation)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020104",
+    "question_text": "Khi mô tả Điện toán đám mây, điều nào sau đây sẽ được coi là ưu điểm? \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Điện toán đám mây giúp bạn tiết kiệm tiền vì không cần mua ổ cứng đắt tiền để lưu trữ.\n* Bạn có thể dễ dàng sao lưu dữ liệu và khôi phục lại nếu lỡ tay xóa mất.\n* Đặc biệt, bạn có thể truy cập tài liệu từ bất kỳ đâu chỉ cần có internet, đó chính là tính di động!",
+    "category": "Information Management",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tiết kiệm chi phí  (Cost Saving)",
+      "Tính di động (Mobility)",
+      "Sao lưu và Khôi phục  (Backup and Restore)",
+      "Băng thông cao hơn  (Higher Bandwidth)",
+      "Bảo mật (Security)",
+      "Hỗ trợ tốt hơn (Better Support)"
+    ],
+    "correct_answer": [
+      "Tiết kiệm chi phí  (Cost Saving)",
+      "Sao lưu và Khôi phục  (Backup and Restore)",
+      "Tính di động (Mobility)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020105",
+    "question_text": "Khi mô tả Điện toán đám mây, điều nào sau đây sẽ được coi là nhược điểm? \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Dữ liệu lưu trên đám mây có thể gặp rủi ro bảo mật nếu tài khoản bị đánh cắp.\n* Bạn bắt buộc phải có kết nối internet (Connectivity) thì mới dùng được dữ liệu.\n* Ngoài ra, việc hỗ trợ các phần mềm trên máy tính để bàn đôi khi không tương thích tốt với đám mây.",
+    "category": "Information Management",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Bảo mật (Security)",
+      "Kết nối (Connectivity)",
+      "Dung lượng lưu trữ (Storage Capacity)",
+      "Độ tin cậy (Reliability)",
+      "Hỗ trợ máy tính để bàn (Desktop Support)",
+      "Tính di động (Mobility)"
+    ],
+    "correct_answer": [
+      "Bảo mật (Security)",
+      "Kết nối (Connectivity)",
+      "Hỗ trợ máy tính để bàn (Desktop Support)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020106",
+    "question_text": "Hai điểm khác biệt nào phân biệt giữa máy in laser và máy in phun? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Máy in phun dùng mực lỏng (Ink) và in rất đẹp, thích hợp khi bạn chỉ cần in vài trang.\n* Máy in laser thì dùng mực bột (Toner) và in rất nhanh, cực kỳ hợp để in tài liệu số lượng lớn.\n* Hãy nhớ kỹ sự khác biệt về loại mực và số lượng in để chọn máy cho đúng nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Máy in laser sử dụng mực in (Ink), và máy in phun sử dụng Toner",
+      "Máy in phun phù hợp hơn để in số lượng lớn, và máy in laser thích hợp để in số lượng ít",
+      "Máy in phun phù hợp hơn để in số lượng ít, và máy in laser phù hợp hơnđể in số lượng nhiều",
+      "Máy in laser sử dụng toner, và máy in phun sử dụng mực in (Ink)"
+    ],
+    "correct_answer": [
+      "Máy in phun phù hợp hơn để in số lượng ít, và máy in laser phù hợp hơnđể in số lượng nhiều",
+      "Máy in laser sử dụng toner, và máy in phun sử dụng mực in (Ink)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020107",
+    "question_text": " Làm cách nào bạn có thể xác nhận rằng bạn đã kết nối thành công với thiết bị in? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Với máy in dùng chung qua mạng wifi, bạn có thể dùng lệnh \"ping\" trên máy tính để kiểm tra kết nối.\n* Nếu máy in cắm trực tiếp vào máy tính (máy in cục bộ), hãy xem trạng thái của nó có báo \"Sẵn sàng\" (Ready) hay không.\n* Đây là hai cách nhanh nhất để biết máy tính và máy in đã \"nhìn thấy\" nhau chưa!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Đối với máy in mạng, hãy ping thiết bị in",
+      "Đối với máy in mạng, hãy kết nối lại cáp ethernet",
+      "Đối với máy in cục bộ, hãy đảm bảo rằng cáp máy in đã được cắm vào máy tính của bạn",
+      "Đối với máy in cục bộ, hãy xác nhận trạng thái sẵn sàng trong hàng đợi in của hệ điều hành"
+    ],
+    "correct_answer": [
+      "Đối với máy in mạng, hãy ping thiết bị in",
+      "Đối với máy in cục bộ, hãy xác nhận trạng thái sẵn sàng trong hàng đợi in của hệ điều hành"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020108",
+    "question_text": "Khớp từng cáp với thiết bị mà nó thường kết nối. Để trả lời, hãy kéo từng loại cáp từ cột bên trái sang thiết bị kết nối ở bên phải. \n",
+    "question_type": "matching",
+    "explanation": "* Loa cần nhận tín hiệu âm thanh nên sẽ dùng cáp Audio.\n* Tivi cần cả hình ảnh và âm thanh chất lượng cao nên cáp HDMI là lựa chọn chuẩn nhất.\n* Bàn phím máy tính thường cắm qua cổng USB rất quen thuộc, còn thiết bị mạng (Switch) thì dùng cáp mạng CAT6.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [],
+    "correct_answer": [
+      "Loa (Speakers)|Audio",
+      "Máy truyền hình (Television)|HDMI",
+      "Bàn phím (Keyboard)|USB",
+      "Thiết bị chuyển mạch (Switch)|CAT6"
+    ]
+  },
+  {
+    "id": "GM020109",
+    "question_text": "Hai cách để phân biệt danh tính kỹ thuật số cá nhân và chuyên nghiệp của bạn? (Chọn 2)\n",
+    "question_type": "multiple_choice",
+    "explanation": "* Khi chơi game hay xem blog giải trí, bạn nên dùng biệt danh để giữ sự riêng tư.\n* Tuy nhiên, trong môi trường học tập hay làm việc nghiêm túc, hãy dùng tên thật để mọi người biết bạn là ai.\n* Phân chia rõ ràng: dùng LinkedIn cho công việc và Facebook cho việc kết nối bạn bè cá nhân.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tạo biệt hiệu hoặc bí danh cho các bài đăng trên các diễn đàn và blog giải trí, nhưng sử dụng tên thật của bạn cho các bài đăng trong các diễn đàn",
+      "Không bao giờ đăng ảnh",
+      "Chỉ theo dõi các chính trị gia, vận động viên chuyên nghiệp và người nổi tiếng trên Twitter",
+      "Sử dụng LinkedIn cho các mục đích chuyên nghiệp và Facebook cho các bài đăng cá nhân"
+    ],
+    "correct_answer": [
+      "Tạo biệt hiệu hoặc bí danh cho các bài đăng trên các diễn đàn và blog giải trí, nhưng sử dụng tên thật của bạn cho các bài đăng trong các diễn đàn",
+      "Sử dụng LinkedIn cho các mục đích chuyên nghiệp và Facebook cho các bài đăng cá nhân"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020110",
+    "question_text": "Bạn muốn chia sẻ video với các bạn cùng lớp của mình theo cách thể hiện phép xã giao kỹ thuật số tốt. Những gì bạn nên làm?\n",
+    "question_type": "single_choice",
+    "explanation": "* Khi muốn chia sẻ thông tin cho cả lớp, nhờ giáo viên là cách lịch sự và an toàn nhất.\n* Giáo viên sẽ kiểm tra xem video có phù hợp với nội dung học hay không trước khi gửi.\n* Việc tự ý chia sẻ hoặc đăng lên mạng xã hội có thể vi phạm quyền riêng tư của người khác.",
+    "category": "Collaboration",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Cho giáo viên khoa học xem video và yêu cầu họ chia sẻ video đó với lớp của bạn.",
+      "Gửi video cho nhóm bạn bè của bạn và hướng dẫn họ không chia sẻ video đó với bất kỳ ai khác.",
+      "Tải video lên mạng xã hội và Chọn cài đặt bảo mật chỉ cho phép bạn bè của bạn xem video đó.",
+      "Tải video lên mạng xã hội với quyền xem công khai."
+    ],
+    "correct_answer": [
+      "Cho giáo viên khoa học xem video và yêu cầu họ chia sẻ video đó với lớp của bạn."
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020111",
+    "question_text": "Đối với mỗi tuyên bố về hành vi, hãy Chọn Đúng nếu nó hiển thị mức độ nhạy cảm với sự đa dạng văn hóa hoặc Sai nếu không. \n",
+    "question_type": "multiple_true_false",
+    "explanation": "* Tôn trọng văn hóa là khi chúng ta tự nhận thức được định kiến của mình và luôn đặt câu hỏi thay vì tự suy đoán.\n* Việc tự ý mặc trang phục thiêng liêng của dân tộc khác có thể bị coi là thiếu tôn trọng, dù bạn có ý tốt.\n* Đăng quá nhiều câu chuyện về văn hóa khác trên mạng cũng không hẳn là cách thể hiện sự thấu hiểu văn hóa thực sự.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Chú ý đến những định kiến và thành kiến của chính bạn ",
+      "Đặt câu hỏi thay vì đưa ra giả định.",
+      "Mua một bộ quần áo thiêng liêng được mặc bởi một nền văn hóa khác và mặc nó để thể hiện rằng bạn muốn trở thành bạn của nhau.",
+      "Đăng nhiều câu chuyện về một nền văn hóa khác trên các trang mạng xã hội của bạn."
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "False",
+      "False"
+    ]
+  },
+  {
+    "id": "GM020112",
+    "question_text": "Bạn muốn cập nhật những tiến bộ công nghệ. Hai hành động nào có nhiều khả năng khiến bạn biết đến những tiến bộ công nghệ? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Để biết đồ công nghệ mới nhất, đăng ký nhận tin tức từ các trang báo công nghệ là cách nhanh nhất.\n* Tham gia các hội nhóm yêu công nghệ trên mạng xã hội cũng giúp bạn học hỏi từ nhiều người khác.\n* Chỉ dùng máy tính hàng ngày không giúp bạn tự động biết thêm về các công nghệ mới đâu nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Sử dụng thiết bị máy tính hàng ngày",
+      "Xem phim được sản xuất bằng công nghệ",
+      "Đăng ký một nguồn cấp tin tức công nghệ",
+      "Tham gia một số nhóm công nghệ trên mạng xã hội và đọc các bài đăng của họ"
+    ],
+    "correct_answer": [
+      "Đăng ký một nguồn cấp tin tức công nghệ",
+      "Tham gia một số nhóm công nghệ trên mạng xã hội và đọc các bài đăng của họ"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020113",
+    "question_text": "Hai tài nguyên nào có thể dạy bạn cách sử dụng một tính năng trong chương trình phần mềm? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Khi không biết dùng một phần mềm, nút \"Help\" (Trợ giúp) ngay trong phần mềm đó luôn là cứu cánh đầu tiên.\n* Ngoài ra, bạn có thể lên các diễn đàn trực tuyến để hỏi và đọc hướng dẫn từ những người đã dùng thạo.\n* Đường dây hỗ trợ kỹ thuật thường dùng khi phần mềm bị lỗi nặng chứ không phải để dạy cách dùng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Diễn đàn trực tuyến dành riêng để thảo luận về chương trình",
+      "Hướng dẫn cài đặt kèm theo phần mềm",
+      "Lệnh Help có trong chương trình",
+      "Đường dây điện thoại Hỗ trợ Kỹ thuật do nhà xuất bản phần mềm cung cấp"
+    ],
+    "correct_answer": [
+      "Diễn đàn trực tuyến dành riêng để thảo luận về chương trình",
+      "Lệnh Help có trong chương trình"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020114",
+    "question_text": " Hai tài nguyên nào là tài nguyên cộng đồng có thể dạy bạn sử dụng một tính năng trong chương trình phần mềm? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Tài nguyên cộng đồng là nơi mọi người tự do chia sẻ kiến thức với nhau.\n* Các diễn đàn (Forums) và trang Blog cá nhân là nơi tuyệt vời để đọc mẹo vặt và hướng dẫn sử dụng phần mềm.\n* Sách hướng dẫn cài đặt chỉ là tài liệu của nhà sản xuất, không phải từ cộng đồng người dùng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Blogs.",
+      "Wikipedia",
+      "Diễn đàn (Forums).",
+      "Hướng dẫn cài đặt (Installation instructions)"
+    ],
+    "correct_answer": [
+      "Diễn đàn (Forums).",
+      "Blogs."
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020115",
+    "question_text": " Bạn đang tìm kiếm hình ảnh trên Google. Cụ thể, bạn đang tìm kiếm clip art về một con thỏ mà bạn có thể sử dụng trên một trang web mà không cần liên hệ với họa sĩ để xin phép. Hai bộ lọc nào sẽ thu hẹp kết quả tìm kiếm của bạn để chỉ hiển thị clip art có sẵn để sử dụng mà không có sự cho phép của họa sĩ? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Để tìm ảnh được phép dùng miễn phí, bạn phải lọc theo \"Quyền sử dụng\" (Usage Rights) để tránh vi phạm bản quyền.\n* Bạn cũng cần lọc theo \"Thể loại\" (Type) và chọn \"Clip art\" để tìm đúng hình vẽ thỏ thay vì ảnh chụp.\n* Màu sắc hay thời gian không giúp bạn lọc ra được loại ảnh và quyền sử dụng ảnh.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Thời gian (Time)",
+      "Quyền sử dụng (Usage Rights)",
+      "Màu sắc (Color)",
+      "Thể loại (Type)"
+    ],
+    "correct_answer": [
+      "Quyền sử dụng (Usage Rights)",
+      "Thể loại (Type)"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020119",
+    "question_text": "Giáo viên của bạn đã giao cho bạn một nhiệm vụ để xác nhận quan điểm của kết quả tìm kiếm và tạo tác kỹ thuật số. Đối với mỗi tuyên bố về quan điểm xác thực, hãy Chọn Đúng nếu tuyên bố đúng hoặc Sai nếu tuyên bố sai. \n",
+    "question_type": "multiple_true_false",
+    "explanation": "* Không phải bài báo nào trên internet cũng trung lập, nhiều bài viết mang quan điểm cá nhân của tác giả.\n* Các khuynh hướng \"cánh tả\" hay \"cánh hữu\" đều đại diện cho những góc nhìn và giá trị xã hội khác nhau.\n* Vì vậy, khi đọc tin tức, chúng ta cần tỉnh táo nhận ra bài viết đang nghiêng về phía nào nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Những câu chuyện được đăng tải bởi một mạng lưới truyền thông lớn luôn thể hiện cả hai mặt và một góc nhìn bình đẳng",
+      "Một khuynh hướng cánh tả ủng hộ bình đẳng xã hội, chủ nghĩa tự do và các ý tưởng cách mạng",
+      "Thành kiến của cánh hữu ủng hộ các doanh nghiệp tự do, quyền sở hữu tư nhân và các ý tưởng bảo thủ về mặt xã hội",
+      "Tất cả các câu chuyện đăng trên internet đều có quan điểm trung lập"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "True",
+      "False"
+    ],
+    "order_group": [
+      "Những câu chuyện được đăng tải bởi một mạng lưới truyền thông lớn luôn thể hiện cả hai mặt và một góc nhìn bình đẳng ",
+      "Một khuynh hướng cánh tả ủng hộ bình đẳng xã hội, chủ nghĩa tự do và các ý tưởng cách mạng ",
+      "Thành kiến của cánh hữu ủng hộ các doanh nghiệp tự do, quyền sở hữu tư nhân và các ý tưởng bảo thủ về mặt xã hội ",
+      "Tất cả các câu chuyện đăng trên internet đều có quan điểm trung lập "
+    ]
+  },
+  {
+    "id": "GM020123",
+    "question_text": "Một dự án khoa học cấp lớp yêu cầu bạn và một đối tác tạo một báo cáo về Hệ mặt trời của chúng ta. Bạn và đối tác của bạn đã thu thập thông tin và sắp xếp nó theo hành tinh, nhưng nội dung chưa được định dạng. Tài liệu bây giờ cần được cấu trúc. \nBạn phải sử dụng hai tính năng nào trong Microsoft Word để cấu trúc tài liệu? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Để định dạng tài liệu đẹp và đồng nhất, bạn nên dùng \"Styles Gallery\" để cài đặt kiểu chữ cho các tiêu đề.\n* Sau đó, dùng \"Navigation Pane\" để dễ dàng xem cấu trúc và di chuyển nhanh giữa các phần trong bài.\n* Hai công cụ này giống như \"bản đồ\" và \"hộp trang điểm\" giúp bài làm của bạn chuyên nghiệp hơn hẳn!",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "References Tab",
+      "Styles Gallery",
+      "Navigation Pane",
+      "Page Setup"
+    ],
+    "correct_answer": [
+      "Styles Gallery",
+      "Navigation Pane"
+    ],
+    "order_group": []
+  },
+  {
+    "id": "GM020126",
+    "question_text": "Tính năng nào trong chỉnh sửa ảnh sẽ cắt bỏ những phần không mong muốn của hình ảnh?\n",
+    "question_type": "single_choice",
+    "explanation": "* Tính năng \"Crop\" (Cắt xén) giúp bạn giữ lại phần chính của bức ảnh và loại bỏ các phần rìa thừa.\n* Nó giống như việc bạn dùng kéo cắt đi những phần giấy không cần thiết vậy.\n* Các lệnh như Cut hay Erase dùng để xóa hoàn toàn đối tượng chứ không phải thu gọn khung hình.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Cut",
+      "Erase",
+      "Crop",
+      "Trim"
+    ],
+    "correct_answer": [
+      "Crop"
+    ]
+  },
+  {
+    "id": "GM020127",
+    "question_text": " Kết hợp từng kỹ năng bàn phím với kết quả của nó. \nĐể trả lời, hãy kéo từng kỹ năng gõ phím từ cột bên phải sang kết quả của nó ở bên trái. \n",
+    "question_type": "matching",
+    "explanation": "* Nút \"PrtScn\" (Print Screen) dùng để chụp lại toàn bộ những gì đang hiện trên màn hình của bạn.\n* Phím \"Tab\" giúp đẩy lùi đoạn văn bản vào trong một khoảng cách đều nhau rất đẹp.\n* Nhấn \"Caps Lock\" để viết hoa toàn bộ chữ, và tổ hợp \"Shift + 2\" sẽ gõ ra ký hiệu @ quen thuộc.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "correct_answer": [
+      "Chụp ảnh màn hình|PrtScn",
+      "Chèn ký hiệu @|Shift +2",
+      "Tạo thụt lề|Tab",
+      "Làm cho mỗi chữ cái viết hoa|Caps Lock"
+    ]
+  },
+  {
+    "id": "GM020128",
+    "question_text": "Hai câu lệnh nào phân biệt giữa tập tin chỉ đọc (Read-only) và đọc-ghi (Read- Write)? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* File \"Chỉ đọc\" (Read-only) giống như một cuốn sách trong thư viện, bạn chỉ xem được chứ không được viết vẽ vào.\n* Tuy nhiên, người có quyền quản lý có thể thay đổi cài đặt này thành \"Đọc-Ghi\" để cho phép chỉnh sửa.\n* Tính năng này giúp bảo vệ các tài liệu quan trọng khỏi bị lỡ tay xóa hay sửa nhầm.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Các tập tin được đặt thành chỉ đọc (Read only) theo mặc định",
+      "Một tập tin được đặt thành chỉ đọc (Read only) có thể được xem nhưng không được sửa đổi",
+      "Tập tin được đặt thành chỉ đọc (Read only) được bảo vệ khỏi bị sao chép",
+      "Người dùng khác (Other) có thể thay đổi tập tin thành Đọc-Ghi (Read-Write)"
+    ],
+    "correct_answer": [
+      "Một tập tin được đặt thành chỉ đọc (Read only) có thể được xem nhưng không được sửa đổi",
+      "Người dùng khác (Other) có thể thay đổi tập tin thành Đọc-Ghi (Read-Write)"
+    ]
+  },
+  {
+    "id": "GM020130",
+    "question_text": " Trong Windows, làm cách nào để khôi phục phiên bản trước của tập tin? \n",
+    "question_type": "single_choice",
+    "explanation": "* Nếu lỡ lưu nhầm một file, bạn có thể tìm lại bản cũ bằng cách bấm chuột phải vào file đó.\n* Sau đó, chọn \"Restore Previous Versions\" (Khôi phục phiên bản trước) để xem các bản lưu tự động.\n* Tính năng này giống như cỗ máy thời gian giúp bạn lấy lại dữ liệu đã mất một cách dễ dàng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Trong Settings, chọn Update & Security và chọn Recovery",
+      "Trong File Explorer, bấm chuột phải vào tập tin và Chọn Convert",
+      "Trong File Explorer, bấm chuột phải vào tập tin và Chọn Restore Previous Versions",
+      "Bạn không thể khôi phục phiên bản trước của tập tin"
+    ],
+    "correct_answer": [
+      "Trong File Explorer, bấm chuột phải vào tập tin và Chọn Restore Previous Versions"
+    ]
+  },
+  {
+    "id": "GM020131",
+    "question_text": " Khớp từng loại sở hữu trí tuệ với mô tả vi phạm của nó. Để trả lời, hãy kéo từng loại sở hữu trí tuệ từ cột bên trái sang mô tả vi phạm ở bên phải. \n",
+    "question_type": "matching",
+    "explanation": "* Sao chép phim, nhạc mà không xin phép chính là \"Vi phạm bản quyền\".\n* Làm nhái logo của một công ty khác để bán hàng là \"Vi phạm nhãn hiệu\".\n* Lấy trộm ý tưởng máy móc độc quyền là \"Vi phạm bằng sáng chế\", còn tiết lộ công thức bí mật là \"Biển thủ\".",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "correct_answer": [
+      "Sao chép, phân phối, trưng bày hoặc biểu diễn một tác phẩm hoặc tạo ra các tác phẩm phái sinh mà không được phép của chủ bản quyền|Vi phạm bản quyền (Piracy)",
+      "Sử dụng hoặc bán một sáng chế mà không được phép của chủ sở hữu quyền sở hữu trí tuệ|Vi phạm Bằng sáng chế (Patent Infringement)",
+      "Sử dụng biểu trưng hoặc tên tương tự với biểu trưng đã được một bên khác sử dụng|Vi phạm nhãn hiệu (Trademark Infringement)",
+      "Chia sẻ bí mật thương mại mà không có sự cho phép bằng văn bản|Biển thủ (Misappropriation)"
+    ]
+  },
+  {
+    "id": "GM020132",
+    "question_text": " Trong chỉnh sửa video, thuật ngữ để loại bỏ phần đầu hoặc phần cuối của video là gì? \n",
+    "question_type": "single_choice",
+    "explanation": "* Lệnh \"Trim\" (Cắt tỉa) giúp bạn cắt bỏ đi phần mở đầu lộn xộn hoặc phần kết thúc thừa của video.\n* Nó giống như việc bạn cắt bớt hai đầu của một sợi dây để lấy đoạn đẹp nhất ở giữa vậy.\n* Các công cụ khác như Crop là để cắt khung hình, còn Cut là cắt rời một đoạn bất kỳ.",
+    "category": "Content Creation",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Cut",
+      "Crop",
+      "Clip",
+      "Trim"
+    ],
+    "correct_answer": [
+      "Trim"
+    ]
+  },
+  {
+    "id": "GM020133",
+    "question_text": " Đưa ra một tình huống, hãy Chọn phương pháp giao tiếp thích hợp để sử dụng. Để trả lời, hãy chuyển từng tình huống ở bên phải sang hình thức giao tiếp phù hợp nhất ở bên trái. \n",
+    "question_type": "matching",
+    "explanation": "* Tin nhắn (Text message) là nhanh nhất để báo tin gấp cho người nhà.\n* Khi cần làm việc chính thức như yêu cầu hoàn tiền, gửi Email là cách lịch sự và chuyên nghiệp nhất.\n* Viết Blog hợp để kể chuyện hàng ngày, còn Diễn đàn (Forum) là nơi tuyệt vời để hỏi đáp cùng chung sở thích.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "correct_answer": [
+      "Blog post|Chia sẻ suy nghĩ hàng ngày của bạn về các sự kiện hiện tại trong nhật ký trực tuyến",
+      "Text message|Hãy nhanh chóng báo cho anh trai của bạn biết nơi để đón bạn",
+      "Email message|Yêu cầu hoàn lại tiền từ một công ty",
+      "Forum post|Đặt câu hỏi cho một nhóm thảo luận trò chơi"
+    ]
+  },
+  {
+    "id": "GM020134",
+    "question_text": "Xác định các trường của một email. Để trả lời, hãy chuyển từng trường bên trái sang chức năng của nó ở bên phải.",
+    "question_type": "matching",
+    "explanation": "* \"Subject\" là tiêu đề tóm tắt nội dung, còn \"Body\" là phần thư chính bạn viết.\n* Dùng \"CC\" để gửi bản sao cho những người liên quan cùng biết.\n* Dùng \"BCC\" khi bạn muốn gửi cho ai đó nhưng không muốn những người khác nhìn thấy địa chỉ email của họ.",
+    "category": "Communication",
+    "points": 10,
+    "required": false,
+    "correct_answer": [
+      "Danh sách những người nhận đã biết khác|CC",
+      "Thông điệp của email|Body",
+      "Đánh dấu mức độ quan trọng|Low - Normal - High",
+      "Gửi một bản sao đến người nhận ẩn|BCC",
+      "Chủ đề của email|Subject"
+    ]
+  },
+  {
+    "id": "GM020135",
+    "question_text": "Thanh toán kỹ thuật số hoạt động như thế nào?",
+    "question_type": "single_choice",
+    "explanation": "* Để thanh toán bằng điện thoại hay ví điện tử, bạn phải liên kết chúng với tài khoản ngân hàng thực của mình.\n* Tiền sẽ được trừ trực tiếp từ ngân hàng của bạn qua môi trường internet.\n* Nó không phải là giấy nợ hay tiền ảo, mà là tiền thật được giao dịch qua mạng.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Thanh toán kỹ thuật số yêu cầu liên kết với tài khoản ngân hàng hoặc thẻ tín dụng",
+      "Thanh toán kỹ thuật số yêu cầu người đồng ký",
+      "Thanh toán kỹ thuật số tương tự như séc điện tử",
+      "Thanh toán kỹ thuật số giống như một I.O.U"
+    ],
+    "correct_answer": [
+      "Thanh toán kỹ thuật số yêu cầu liên kết với tài khoản ngân hàng hoặc thẻ tín dụng"
+    ]
+  },
+  {
+    "id": "GM020136",
+    "question_text": "Mối quan tâm bảo mật chính của mua hàng trong ứng dụng là gì? \n",
+    "question_type": "single_choice",
+    "explanation": "* Rủi ro lớn nhất là khi trẻ em cầm điện thoại chơi game và vô tình bấm mua các vật phẩm bằng tiền thật.\n* Vì thẻ tín dụng đã lưu sẵn trên máy, các giao dịch này có thể trừ rất nhiều tiền mà bố mẹ không biết.\n* Do đó, cài đặt mật khẩu khi thanh toán là rất quan trọng để bảo vệ ví tiền của gia đình.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Hàng hóa sẽ không được vận chuyển đến đúng địa chỉ",
+      "Các nhà phát triển ứng dụng ăn cắp thông tin thẻ tín dụng",
+      "Không có lo ngại về bảo mật",
+      "Trẻ em có quyền sử dụng điện thoại thông minh"
+    ],
+    "correct_answer": [
+      "Trẻ em có quyền sử dụng điện thoại thông minh"
+    ]
+  },
+  {
+    "id": "GM020137",
+    "question_text": "Đối sánh dịch vụ truyền thông trực tuyến với ví dụ của nó. \nĐể trả lời, hãy chuyển từng dịch vụ từ danh sách ở bên trái sang ví dụ tương ứng ở bên phải. \n",
+    "question_type": "matching",
+    "explanation": "* Netflix hay Disney+ là các trang chuyên để bạn xem phim trực tuyến cực kỳ phổ biến.\n* Spotify là ứng dụng phát nhạc (trình phát đa phương tiện) nổi tiếng toàn cầu.\n* Apple TV hay Amazon Firestick là những thiết bị phần cứng cắm vào tivi để xem các dịch vụ trên.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "correct_answer": [
+      "Netflix, Disney+, Hulu, Amazon Prime|Truyền trực tuyến phim (Streaming Movies)",
+      "Spotify, Kodi, Web Browsers|Trình phát đa phương tiện (Media Players)",
+      "Roku, Amazon Firestick, Apple TV, Chromecast|Thiết bị phát trực tuyến (Streaming Devices)"
+    ]
+  },
+  {
+    "id": "GM020138",
+    "question_text": " Bạn đang cộng tác với sáu người khác trong một dự án. Mỗi người đều làm việc tại một văn phòng đặt tại một quốc gia khác nhau. Hai ở châu Á, một ở châu Phi, hai ở Mỹ Latinh và một ở bờ biển phía đông Hoa Kỳ. \nHai công cụ cộng tác nào sẽ hiệu quả nhất để gửi thông tin qua lại cho những đồng nghiệp này? (chọn 2) \n",
+    "question_type": "multiple_choice",
+    "explanation": "* Khi làm việc với những người ở các múi giờ khác nhau, gọi điện hay họp video rất khó để sắp xếp chung một giờ.\n* Gửi Email hoặc tin nhắn (Text Messaging) là cách tốt nhất vì mọi người có thể đọc và trả lời khi họ thức dậy.\n* Đây gọi là giao tiếp không đồng bộ, cực kỳ tiện lợi cho các nhóm làm việc toàn cầu.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Email",
+      "Text Messaging",
+      "VideoConference",
+      "Phone Call"
+    ],
+    "correct_answer": [
+      "Email",
+      "Text Messaging"
+    ]
+  },
+  {
+    "id": "GM020139",
+    "question_text": " Một hội đồng phỏng vấn cần sàng lọc những người lọt vào vòng chung kết cho một vị trí cấp giám đốc trong công ty của họ. Các thành viên của ủy ban nằm trong cùng một văn phòng. Các ứng cử viên cho vị trí này nằm ở các bang khác nhau. \nHai công cụ hợp tác nào sẽ hiệu quả nhất để thực hiện các cuộc phỏng vấn này? (chọn 2)\n",
+    "question_type": "multiple_choice",
+    "explanation": "* Phỏng vấn xin việc cần sự trao đổi trực tiếp để đánh giá ứng viên.\n* Vì ứng viên ở xa, gọi điện thoại (Phone Call) hoặc gọi video (Video Conference) là phương án tuyệt vời nhất.\n* Họp video còn giúp hội đồng nhìn thấy nét mặt và phong thái của ứng viên như đang gặp trực tiếp vậy.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Text Message",
+      "Phone Call",
+      "Video Conference",
+      "Email"
+    ],
+    "correct_answer": [
+      "Phone Call",
+      "Video Conference"
+    ]
+  },
+  {
+    "id": "GM020140",
+    "question_text": "Có rất nhiều lợi ích khi cộng tác nhóm. Đối với mỗi tuyên bố về sự cộng tác, hãy chọn Đúng nếu đó là một lợi ích hoặc Không nếu không phải. ?\n",
+    "question_type": "multiple_true_false",
+    "explanation": "* Làm việc nhóm giúp mọi người học hỏi lẫn nhau và sáng tạo ra nhiều ý tưởng mới mẻ hơn.\n* Nhờ công nghệ, chúng ta có thể làm việc với bạn bè ở khắp nơi trên thế giới (phạm vi địa lý lớn).\n* Việc này chắc chắn làm tăng năng suất chứ không hề làm giảm hiệu quả công việc đâu nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Tăng khả năng sáng tạo và tư duy vượt trội  ",
+      "Làm giảm năng suất của nhân viên",
+      "Tăng khả năng học tập",
+      "Phạm vi địa lý lớn hơn "
+    ],
+    "correct_answer": [
+      "True",
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM020141",
+    "question_text": " Giữa công việc ở trường, chơi game và mạng xã hội, bạn dành 4-6 giờ mỗi ngày để sử dụng máy tính xách tay và đăng bài trên mạng xã hội từ điện thoại của mình. Bạn lo ngại về nguy cơ sức khỏe.\nĐối với mỗi tuyên bố về rủi ro sức khỏe khi sử dụng công nghệ kỹ thuật số, hãy Chọn Đúng nếu đó là tuyên bố đúng hoặc Sai nếu sai. \n",
+    "question_type": "multiple_true_false",
+    "explanation": "* Quy tắc 20-20-20 (cứ 20 phút nhìn xa 20 feet trong 20 giây) giúp mắt bạn nghỉ ngơi rất tốt.\n* Để ngủ ngon hơn, bạn nên để điện thoại xa giường để không bị cám dỗ lướt mạng trước khi ngủ.\n* Dùng nhiều mạng xã hội hay mua đồng hồ thông minh không phải là cách giải quyết triệt để các vấn đề sức khỏe này.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Để tránh mỏi mắt, bạn nên chớp mắt thường xuyên và nghỉ \"20-20-20\" ",
+      "Để giúp tránh rối loạn giấc ngủ, trước khi đi ngủ, hãy sạc điện thoại ở nơi bạn không thể tiếp cận nhưng vẫn có thể nghe thấy ",
+      "Để tránh nghiện mạng xã hội, bạn nên dành thời gian của mình giữa ít nhất 3-5 trang mạng xã hội ",
+      "Để chống lại tình trạng lười vận động, hãy mua một chiếc đồng hồ thể dục để đeo đến trường "
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "False",
+      "False"
+    ]
+  },
+  {
+    "id": "GM020142",
+    "question_text": "Hai ví dụ nào về việc catfishing? (chọn 2)",
+    "question_type": "multiple_choice",
+    "explanation": "* \"Catfishing\" là hành vi lừa đảo bằng cách tạo vỏ bọc giả trên mạng.\n* Kẻ xấu thường lấy ảnh người khác để lập tài khoản giả, kết bạn và lừa gạt lòng tin của mọi người.\n* Các bạn phải luôn cẩn thận và không nên dễ dàng tin tưởng những người lạ chưa từng gặp mặt trên mạng nhé!",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Lưu hành truyện cười và meme hài hước trực tuyến",
+      "Tạo một hồ sơ hư cấu trên một trang web hẹn hò",
+      "Đưa người dùng vào một cuộc tranh cãi trên các trang web truyền thông xã hội",
+      "Giả làm người khác trên mạng xã hội"
+    ],
+    "correct_answer": [
+      "Tạo một hồ sơ hư cấu trên một trang web hẹn hò",
+      "Giả làm người khác trên mạng xã hội"
+    ]
+  },
+  {
+    "id": "GM020143",
+    "question_text": "Bạn bè của bạn đang trêu chọc bạn. Họ nói rằng bạn có tất cả các triệu chứng của FOMO. Đối với mỗi tuyên bố về FOMO, hãy Chọn Đúng nếu tuyên bố là đúng hoặc Sai nếu tuyên bố sai. \n\n\n",
+    "question_type": "multiple_true_false",
+    "explanation": "* FOMO là viết tắt của \"Nỗi sợ bị bỏ lỡ\" (Fear of Missing Out) những điều thú vị mà người khác đang trải nghiệm.\n* Cảm giác này khiến bạn lúc nào cũng muốn cầm điện thoại lướt mạng vì sợ mình trở thành người \"tối cổ\".\n* Dù không phải là bệnh lý nghiêm trọng, FOMO vẫn gây ra sự lo lắng và mệt mỏi thực sự cho tinh thần của bạn.",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": false,
+    "options": [
+      "FOMO là một chứng rối loạn do đeo khẩu trang trong khi sử dụng mạng xã hội",
+      "FOMO là \"cảm giác bỏ lỡ\"",
+      "Mặc dù FOMO không được coi là một rối loạn sức khỏe tâm thần, nó được gây ra bởi một nhóm cảm xúc rất thực và mang lại những tác động thực sự"
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM020144",
+    "question_text": "Giải thích khi nào thì việc chặn truy cập camera là thích hợp và cần thiết. Đối với mỗi câu lệnh, hãy Chọn Đúng nếu phù hợp hoặc Sai nếu không phù hợp. \n",
+    "question_type": "multiple_true_false",
+    "explanation": "* Nếu bạn chỉ đang xem video bài giảng mà không cần phát biểu, việc tắt camera là hoàn toàn hợp lý để giữ riêng tư.\n* Đặc biệt, hãy luôn chặn quyền truy cập camera của các ứng dụng lạ không rõ nguồn gốc để tránh bị quay lén.\n* Tuy nhiên, khi học nhóm trực tuyến cần tương tác, bạn vẫn nên mở camera để giao tiếp tốt hơn nhé!",
+    "category": "Safety and Security",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Bạn là người tích cực tham gia một khóa học trực tuyến ",
+      "Bạn đang xem một cách thụ động một bài giảng trực tuyến với hàng trăm người xem khác ",
+      "Bất cứ lúc nào một ứng dụng yêu cầu quyền truy cập vào máy ảnh của bạn và không có lý do gì để cần nó "
+    ],
+    "correct_answer": [
+      "False",
+      "True",
+      "True"
+    ]
+  },
+  {
+    "id": "GM020145",
+    "question_text": "Xác định các tùy chọn tập tin bảo vệ bằng mật khẩu. Đối với mỗi câu lệnh, hãy chọn Đúng nếu nó là một tùy chọn hoặc Sai nếu nó không phải là một tùy chọn.",
+    "question_type": "multiple_true_false",
+    "explanation": "* Các phần mềm như Excel hay PDF (Adobe) đều có tính năng cài mật khẩu để khóa tài liệu rất an toàn.\n* Bạn thậm chí có thể khóa một phần nhỏ trong bảng tính Excel để người khác không sửa được.\n* Tuy nhiên, hệ điều hành Windows mặc định không có tính năng đặt mật khẩu trực tiếp cho từng thư mục riêng lẻ đâu.",
+    "category": "Technology Basics",
+    "points": 10,
+    "required": false,
+    "options": [
+      "Trong Microsoft Excel, bạn có các lựa chọn để bảo vệ bằng mật khẩu chỉ các phần của sổ làm việc hoặc toàn bộ sổ làm việc ",
+      "Trong Adobe, bạn có thể bảo vệ bằng mật khẩu khi mở tài liệu .pdf ",
+      "Trong Windows 10 và các phiên bản mới hơn, bạn có thể bảo vệ các tập tin và thư mục riêng lẻ bằng mật khẩu "
+    ],
+    "correct_answer": [
+      "True",
+      "True",
+      "False"
+    ]
+  }
+]

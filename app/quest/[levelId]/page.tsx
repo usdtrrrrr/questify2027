@@ -1,0 +1,186 @@
+'use client';
+
+import { useState, useEffect, use } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Question } from '@/lib/types';
+import { getLevelQuestions } from './actions';
+import { AnswerInput } from '@/components/AnswerInput';
+
+export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
+  const { levelId } = use(params);
+  const router = useRouter();
+  
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getLevelQuestions(levelId).then((data) => {
+      setQuestions(data);
+      setLoading(false);
+    });
+  }, [levelId]);
+
+  const handleAnswerChange = (val: unknown) => {
+    const currentQ = questions[currentIndex];
+    if (currentQ) {
+      setAnswers(prev => ({ ...prev, [currentQ.id]: val }));
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex < questions.length - 1) setCurrentIndex(prev => prev + 1);
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) setCurrentIndex(prev => prev - 1);
+  };
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const response = await fetch('/api/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, answers })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to submit quest. Please try again.');
+      }
+      
+      const resultData = await response.json();
+      sessionStorage.setItem('questResult', JSON.stringify(resultData));
+      
+      router.push('/results');
+    } catch (e: any) {
+      console.error(e);
+      setSubmitError(e.message || 'An error occurred.');
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="w-full max-w-3xl mx-auto flex items-center justify-center flex-1">
+        <div className="text-[#4F46E5] font-black animate-pulse text-xl">INITIALIZING QUEST...</div>
+      </div>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="w-full max-w-3xl mx-auto flex flex-col">
+        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]">
+          <p className="text-[#475569] font-medium">No questions found for this level.</p>
+        </div>
+        <Link href="/" className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors">
+          ← BACK TO DASHBOARD
+        </Link>
+      </div>
+    );
+  }
+
+  const currentQ = questions[currentIndex];
+  const isLast = currentIndex === questions.length - 1;
+  const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+
+  return (
+    <div className="w-full max-w-3xl mx-auto flex flex-col">
+      <header className="mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <Link href="/" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1">
+            ← EXIT QUEST
+          </Link>
+          <div className="text-xs font-bold text-[#A5B4FC] uppercase tracking-wider">
+            LEVEL: {levelId}
+          </div>
+        </div>
+        
+        <div className="flex items-end justify-between mb-3">
+          <h2 className="text-2xl font-black text-[#1E1B4B]">
+            Question {currentIndex + 1} <span className="text-[#A5B4FC] text-lg font-bold">/ {questions.length}</span>
+          </h2>
+          {currentQ.category && (
+            <span className="px-3 py-1 bg-[#E0E7FF] text-[#4F46E5] text-[10px] font-bold rounded-full uppercase tracking-tighter">
+              {currentQ.category}
+            </span>
+          )}
+        </div>
+        
+        {/* Progress Bar */}
+        <div className="w-full h-2 bg-[#E0E7FF] rounded-full overflow-hidden">
+          <div 
+            className="h-full bg-[#4F46E5] transition-all duration-300 ease-out" 
+            style={{ width: `${progressPercent}%` }} 
+          />
+        </div>
+      </header>
+
+      <main className="flex-1 flex flex-col">
+        <div className="bg-white p-8 md:p-10 rounded-[2rem] border-4 border-[#E0E7FF] flex flex-col shadow-sm">
+          <h3 className="text-2xl font-black text-[#1E1B4B] mb-8 whitespace-pre-wrap leading-tight">
+            {currentQ.question_text}
+          </h3>
+          
+          {currentQ.image_url && (
+            <div className="mb-8 rounded-xl overflow-hidden border-2 border-[#E0E7FF] bg-[#F9FAFB] flex justify-center p-2">
+              <img 
+                src={currentQ.image_url} 
+                alt="Question visual reference" 
+                className="max-h-64 object-contain rounded-lg"
+              />
+            </div>
+          )}
+
+          <div className="mt-auto">
+            <AnswerInput 
+              question={currentQ} 
+              value={answers[currentQ.id]} 
+              onChange={handleAnswerChange} 
+            />
+          </div>
+        </div>
+        
+        <div className="mt-8 flex items-center justify-between">
+          <button
+            onClick={handlePrev}
+            disabled={currentIndex === 0}
+            className={`px-6 py-4 font-black rounded-2xl transition-all ${
+              currentIndex === 0 
+                ? 'text-[#A5B4FC] bg-transparent cursor-not-allowed opacity-50' 
+                : 'text-[#4F46E5] bg-[#E0E7FF] hover:bg-[#C7D2FE]'
+            }`}
+          >
+            ← PREVIOUS
+          </button>
+          
+          {isLast ? (
+            <div className="flex flex-col items-end gap-2">
+              {submitError && <span className="text-red-500 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg">{submitError}</span>}
+              <button
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="px-8 py-4 bg-[#FCD34D] text-[#1E1B4B] font-black rounded-2xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center gap-2"
+              >
+                {submitting ? 'SUBMITTING...' : 'SUBMIT QUEST'} <span className="text-xl">⚡</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleNext}
+              className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
+            >
+              NEXT <span className="text-xl">→</span>
+            </button>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
