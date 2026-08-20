@@ -68,7 +68,7 @@ export async function GET(req: Request) {
     const safeLevels = availableLevels.filter(Boolean);
     const safeTypes = [...new Set([...rawTypes1, ...rawTypes2])].filter(Boolean);
     // Ensure we have at least standard types for the UI dropdown if the DB is mostly empty
-    const standardTypes = ['multiple_choice', 'true_false', 'fill_in_the_blank', 'multiple_response', 'matching', 'ordering', 'short_answer'];
+    const standardTypes = ['single_choice', 'multiple_choice', 'multiple_true_false', 'matching', 'matrix_choice', 'ordering', 'hotspot'];
     const allTypes = [...new Set([...safeTypes, ...standardTypes])];
 
     return NextResponse.json({ 
