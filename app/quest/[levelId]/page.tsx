@@ -65,6 +65,38 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     }
   };
 
+  useEffect(() => {
+    if (loading || questions.length === 0) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Guard against interfering with normal typing/interaction
+      if (document.activeElement) {
+        const tag = document.activeElement.tagName.toLowerCase();
+        const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+        const isContentEditable = (document.activeElement as HTMLElement).isContentEditable;
+        
+        if (isInput || isContentEditable) {
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        if (currentIndex === questions.length - 1) {
+          if (!submitting) handleSubmit();
+        } else {
+          handleNext();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentIndex, questions.length, loading, submitting, handlePrev, handleNext, handleSubmit]);
+
   if (loading) {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
