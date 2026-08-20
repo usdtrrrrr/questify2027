@@ -22,7 +22,7 @@ export default function ResultsPage() {
 
   if (loading) {
     return (
-      <div className="w-full max-w-5xl mx-auto flex items-center justify-center flex-1">
+      <div className="w-full max-w-5xl mx-auto self-center flex items-center justify-center flex-1">
         <div className="text-[#4F46E5] font-black animate-pulse text-xl">LOADING RESULTS...</div>
       </div>
     );
@@ -30,7 +30,7 @@ export default function ResultsPage() {
 
   if (!result) {
     return (
-      <div className="w-full max-w-3xl mx-auto flex flex-col items-center justify-center flex-1 py-12">
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 py-12">
         <div className="w-20 h-20 bg-[#E0E7FF] rounded-full flex items-center justify-center text-4xl mb-6">
           🕵️
         </div>
@@ -53,7 +53,7 @@ export default function ResultsPage() {
     : 0;
 
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col gap-10">
+    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-10">
       
       {/* Header / Top Score */}
       <div className="bg-white rounded-[2rem] border-4 border-[#E0E7FF] p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">

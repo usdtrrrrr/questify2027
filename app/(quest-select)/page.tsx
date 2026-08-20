@@ -5,7 +5,7 @@ export default async function QuestSelectPage() {
   const levels = await repository.listLevels();
 
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col">
+    <div className="w-full max-w-5xl mx-auto self-center flex flex-col">
       <header className="flex justify-between items-center mb-10">
         <div>
           <h2 className="text-3xl font-black text-[#1E1B4B] mb-1">Choose your Quest</h2>

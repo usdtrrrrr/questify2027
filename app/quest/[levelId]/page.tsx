@@ -67,7 +67,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
   if (loading) {
     return (
-      <div className="w-full max-w-3xl mx-auto flex items-center justify-center flex-1">
+      <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
         <div className="text-[#4F46E5] font-black animate-pulse text-xl">INITIALIZING QUEST...</div>
       </div>
     );
@@ -75,7 +75,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
   if (questions.length === 0) {
     return (
-      <div className="w-full max-w-3xl mx-auto flex flex-col">
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
         <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]">
           <p className="text-[#475569] font-medium">No questions found for this level.</p>
         </div>
@@ -91,7 +91,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const progressPercent = ((currentIndex + 1) / questions.length) * 100;
 
   return (
-    <div className="w-full max-w-3xl mx-auto flex flex-col">
+    <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1">
