@@ -82,45 +82,51 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
   };
 
   const handleOptionChange = (index: number, value: string) => {
-    const newOptions = [...formData.options];
-    const oldVal = newOptions[index];
-    newOptions[index] = value;
-    
-    // Also update correct_answer if the changed option was in it
-    let newCorrect = [...formData.correct_answer];
-    if (newCorrect.includes(oldVal)) {
-      newCorrect = newCorrect.map(ans => ans === oldVal ? value : ans);
-    }
-    
-    setFormData(prev => ({ ...prev, options: newOptions, correct_answer: newCorrect }));
+    setFormData(prev => {
+      const newOptions = [...prev.options];
+      const oldVal = newOptions[index];
+      newOptions[index] = value;
+      
+      // Keep correct_answer in sync if the edited option was marked correct
+      let newCorrect = [...prev.correct_answer];
+      if (newCorrect.includes(oldVal)) {
+        newCorrect = newCorrect.map(ans => ans === oldVal ? value : ans);
+      }
+      
+      return { ...prev, options: newOptions, correct_answer: newCorrect };
+    });
   };
 
   const handleAddOption = () => {
-    const newOptions = [...formData.options, `Option ${formData.options.length + 1}`];
-    setFormData(prev => ({ ...prev, options: newOptions }));
+    setFormData(prev => ({ 
+      ...prev, 
+      options: [...prev.options, `Option ${prev.options.length + 1}`] 
+    }));
   };
 
   const handleRemoveOption = (index: number) => {
-    const optionToRemove = formData.options[index];
-    const newOptions = formData.options.filter((_, i) => i !== index);
-    
-    // Remove from correct_answer if it was there
-    const newCorrect = formData.correct_answer.filter(ans => ans !== optionToRemove);
-    
-    setFormData(prev => ({ ...prev, options: newOptions, correct_answer: newCorrect }));
+    setFormData(prev => {
+      const optionToRemove = prev.options[index];
+      const newOptions = prev.options.filter((_, i) => i !== index);
+      const newCorrect = prev.correct_answer.filter(ans => ans !== optionToRemove);
+      
+      return { ...prev, options: newOptions, correct_answer: newCorrect };
+    });
   };
 
   const handleCorrectAnswerChange = (val: string, checked: boolean, isRadio: boolean) => {
-    if (isRadio) {
-      setFormData(prev => ({ ...prev, correct_answer: [val] }));
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        correct_answer: checked 
-          ? [...prev.correct_answer, val] 
-          : prev.correct_answer.filter(a => a !== val)
-      }));
-    }
+    setFormData(prev => {
+      if (isRadio) {
+        return { ...prev, correct_answer: [val] };
+      } else {
+        return {
+          ...prev,
+          correct_answer: checked 
+            ? [...prev.correct_answer, val] 
+            : prev.correct_answer.filter(a => a !== val)
+        };
+      }
+    });
   };
 
   const handleSave = async () => {
