@@ -122,7 +122,9 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
       pointsAwarded,
       maxPoints,
       options: (question as any).options,
-      zones: (question as any).zones,
+      zones: question.question_type === 'hotspot'
+        ? ((question as any).zones || []).map((z: any) => ({ id: z.id, label: z.label }))
+        : undefined,
     });
   }
 
