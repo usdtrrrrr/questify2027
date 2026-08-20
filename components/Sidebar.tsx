@@ -23,10 +23,22 @@ export function Sidebar() {
         </div>
 
         <nav className="space-y-1">
-          <div className="flex items-center gap-3 px-3 py-2 bg-[#ffffff20] rounded-lg cursor-default">
-            <span className="w-2 h-2 rounded-full bg-[#A5B4FC]"></span>
+          <Link href="/" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/' ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
+            <span className={`w-2 h-2 rounded-full ${pathname === '/' ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
             <span className="font-semibold text-sm">Dashboard</span>
-          </div>
+          </Link>
+          {(session?.user as any)?.role === 'admin' && (
+            <Link href="/admin" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/admin') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
+              <span className={`w-2 h-2 rounded-full ${pathname.startsWith('/admin') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
+              <span className="font-semibold text-sm">Admin Panel</span>
+            </Link>
+          )}
+          {((session?.user as any)?.role === 'admin' || (session?.user as any)?.role === 'educator') && (
+            <Link href="/educator" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/educator') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
+              <span className={`w-2 h-2 rounded-full ${pathname.startsWith('/educator') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
+              <span className="font-semibold text-sm">Educator Dashboard</span>
+            </Link>
+          )}
         </nav>
       </div>
 
