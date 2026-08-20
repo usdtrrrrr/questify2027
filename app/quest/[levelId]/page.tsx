@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, useEffect, use, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Question } from '@/lib/types';
@@ -17,6 +17,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     getLevelQuestions(levelId).then((data) => {
@@ -32,15 +33,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     }
   };
 
-  const handleNext = () => {
-    if (currentIndex < questions.length - 1) setCurrentIndex(prev => prev + 1);
-  };
+  const handleNext = useCallback(() => {
+    setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
+  }, [questions.length]);
 
-  const handlePrev = () => {
-    if (currentIndex > 0) setCurrentIndex(prev => prev - 1);
-  };
+  const handlePrev = useCallback(() => {
+    setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
+  }, []);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
+    setShowModal(false);
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -63,10 +65,14 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  };
+  }, [levelId, answers, router]);
+
+  const requestSubmit = useCallback(() => {
+    setShowModal(true);
+  }, []);
 
   useEffect(() => {
-    if (loading || questions.length === 0) return;
+    if (loading || questions.length === 0 || showModal) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       // Guard against interfering with normal typing/interaction
@@ -86,7 +92,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
         if (currentIndex === questions.length - 1) {
-          if (!submitting) handleSubmit();
+          if (!submitting) requestSubmit();
         } else {
           handleNext();
         }
@@ -95,7 +101,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, questions.length, loading, submitting, handlePrev, handleNext, handleSubmit]);
+  }, [currentIndex, questions.length, loading, submitting, showModal, handlePrev, handleNext, requestSubmit]);
 
   if (loading) {
     return (
@@ -122,8 +128,23 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const isLast = currentIndex === questions.length - 1;
   const progressPercent = ((currentIndex + 1) / questions.length) * 100;
 
+  const isAnswered = (qId: string) => {
+    const val = answers[qId];
+    if (val === undefined || val === null) return false;
+    if (typeof val === 'string' && val.trim() === '') return false;
+    if (Array.isArray(val) && val.length === 0) return false;
+    return true;
+  };
+
+  const unansweredIndices = questions
+    .map((q, idx) => ({ idx, answered: isAnswered(q.id) }))
+    .filter(item => !item.answered)
+    .map(item => item.idx);
+  
+  const answeredCount = questions.length - unansweredIndices.length;
+
   return (
-    <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
+    <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1">
@@ -201,7 +222,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             <div className="flex flex-col items-end gap-2">
               {submitError && <span className="text-red-500 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg absolute -top-10">{submitError}</span>}
               <button
-                onClick={handleSubmit}
+                onClick={requestSubmit}
                 disabled={submitting}
                 className="px-8 py-4 bg-[#FCD34D] text-[#1E1B4B] font-black rounded-2xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center gap-2"
               >
@@ -218,6 +239,59 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
           )}
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#1E1B4B]/40 backdrop-blur-sm">
+          <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl border-4 border-[#E0E7FF] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-8 pb-6 text-center border-b border-[#E0E7FF]/50 bg-[#F9FAFB]">
+              <div className="w-16 h-16 bg-[#EEF2FF] rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                🏁
+              </div>
+              <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">Ready to Submit?</h2>
+              <p className="text-[#6366F1] font-medium text-sm">
+                You have answered <span className="font-bold text-[#4F46E5]">{answeredCount}</span> out of <span className="font-bold text-[#4F46E5]">{questions.length}</span> questions.
+              </p>
+            </div>
+
+            {unansweredIndices.length > 0 && (
+              <div className="p-6 bg-white overflow-y-auto max-h-48">
+                <p className="text-sm font-bold text-[#475569] mb-3">Unanswered Questions:</p>
+                <div className="flex flex-wrap gap-2">
+                  {unansweredIndices.map(idx => (
+                    <button
+                      key={idx}
+                      onClick={() => {
+                        setCurrentIndex(idx);
+                        setShowModal(false);
+                      }}
+                      className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#EF4444] font-bold border-2 border-[#FECACA] hover:bg-[#FECACA] hover:text-[#B91C1C] transition-colors flex items-center justify-center"
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="p-6 bg-[#F9FAFB] border-t border-[#E0E7FF]/50 flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={() => setShowModal(false)}
+                className="flex-1 px-6 py-4 font-bold text-[#4F46E5] bg-[#E0E7FF] rounded-xl hover:bg-[#C7D2FE] transition-colors"
+              >
+                {unansweredIndices.length > 0 ? 'Review Unanswered' : 'Cancel'}
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="flex-1 px-6 py-4 font-black text-[#1E1B4B] bg-[#FCD34D] rounded-xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center justify-center gap-2"
+              >
+                {submitting ? 'Submitting...' : 'Submit Anyway'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
