@@ -75,18 +75,18 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider">
+    <div className="flex flex-col gap-6 w-full select-none" style={{ WebkitUserSelect: 'none', userSelect: 'none' }}>
+      <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
         {isTouch 
           ? "Tap a Definition from the pool, then tap a Term's Drop Zone" 
           : "Drag a Definition from the pool and drop it into a Term's Drop Zone"}
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6 lg:gap-8">
+      <div className="flex flex-col md:flex-row gap-6 lg:gap-8 select-none">
         
         {/* LEFT COLUMN: TERMS WITH EMBEDDED DROP ZONES */}
-        <div className="flex flex-col gap-4 w-full md:w-1/2 shrink-0">
-          <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1">
+        <div className="flex flex-col gap-4 w-full md:w-1/2 shrink-0 select-none">
+          <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1 select-none">
             Terms & Drop Zones
           </div>
           {terms.map((term, idx) => {
@@ -154,12 +154,12 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
         </div>
 
         {/* RIGHT COLUMN: DEFINITIONS POOL */}
-        <div className="flex flex-col gap-3 w-full md:w-1/2">
-          <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1">
+        <div className="flex flex-col gap-3 w-full md:w-1/2 select-none">
+          <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1 select-none">
             Unallocated Definitions
           </div>
           
-          <div className="p-4 sm:p-5 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-3 min-h-[20rem]">
+          <div className="p-4 sm:p-5 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-3 min-h-[20rem] select-none">
             {shuffledDefs.map((def, idx) => {
               const isUsed = defToTerm.has(def);
               const isSelected = selectedDef === def;
