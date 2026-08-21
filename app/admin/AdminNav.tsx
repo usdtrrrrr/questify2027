@@ -15,7 +15,7 @@ export default function AdminNav() {
   return (
     <div className="flex space-x-1 border-b border-gray-200 mb-8 overflow-x-auto">
       {tabs.map(tab => {
-        const isActive = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
+        const isActive = tab.exact ? pathname === tab.href : (pathname?.startsWith(tab.href) || false);
         return (
           <Link
             key={tab.name}

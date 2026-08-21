@@ -8,7 +8,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   
-  if (pathname.startsWith('/quest/')) {
+  if (pathname?.startsWith('/quest/')) {
     return null;
   }
 
@@ -28,14 +28,14 @@ export function Sidebar() {
             <span className="font-semibold text-sm">Dashboard</span>
           </Link>
           {(session?.user as any)?.role === 'admin' && (
-            <Link href="/admin" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/admin') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
-              <span className={`w-2 h-2 rounded-full ${pathname.startsWith('/admin') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
+            <Link href="/admin" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname?.startsWith('/admin') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
+              <span className={`w-2 h-2 rounded-full ${pathname?.startsWith('/admin') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
               <span className="font-semibold text-sm">Admin Panel</span>
             </Link>
           )}
           {((session?.user as any)?.role === 'admin' || (session?.user as any)?.role === 'educator') && (
-            <Link href="/educator" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/educator') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
-              <span className={`w-2 h-2 rounded-full ${pathname.startsWith('/educator') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
+            <Link href="/educator" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname?.startsWith('/educator') ? 'bg-[#ffffff20] cursor-default' : 'hover:bg-[#ffffff10]'}`}>
+              <span className={`w-2 h-2 rounded-full ${pathname?.startsWith('/educator') ? 'bg-[#A5B4FC]' : 'bg-transparent'}`}></span>
               <span className="font-semibold text-sm">Educator Dashboard</span>
             </Link>
           )}
