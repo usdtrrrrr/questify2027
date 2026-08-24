@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Digital Literacy Assessment Platform",
+  "description": "Interactive digital skills assessment platform with educator test creation, multiple question formats (multiple choice, hotspot, matching, ordering), and certificate generation.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
