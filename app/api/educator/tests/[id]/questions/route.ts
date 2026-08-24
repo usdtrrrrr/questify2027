@@ -86,16 +86,33 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       }
       newQuestion.options = opts;
       newQuestion.correct_answer = ans;
-    } else if (qType === 'multiple_true_false') {
+    } else if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
       const stmts = Array.isArray(statements) ? statements.map((s: string) => String(s).trim()).filter(Boolean) : [];
       if (stmts.length === 0) {
         return NextResponse.json({ error: 'Please provide at least one statement.' }, { status: 400 });
       }
+      let opt1 = 'True';
+      let opt2 = 'False';
+      if (Array.isArray(options) && options.length >= 2 && options[0] && options[1]) {
+        opt1 = String(options[0]).trim();
+        opt2 = String(options[1]).trim();
+      } else if (qType === 'matrix_choice') {
+        opt1 = 'Đúng';
+        opt2 = 'Sai';
+      }
       newQuestion.statements = stmts;
-      newQuestion.options = [];
+      newQuestion.options = [opt1, opt2];
       newQuestion.correct_answer = stmts.map((_: any, i: number) => {
-        const val = Array.isArray(correct_answer) ? correct_answer[i] : 'true';
-        return String(val).toLowerCase() === 'true' ? 'true' : 'false';
+        const val = Array.isArray(correct_answer) ? correct_answer[i] : opt1;
+        if (!val) return opt1;
+        const sVal = String(val).trim();
+        if (sVal.toLowerCase() === opt1.toLowerCase() || (opt1.toLowerCase() === 'true' && sVal.toLowerCase() === 'true') || (opt1 === 'Đúng' && (sVal === 'Đúng' || sVal.toLowerCase() === 'true'))) {
+          return opt1;
+        }
+        if (sVal.toLowerCase() === opt2.toLowerCase() || (opt2.toLowerCase() === 'false' && sVal.toLowerCase() === 'false') || (opt2 === 'Sai' && (sVal === 'Sai' || sVal.toLowerCase() === 'false'))) {
+          return opt2;
+        }
+        return sVal;
       });
     } else if (qType === 'matching') {
       const ans = Array.isArray(correct_answer) ? correct_answer : [];

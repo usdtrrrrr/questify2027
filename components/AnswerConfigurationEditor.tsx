@@ -73,29 +73,32 @@ export function AnswerConfigurationEditor({ data, onChange }: AnswerConfiguratio
     }
   };
 
-  // --- Multiple True / False Handlers ---
+  // --- Multiple True / False & Matrix Choice Handlers ---
   const handleStatementChange = (index: number, text: string) => {
     const newStatements = [...data.statements];
     newStatements[index] = text;
     onChange({ statements: newStatements });
   };
 
-  const handleStatementTruthToggle = (index: number, isTrue: boolean) => {
+  const handleStatementTruthToggle = (index: number, isOpt1: boolean) => {
+    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+    const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
     const newAnswers = [...data.correct_answer];
     while (newAnswers.length < data.statements.length) {
-      newAnswers.push('true');
+      newAnswers.push(opt1);
     }
-    newAnswers[index] = isTrue ? 'true' : 'false';
+    newAnswers[index] = isOpt1 ? opt1 : opt2;
     onChange({ correct_answer: newAnswers });
   };
 
   const handleAddStatement = () => {
+    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
     const newStatements = [...data.statements, `Statement ${data.statements.length + 1}`];
     const newAnswers = [...data.correct_answer];
     while (newAnswers.length < data.statements.length) {
-      newAnswers.push('true');
+      newAnswers.push(opt1);
     }
-    newAnswers.push('true');
+    newAnswers.push(opt1);
     onChange({ statements: newStatements, correct_answer: newAnswers });
   };
 
@@ -301,9 +304,39 @@ export function AnswerConfigurationEditor({ data, onChange }: AnswerConfiguratio
         </div>
       )}
 
-      {/* 2. Multiple True / False */}
-      {data.question_type === 'multiple_true_false' && (
+      {/* 2. Multiple True / False & Matrix Choice */}
+      {['multiple_true_false', 'matrix_choice'].includes(data.question_type) && (
         <div className="space-y-4">
+          {/* Custom Matrix Choice Column Labels */}
+          {data.question_type === 'matrix_choice' && (
+            <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 flex flex-wrap items-center gap-3">
+              <span className="text-xs font-bold text-indigo-950">Column Options:</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={data.options[0] || 'Đúng'}
+                  onChange={(e) => {
+                    const newOpts = [e.target.value, data.options[1] || 'Sai'];
+                    onChange({ options: newOpts });
+                  }}
+                  placeholder="Option 1 (e.g. Đúng)"
+                  className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+                />
+                <span className="text-gray-400 text-xs font-bold">/</span>
+                <input
+                  type="text"
+                  value={data.options[1] || 'Sai'}
+                  onChange={(e) => {
+                    const newOpts = [data.options[0] || 'Đúng', e.target.value];
+                    onChange({ options: newOpts });
+                  }}
+                  placeholder="Option 2 (e.g. Sai)"
+                  className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-rose-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-bold text-gray-700">Statements & Answers</span>
             <button 
@@ -318,7 +351,12 @@ export function AnswerConfigurationEditor({ data, onChange }: AnswerConfiguratio
             <p className="text-sm text-gray-500 italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
           )}
           {data.statements.map((stmt, i) => {
-            const currentAnswer = (data.correct_answer[i] || 'true').toLowerCase() === 'true';
+            const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+            const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
+            const currentAnswer = data.correct_answer[i] || opt1;
+            const isOpt1Selected = currentAnswer === opt1 || 
+              (opt1.toLowerCase() === 'true' && currentAnswer.toLowerCase() === 'true') ||
+              (opt1 === 'Đúng' && (currentAnswer === 'Đúng' || currentAnswer.toLowerCase() === 'true'));
 
             return (
               <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
@@ -335,23 +373,23 @@ export function AnswerConfigurationEditor({ data, onChange }: AnswerConfiguratio
                     type="button"
                     onClick={() => handleStatementTruthToggle(i, true)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-                      currentAnswer 
+                      isOpt1Selected 
                         ? 'bg-emerald-600 text-white shadow-sm' 
                         : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
                     }`}
                   >
-                    TRUE
+                    {opt1.toUpperCase()}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleStatementTruthToggle(i, false)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-                      !currentAnswer 
+                      !isOpt1Selected 
                         ? 'bg-rose-600 text-white shadow-sm' 
                         : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
                     }`}
                   >
-                    FALSE
+                    {opt2.toUpperCase()}
                   </button>
                   <button 
                     type="button"
@@ -858,7 +896,7 @@ export function validateAndFormatQuestion(data: {
     }
     payload.options = data.options.map(opt => opt.trim());
     payload.correct_answer = data.correct_answer.map(ans => ans.trim());
-  } else if (qType === 'multiple_true_false') {
+  } else if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
     if (data.statements.length === 0) {
       return { error: 'Please provide at least one statement.' };
     }
@@ -866,10 +904,41 @@ export function validateAndFormatQuestion(data: {
       return { error: 'Statement text cannot be empty.' };
     }
     payload.statements = data.statements.map(stmt => stmt.trim());
-    payload.options = ["True", "False"];
+
+    // Pull custom labels from existing data.options if present, falling back to ["True", "False"] (or ["Đúng", "Sai"] for matrix_choice)
+    let opt1 = 'True';
+    let opt2 = 'False';
+    if (Array.isArray(data.options) && data.options.length >= 2 && data.options[0]?.trim() && data.options[1]?.trim()) {
+      opt1 = data.options[0].trim();
+      opt2 = data.options[1].trim();
+    } else if (Array.isArray(data.options) && data.options.length === 1 && data.options[0]?.trim()) {
+      opt1 = data.options[0].trim();
+      opt2 = opt1.toLowerCase() === 'đúng' ? 'Sai' : 'False';
+    } else if (qType === 'matrix_choice') {
+      opt1 = 'Đúng';
+      opt2 = 'Sai';
+    }
+    payload.options = [opt1, opt2];
+
     payload.correct_answer = data.statements.map((_, i) => {
       const val = data.correct_answer[i];
-      return (val || 'True').toLowerCase() === 'true' ? 'True' : 'False';
+      if (!val) return opt1;
+      const strVal = String(val).trim();
+      if (
+        strVal.toLowerCase() === opt1.toLowerCase() ||
+        (opt1.toLowerCase() === 'true' && strVal.toLowerCase() === 'true') ||
+        (opt1 === 'Đúng' && (strVal === 'Đúng' || strVal.toLowerCase() === 'true'))
+      ) {
+        return opt1;
+      }
+      if (
+        strVal.toLowerCase() === opt2.toLowerCase() ||
+        (opt2.toLowerCase() === 'false' && strVal.toLowerCase() === 'false') ||
+        (opt2 === 'Sai' && (strVal === 'Sai' || strVal.toLowerCase() === 'false'))
+      ) {
+        return opt2;
+      }
+      return strVal;
     });
   } else if (qType === 'matching') {
     if (data.matching_pairs.length < 2) {
