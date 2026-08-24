@@ -1,22 +1,14 @@
 'use client';
 
 import React from 'react';
-import { HotspotZone } from '@/lib/types';
+import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { ChoiceEditor } from './editor/ChoiceEditor';
 import { MatrixChoiceEditor } from './editor/MatrixChoiceEditor';
 import { MatchingEditor } from './editor/MatchingEditor';
 import { OrderingEditor } from './editor/OrderingEditor';
 import { HotspotCanvasEditor } from './editor/HotspotCanvasEditor';
 
-export interface AnswerEditorData {
-  question_type: string;
-  image_url?: string;
-  options: string[];
-  correct_answer: string[];
-  statements: string[];
-  matching_pairs: { sideA: string; sideB: string }[];
-  zones: HotspotZone[];
-}
+export type { AnswerEditorData };
 
 interface AnswerConfigurationEditorProps {
   data: AnswerEditorData;

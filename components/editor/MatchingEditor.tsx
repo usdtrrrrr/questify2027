@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ArrowLeftRight, Trash2 } from 'lucide-react';
-import { AnswerEditorData } from '@/components/AnswerConfigurationEditor';
+import { AnswerEditorData } from '@/lib/types';
 
 interface MatchingEditorProps {
   data: AnswerEditorData;

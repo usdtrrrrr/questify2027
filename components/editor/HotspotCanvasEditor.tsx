@@ -2,8 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { Plus, Trash2, CheckSquare, Square, Crosshair } from 'lucide-react';
-import { HotspotZone } from '@/lib/types';
-import { AnswerEditorData } from '@/components/AnswerConfigurationEditor';
+import { HotspotZone, AnswerEditorData } from '@/lib/types';
 
 interface HotspotCanvasEditorProps {
   data: AnswerEditorData;

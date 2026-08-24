@@ -28,6 +28,16 @@ export interface HotspotZone {
   isCorrect?: boolean;
 }
 
+export interface AnswerEditorData {
+  question_type: string;
+  image_url?: string;
+  options: string[];
+  correct_answer: string[];
+  statements: string[];
+  matching_pairs: { sideA: string; sideB: string }[];
+  zones: HotspotZone[];
+}
+
 export interface HotspotQuestion extends BaseQuestion {
   question_type: 'hotspot';
   zones: HotspotZone[];

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Trash2 } from 'lucide-react';
-import { AnswerEditorData } from '@/components/AnswerConfigurationEditor';
+import { AnswerEditorData } from '@/lib/types';
 
 interface ChoiceEditorProps {
   data: AnswerEditorData;
