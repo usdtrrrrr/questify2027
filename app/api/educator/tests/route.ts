@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAuth } from '@/lib/auth-guard';
 import clientPromise from '@/lib/mongodb';
 
 function slugify(text: string): string {
@@ -16,13 +15,10 @@ function slugify(text: string): string {
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  const userRole = (session?.user as any)?.role;
-  const userId = (session?.user as any)?.id;
+  const auth = await requireAuth(['educator', 'admin']);
+  if ('error' in auth) return auth.error;
 
-  if (!session?.user || (userRole !== 'educator' && userRole !== 'admin')) {
-    return NextResponse.json({ error: 'Unauthorized. Educator or Admin role required.' }, { status: 403 });
-  }
+  const userId = auth.user.id;
 
   try {
     const body = await req.json();

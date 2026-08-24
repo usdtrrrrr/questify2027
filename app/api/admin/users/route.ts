@@ -1,13 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAuth } from '@/lib/auth-guard';
 import clientPromise from '@/lib/mongodb';
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (session?.user?.role !== 'admin') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-  }
+  const auth = await requireAuth(['admin']);
+  if ('error' in auth) return auth.error;
 
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
@@ -21,7 +18,12 @@ export async function GET(req: Request) {
   const query = search ? { email: { $regex: search, $options: 'i' } } : {};
 
   const [users, total] = await Promise.all([
-    db.collection('users').find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    db.collection('users')
+      .find(query, { projection: { passwordHash: 0, password: 0 } })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .toArray(),
     db.collection('users').countDocuments(query)
   ]);
 

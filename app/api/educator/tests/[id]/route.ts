@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAuth } from '@/lib/auth-guard';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  const userRole = (session?.user as any)?.role;
-  const userId = (session?.user as any)?.id;
+  const auth = await requireAuth(['educator', 'admin']);
+  if ('error' in auth) return auth.error;
 
-  if (!session?.user || (userRole !== 'educator' && userRole !== 'admin')) {
-    return NextResponse.json({ error: 'Unauthorized. Educator or Admin role required.' }, { status: 403 });
-  }
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
 
   const { id } = await params;
 
@@ -20,8 +17,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const db = client.db();
 
     let test: any = null;
-    if (ObjectId.isValid(id)) {
-      test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
     }
     if (!test) {
       test = await db.collection('tests').findOne({ id: id });
@@ -82,13 +81,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  const userRole = (session?.user as any)?.role;
-  const userId = (session?.user as any)?.id;
+  const auth = await requireAuth(['educator', 'admin']);
+  if ('error' in auth) return auth.error;
 
-  if (!session?.user || (userRole !== 'educator' && userRole !== 'admin')) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-  }
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
 
   const { id } = await params;
 
@@ -97,8 +94,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const db = client.db();
 
     let test: any = null;
-    if (ObjectId.isValid(id)) {
-      test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
     }
     if (!test) {
       test = await db.collection('tests').findOne({ id: id });

@@ -1,0 +1,194 @@
+import { HotspotZone } from '@/lib/types';
+
+export interface QuestionValidationInput {
+  question_text?: string;
+  text?: string;
+  category?: string;
+  points?: number | string;
+  explanation?: string;
+  image_url?: string;
+  required?: boolean;
+  question_type?: string;
+  type?: string;
+  options?: string[];
+  correct_answer?: string[] | string;
+  statements?: string[];
+  matching_pairs?: { sideA: string; sideB: string }[];
+  zones?: HotspotZone[] | any[];
+}
+
+export interface QuestionValidationResult {
+  error?: string;
+  payload?: {
+    question_text: string;
+    text: string;
+    category: string;
+    points: number;
+    explanation: string;
+    image_url: string;
+    required: boolean;
+    question_type: string;
+    type: string;
+    options: string[];
+    correct_answer: string[];
+    statements?: string[];
+    zones?: HotspotZone[];
+  };
+}
+
+export function validateAndFormatQuestion(data: QuestionValidationInput): QuestionValidationResult {
+  const qText = (data.question_text ?? data.text ?? '').trim();
+  if (!qText) {
+    return { error: 'Question text is required.' };
+  }
+
+  const qType = data.question_type || data.type || 'single_choice';
+
+  const payload: any = {
+    question_text: qText,
+    text: qText,
+    category: data.category ? String(data.category).trim() : 'General',
+    points: Number(data.points) || 1,
+    explanation: data.explanation ? String(data.explanation).trim() : '',
+    image_url: data.image_url ? String(data.image_url).trim() : '',
+    required: !!data.required,
+    question_type: qType,
+    type: qType,
+    options: [],
+    correct_answer: []
+  };
+
+  const rawOptions = Array.isArray(data.options) ? data.options : [];
+  const rawCorrect = Array.isArray(data.correct_answer)
+    ? data.correct_answer
+    : (data.correct_answer !== undefined && data.correct_answer !== null ? [String(data.correct_answer)] : []);
+  const rawStatements = Array.isArray(data.statements) ? data.statements : [];
+  const rawZones = Array.isArray(data.zones) ? data.zones : [];
+
+  if (['single_choice', 'multiple_choice'].includes(qType)) {
+    if (rawOptions.length < 2) {
+      return { error: 'Please provide at least 2 options.' };
+    }
+    if (rawOptions.some(opt => !String(opt).trim())) {
+      return { error: 'Option text cannot be empty.' };
+    }
+    if (rawCorrect.length === 0) {
+      return { error: 'Please select at least one correct answer.' };
+    }
+    const trimmedOptions = rawOptions.map(opt => String(opt).trim());
+    const trimmedCorrect = rawCorrect.map(ans => String(ans).trim());
+    const invalidAnswers = trimmedCorrect.filter(ans => !trimmedOptions.includes(ans));
+    if (invalidAnswers.length > 0) {
+      return { error: 'One or more selected correct answers are not in the options list.' };
+    }
+    payload.options = trimmedOptions;
+    payload.correct_answer = trimmedCorrect;
+  } else if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
+    if (rawStatements.length === 0) {
+      return { error: 'Please provide at least one statement.' };
+    }
+    if (rawStatements.some(stmt => !String(stmt).trim())) {
+      return { error: 'Statement text cannot be empty.' };
+    }
+    const trimmedStatements = rawStatements.map(stmt => String(stmt).trim());
+    payload.statements = trimmedStatements;
+
+    // Pull custom labels from existing data.options if present, falling back to ["True", "False"] (or ["Đúng", "Sai"] for matrix_choice)
+    let opt1 = 'True';
+    let opt2 = 'False';
+    if (rawOptions.length >= 2 && rawOptions[0] && rawOptions[1] && String(rawOptions[0]).trim() && String(rawOptions[1]).trim()) {
+      opt1 = String(rawOptions[0]).trim();
+      opt2 = String(rawOptions[1]).trim();
+    } else if (rawOptions.length === 1 && rawOptions[0] && String(rawOptions[0]).trim()) {
+      opt1 = String(rawOptions[0]).trim();
+      opt2 = opt1.toLowerCase() === 'đúng' ? 'Sai' : 'False';
+    } else if (qType === 'matrix_choice') {
+      opt1 = 'Đúng';
+      opt2 = 'Sai';
+    }
+    payload.options = [opt1, opt2];
+
+    payload.correct_answer = trimmedStatements.map((_, i) => {
+      const val = rawCorrect[i];
+      if (!val) return opt1;
+      const strVal = String(val).trim();
+      if (
+        strVal.toLowerCase() === opt1.toLowerCase() ||
+        (opt1.toLowerCase() === 'true' && strVal.toLowerCase() === 'true') ||
+        (opt1 === 'Đúng' && (strVal === 'Đúng' || strVal.toLowerCase() === 'true'))
+      ) {
+        return opt1;
+      }
+      if (
+        strVal.toLowerCase() === opt2.toLowerCase() ||
+        (opt2.toLowerCase() === 'false' && strVal.toLowerCase() === 'false') ||
+        (opt2 === 'Sai' && (strVal === 'Sai' || strVal.toLowerCase() === 'false'))
+      ) {
+        return opt2;
+      }
+      return strVal;
+    });
+  } else if (qType === 'matching') {
+    let pairs: { sideA: string; sideB: string }[] = [];
+    if (Array.isArray(data.matching_pairs) && data.matching_pairs.length > 0) {
+      pairs = data.matching_pairs.map(p => ({
+        sideA: String(p.sideA || '').trim(),
+        sideB: String(p.sideB || '').trim()
+      }));
+    } else if (rawCorrect.length > 0) {
+      pairs = rawCorrect.map(str => {
+        const parts = String(str).split('|');
+        return {
+          sideA: (parts[0] || '').trim(),
+          sideB: parts.slice(1).join('|').trim()
+        };
+      });
+    }
+
+    if (pairs.length < 2) {
+      return { error: 'Matching questions require at least 2 pairs.' };
+    }
+    if (pairs.some(p => !p.sideA || !p.sideB)) {
+      return { error: 'Both sides of each matching pair must be filled out.' };
+    }
+
+    payload.options = [];
+    payload.correct_answer = pairs.map(p => `${p.sideA}|${p.sideB}`);
+  } else if (qType === 'ordering') {
+    const items = rawOptions.length > 0 ? rawOptions : rawCorrect;
+    if (items.length < 2) {
+      return { error: 'Ordering questions require at least 2 items.' };
+    }
+    if (items.some(item => !String(item).trim())) {
+      return { error: 'Ordering items cannot be empty.' };
+    }
+    const trimmedItems = items.map(item => String(item).trim());
+    payload.options = trimmedItems;
+    payload.correct_answer = trimmedItems;
+  } else if (qType === 'hotspot') {
+    const imgUrl = (data.image_url || '').trim();
+    if (!imgUrl) {
+      return { error: 'Hotspot questions require an Image URL.' };
+    }
+    if (rawZones.length === 0) {
+      return { error: 'Hotspot questions require at least one target zone.' };
+    }
+    const hasCorrect = rawZones.some((z: any) => !!z.isCorrect);
+    if (!hasCorrect) {
+      return { error: 'At least one zone must have isCorrect: true.' };
+    }
+    payload.zones = rawZones.map((z: any, idx: number) => ({
+      id: z.id || `zone_${Date.now()}_${idx}`,
+      label: (z.label ? String(z.label) : 'Target Zone').trim() || 'Target Zone',
+      x: Number(z.x) || 0,
+      y: Number(z.y) || 0,
+      width: Number(z.width) || 10,
+      height: Number(z.height) || 10,
+      isCorrect: !!z.isCorrect
+    }));
+    payload.options = [];
+    payload.correct_answer = [];
+  }
+
+  return { payload };
+}

@@ -1,0 +1,149 @@
+'use client';
+
+import React from 'react';
+import { Trash2 } from 'lucide-react';
+import { AnswerEditorData } from '@/components/AnswerConfigurationEditor';
+
+interface MatrixChoiceEditorProps {
+  data: AnswerEditorData;
+  onChange: (updates: Partial<AnswerEditorData>) => void;
+}
+
+export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) {
+  const handleStatementChange = (index: number, text: string) => {
+    const newStatements = [...data.statements];
+    newStatements[index] = text;
+    onChange({ statements: newStatements });
+  };
+
+  const handleStatementTruthToggle = (index: number, isOpt1: boolean) => {
+    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+    const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
+    const newAnswers = [...data.correct_answer];
+    while (newAnswers.length < data.statements.length) {
+      newAnswers.push(opt1);
+    }
+    newAnswers[index] = isOpt1 ? opt1 : opt2;
+    onChange({ correct_answer: newAnswers });
+  };
+
+  const handleAddStatement = () => {
+    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+    const newStatements = [...data.statements, `Statement ${data.statements.length + 1}`];
+    const newAnswers = [...data.correct_answer];
+    while (newAnswers.length < data.statements.length) {
+      newAnswers.push(opt1);
+    }
+    newAnswers.push(opt1);
+    onChange({ statements: newStatements, correct_answer: newAnswers });
+  };
+
+  const handleRemoveStatement = (index: number) => {
+    const newStatements = data.statements.filter((_, i) => i !== index);
+    const newAnswers = data.correct_answer.filter((_, i) => i !== index);
+    onChange({ statements: newStatements, correct_answer: newAnswers });
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Custom Matrix Choice Column Labels */}
+      {data.question_type === 'matrix_choice' && (
+        <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 flex flex-wrap items-center gap-3">
+          <span className="text-xs font-bold text-indigo-950">Column Options:</span>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={data.options[0] || 'Đúng'}
+              onChange={(e) => {
+                const newOpts = [e.target.value, data.options[1] || 'Sai'];
+                onChange({ options: newOpts });
+              }}
+              placeholder="Option 1 (e.g. Đúng)"
+              className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+            />
+            <span className="text-gray-400 text-xs font-bold">/</span>
+            <input
+              type="text"
+              value={data.options[1] || 'Sai'}
+              onChange={(e) => {
+                const newOpts = [data.options[0] || 'Đúng', e.target.value];
+                onChange({ options: newOpts });
+              }}
+              placeholder="Option 2 (e.g. Sai)"
+              className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-rose-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm font-bold text-gray-700">Statements & Answers</span>
+        <button 
+          type="button"
+          onClick={handleAddStatement}
+          className="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
+        >
+          + Add Statement
+        </button>
+      </div>
+
+      {data.statements.length === 0 && (
+        <p className="text-sm text-gray-500 italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
+      )}
+
+      {data.statements.map((stmt, i) => {
+        const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+        const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
+        const currentAnswer = data.correct_answer[i] || opt1;
+        const isOpt1Selected = currentAnswer === opt1 || 
+          (opt1.toLowerCase() === 'true' && currentAnswer.toLowerCase() === 'true') ||
+          (opt1 === 'Đúng' && (currentAnswer === 'Đúng' || currentAnswer.toLowerCase() === 'true'));
+
+        return (
+          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
+            <span className="font-bold text-xs text-gray-500 w-6 shrink-0">{i + 1}.</span>
+            <input
+              type="text"
+              value={stmt}
+              onChange={(e) => handleStatementChange(i, e.target.value)}
+              className="flex-1 bg-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm"
+              placeholder={`Statement ${i + 1}`}
+            />
+            <div className="flex items-center gap-1.5 shrink-0 justify-end">
+              <button
+                type="button"
+                onClick={() => handleStatementTruthToggle(i, true)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                  isOpt1Selected 
+                    ? 'bg-emerald-600 text-white shadow-sm' 
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                }`}
+              >
+                {opt1.toUpperCase()}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStatementTruthToggle(i, false)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                  !isOpt1Selected 
+                    ? 'bg-rose-600 text-white shadow-sm' 
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                }`}
+              >
+                {opt2.toUpperCase()}
+              </button>
+              <button 
+                type="button"
+                onClick={() => handleRemoveStatement(i)}
+                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-1"
+                title="Remove statement"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
