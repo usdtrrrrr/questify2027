@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { repository } from '@/lib/repository';
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(['admin']);
@@ -15,13 +14,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
     }
 
-    const client = await clientPromise;
-    const db = client.db();
-    
-    await db.collection('users').updateOne(
-      { _id: new ObjectId(id) },
-      { $set: { role } }
-    );
+    await repository.updateUserRole(id, role);
 
     return NextResponse.json({ success: true, role });
   } catch (error) {

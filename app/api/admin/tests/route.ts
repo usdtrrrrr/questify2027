@@ -1,45 +1,42 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { repository } from '@/lib/repository';
 
 export async function GET(req: Request) {
   const auth = await requireAuth(['admin']);
   if ('error' in auth) return auth.error;
 
-  const client = await clientPromise;
-  const db = client.db();
+  const tests = await repository.listTests();
 
-  const tests = await db.collection('tests').find().sort({ _id: -1 }).toArray();
+  return NextResponse.json({ tests });
+}
 
-  const qCounts = await db.collection('questions').aggregate([
-    { $group: { _id: "$levelId", count: { $sum: 1 } } }
-  ]).toArray();
-  const qCountMap = qCounts.reduce((acc, curr) => {
-    acc[curr._id] = curr.count;
-    return acc;
-  }, {} as Record<string, number>);
+export async function POST(req: Request) {
+  const auth = await requireAuth(['admin']);
+  if ('error' in auth) return auth.error;
 
-  const userIds = [...new Set(tests.map(t => t.createdBy).filter(Boolean))];
-  const objectIds = userIds.map(id => {
-    try { return new ObjectId(id); } catch(e) { return null; }
-  }).filter(Boolean) as ObjectId[];
-  
-  const users = await db.collection('users').find({ _id: { $in: objectIds } }).toArray();
-  const userMap = users.reduce((acc, curr) => {
-    acc[curr._id.toString()] = curr.email;
-    return acc;
-  }, {} as Record<string, string>);
+  try {
+    const body = await req.json();
+    const { title, description, category, difficulty, duration, passing_threshold, is_published } = body;
 
-  const enrichedTests = tests.map(t => ({
-    _id: t._id.toString(),
-    id: t.id,
-    title: t.title,
-    difficulty: t.difficulty,
-    is_published: !!t.is_published,
-    questionCount: qCountMap[t.id] || 0,
-    creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System'
-  }));
+    if (!title || !title.trim()) {
+      return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
+    }
 
-  return NextResponse.json({ tests: enrichedTests });
+    const newTest = await repository.createTest({
+      title: title.trim(),
+      description: description ? description.trim() : '',
+      category: category ? category.trim() : 'General',
+      difficulty: difficulty || 'Medium',
+      duration: duration ? duration.trim() : '40m',
+      passing_threshold: Number(passing_threshold) || 75,
+      is_published: !!is_published,
+      createdBy: auth.user.id
+    });
+
+    return NextResponse.json({ success: true, test: newTest }, { status: 201 });
+  } catch (error) {
+    console.error('Error creating admin test:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
 }
