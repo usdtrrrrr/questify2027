@@ -99,10 +99,70 @@ export function useQuestionEditor(id: string) {
   }, [id]);
 
   useEffect(() => {
-    if (id) {
-      fetchQuestion();
-    }
-  }, [id, fetchQuestion]);
+    let ignore = false;
+    if (!id) return;
+
+    fetch(`/api/admin/questions/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!ignore) {
+          if (data.question) {
+            const qType = data.question.question_type || 'Unknown';
+            let opts = data.question.options || [];
+            if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
+              if (opts.length === 0) opts = ['True', 'False'];
+              else if (opts.length === 1) opts = [opts[0], 'False'];
+              else if (opts.length > 2) opts = opts.slice(0, 2);
+            } else if (qType === 'ordering') {
+              if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {
+                opts = data.question.correct_answer;
+              }
+            }
+
+            let matchingPairs: { sideA: string; sideB: string }[] = [];
+            if (qType === 'matching' && Array.isArray(data.question.correct_answer)) {
+              matchingPairs = data.question.correct_answer.map((ans: string) => {
+                const parts = ans.split('|');
+                return {
+                  sideA: parts[0] || '',
+                  sideB: parts.slice(1).join('|') || ''
+                };
+              });
+            }
+
+            setFormData({
+              question_text: data.question.question_text || '',
+              category: data.question.category || '',
+              points: data.question.points || 1,
+              explanation: data.question.explanation || '',
+              image_url: data.question.image_url || '',
+              required: !!data.question.required,
+              question_type: qType,
+              levelId: data.question.levelId || 'None',
+              options: opts,
+              correct_answer: data.question.correct_answer || [],
+              statements: data.question.statements || [],
+              matching_pairs: matchingPairs,
+              zones: Array.isArray(data.question.zones) ? data.question.zones : []
+            });
+          } else {
+            setError(data.error || 'Failed to fetch question');
+          }
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!ignore) {
+          console.error(err);
+          setError('An error occurred while fetching the question');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;

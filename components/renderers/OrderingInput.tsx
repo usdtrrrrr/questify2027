@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { OrderingQuestion } from '@/lib/types';
 import { GripVertical } from 'lucide-react';
 
@@ -11,17 +11,14 @@ interface OrderingInputProps {
 }
 
 export function OrderingInput({ question, value, onChange }: OrderingInputProps) {
-  const [isTouch, setIsTouch] = useState(false);
+  const isTouch = useSyncExternalStore(
+    () => () => {},
+    () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
+    () => false
+  );
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-
-  useEffect(() => {
-    const hasTouch = 
-      (typeof window !== 'undefined' && 'ontouchstart' in window) ||
-      (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    setIsTouch(!!hasTouch);
-  }, []);
 
   const items = Array.isArray(value) && value.length === question.options.length 
     ? (value as string[]) 

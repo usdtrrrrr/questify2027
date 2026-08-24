@@ -1,32 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { GradeResult } from '@/lib/grading';
 
-export default function ResultsPage() {
-  const [result, setResult] = useState<GradeResult | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+function getStoredResult(): GradeResult | null {
+  if (typeof window === 'undefined') return null;
+  try {
     const stored = sessionStorage.getItem('questResult');
-    if (stored) {
-      try {
-        setResult(JSON.parse(stored));
-      } catch (e) {
-        console.error('Failed to parse quest result', e);
-      }
-    }
-    setLoading(false);
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="w-full max-w-5xl mx-auto self-center flex items-center justify-center flex-1">
-        <div className="text-[#4F46E5] font-black animate-pulse text-xl">LOADING RESULTS...</div>
-      </div>
-    );
+    return stored ? (JSON.parse(stored) as GradeResult) : null;
+  } catch (e) {
+    console.error('Failed to parse quest result', e);
+    return null;
   }
+}
+
+export default function ResultsPage() {
+  const result = useSyncExternalStore(
+    () => () => {},
+    getStoredResult,
+    () => null
+  );
 
   if (!result) {
     return (
@@ -36,13 +30,13 @@ export default function ResultsPage() {
         </div>
         <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">No Results Found</h2>
         <p className="text-[#475569] mb-8 text-center max-w-md">
-          We couldn't find any recent quest results. You may have navigated here directly, or your session expired.
+          We could not find any recent quest results. You may have navigated here directly, or your session expired.
         </p>
         <Link 
-          href="/"
+          href="/quests"
           className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
         >
-          ← BACK TO DASHBOARD
+          ← BACK TO QUESTS
         </Link>
       </div>
     );
@@ -227,12 +221,18 @@ export default function ResultsPage() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-8 mb-12">
+      <div className="flex flex-wrap justify-center gap-4 mt-8 mb-12">
+        <Link 
+          href="/quests"
+          className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
+        >
+          EXPLORE MORE QUESTS <span className="text-xl">⚡</span>
+        </Link>
         <Link 
           href="/"
-          className="px-10 py-5 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
+          className="px-8 py-4 bg-white text-[#4F46E5] border-2 border-[#E0E7FF] font-black rounded-2xl hover:bg-slate-50 transition-colors flex items-center gap-2"
         >
-          RETURN TO DASHBOARD <span className="text-xl">🏠</span>
+          RETURN HOME <span className="text-xl">🏠</span>
         </Link>
       </div>
 

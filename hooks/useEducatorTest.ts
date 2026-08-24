@@ -9,6 +9,7 @@ export function useEducatorTest(id: string) {
   const [error, setError] = useState('');
 
   const fetchTestData = useCallback(async () => {
+    if (!id) return;
     setLoading(true);
     setError('');
     try {
@@ -30,10 +31,34 @@ export function useEducatorTest(id: string) {
   }, [id]);
 
   useEffect(() => {
-    if (id) {
-      fetchTestData();
-    }
-  }, [id, fetchTestData]);
+    let ignore = false;
+    if (!id) return;
+
+    fetch(`/api/educator/tests/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!ignore) {
+          if (data.test) {
+            setTest(data.test);
+            setQuestions(data.questions || []);
+          } else {
+            setError(data.error || 'Failed to load test details.');
+          }
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!ignore) {
+          console.error(err);
+          setError('An error occurred while loading test details.');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
 
   const togglePublish = async () => {
     if (!test) return;

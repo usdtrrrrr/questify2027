@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
 import { validateAndFormatQuestion } from '@/lib/validation/question';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { repository } from '@/lib/repository';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(['educator', 'admin']);
@@ -14,19 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
-
+    const test = await repository.getTestById(id);
     if (!test) {
       return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
     }
@@ -41,29 +28,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: validation.error || 'Invalid question data.' }, { status: 400 });
     }
 
-    const newQuestionId = `Q_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-
-    const newQuestion: any = {
+    const createdQuestion = await repository.createQuestionForTest(test.id, {
       ...validation.payload,
-      id: newQuestionId,
-      levelId: test.id,
-      category: validation.payload.category || test.category || 'General',
-      createdBy: userId,
-      createdAt: new Date()
-    };
-
-    const result = await db.collection('questions').insertOne(newQuestion);
+      createdBy: userId
+    });
 
     return NextResponse.json({
       success: true,
-      question: {
-        _id: result.insertedId.toString(),
-        ...newQuestion
-      }
+      question: createdQuestion
     }, { status: 201 });
   } catch (error) {
     console.error('Error creating question in educator test:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
-

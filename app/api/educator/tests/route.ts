@@ -1,18 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import clientPromise from '@/lib/mongodb';
-
-function slugify(text: string): string {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // remove Vietnamese diacritics / accents
-    .replace(/\s+/g, '_')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '_');
-}
+import { repository } from '@/lib/repository';
+import { slugify } from '@/lib/slugify';
 
 export async function POST(req: Request) {
   const auth = await requireAuth(['educator', 'admin']);
@@ -35,7 +24,7 @@ export async function POST(req: Request) {
       .replace(/_+$/, '') || 'test';
     const levelId = `custom_${baseSlug}_${Date.now()}`;
 
-    const newTest = {
+    const newTest = await repository.createTest({
       id: levelId,
       title: cleanTitle,
       description: description ? description.trim() : '',
@@ -46,21 +35,12 @@ export async function POST(req: Request) {
       image_url: '',
       certificate_enabled: true,
       is_published: false,
-      createdBy: userId,
-      createdAt: new Date()
-    };
-
-    const client = await clientPromise;
-    const db = client.db();
-
-    const result = await db.collection('tests').insertOne(newTest);
+      createdBy: userId
+    });
 
     return NextResponse.json({
       success: true,
-      test: {
-        _id: result.insertedId.toString(),
-        ...newTest
-      }
+      test: newTest
     }, { status: 201 });
   } catch (error) {
     console.error('Error creating educator test:', error);

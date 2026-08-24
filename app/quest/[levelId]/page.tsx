@@ -117,8 +117,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]">
           <p className="text-[#475569] font-medium">No questions found for this level.</p>
         </div>
-        <Link href="/" className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors">
-          ← BACK TO DASHBOARD
+        <Link href="/quests" className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors">
+          ← BACK TO QUESTS
         </Link>
       </div>
     );
@@ -147,7 +147,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <Link href="/" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1">
+          <Link href="/quests" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1">
             ← EXIT QUEST
           </Link>
           <div className="text-xs font-bold text-[#A5B4FC] uppercase tracking-wider">

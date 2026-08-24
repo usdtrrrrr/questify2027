@@ -58,7 +58,7 @@ export default function SignInPage() {
           </button>
         </form>
         <p className="mt-6 text-center text-sm font-semibold text-gray-500">
-          Don't have an account? <Link href="/signup" className="text-[#4F46E5] hover:underline">Sign up</Link>
+          Don&apos;t have an account? <Link href="/signup" className="text-[#4F46E5] hover:underline">Sign up</Link>
         </p>
       </div>
     </div>

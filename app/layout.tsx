@@ -1,30 +1,30 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import './globals.css'; // Global styles
-import { Sidebar } from '@/components/Sidebar';
+import { Navbar } from '@/components/Navbar';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'My Google AI Studio App',
-  description: 'An application built with Google AI Studio.',
+  title: 'Questify - Digital Skills Assessment Platform',
+  description: 'Interactive digital skills assessment platform with educator test creation, multiple question formats, and detailed performance analytics.',
   openGraph: {
-    title: 'My Google AI Studio App',
-    description: 'An application built with Google AI Studio.',
+    title: 'Questify - Digital Skills Assessment Platform',
+    description: 'Interactive digital skills assessment platform with educator test creation, multiple question formats, and detailed performance analytics.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'My Google AI Studio App',
-    description: 'An application built with Google AI Studio.',
+    title: 'Questify - Digital Skills Assessment Platform',
+    description: 'Interactive digital skills assessment platform with educator test creation, multiple question formats, and detailed performance analytics.',
   },
 };
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full">
-      <body suppressHydrationWarning className="h-full m-0 flex overflow-hidden font-sans bg-[#F9FAFB]">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col font-sans bg-[#F9FAFB] text-slate-900">
         <Providers>
-          <Sidebar />
-          <main className="flex-1 flex flex-col p-8 overflow-y-auto">
+          <Navbar />
+          <main className="flex-1 flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {children}
           </main>
         </Providers>

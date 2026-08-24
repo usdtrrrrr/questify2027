@@ -34,7 +34,7 @@ export function AnswerInput({ question, value, onChange }: AnswerInputProps) {
       return (
         <div className="p-6 bg-[#F9FAFB] rounded-2xl border-2 border-dashed border-[#A5B4FC] flex flex-col items-center justify-center text-center">
           <span className="block mb-2 font-bold text-[#6366F1] uppercase tracking-wider text-xs">
-            // Placeholder UI for {fallbackType}
+            Placeholder UI for {fallbackType}
           </span>
           <p className="text-sm text-[#475569] font-medium mb-6">
             Component renderer for <code className="bg-[#E0E7FF] text-[#4F46E5] px-1 py-0.5 rounded">{fallbackType}</code> goes here.

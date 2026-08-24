@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function AdminUsersPage() {
+  const router = useRouter();
   const { data: session } = useSession();
   const currentUserId = (session?.user as any)?.id;
   
@@ -24,23 +26,45 @@ export default function AdminUsersPage() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/users?search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=10`);
       const data = await res.json();
       if (res.ok) {
-        setUsers(data.users);
-        setTotalPages(data.pages);
+        setUsers(data.users || []);
+        setTotalPages(data.pages || 1);
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, [debouncedSearch, page]);
 
   useEffect(() => {
-    fetchUsers();
+    let ignore = false;
+    fetch(`/api/admin/users?search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=10`)
+      .then(res => res.json())
+      .then(data => {
+        if (!ignore) {
+          if (data.users) {
+            setUsers(data.users);
+            setTotalPages(data.pages || 1);
+          }
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        if (!ignore) {
+          console.error(err);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [debouncedSearch, page]);
 
   const handleRoleChange = async (userId: string, newRole: string) => {
@@ -66,7 +90,7 @@ export default function AdminUsersPage() {
         alert('Failed to update role');
         fetchUsers(); // Revert on failure
       } else if (userId === currentUserId && newRole !== 'admin') {
-        window.location.href = '/'; // Boot them out
+        router.push('/');
       }
     } catch (err) {
       console.error(err);

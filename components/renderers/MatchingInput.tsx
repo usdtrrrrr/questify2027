@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
 import { MatchingQuestion } from '@/lib/types';
 
@@ -11,18 +11,14 @@ interface MatchingInputProps {
 }
 
 export function MatchingInput({ question, value, onChange }: MatchingInputProps) {
-  const [isTouch, setIsTouch] = useState(false);
+  const isTouch = useSyncExternalStore(
+    () => () => {},
+    () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
+    () => false
+  );
   const [selectedDef, setSelectedDef] = useState<string | null>(null);
   const [draggedDef, setDraggedDef] = useState<string | null>(null);
   const [dragOverTerm, setDragOverTerm] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Detect touch support on mount
-    const hasTouch = 
-      (typeof window !== 'undefined' && 'ontouchstart' in window) ||
-      (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    setIsTouch(!!hasTouch);
-  }, []);
 
   const terms = question.terms || [];
   const shuffledDefs = question.shuffledDefinitions || [];

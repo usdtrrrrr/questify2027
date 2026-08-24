@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 
 export default function AdminTestsPage() {
@@ -11,7 +11,7 @@ export default function AdminTestsPage() {
   // Modal state
   const [testToDelete, setTestToDelete] = useState<{ id: string, title: string } | null>(null);
 
-  const fetchTests = async () => {
+  const fetchTests = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/admin/tests');
@@ -21,12 +21,31 @@ export default function AdminTestsPage() {
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
-    fetchTests();
+    let ignore = false;
+    fetch('/api/admin/tests')
+      .then(res => res.json())
+      .then(data => {
+        if (!ignore) {
+          if (data.tests) setTests(data.tests);
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        if (!ignore) {
+          console.error(err);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleTogglePublish = async (id: string, currentStatus: boolean) => {
@@ -171,7 +190,7 @@ export default function AdminTestsPage() {
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
             <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">Delete Test?</h3>
             <p className="text-gray-600 mb-6 leading-relaxed">
-              Are you sure you want to delete <span className="font-bold text-gray-900">"{testToDelete.title}"</span>? 
+              Are you sure you want to delete <span className="font-bold text-gray-900">&quot;{testToDelete.title}&quot;</span>? 
               <br/><br/>
               <span className="text-sm text-red-600 font-medium">Note: Deleting this test record will NOT delete its associated questions from the database.</span>
             </p>
