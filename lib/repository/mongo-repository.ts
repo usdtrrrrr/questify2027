@@ -1,6 +1,14 @@
-import { MongoClient, Db } from 'mongodb';
+import { MongoClient, Db, ObjectId } from 'mongodb';
 import { Question } from '../types';
-import { QuestionRepository, LevelSummary } from './index';
+import {
+  QuestionRepository,
+  LevelSummary,
+  UserSummary,
+  UserListResult,
+  TestSummary,
+  AdminQuestionListResult,
+  AdminStats
+} from './index';
 
 let cachedClient: MongoClient | null = null;
 let cachedDb: Db | null = null;
@@ -25,8 +33,8 @@ async function connectToDatabase() {
 }
 
 export class MongoQuestionRepository implements QuestionRepository {
+  // Existing core methods
   async getQuestions(): Promise<Question[]> {
-    // Mimicking JsonQuestionRepository behavior of returning level1_gm_1 by default
     return this.getQuestionsByLevel('level1_gm_1');
   }
 
@@ -36,7 +44,6 @@ export class MongoQuestionRepository implements QuestionRepository {
       .find({ levelId })
       .toArray();
       
-    // Strip MongoDB _id and internal levelId to match expected interface
     return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
   }
 
@@ -62,7 +69,6 @@ export class MongoQuestionRepository implements QuestionRepository {
       "Collaboration"
     ];
 
-    // Pipeline to group by levelId, count total, and count by category
     const pipeline = [
       {
         $match: { levelId: { $ne: null, $exists: true } }
@@ -127,5 +133,410 @@ export class MongoQuestionRepository implements QuestionRepository {
       .sort({ submittedAt: -1 })
       .toArray();
     return results;
+  }
+
+  // --- User management methods ---
+
+  async getUserById(id: string): Promise<UserSummary | null> {
+    const { db } = await connectToDatabase();
+    let user: any = null;
+
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        user = await db.collection('users').findOne(
+          { _id: new ObjectId(id) },
+          { projection: { passwordHash: 0, password: 0 } }
+        );
+      } catch (e) {}
+    }
+    if (!user) {
+      user = await db.collection('users').findOne(
+        { id },
+        { projection: { passwordHash: 0, password: 0 } }
+      );
+    }
+    if (!user) return null;
+
+    return {
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt
+    };
+  }
+
+  async listUsers(filter?: { search?: string }, page = 1, limit = 10): Promise<UserListResult> {
+    const { db } = await connectToDatabase();
+    const search = filter?.search || '';
+    const skip = (page - 1) * limit;
+
+    const query = search ? { email: { $regex: search, $options: 'i' } } : {};
+
+    const [users, total] = await Promise.all([
+      db.collection('users')
+        .find(query, { projection: { passwordHash: 0, password: 0 } })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      db.collection('users').countDocuments(query)
+    ]);
+
+    const safeUsers: UserSummary[] = users.map(u => ({
+      _id: u._id.toString(),
+      email: u.email,
+      role: u.role,
+      createdAt: u.createdAt
+    }));
+
+    return {
+      users: safeUsers,
+      total,
+      pages: Math.ceil(total / limit) || 1
+    };
+  }
+
+  async updateUserRole(id: string, role: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('users').updateOne(
+      query,
+      { $set: { role } }
+    );
+
+    return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  // --- Test management methods ---
+
+  async listTests(filter?: { createdBy?: string }): Promise<TestSummary[]> {
+    const { db } = await connectToDatabase();
+    const query: any = {};
+    if (filter?.createdBy) {
+      query.createdBy = filter.createdBy;
+    }
+
+    const tests = await db.collection('tests').find(query).sort({ _id: -1 }).toArray();
+
+    const qCounts = await db.collection('questions').aggregate([
+      { $group: { _id: "$levelId", count: { $sum: 1 } } }
+    ]).toArray();
+    const qCountMap = qCounts.reduce((acc, curr) => {
+      acc[curr._id] = curr.count;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const userIds = [...new Set(tests.map(t => t.createdBy).filter(Boolean))];
+    const objectIds = userIds.map(id => {
+      try { return new ObjectId(id); } catch(e) { return null; }
+    }).filter(Boolean) as ObjectId[];
+    
+    let userMap: Record<string, string> = {};
+    if (objectIds.length > 0) {
+      const users = await db.collection('users').find({ _id: { $in: objectIds } }).toArray();
+      userMap = users.reduce((acc, curr) => {
+        acc[curr._id.toString()] = curr.email;
+        return acc;
+      }, {} as Record<string, string>);
+    }
+
+    return tests.map(t => ({
+      _id: t._id.toString(),
+      id: t.id,
+      title: t.title,
+      description: t.description || '',
+      category: t.category || 'General',
+      difficulty: t.difficulty || 'Medium',
+      duration: t.duration || '40m',
+      passing_threshold: t.passing_threshold ?? 75,
+      is_published: !!t.is_published,
+      questionCount: qCountMap[t.id] || 0,
+      createdBy: t.createdBy,
+      creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
+      createdAt: t.createdAt
+    }));
+  }
+
+  async getTestById(id: string): Promise<TestSummary | null> {
+    const { db } = await connectToDatabase();
+    let test: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
+    if (!test) {
+      test = await db.collection('tests').findOne({ id });
+    }
+
+    if (!test) return null;
+
+    return {
+      _id: test._id.toString(),
+      id: test.id,
+      title: test.title,
+      description: test.description || '',
+      category: test.category || 'General',
+      difficulty: test.difficulty || 'Medium',
+      duration: test.duration || '40m',
+      passing_threshold: test.passing_threshold ?? 75,
+      is_published: !!test.is_published,
+      createdBy: test.createdBy,
+      createdAt: test.createdAt
+    };
+  }
+
+  async createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary> {
+    const { db } = await connectToDatabase();
+    const { _id, ...rest } = data;
+    const newTest: any = {
+      ...rest,
+      createdAt: rest.createdAt || new Date()
+    };
+
+    const result = await db.collection('tests').insertOne(newTest);
+    return {
+      _id: result.insertedId.toString(),
+      ...newTest
+    } as TestSummary;
+  }
+
+  async updateTest(id: string, data: Partial<TestSummary> & Record<string, any>): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('tests').updateOne(query, { $set: data });
+    return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  async deleteTest(id: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('tests').deleteOne(query);
+    return result.deletedCount > 0;
+  }
+
+  // --- Admin Question Bank methods ---
+
+  async listQuestionsAdmin(
+    filter?: { search?: string; levelId?: string; type?: string },
+    page = 1,
+    limit = 10
+  ): Promise<AdminQuestionListResult> {
+    const { db } = await connectToDatabase();
+    const search = filter?.search || '';
+    const levelId = filter?.levelId || '';
+    const type = filter?.type || '';
+    const skip = (page - 1) * limit;
+
+    const query: any = {};
+    const andConditions: any[] = [];
+
+    if (search) {
+      andConditions.push({
+        $or: [
+          { text: { $regex: search, $options: 'i' } },
+          { question_text: { $regex: search, $options: 'i' } }
+        ]
+      });
+    }
+    if (levelId) {
+      andConditions.push({ levelId });
+    }
+    if (type) {
+      andConditions.push({
+        $or: [
+          { type: type },
+          { question_type: type }
+        ]
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
+    }
+
+    const [questions, total, availableLevels, rawTypes1, rawTypes2] = await Promise.all([
+      db.collection('questions').find(query).sort({ _id: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('questions').countDocuments(query),
+      db.collection('questions').distinct('levelId'),
+      db.collection('questions').distinct('type'),
+      db.collection('questions').distinct('question_type')
+    ]);
+
+    const safeQuestions = questions.map(q => ({
+      _id: q._id.toString(),
+      id: q.id,
+      text: q.text || q.question_text || 'Untitled Question',
+      question_text: q.question_text || q.text || 'Untitled Question',
+      type: q.type || q.question_type || 'Unknown',
+      question_type: q.question_type || q.type || 'Unknown',
+      category: q.category || 'Uncategorized',
+      levelId: q.levelId || 'None',
+      points: q.points || 1
+    }));
+
+    const safeLevels = availableLevels.filter(Boolean);
+    const safeTypes = [...new Set([...rawTypes1, ...rawTypes2])].filter(Boolean);
+    const standardTypes = ['single_choice', 'multiple_choice', 'multiple_true_false', 'matching', 'matrix_choice', 'ordering', 'hotspot'];
+    const allTypes = [...new Set([...safeTypes, ...standardTypes])];
+
+    return {
+      questions: safeQuestions,
+      total,
+      pages: Math.ceil(total / limit) || 1,
+      availableLevels: safeLevels,
+      availableTypes: allTypes
+    };
+  }
+
+  async getQuestionById(id: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    let question: any = null;
+
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        question = await db.collection('questions').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
+    if (!question) {
+      question = await db.collection('questions').findOne({ id });
+    }
+    if (!question) return null;
+
+    return {
+      _id: question._id.toString(),
+      id: question.id,
+      question_text: question.question_text || question.text || '',
+      text: question.text || question.question_text || '',
+      category: question.category || '',
+      points: question.points || 1,
+      explanation: question.explanation || '',
+      image_url: question.image_url || '',
+      required: !!question.required,
+      question_type: question.question_type || question.type || 'single_choice',
+      type: question.type || question.question_type || 'single_choice',
+      levelId: question.levelId || 'None',
+      options: Array.isArray(question.options) ? question.options : [],
+      correct_answer: Array.isArray(question.correct_answer)
+        ? question.correct_answer
+        : (question.correct_answer ? [question.correct_answer] : []),
+      statements: Array.isArray(question.statements) ? question.statements : [],
+      zones: Array.isArray(question.zones) ? question.zones : []
+    };
+  }
+
+  async updateQuestionById(id: string, data: Record<string, any>): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('questions').updateOne(query, { $set: data });
+    return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  async deleteQuestionById(id: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('questions').deleteOne(query);
+    return result.deletedCount > 0;
+  }
+
+  async createQuestionForTest(testId: string, data: Record<string, any>): Promise<any> {
+    const { db } = await connectToDatabase();
+    let test: any = null;
+
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
+      } catch (e) {}
+    }
+    if (!test) {
+      test = await db.collection('tests').findOne({ id: testId });
+    }
+
+    if (!test) {
+      throw new Error('Test not found.');
+    }
+
+    const newQuestionId = data.id || `Q_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+    const newQuestion: any = {
+      ...data,
+      id: newQuestionId,
+      levelId: test.id,
+      category: data.category || test.category || 'General',
+      createdAt: data.createdAt || new Date()
+    };
+
+    const result = await db.collection('questions').insertOne(newQuestion);
+
+    return {
+      _id: result.insertedId.toString(),
+      ...newQuestion
+    };
+  }
+
+  // --- Admin Stats Overview ---
+
+  async getStats(): Promise<AdminStats> {
+    const { db } = await connectToDatabase();
+
+    const [
+      rolesAggregation,
+      totalTests,
+      totalQuestions,
+      totalSubmissions
+    ] = await Promise.all([
+      db.collection('users').aggregate([
+        { $group: { _id: "$role", count: { $sum: 1 } } }
+      ]).toArray(),
+      db.collection('tests').countDocuments(),
+      db.collection('questions').countDocuments(),
+      db.collection('results').countDocuments()
+    ]);
+
+    const roleCounts = rolesAggregation.reduce((acc, curr) => {
+      const role = curr._id || 'user';
+      acc[role] = curr.count;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const totalUsers = Object.values(roleCounts).reduce((a, b) => a + b, 0);
+
+    return {
+      totalUsers,
+      totalTests,
+      totalQuestions,
+      totalSubmissions,
+      roleCounts
+    };
   }
 }

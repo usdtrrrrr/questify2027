@@ -11,14 +11,97 @@ export interface LevelSummary {
   passingThreshold?: number;
 }
 
+export interface UserSummary {
+  _id: string;
+  email: string;
+  role: string;
+  createdAt?: string | Date;
+}
+
+export interface UserListResult {
+  users: UserSummary[];
+  total: number;
+  pages: number;
+}
+
+export interface TestSummary {
+  _id: string;
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  difficulty?: string;
+  duration?: string;
+  passing_threshold?: number;
+  is_published?: boolean;
+  questionCount?: number;
+  createdBy?: string;
+  creatorEmail?: string;
+  createdAt?: string | Date;
+}
+
+export interface AdminQuestionSummary {
+  _id: string;
+  id?: string;
+  text: string;
+  question_text: string;
+  type: string;
+  question_type: string;
+  category: string;
+  levelId: string;
+  points: number;
+}
+
+export interface AdminQuestionListResult {
+  questions: AdminQuestionSummary[];
+  total: number;
+  pages: number;
+  availableLevels: string[];
+  availableTypes: string[];
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalTests: number;
+  totalQuestions: number;
+  totalSubmissions: number;
+  roleCounts: Record<string, number>;
+}
+
 export interface QuestionRepository {
+  // Existing methods
   getQuestions(): Promise<Question[]>;
   getQuestionsByLevel(levelId: string): Promise<Question[]>;
   getQuestionsByCategory(category: string): Promise<Question[]>;
   listLevels(): Promise<LevelSummary[]>;
   getResultsByUser?(userId: string): Promise<any[]>;
+
+  // User management
+  getUserById(id: string): Promise<UserSummary | null>;
+  listUsers(filter?: { search?: string }, page?: number, limit?: number): Promise<UserListResult>;
+  updateUserRole(id: string, role: string): Promise<boolean>;
+
+  // Test management
+  listTests(filter?: { createdBy?: string }): Promise<TestSummary[]>;
+  getTestById(id: string): Promise<TestSummary | null>;
+  createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary>;
+  updateTest(id: string, data: Partial<TestSummary> & Record<string, any>): Promise<boolean>;
+  deleteTest(id: string): Promise<boolean>;
+
+  // Admin Question Bank
+  listQuestionsAdmin(
+    filter?: { search?: string; levelId?: string; type?: string },
+    page?: number,
+    limit?: number
+  ): Promise<AdminQuestionListResult>;
+  getQuestionById(id: string): Promise<any | null>;
+  updateQuestionById(id: string, data: Record<string, any>): Promise<boolean>;
+  deleteQuestionById(id: string): Promise<boolean>;
+  createQuestionForTest(testId: string, data: Record<string, any>): Promise<any>;
+
+  // Admin Stats Overview
+  getStats(): Promise<AdminStats>;
 }
 
 // Export the implementation to be used by the app.
-// Can be swapped to a MongoDB implementation later without changing callers.
 export const repository: QuestionRepository = new MongoQuestionRepository();

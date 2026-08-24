@@ -1,145 +1,23 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { use } from 'react';
 import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
-import { HotspotZone } from '@/lib/types';
-import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
-
-const CANONICAL_CATEGORIES = [
-  'Collaboration',
-  'Communication',
-  'Content Creation',
-  'Digital Citizenship',
-  'Information Management',
-  'Safety and Security',
-  'Technology Basics'
-];
+import { AnswerConfigurationEditor } from '@/components/AnswerConfigurationEditor';
+import { QuestionMetadataForm } from '@/components/admin/QuestionMetadataForm';
+import { useQuestionEditor } from '@/hooks/useQuestionEditor';
 
 export default function EditQuestionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  
-  const [formData, setFormData] = useState({
-    question_text: '',
-    category: '',
-    points: 1,
-    explanation: '',
-    image_url: '',
-    required: false,
-    question_type: '',
-    levelId: '',
-    options: [] as string[],
-    correct_answer: [] as string[],
-    statements: [] as string[],
-    matching_pairs: [] as { sideA: string; sideB: string }[],
-    zones: [] as HotspotZone[]
-  });
-
-  useEffect(() => {
-    const fetchQuestion = async () => {
-      try {
-        const res = await fetch(`/api/admin/questions/${id}`);
-        const data = await res.json();
-        
-        if (res.ok) {
-          const qType = data.question.question_type || 'Unknown';
-          let opts = data.question.options || [];
-          if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
-             if (opts.length === 0) opts = ["True", "False"];
-             else if (opts.length === 1) opts = [opts[0], "False"];
-             else if (opts.length > 2) opts = opts.slice(0, 2);
-          } else if (qType === 'ordering') {
-             if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {
-               opts = data.question.correct_answer;
-             }
-          }
-
-          let matchingPairs: { sideA: string; sideB: string }[] = [];
-          if (qType === 'matching' && Array.isArray(data.question.correct_answer)) {
-            matchingPairs = data.question.correct_answer.map((ans: string) => {
-              const parts = ans.split('|');
-              return {
-                sideA: parts[0] || '',
-                sideB: parts.slice(1).join('|') || ''
-              };
-            });
-          }
-
-          setFormData({
-            question_text: data.question.question_text || '',
-            category: data.question.category || '',
-            points: data.question.points || 1,
-            explanation: data.question.explanation || '',
-            image_url: data.question.image_url || '',
-            required: !!data.question.required,
-            question_type: qType,
-            levelId: data.question.levelId || 'None',
-            options: opts,
-            correct_answer: data.question.correct_answer || [],
-            statements: data.question.statements || [],
-            matching_pairs: matchingPairs,
-            zones: Array.isArray(data.question.zones) ? data.question.zones : []
-          });
-        } else {
-          setError(data.error || 'Failed to fetch question');
-        }
-      } catch (err) {
-        setError('An error occurred while fetching the question');
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchQuestion();
-  }, [id]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    
-    if (type === 'checkbox' && name === 'required') {
-      const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({ ...prev, [name]: checked }));
-    } else if (type === 'number') {
-      setFormData(prev => ({ ...prev, [name]: Number(value) }));
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    }
-  };
-
-  const handleSave = async () => {
-    setError('');
-    setSaving(true);
-
-    try {
-      const validation = validateAndFormatQuestion(formData);
-      if (validation.error || !validation.payload) {
-        setError(validation.error || 'Validation error');
-        setSaving(false);
-        return;
-      }
-
-      const res = await fetch(`/api/admin/questions/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(validation.payload)
-      });
-      
-      if (res.ok) {
-        alert('Question saved successfully!');
-      } else {
-        const data = await res.json();
-        setError(data.error || 'Failed to save question');
-      }
-    } catch (err) {
-      setError('An error occurred while saving');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const {
+    loading,
+    saving,
+    error,
+    formData,
+    setFormData,
+    handleChange,
+    handleSave
+  } = useQuestionEditor(id);
 
   if (loading) {
     return (
@@ -183,6 +61,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
       )}
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+        {/* Read-only Question Type & Level Header */}
         <div className="p-6 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-6">
           <div>
             <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Question Type</p>
@@ -201,88 +80,14 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Question Text</label>
-            <textarea
-              name="question_text"
-              value={formData.question_text}
-              onChange={handleChange}
-              rows={4}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-y bg-gray-50 focus:bg-white"
-              placeholder="Enter the question text here..."
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
-              >
-                <option value="">Select a Category</option>
-                {CANONICAL_CATEGORIES.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">Points</label>
-              <input
-                type="number"
-                name="points"
-                min="0"
-                value={formData.points}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Image URL (Optional, required for Hotspot)</label>
-            <input
-              type="text"
-              name="image_url"
-              value={formData.image_url}
-              onChange={handleChange}
-              placeholder="https://example.com/image.png"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Explanation (Optional)</label>
-            <textarea
-              name="explanation"
-              value={formData.explanation}
-              onChange={handleChange}
-              rows={3}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-y bg-gray-50 focus:bg-white"
-              placeholder="Explain the correct answer..."
-            />
-          </div>
-
-          <div className="flex items-center gap-3 py-2">
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input 
-                type="checkbox" 
-                name="required"
-                checked={formData.required}
-                onChange={handleChange}
-                className="sr-only peer" 
-              />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-            </label>
-            <span className="text-sm font-bold text-gray-700">Required Question</span>
-          </div>
-        </div>
+        {/* Shared Question Metadata Form */}
+        <QuestionMetadataForm
+          formData={formData}
+          onChange={handleChange}
+        />
       </div>
 
+      {/* Answer Configuration Editor */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden p-6 mb-6">
         <h3 className="text-lg font-bold text-[#1E1B4B] mb-4">Answer Configuration</h3>
         <AnswerConfigurationEditor
