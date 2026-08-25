@@ -1,0 +1,101 @@
+import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-guard';
+import { repository } from '@/lib/repository';
+
+export async function GET(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAuth(['admin']);
+  if ('error' in auth) return auth.error;
+
+  const { id } = await params;
+
+  try {
+    const test = await repository.getTestById(id);
+    if (!test) {
+      return NextResponse.json({ error: 'Test not found' }, { status: 404 });
+    }
+
+    const rawAllowed = Array.isArray(test.allowedUsers) ? test.allowedUsers : [];
+    const users = await repository.getUsersByIds(rawAllowed);
+
+    return NextResponse.json({
+      testId: test.id,
+      title: test.title,
+      allowedUsers: users,
+      allowedUserIds: rawAllowed,
+      isRestricted: rawAllowed.length > 0
+    });
+  } catch (error) {
+    console.error('GET Test Access Error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAuth(['admin']);
+  if ('error' in auth) return auth.error;
+
+  const { id } = await params;
+
+  try {
+    const test = await repository.getTestById(id);
+    if (!test) {
+      return NextResponse.json({ error: 'Test not found' }, { status: 404 });
+    }
+
+    const body = await req.json();
+    const currentAllowed: string[] = Array.isArray(test.allowedUsers) ? [...test.allowedUsers] : [];
+
+    let updatedAllowed: string[] = currentAllowed;
+
+    if (body.action === 'add') {
+      const email = body.email ? String(body.email).trim() : '';
+      if (!email) {
+        return NextResponse.json({ error: 'User email is required.' }, { status: 400 });
+      }
+
+      const user = await repository.getUserByEmail(email);
+      if (!user) {
+        return NextResponse.json({ error: `User with email "${email}" not found.` }, { status: 404 });
+      }
+
+      const targetId = user._id;
+      if (!updatedAllowed.includes(targetId)) {
+        updatedAllowed.push(targetId);
+      }
+    } else if (body.action === 'remove') {
+      const targetUserId = body.userId ? String(body.userId).trim() : '';
+      const targetEmail = body.email ? String(body.email).trim() : '';
+      
+      if (!targetUserId && !targetEmail) {
+        return NextResponse.json({ error: 'User ID or email is required to remove.' }, { status: 400 });
+      }
+
+      updatedAllowed = updatedAllowed.filter(uid => uid !== targetUserId && uid !== targetEmail);
+    } else if (Array.isArray(body.allowedUsers)) {
+      updatedAllowed = body.allowedUsers.map((uid: any) => String(uid).trim()).filter(Boolean);
+    } else {
+      return NextResponse.json({ error: 'Invalid access update payload.' }, { status: 400 });
+    }
+
+    await repository.updateTest(id, { allowedUsers: updatedAllowed });
+
+    const updatedUserProfiles = await repository.getUsersByIds(updatedAllowed);
+
+    return NextResponse.json({
+      success: true,
+      testId: test.id,
+      allowedUsers: updatedUserProfiles,
+      allowedUserIds: updatedAllowed,
+      isRestricted: updatedAllowed.length > 0
+    });
+  } catch (error) {
+    console.error('PATCH Test Access Error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

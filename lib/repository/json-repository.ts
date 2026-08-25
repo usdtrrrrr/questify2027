@@ -107,7 +107,7 @@ export class JsonQuestionRepository implements QuestionRepository {
     return summaries.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async getResultsByUser(userId: string): Promise<any[]> {
+  async getResultsByUser(userId: string, email?: string): Promise<any[]> {
     return [];
   }
 
@@ -120,6 +120,25 @@ export class JsonQuestionRepository implements QuestionRepository {
       role: 'admin',
       createdAt: new Date()
     };
+  }
+
+  async getUserByEmail(email: string): Promise<UserSummary | null> {
+    const cleanEmail = email.trim().toLowerCase();
+    return {
+      _id: `user_${cleanEmail.replace(/[^a-z0-9]/g, '_')}`,
+      email: cleanEmail,
+      role: cleanEmail.includes('admin') ? 'admin' : 'user',
+      createdAt: new Date()
+    };
+  }
+
+  async getUsersByIds(ids: string[]): Promise<UserSummary[]> {
+    return ids.map(id => ({
+      _id: id,
+      email: `${id}@example.com`,
+      role: 'user',
+      createdAt: new Date()
+    }));
   }
 
   async listUsers(filter?: { search?: string }, page = 1, limit = 10): Promise<UserListResult> {

@@ -1,26 +1,93 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
 import { GradeResult } from '@/lib/grading';
 
-function getStoredResult(): GradeResult | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const stored = sessionStorage.getItem('questResult');
-    return stored ? (JSON.parse(stored) as GradeResult) : null;
-  } catch (e) {
-    console.error('Failed to parse quest result', e);
-    return null;
-  }
+interface ExtendedGradeResult extends GradeResult {
+  _id?: string;
+  levelId?: string;
+  submittedAt?: string | Date;
 }
 
-export default function ResultsPage() {
-  const result = useSyncExternalStore(
-    () => () => {},
-    getStoredResult,
-    () => null
-  );
+function ResultsContent() {
+  const searchParams = useSearchParams();
+  const idFromUrl = searchParams.get('id');
+
+  const [result, setResult] = useState<ExtendedGradeResult | null>(null);
+  const [loading, setLoading] = useState(Boolean(idFromUrl));
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let resultId = idFromUrl;
+    if (!resultId && typeof window !== 'undefined') {
+      resultId = sessionStorage.getItem('questResultId');
+    }
+
+    if (!resultId) {
+      return;
+    }
+
+    let isMounted = true;
+
+    async function loadResult(targetId: string) {
+      try {
+        const res = await fetch(`/api/results/${encodeURIComponent(targetId)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to fetch quest result');
+        }
+        if (isMounted) {
+          setResult(data);
+          setLoading(false);
+        }
+      } catch (err: any) {
+        if (isMounted) {
+          console.error('Error loading result:', err);
+          setError(err.message || 'Could not load quest results');
+          setLoading(false);
+        }
+      }
+    }
+
+    loadResult(resultId);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [idFromUrl]);
+
+  if (loading) {
+    return (
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 py-20">
+        <Loader2 className="w-12 h-12 text-[#4F46E5] animate-spin mb-4" />
+        <p className="text-[#1E1B4B] font-bold text-lg">Loading your quest results...</p>
+        <p className="text-gray-400 text-sm mt-1">Retrieving answers and score breakdown</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 py-12">
+        <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-4xl mb-6 font-black">
+          ⚠️
+        </div>
+        <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">Unable to Load Result</h2>
+        <p className="text-[#475569] mb-8 text-center max-w-md text-sm leading-relaxed">
+          {error}
+        </p>
+        <Link 
+          href="/quests"
+          className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
+        >
+          ← BACK TO QUESTS
+        </Link>
+      </div>
+    );
+  }
 
   if (!result) {
     return (
@@ -29,8 +96,8 @@ export default function ResultsPage() {
           🕵️
         </div>
         <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">No Results Found</h2>
-        <p className="text-[#475569] mb-8 text-center max-w-md">
-          We could not find any recent quest results. You may have navigated here directly, or your session expired.
+        <p className="text-[#475569] mb-8 text-center max-w-md text-sm leading-relaxed">
+          We could not find any saved results for this ID. The test may not have been submitted or the URL is invalid.
         </p>
         <Link 
           href="/quests"
@@ -124,39 +191,41 @@ export default function ResultsPage() {
       </div>
 
       {/* Category Breakdown */}
-      <div className="flex flex-col gap-4">
-        <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider">Category Breakdown</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {result.categoryScores.map(cat => {
-            const catPercent = cat.maxScore > 0 ? Math.round((cat.score / cat.maxScore) * 100) : 0;
-            return (
-              <div key={cat.category} className="bg-white p-5 rounded-2xl border-2 border-[#E0E7FF] flex flex-col gap-3">
-                <div className="flex justify-between items-start gap-2">
-                  <span className="font-bold text-[#1E1B4B] text-sm leading-tight">{cat.category}</span>
-                  <span className="font-black text-[#4F46E5] text-sm">{cat.score}/{cat.maxScore}</span>
+      {result.categoryScores && result.categoryScores.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider">Category Breakdown</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {result.categoryScores.map(cat => {
+              const catPercent = cat.maxScore > 0 ? Math.round((cat.score / cat.maxScore) * 100) : 0;
+              return (
+                <div key={cat.category} className="bg-white p-5 rounded-2xl border-2 border-[#E0E7FF] flex flex-col gap-3">
+                  <div className="flex justify-between items-start gap-2">
+                    <span className="font-bold text-[#1E1B4B] text-sm leading-tight">{cat.category}</span>
+                    <span className="font-black text-[#4F46E5] text-sm">{cat.score}/{cat.maxScore}</span>
+                  </div>
+                  <div className="w-full h-2 bg-[#F3F4F6] rounded-full overflow-hidden mt-auto">
+                    <div 
+                      className="h-full bg-[#FCD34D] rounded-full transition-all duration-500" 
+                      style={{ width: `${catPercent}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-[#F3F4F6] rounded-full overflow-hidden mt-auto">
-                  <div 
-                    className="h-full bg-[#FCD34D] rounded-full" 
-                    style={{ width: `${catPercent}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Question Review */}
       <div className="flex flex-col gap-6">
         <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider mt-4">Detailed Review</h3>
         
         <div className="flex flex-col gap-6">
-          {result.questionResults.map((q, idx) => {
+          {result.questionResults && result.questionResults.map((q, idx) => {
             const isCorrect = q.correct;
             return (
               <div 
-                key={q.id} 
+                key={q.id || idx} 
                 className={`p-6 md:p-8 rounded-[2rem] border-4 flex flex-col gap-4 ${
                   isCorrect 
                     ? 'bg-[#F0FDF4] border-[#86EFAC]' 
@@ -237,5 +306,20 @@ export default function ResultsPage() {
       </div>
 
     </div>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 py-20">
+          <Loader2 className="w-12 h-12 text-[#4F46E5] animate-spin mb-4" />
+          <p className="text-[#1E1B4B] font-bold text-lg">Loading quest results...</p>
+        </div>
+      }
+    >
+      <ResultsContent />
+    </Suspense>
   );
 }

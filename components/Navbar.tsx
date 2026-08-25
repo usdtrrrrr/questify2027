@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
-import { Menu, X, Compass, Shield, GraduationCap, Home, LogOut } from 'lucide-react';
+import { Menu, X, Compass, Shield, GraduationCap, Home, LogOut, History } from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -23,6 +23,7 @@ export function Navbar() {
   const navLinks = [
     { name: 'Home', href: '/', exact: true, icon: Home },
     { name: 'Quests & Tests', href: '/quests', exact: false, icon: Compass },
+    ...(session?.user ? [{ name: 'My History', href: '/results/history', exact: false, icon: History }] : []),
     ...(isAdmin ? [{ name: 'Admin Panel', href: '/admin', exact: false, icon: Shield }] : []),
     ...(isEducator ? [{ name: 'Educator Workspace', href: '/educator', exact: false, icon: GraduationCap }] : []),
   ];

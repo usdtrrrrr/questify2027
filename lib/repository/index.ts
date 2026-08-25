@@ -34,6 +34,7 @@ export interface TestSummary {
   duration?: string;
   passing_threshold?: number;
   is_published?: boolean;
+  allowedUsers?: string[];
   questionCount?: number;
   createdBy?: string;
   creatorEmail?: string;
@@ -74,10 +75,12 @@ export interface QuestionRepository {
   getQuestionsByLevel(levelId: string): Promise<Question[]>;
   getQuestionsByCategory(category: string): Promise<Question[]>;
   listLevels(): Promise<LevelSummary[]>;
-  getResultsByUser?(userId: string): Promise<any[]>;
+  getResultsByUser(userId: string, email?: string): Promise<any[]>;
 
   // User management
   getUserById(id: string): Promise<UserSummary | null>;
+  getUserByEmail(email: string): Promise<UserSummary | null>;
+  getUsersByIds(ids: string[]): Promise<UserSummary[]>;
   listUsers(filter?: { search?: string }, page?: number, limit?: number): Promise<UserListResult>;
   updateUserRole(id: string, role: string): Promise<boolean>;
 

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, category, difficulty, duration, passing_threshold, is_published } = body;
+    const { title, description, category, difficulty, duration, passing_threshold, is_published, allowedUsers } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
@@ -40,6 +40,7 @@ export async function POST(req: Request) {
       duration: duration ? duration.trim() : '40m',
       passing_threshold: Number(passing_threshold) || 75,
       is_published: !!is_published,
+      allowedUsers: Array.isArray(allowedUsers) ? allowedUsers : [],
       createdBy: auth.user.id
     });
 

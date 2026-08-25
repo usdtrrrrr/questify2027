@@ -3,6 +3,7 @@ import { gradeAnswers } from '@/lib/grading';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import clientPromise from '@/lib/mongodb';
+import { repository } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
@@ -14,17 +15,38 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as any)?.id || null;
+    const userEmail = session?.user?.email || null;
+    const userRole = (session?.user as any)?.role;
+
+    // Check per-test access control
+    const test = await repository.getTestById(levelId);
+    if (test && Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
+      const isAllowed =
+        userRole === 'admin' ||
+        (userId && test.allowedUsers.includes(userId)) ||
+        (userEmail && test.allowedUsers.includes(userEmail));
+
+      if (!isAllowed) {
+        return NextResponse.json(
+          { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
+          { status: 403 }
+        );
+      }
+    }
     
     const result = await gradeAnswers(levelId, answers);
 
-    // Persist to MongoDB if user is logged in
-    const session = await getServerSession(authOptions);
-    if (session?.user) {
+    let resultId: string | null = null;
+
+    try {
       const client = await clientPromise;
       const db = client.db();
       
       const resultDoc = {
-        userId: (session.user as any).id || session.user.email || null,
+        userId: userId || userEmail || 'anonymous',
         levelId,
         totalScore: result.totalScore,
         maxPossibleScore: result.maxPossibleScore,
@@ -33,11 +55,16 @@ export async function POST(req: Request) {
         submittedAt: new Date()
       };
       
-      await db.collection('results').insertOne(resultDoc);
+      const insertRes = await db.collection('results').insertOne(resultDoc);
+      resultId = insertRes.insertedId.toString();
+    } catch (dbErr) {
+      console.error('Failed to persist result to MongoDB:', dbErr);
     }
 
     return NextResponse.json({
       success: true,
+      _id: resultId,
+      resultId,
       ...result
     });
   } catch (err: any) {

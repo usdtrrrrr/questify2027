@@ -126,10 +126,14 @@ export class MongoQuestionRepository implements QuestionRepository {
     return summaries.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async getResultsByUser(userId: string): Promise<any[]> {
+  async getResultsByUser(userId: string, email?: string): Promise<any[]> {
     const { db } = await connectToDatabase();
+    const orClauses: any[] = [{ userId }];
+    if (email && email !== userId) {
+      orClauses.push({ userId: email });
+    }
     const results = await db.collection('results')
-      .find({ userId })
+      .find(orClauses.length > 1 ? { $or: orClauses } : { userId })
       .sort({ submittedAt: -1 })
       .toArray();
     return results;
@@ -163,6 +167,63 @@ export class MongoQuestionRepository implements QuestionRepository {
       role: user.role,
       createdAt: user.createdAt
     };
+  }
+
+  async getUserByEmail(email: string): Promise<UserSummary | null> {
+    const { db } = await connectToDatabase();
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await db.collection('users').findOne(
+      { email: { $regex: `^${cleanEmail}$`, $options: 'i' } },
+      { projection: { passwordHash: 0, password: 0 } }
+    );
+    if (!user) return null;
+
+    return {
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt
+    };
+  }
+
+  async getUsersByIds(ids: string[]): Promise<UserSummary[]> {
+    const { db } = await connectToDatabase();
+    if (!ids || ids.length === 0) return [];
+
+    const objectIds: ObjectId[] = [];
+    const stringIds: string[] = [];
+
+    for (const id of ids) {
+      if (/^[0-9a-fA-F]{24}$/.test(id)) {
+        try {
+          objectIds.push(new ObjectId(id));
+        } catch (e) {
+          stringIds.push(id);
+        }
+      } else {
+        stringIds.push(id);
+      }
+    }
+
+    const orClauses: any[] = [];
+    if (objectIds.length > 0) orClauses.push({ _id: { $in: objectIds } });
+    if (stringIds.length > 0) {
+      orClauses.push({ id: { $in: stringIds } });
+      orClauses.push({ email: { $in: stringIds } });
+    }
+
+    if (orClauses.length === 0) return [];
+
+    const users = await db.collection('users')
+      .find({ $or: orClauses }, { projection: { passwordHash: 0, password: 0 } })
+      .toArray();
+
+    return users.map(u => ({
+      _id: u._id.toString(),
+      email: u.email,
+      role: u.role,
+      createdAt: u.createdAt
+    }));
   }
 
   async listUsers(filter?: { search?: string }, page = 1, limit = 10): Promise<UserListResult> {
@@ -256,6 +317,7 @@ export class MongoQuestionRepository implements QuestionRepository {
       duration: t.duration || '40m',
       passing_threshold: t.passing_threshold ?? 75,
       is_published: !!t.is_published,
+      allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
       questionCount: qCountMap[t.id] || 0,
       createdBy: t.createdBy,
       creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
@@ -287,6 +349,7 @@ export class MongoQuestionRepository implements QuestionRepository {
       duration: test.duration || '40m',
       passing_threshold: test.passing_threshold ?? 75,
       is_published: !!test.is_published,
+      allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       createdBy: test.createdBy,
       createdAt: test.createdAt
     };
@@ -297,6 +360,7 @@ export class MongoQuestionRepository implements QuestionRepository {
     const { _id, ...rest } = data;
     const newTest: any = {
       ...rest,
+      allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
       createdAt: rest.createdAt || new Date()
     };
 
@@ -316,7 +380,12 @@ export class MongoQuestionRepository implements QuestionRepository {
       query = { id };
     }
 
-    const result = await db.collection('tests').updateOne(query, { $set: data });
+    const updateData: any = { ...data };
+    if ('allowedUsers' in data && !Array.isArray(data.allowedUsers)) {
+      updateData.allowedUsers = [];
+    }
+
+    const result = await db.collection('tests').updateOne(query, { $set: updateData });
     return result.matchedCount > 0 || result.modifiedCount > 0;
   }
 

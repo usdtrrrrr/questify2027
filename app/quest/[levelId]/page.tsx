@@ -15,15 +15,22 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
+  const [accessError, setAccessError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    getLevelQuestions(levelId).then((data) => {
-      setQuestions(data);
-      setLoading(false);
-    });
+    getLevelQuestions(levelId)
+      .then((data) => {
+        setQuestions(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setAccessError(err.message || 'Access Restricted');
+        setLoading(false);
+      });
   }, [levelId]);
 
   const handleAnswerChange = (val: unknown) => {
@@ -57,9 +64,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       }
       
       const resultData = await response.json();
-      sessionStorage.setItem('questResult', JSON.stringify(resultData));
-      
-      router.push('/results');
+      const resultId = resultData._id || resultData.resultId;
+      if (resultId) {
+        sessionStorage.setItem('questResultId', resultId);
+        router.push(`/results?id=${resultId}`);
+      } else {
+        router.push('/results');
+      }
     } catch (e: any) {
       console.error(e);
       setSubmitError(e.message || 'An error occurred.');
@@ -107,6 +118,30 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
         <div className="text-[#4F46E5] font-black animate-pulse text-xl">INITIALIZING QUEST...</div>
+      </div>
+    );
+  }
+
+  if (accessError) {
+    return (
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 my-auto">
+        <div className="p-10 text-center bg-white rounded-[2rem] border-4 border-red-200 shadow-xl max-w-md w-full">
+          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
+            🔒
+          </div>
+          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">Access Restricted</h2>
+          <p className="text-gray-600 mb-6 text-sm">
+            {accessError.includes('Access Restricted')
+              ? 'This test is restricted to specific user accounts. You do not currently have permission to access it.'
+              : accessError}
+          </p>
+          <Link
+            href="/quests"
+            className="inline-flex px-6 py-3 bg-[#4F46E5] text-white font-bold rounded-xl hover:bg-[#4338CA] transition-colors"
+          >
+            ← Back to Quests
+          </Link>
+        </div>
       </div>
     );
   }
