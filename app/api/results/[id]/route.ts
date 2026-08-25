@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { repository } from '@/lib/repository';
 
 export async function GET(
   req: Request,
@@ -16,15 +15,7 @@ export async function GET(
     }
 
     const cleanId = id.trim();
-    const client = await clientPromise;
-    const db = client.db();
-
-    let query: any = { _id: cleanId };
-    if (ObjectId.isValid(cleanId) && cleanId.length === 24) {
-      query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }] };
-    }
-
-    const resultDoc = await db.collection('results').findOne(query);
+    const resultDoc = await repository.getResultById(cleanId);
 
     if (!resultDoc) {
       return NextResponse.json({ error: 'Result not found' }, { status: 404 });

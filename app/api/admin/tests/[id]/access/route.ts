@@ -69,11 +69,18 @@ export async function PATCH(
         updatedAllowed.push(targetId);
       }
     } else if (body.action === 'remove') {
-      const targetUserId = body.userId ? String(body.userId).trim() : '';
+      let targetUserId = body.userId ? String(body.userId).trim() : '';
       const targetEmail = body.email ? String(body.email).trim() : '';
       
       if (!targetUserId && !targetEmail) {
         return NextResponse.json({ error: 'User ID or email is required to remove.' }, { status: 400 });
+      }
+
+      if (targetEmail) {
+        const user = await repository.getUserByEmail(targetEmail);
+        if (user) {
+          targetUserId = user._id;
+        }
       }
 
       updatedAllowed = updatedAllowed.filter(uid => uid !== targetUserId && uid !== targetEmail);

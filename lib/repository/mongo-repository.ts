@@ -139,6 +139,17 @@ export class MongoQuestionRepository implements QuestionRepository {
     return results;
   }
 
+  async getResultById(id: string): Promise<any | null> {
+    if (!id || !id.trim()) return null;
+    const cleanId = id.trim();
+    const { db } = await connectToDatabase();
+    let query: any = { _id: cleanId };
+    if (ObjectId.isValid(cleanId) && cleanId.length === 24) {
+      query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }] };
+    }
+    return await db.collection('results').findOne(query);
+  }
+
   // --- User management methods ---
 
   async getUserById(id: string): Promise<UserSummary | null> {

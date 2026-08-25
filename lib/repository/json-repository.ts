@@ -111,6 +111,10 @@ export class JsonQuestionRepository implements QuestionRepository {
     return [];
   }
 
+  async getResultById(id: string): Promise<any | null> {
+    return null;
+  }
+
   // --- User management methods ---
 
   async getUserById(id: string): Promise<UserSummary | null> {

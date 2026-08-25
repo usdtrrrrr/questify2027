@@ -76,6 +76,7 @@ export interface QuestionRepository {
   getQuestionsByCategory(category: string): Promise<Question[]>;
   listLevels(): Promise<LevelSummary[]>;
   getResultsByUser(userId: string, email?: string): Promise<any[]>;
+  getResultById(id: string): Promise<any | null>;
 
   // User management
   getUserById(id: string): Promise<UserSummary | null>;
