@@ -27,22 +27,33 @@ const CANONICAL_CATEGORIES = [
 ];
 
 interface AddQuestionModalProps {
-  testId: string;
+  testId?: string;
+  availableLevels?: string[];
+  defaultLevelId?: string;
   defaultCategory?: string;
   isOpen: boolean;
   onClose: () => void;
   onQuestionAdded: (question: any) => void;
+  isAdmin?: boolean;
 }
 
 export function AddQuestionModal({
   testId,
+  availableLevels = [],
+  defaultLevelId,
   defaultCategory = 'Technology Basics',
   isOpen,
   onClose,
-  onQuestionAdded
+  onQuestionAdded,
+  isAdmin = false
 }: AddQuestionModalProps) {
   const [addingQuestion, setAddingQuestion] = useState(false);
   const [questionError, setQuestionError] = useState('');
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(() => {
+    return defaultLevelId || testId || (availableLevels.length > 0 ? availableLevels[0] : '');
+  });
+
+  const effectiveLevelId = selectedLevelId || defaultLevelId || testId || (availableLevels.length > 0 ? availableLevels[0] : '');
 
   const [form, setForm] = useState({
     question_text: '',
@@ -129,6 +140,12 @@ export function AddQuestionModal({
     e.preventDefault();
     setQuestionError('');
 
+    const targetLevel = (isAdmin || !testId) ? (effectiveLevelId || selectedLevelId || testId) : testId;
+    if (!targetLevel) {
+      setQuestionError('Please select or specify a Level ID.');
+      return;
+    }
+
     const validation = validateAndFormatQuestion(form);
     if (validation.error || !validation.payload) {
       setQuestionError(validation.error || 'Validation error.');
@@ -138,10 +155,18 @@ export function AddQuestionModal({
     setAddingQuestion(true);
 
     try {
-      const res = await fetch(`/api/educator/tests/${testId}/questions`, {
+      const url = (isAdmin || !testId)
+        ? '/api/admin/questions'
+        : `/api/educator/tests/${testId}/questions`;
+
+      const payload = (isAdmin || !testId)
+        ? { ...validation.payload, levelId: targetLevel }
+        : validation.payload;
+
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(validation.payload)
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json();
@@ -178,14 +203,22 @@ export function AddQuestionModal({
     }
   };
 
+  const showLevelSelector = isAdmin || availableLevels.length > 0;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
       <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col my-8">
         {/* Modal Header */}
         <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
           <div>
-            <h3 className="text-xl font-bold text-[#1E1B4B]">Add Question to Test</h3>
-            <p className="text-xs text-gray-500 font-medium">Configure question parameters and answer rules.</p>
+            <h3 className="text-xl font-bold text-[#1E1B4B]">
+              {isAdmin || showLevelSelector ? 'Add Question to Level' : 'Add Question to Test'}
+            </h3>
+            <p className="text-xs text-gray-500 font-medium">
+              {isAdmin || showLevelSelector
+                ? 'Create a new question and assign it to any quest or assessment level.'
+                : 'Configure question parameters and answer rules.'}
+            </p>
           </div>
           <button
             type="button"
@@ -201,6 +234,42 @@ export function AddQuestionModal({
           {questionError && (
             <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-semibold">
               {questionError}
+            </div>
+          )}
+
+          {/* Level ID Selector (When available or Admin mode) */}
+          {showLevelSelector && (
+            <div className="p-4 bg-indigo-50/60 border border-indigo-100 rounded-2xl">
+              <label className="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
+                Target Level ID <span className="text-red-500">*</span>
+              </label>
+              {availableLevels.length > 0 ? (
+                <select
+                  value={effectiveLevelId}
+                  onChange={(e) => setSelectedLevelId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
+                  required
+                >
+                  <option value="" disabled>Select a Level ID...</option>
+                  {availableLevels.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {lvl}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  placeholder="e.g., level1_gm_1"
+                  value={effectiveLevelId}
+                  onChange={(e) => setSelectedLevelId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
+                  required
+                />
+              )}
+              <p className="text-[11px] text-indigo-600 mt-1 font-medium">
+                The question will be assigned directly to this level or test.
+              </p>
             </div>
           )}
 
@@ -326,7 +395,7 @@ export function AddQuestionModal({
               ) : (
                 <Plus className="w-4 h-4" />
               )}
-              Save Question to Test
+              {isAdmin || showLevelSelector ? 'Save Question to Level' : 'Save Question to Test'}
             </button>
           </div>
         </form>

@@ -52,8 +52,10 @@ export function useQuestionEditor(id: string) {
         const qType = data.question.question_type || 'Unknown';
         let opts = data.question.options || [];
         if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
-          if (opts.length === 0) opts = ['True', 'False'];
-          else if (opts.length === 1) opts = [opts[0], 'False'];
+          const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
+          const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
+          if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
+          else if (opts.length === 1) opts = [opts[0], defaultOpt2];
           else if (opts.length > 2) opts = opts.slice(0, 2);
         } else if (qType === 'ordering') {
           if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {
@@ -110,8 +112,10 @@ export function useQuestionEditor(id: string) {
             const qType = data.question.question_type || 'Unknown';
             let opts = data.question.options || [];
             if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
-              if (opts.length === 0) opts = ['True', 'False'];
-              else if (opts.length === 1) opts = [opts[0], 'False'];
+              const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
+              const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
+              if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
+              else if (opts.length === 1) opts = [opts[0], defaultOpt2];
               else if (opts.length > 2) opts = opts.slice(0, 2);
             } else if (qType === 'ordering') {
               if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {

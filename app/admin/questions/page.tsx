@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
+import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 
 export default function AdminQuestionsPage() {
   const [questions, setQuestions] = useState<any[]>([]);
@@ -19,6 +20,10 @@ export default function AdminQuestionsPage() {
   const [availableLevels, setAvailableLevels] = useState<string[]>([]);
   const [availableTypes, setAvailableTypes] = useState<string[]>([]);
 
+  // Modal State
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -28,7 +33,34 @@ export default function AdminQuestionsPage() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Single data fetching effect with ignore/cleanup pattern
+  const fetchQuestions = useCallback(() => {
+    setLoading(true);
+    const params = new URLSearchParams({
+      page: page.toString(),
+      limit: '10',
+    });
+    if (debouncedSearch) params.append('search', debouncedSearch);
+    if (selectedLevel) params.append('levelId', selectedLevel);
+    if (selectedType) params.append('type', selectedType);
+
+    fetch(`/api/admin/questions?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.questions) {
+          setQuestions(data.questions);
+          setTotalPages(data.pages || 1);
+          if (data.availableLevels) setAvailableLevels(data.availableLevels);
+          if (data.availableTypes) setAvailableTypes(data.availableTypes);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Failed to load questions:', err);
+        setLoading(false);
+      });
+  }, [debouncedSearch, page, selectedLevel, selectedType]);
+
+  // Data fetching effect
   useEffect(() => {
     let ignore = false;
 
@@ -63,7 +95,7 @@ export default function AdminQuestionsPage() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, page, selectedLevel, selectedType]);
+  }, [debouncedSearch, page, selectedLevel, selectedType, refreshTrigger]);
 
   const handleLevelChange = (level: string) => {
     setSelectedLevel(level);
@@ -79,6 +111,13 @@ export default function AdminQuestionsPage() {
     setQuestions((prev) => prev.filter((q) => q._id !== deletedId));
   };
 
+  const handleQuestionAdded = (newQuestion: any) => {
+    setRefreshTrigger((prev) => prev + 1);
+    if (newQuestion.levelId && !availableLevels.includes(newQuestion.levelId)) {
+      setAvailableLevels((prev) => [...prev, newQuestion.levelId].sort());
+    }
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-full">
       <QuestionFilters
@@ -90,6 +129,7 @@ export default function AdminQuestionsPage() {
         onTypeChange={handleTypeChange}
         availableLevels={availableLevels}
         availableTypes={availableTypes}
+        onNewQuestion={() => setShowAddModal(true)}
       />
 
       <QuestionTable
@@ -100,6 +140,17 @@ export default function AdminQuestionsPage() {
         onPageChange={setPage}
         onDeleteQuestion={handleDeleteQuestion}
       />
+
+      {/* Add Question Modal */}
+      <AddQuestionModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        availableLevels={availableLevels}
+        defaultLevelId={selectedLevel || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
+        isAdmin={true}
+        onQuestionAdded={handleQuestionAdded}
+      />
     </div>
   );
 }
+

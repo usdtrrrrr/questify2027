@@ -53,9 +53,9 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
           <div className="flex items-center gap-2">
             <input
               type="text"
-              value={data.options[0] || 'Đúng'}
+              value={data.options?.[0] || 'Đúng'}
               onChange={(e) => {
-                const newOpts = [e.target.value, data.options[1] || 'Sai'];
+                const newOpts = [e.target.value, data.options?.[1] || 'Sai'];
                 onChange({ options: newOpts });
               }}
               placeholder="Option 1 (e.g. Đúng)"
@@ -64,9 +64,9 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
             <span className="text-gray-400 text-xs font-bold">/</span>
             <input
               type="text"
-              value={data.options[1] || 'Sai'}
+              value={data.options?.[1] || 'Sai'}
               onChange={(e) => {
-                const newOpts = [data.options[0] || 'Đúng', e.target.value];
+                const newOpts = [data.options?.[0] || 'Đúng', e.target.value];
                 onChange({ options: newOpts });
               }}
               placeholder="Option 2 (e.g. Sai)"

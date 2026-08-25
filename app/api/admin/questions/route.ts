@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
 import { repository } from '@/lib/repository';
+import { validateAndFormatQuestion } from '@/lib/validation/question';
 
 export async function GET(req: Request) {
   const auth = await requireAuth(['admin']);
@@ -21,3 +22,41 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export async function POST(req: Request) {
+  const auth = await requireAuth(['admin']);
+  if ('error' in auth) return auth.error;
+
+  const userId = auth.user.id;
+
+  try {
+    const body = await req.json();
+    const levelId = (body.levelId || '').trim();
+
+    if (!levelId) {
+      return NextResponse.json({ error: 'Level ID is required.' }, { status: 400 });
+    }
+
+    const validation = validateAndFormatQuestion(body);
+    if (validation.error || !validation.payload) {
+      return NextResponse.json({ error: validation.error || 'Invalid question data.' }, { status: 400 });
+    }
+
+    const createdQuestion = await repository.createQuestionForTest(levelId, {
+      ...validation.payload,
+      createdBy: userId
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        question: createdQuestion
+      },
+      { status: 201 }
+    );
+  } catch (error: any) {
+    console.error('Admin Question POST Error:', error);
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
+
