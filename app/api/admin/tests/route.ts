@@ -18,10 +18,18 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, category, difficulty, duration, passing_threshold, is_published, allowedUsers } = body;
+    const { title, description, category, difficulty, duration, passing_threshold, is_published, allowedUsers, allowedModes } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
+    }
+
+    let validModes: string[] = ['test'];
+    if (allowedModes !== undefined) {
+      if (!Array.isArray(allowedModes) || allowedModes.length === 0 || !allowedModes.every((m: any) => m === 'train' || m === 'test')) {
+        return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
+      }
+      validModes = Array.from(new Set(allowedModes));
     }
 
     const cleanTitle = title.trim();
@@ -41,6 +49,7 @@ export async function POST(req: Request) {
       passing_threshold: Number(passing_threshold) || 75,
       is_published: !!is_published,
       allowedUsers: Array.isArray(allowedUsers) ? allowedUsers : [],
+      allowedModes: validModes,
       createdBy: auth.user.id
     });
 

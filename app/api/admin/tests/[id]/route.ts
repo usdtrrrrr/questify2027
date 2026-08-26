@@ -25,11 +25,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if ('error' in auth) return auth.error;
 
   const { id } = await params;
-  const { is_published } = await req.json();
+  const body = await req.json();
+
+  const updateFields: any = {};
+
+  if (body.is_published !== undefined) {
+    updateFields.is_published = !!body.is_published;
+  }
+
+  if (body.allowedModes !== undefined) {
+    if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test')) {
+      return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
+    }
+    updateFields.allowedModes = Array.from(new Set(body.allowedModes));
+  }
 
   try {
-    await repository.updateTest(id, { is_published: !!is_published });
-    return NextResponse.json({ success: true, is_published: !!is_published });
+    const success = await repository.updateTest(id, updateFields);
+    if (!success) {
+      return NextResponse.json({ error: 'Test not found or no changes made' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, ...updateFields });
   } catch (error) {
     console.error("PATCH ERROR:", error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });

@@ -6,6 +6,11 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 
 export async function getLevelQuestions(levelId: string): Promise<Question[]> {
+  const data = await getQuestData(levelId);
+  return data.questions;
+}
+
+export async function getQuestData(levelId: string): Promise<{ questions: Question[]; allowedModes: string[]; testTitle: string }> {
   const test = await repository.getTestById(levelId);
   if (test && Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
     const session = await getServerSession(authOptions);
@@ -24,5 +29,15 @@ export async function getLevelQuestions(levelId: string): Promise<Question[]> {
   }
 
   const rawQuestions = await repository.getQuestionsByLevel(levelId);
-  return rawQuestions.map(stripAnswerKey);
+  const questions = rawQuestions.map(stripAnswerKey);
+  const allowedModes = (test && Array.isArray(test.allowedModes) && test.allowedModes.length > 0)
+    ? test.allowedModes
+    : ['test'];
+
+  return {
+    questions,
+    allowedModes,
+    testTitle: test?.title || levelId
+  };
 }
+

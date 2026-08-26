@@ -48,6 +48,51 @@ function isArrayEqual(arr1: unknown[], arr2: unknown[]): boolean {
   return arr1.every((val, idx) => String(val).trim() === String(arr2[idx]).trim());
 }
 
+export function gradeSingleQuestion(
+  question: Question | any,
+  submitted: unknown
+): { correct: boolean; correctAnswer: unknown; explanation: string } {
+  let correctAns = question.correct_answer || [];
+  if (question.question_type === 'hotspot') {
+    correctAns = ((question as any).zones || [])
+      .filter((z: any) => z.isCorrect)
+      .map((z: any) => z.id);
+  }
+
+  let correct = false;
+
+  if (submitted !== undefined && submitted !== null) {
+    switch (question.question_type) {
+      case 'single_choice':
+        correct = Array.isArray(submitted) && 
+                  Array.isArray(correctAns) && 
+                  submitted.length > 0 && 
+                  String(submitted[0]).trim() === String(correctAns[0]).trim();
+        break;
+      case 'multiple_choice':
+        correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+        break;
+      case 'multiple_true_false':
+      case 'matrix_choice':
+      case 'ordering':
+        correct = isArrayEqual(submitted as unknown[], correctAns as unknown[]);
+        break;
+      case 'matching':
+      case 'hotspot':
+        correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+        break;
+      default:
+        correct = false; // Graceful fallback for unsupported types
+    }
+  }
+
+  return {
+    correct,
+    correctAnswer: correctAns,
+    explanation: question.explanation || ''
+  };
+}
+
 export async function gradeAnswers(levelId: string, answers: Record<string, unknown>): Promise<GradeResult> {
   // Load full unstripped questions from repository (contains correct_answer)
   const questions = await repository.getQuestionsByLevel(levelId);

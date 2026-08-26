@@ -100,7 +100,8 @@ export class JsonQuestionRepository implements QuestionRepository {
         id: levelId,
         name,
         questionCount: questions.length,
-        stats
+        stats,
+        allowedModes: ['test']
       });
     }
     
@@ -200,6 +201,7 @@ export class JsonQuestionRepository implements QuestionRepository {
       duration: l.duration || '40m',
       passing_threshold: l.passingThreshold ?? 75,
       is_published: true,
+      allowedModes: ['test'],
       questionCount: l.questionCount,
       createdBy: filter?.createdBy || 'System',
       creatorEmail: 'System',
@@ -222,6 +224,7 @@ export class JsonQuestionRepository implements QuestionRepository {
       duration: found.duration || '40m',
       passing_threshold: found.passingThreshold ?? 75,
       is_published: true,
+      allowedModes: ['test'],
       questionCount: found.questionCount,
       createdBy: 'System',
       creatorEmail: 'System',
@@ -231,6 +234,9 @@ export class JsonQuestionRepository implements QuestionRepository {
 
   async createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary> {
     const testId = data.id || `custom_${Date.now()}`;
+    const allowedModes = Array.isArray(data.allowedModes) && data.allowedModes.length > 0
+      ? data.allowedModes.filter((m: any) => m === 'train' || m === 'test')
+      : ['test'];
     return {
       _id: `test_${Date.now()}`,
       id: testId,
@@ -241,6 +247,7 @@ export class JsonQuestionRepository implements QuestionRepository {
       duration: data.duration || '40m',
       passing_threshold: data.passing_threshold ?? 75,
       is_published: !!data.is_published,
+      allowedModes: allowedModes.length > 0 ? allowedModes : ['test'],
       questionCount: 0,
       createdBy: data.createdBy || 'System',
       createdAt: new Date()

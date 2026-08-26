@@ -86,6 +86,40 @@ export default function AdminTestsPage() {
     }
   };
 
+  const handleToggleMode = async (testId: string, mode: 'train' | 'test', currentModes: string[] = ['test']) => {
+    const isChecked = currentModes.includes(mode);
+    let newModes: string[];
+    if (isChecked) {
+      newModes = currentModes.filter(m => m !== mode);
+      if (newModes.length === 0) {
+        alert('At least one mode (Train Mode or Test Mode) must be selected.');
+        return;
+      }
+    } else {
+      newModes = [...currentModes, mode];
+    }
+
+    // Optimistic update
+    setTests(prev => prev.map(t => (t._id === testId || t.id === testId) ? { ...t, allowedModes: newModes } : t));
+
+    try {
+      const res = await fetch(`/api/admin/tests/${testId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allowedModes: newModes })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.error || 'Failed to update allowed modes');
+        fetchTests();
+      }
+    } catch (err) {
+      console.error(err);
+      fetchTests();
+    }
+  };
+
   const handleDelete = async () => {
     if (!testToDelete) return;
     
@@ -228,6 +262,7 @@ export default function AdminTestsPage() {
               <th className="px-6 py-4 font-bold">Title & Level ID</th>
               <th className="px-6 py-4 font-bold">Difficulty</th>
               <th className="px-6 py-4 font-bold">Questions</th>
+              <th className="px-6 py-4 font-bold">Allowed Modes</th>
               <th className="px-6 py-4 font-bold">Access Control</th>
               <th className="px-6 py-4 font-bold">Created By</th>
               <th className="px-6 py-4 font-bold">Published</th>
@@ -237,16 +272,19 @@ export default function AdminTestsPage() {
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-gray-400">Loading tests...</td>
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">Loading tests...</td>
               </tr>
             ) : filteredTests.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-gray-400">No tests found.</td>
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">No tests found.</td>
               </tr>
             ) : (
               filteredTests.map(test => {
                 const isRestricted = Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0;
                 const userCount = isRestricted ? test.allowedUsers.length : 0;
+                const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
+                  ? test.allowedModes
+                  : ['test'];
 
                 return (
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
@@ -261,6 +299,30 @@ export default function AdminTestsPage() {
                     </td>
                     <td className="px-6 py-4 font-black text-[#4F46E5]">
                       {test.questionCount}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col gap-1.5" id={`allowed-modes-group-${test._id}`}>
+                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
+                          <input
+                            type="checkbox"
+                            id={`train-mode-${test._id}`}
+                            checked={currentModes.includes('train')}
+                            onChange={() => handleToggleMode(test._id, 'train', currentModes)}
+                            className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
+                          />
+                          <span>Train Mode</span>
+                        </label>
+                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
+                          <input
+                            type="checkbox"
+                            id={`test-mode-${test._id}`}
+                            checked={currentModes.includes('test')}
+                            onChange={() => handleToggleMode(test._id, 'test', currentModes)}
+                            className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
+                          />
+                          <span>Test Mode</span>
+                        </label>
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       {isRestricted ? (

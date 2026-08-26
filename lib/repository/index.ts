@@ -9,6 +9,7 @@ export interface LevelSummary {
   difficulty?: string;
   duration?: string;
   passingThreshold?: number;
+  allowedModes?: string[];
 }
 
 export interface UserSummary {
@@ -35,6 +36,7 @@ export interface TestSummary {
   passing_threshold?: number;
   is_published?: boolean;
   allowedUsers?: string[];
+  allowedModes?: string[];
   questionCount?: number;
   createdBy?: string;
   creatorEmail?: string;

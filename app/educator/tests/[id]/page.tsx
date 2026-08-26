@@ -16,7 +16,7 @@ import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { loading, test, questions, error, togglePublish, addQuestionToList } = useEducatorTest(id);
+  const { loading, test, questions, error, togglePublish, toggleMode, addQuestionToList } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
 
   if (loading) {
@@ -122,6 +122,36 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
             Passing Threshold
           </div>
           <p className="text-2xl font-black text-[#1E1B4B]">{test.passing_threshold}%</p>
+        </div>
+      </div>
+
+      {/* Allowed Modes Configuration */}
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-bold text-[#1E1B4B]">Allowed Modes</h3>
+          <p className="text-xs text-gray-500 mt-0.5">Control whether students can practice in Train Mode, take formal Test Mode assessments, or both.</p>
+        </div>
+        <div className="flex items-center gap-6" id="allowed-modes-educator-group">
+          <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700 select-none">
+            <input
+              type="checkbox"
+              id="educator-train-mode-checkbox"
+              checked={(test.allowedModes || ['test']).includes('train')}
+              onChange={() => toggleMode('train')}
+              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300 cursor-pointer accent-indigo-600"
+            />
+            <span>Train Mode</span>
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700 select-none">
+            <input
+              type="checkbox"
+              id="educator-test-mode-checkbox"
+              checked={(test.allowedModes || ['test']).includes('test')}
+              onChange={() => toggleMode('test')}
+              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300 cursor-pointer accent-indigo-600"
+            />
+            <span>Test Mode</span>
+          </label>
         </div>
       </div>
 

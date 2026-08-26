@@ -81,6 +81,42 @@ export function useEducatorTest(id: string) {
     }
   };
 
+  const toggleMode = async (mode: 'train' | 'test') => {
+    if (!test) return;
+    const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
+      ? test.allowedModes
+      : ['test'];
+
+    let newModes: string[];
+    if (currentModes.includes(mode)) {
+      newModes = currentModes.filter(m => m !== mode);
+      if (newModes.length === 0) {
+        alert('At least one mode (Train Mode or Test Mode) must be selected.');
+        return;
+      }
+    } else {
+      newModes = [...currentModes, mode];
+    }
+
+    setTest((prev: any) => ({ ...prev, allowedModes: newModes }));
+
+    try {
+      const res = await fetch(`/api/educator/tests/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allowedModes: newModes })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.error || 'Failed to update allowed modes');
+        fetchTestData();
+      }
+    } catch (err) {
+      console.error(err);
+      fetchTestData();
+    }
+  };
+
   const addQuestionToList = (newQuestion: any) => {
     setQuestions((prev) => [...prev, newQuestion]);
   };
@@ -92,6 +128,7 @@ export function useEducatorTest(id: string) {
     error,
     refresh: fetchTestData,
     togglePublish,
+    toggleMode,
     addQuestionToList
   };
 }

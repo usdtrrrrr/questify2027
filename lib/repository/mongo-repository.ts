@@ -111,7 +111,10 @@ export class MongoQuestionRepository implements QuestionRepository {
         id: levelId,
         name,
         questionCount: result.questionCount,
-        stats
+        stats,
+        allowedModes: (testDoc && Array.isArray(testDoc.allowedModes) && testDoc.allowedModes.length > 0)
+          ? testDoc.allowedModes
+          : ['test']
       };
 
       if (testDoc) {
@@ -329,6 +332,7 @@ export class MongoQuestionRepository implements QuestionRepository {
       passing_threshold: t.passing_threshold ?? 75,
       is_published: !!t.is_published,
       allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
+      allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
       questionCount: qCountMap[t.id] || 0,
       createdBy: t.createdBy,
       creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
@@ -361,6 +365,7 @@ export class MongoQuestionRepository implements QuestionRepository {
       passing_threshold: test.passing_threshold ?? 75,
       is_published: !!test.is_published,
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
+      allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
       createdBy: test.createdBy,
       createdAt: test.createdAt
     };
@@ -369,9 +374,19 @@ export class MongoQuestionRepository implements QuestionRepository {
   async createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary> {
     const { db } = await connectToDatabase();
     const { _id, ...rest } = data;
+
+    let validModes: string[] = ['test'];
+    if (Array.isArray(rest.allowedModes)) {
+      const filtered = rest.allowedModes.filter((m: any) => m === 'train' || m === 'test');
+      if (filtered.length > 0) {
+        validModes = Array.from(new Set(filtered));
+      }
+    }
+
     const newTest: any = {
       ...rest,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
+      allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
     };
 
@@ -394,6 +409,15 @@ export class MongoQuestionRepository implements QuestionRepository {
     const updateData: any = { ...data };
     if ('allowedUsers' in data && !Array.isArray(data.allowedUsers)) {
       updateData.allowedUsers = [];
+    }
+
+    if ('allowedModes' in data) {
+      if (Array.isArray(data.allowedModes)) {
+        const filtered = data.allowedModes.filter((m: any) => m === 'train' || m === 'test');
+        updateData.allowedModes = filtered.length > 0 ? Array.from(new Set(filtered)) : ['test'];
+      } else {
+        updateData.allowedModes = ['test'];
+      }
     }
 
     const result = await db.collection('tests').updateOne(query, { $set: updateData });

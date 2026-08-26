@@ -69,6 +69,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         duration: test.duration || '40m',
         passing_threshold: test.passing_threshold ?? 75,
         is_published: !!test.is_published,
+        allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
         createdBy: test.createdBy,
         createdAt: test.createdAt
       },
@@ -121,6 +122,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (body.duration !== undefined) updateFields.duration = body.duration;
     if (body.passing_threshold !== undefined) updateFields.passing_threshold = Number(body.passing_threshold);
     if (body.is_published !== undefined) updateFields.is_published = !!body.is_published;
+
+    if (body.allowedModes !== undefined) {
+      if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test')) {
+        return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
+      }
+      updateFields.allowedModes = Array.from(new Set(body.allowedModes));
+    }
 
     await db.collection('tests').updateOne(
       { _id: test._id },
