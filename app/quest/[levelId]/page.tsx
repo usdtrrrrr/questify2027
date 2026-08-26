@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, use, useCallback } from 'react';
+import { useState, useEffect, useRef, use, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Question } from '@/lib/types';
@@ -25,16 +25,30 @@ interface SingleQuestionEvaluation {
   explanation: string;
 }
 
+/**
+ * Fisher-Yates shuffle algorithm for client-side question randomization in test mode
+ */
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
   const { levelId } = use(params);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryMode = searchParams.get('mode') as 'train' | 'test' | null;
+  const queryAttemptId = searchParams.get('attemptId');
   
+  const rawQuestionsRef = useRef<Question[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [testTitle, setTestTitle] = useState<string>('');
   const [allowedModes, setAllowedModes] = useState<string[]>(['test']);
-  const [activeMode, setActiveMode] = useState<'train' | 'test' | null>(queryMode);
+  const [activeMode, setActiveMode] = useState<'train' | 'test' | null>(null);
+  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(queryAttemptId);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
@@ -50,42 +64,117 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const [trainFinished, setTrainFinished] = useState(false);
 
   useEffect(() => {
-    getQuestData(levelId)
-      .then((data) => {
-        setQuestions(data.questions);
-        setTestTitle(data.testTitle);
-        const modes = (Array.isArray(data.allowedModes) && data.allowedModes.length > 0)
-          ? data.allowedModes
-          : ['test'];
-        setAllowedModes(modes);
+    let isMounted = true;
 
-        // If a mode was already specified in URL and is valid
-        if (queryMode && modes.includes(queryMode)) {
-          setActiveMode(queryMode);
+    async function initQuest() {
+      setLoading(true);
+      try {
+        if (queryAttemptId) {
+          // Attempt ID is present in URL: fetch server-recorded attempt
+          const data = await getQuestData(levelId, queryAttemptId);
+          if (!isMounted) return;
+
+          rawQuestionsRef.current = data.questions;
+          setTestTitle(data.testTitle);
+          setAllowedModes(data.allowedModes);
+
+          const serverMode = data.attempt?.mode || 'test';
+          setActiveMode(serverMode);
+          setCurrentAttemptId(data.attempt?.id || queryAttemptId);
           setShowModePicker(false);
-        } else if (modes.length === 1) {
-          // Exactly 1 mode: auto-select without prompt
-          const singleMode = (modes[0] === 'train' ? 'train' : 'test');
-          setActiveMode(singleMode);
-          setShowModePicker(false);
+
+          if (serverMode === 'train') {
+            setQuestions([...data.questions]);
+          } else {
+            setQuestions(shuffleArray(data.questions));
+          }
+          setLoading(false);
         } else {
-          // Multiple modes available and none specified in URL: show picker
-          setShowModePicker(true);
-        }
+          // No attempt ID in URL: fetch metadata
+          const data = await getQuestData(levelId);
+          if (!isMounted) return;
 
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
+          rawQuestionsRef.current = data.questions;
+          setTestTitle(data.testTitle);
+          const modes = (Array.isArray(data.allowedModes) && data.allowedModes.length > 0)
+            ? data.allowedModes
+            : ['test'];
+          setAllowedModes(modes);
+
+          if (modes.length === 1) {
+            // Exactly 1 mode: auto-start attempt on server
+            const targetMode = modes[0] === 'train' ? 'train' : 'test';
+            const res = await fetch('/api/quest/start', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ levelId, mode: targetMode })
+            });
+            const startData = await res.json();
+            if (!res.ok || !startData.success) {
+              throw new Error(startData.error || 'Failed to start quest');
+            }
+
+            if (!isMounted) return;
+            setActiveMode(targetMode);
+            setCurrentAttemptId(startData.attemptId);
+            setShowModePicker(false);
+            if (targetMode === 'train') {
+              setQuestions([...data.questions]);
+            } else {
+              setQuestions(shuffleArray(data.questions));
+            }
+            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}`);
+            setLoading(false);
+          } else {
+            // Dual-mode test: show mode picker
+            setShowModePicker(true);
+            setLoading(false);
+          }
+        }
+      } catch (err: any) {
+        if (!isMounted) return;
+        console.error('Error initializing quest:', err);
         setAccessError(err.message || 'Access Restricted');
         setLoading(false);
-      });
-  }, [levelId, queryMode]);
+      }
+    }
 
-  const handleSelectMode = (mode: 'train' | 'test') => {
-    setActiveMode(mode);
-    setShowModePicker(false);
-    router.replace(`/quest/${encodeURIComponent(levelId)}?mode=${mode}`);
+    initQuest();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [levelId, queryAttemptId, router]);
+
+  const handleSelectMode = async (mode: 'train' | 'test') => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start quest attempt');
+      }
+
+      setActiveMode(mode);
+      setCurrentAttemptId(data.attemptId);
+      setShowModePicker(false);
+      const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
+      if (mode === 'test') {
+        setQuestions(shuffleArray(sourceQuestions));
+      } else {
+        setQuestions([...sourceQuestions]);
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      setLoading(false);
+    } catch (err: any) {
+      console.error('Error selecting mode:', err);
+      alert(err.message || 'Could not start quest attempt');
+      setLoading(false);
+    }
   };
 
   const handleAnswerChange = (val: unknown) => {
@@ -105,7 +194,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
   const handleCheckAnswer = useCallback(async () => {
     const currentQ = questions[currentIndex];
-    if (!currentQ || isCheckingSingle) return;
+    if (!currentQ || isCheckingSingle || !currentAttemptId) return;
 
     setIsCheckingSingle(true);
     try {
@@ -113,6 +202,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          attemptId: currentAttemptId,
           levelId,
           questionId: currentQ.id,
           answer: answers[currentQ.id]
@@ -137,7 +227,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     } finally {
       setIsCheckingSingle(false);
     }
-  }, [currentIndex, isCheckingSingle, questions, levelId, answers]);
+  }, [currentIndex, isCheckingSingle, questions, levelId, answers, currentAttemptId]);
 
   const handleNext = useCallback(() => {
     if (activeMode === 'train') {
@@ -171,7 +261,11 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       const response = await fetch('/api/grade', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, answers, mode: activeMode || 'test' })
+        body: JSON.stringify({
+          levelId,
+          answers,
+          attemptId: currentAttemptId
+        })
       });
       
       if (!response.ok) {
@@ -191,17 +285,72 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  }, [levelId, answers, activeMode, router]);
+  }, [levelId, answers, currentAttemptId, router]);
 
   const requestSubmit = useCallback(() => {
     setShowModal(true);
   }, []);
 
-  const handleRestartPractice = () => {
-    setAnswers({});
-    setEvaluations({});
-    setCurrentIndex(0);
-    setTrainFinished(false);
+  const handleRestartPractice = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode: 'train' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start new practice attempt');
+      }
+
+      setAnswers({});
+      setEvaluations({});
+      setCurrentIndex(0);
+      setTrainFinished(false);
+      setCurrentAttemptId(data.attemptId);
+      setActiveMode('train');
+      if (rawQuestionsRef.current.length > 0) {
+        setQuestions([...rawQuestionsRef.current]);
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+    } catch (err: any) {
+      console.error('Error restarting practice:', err);
+      alert(err.message || 'Could not restart practice.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartGradedTestFromTrain = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode: 'test' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start graded test attempt');
+      }
+
+      setAnswers({});
+      setEvaluations({});
+      setCurrentIndex(0);
+      setTrainFinished(false);
+      setCurrentAttemptId(data.attemptId);
+      setActiveMode('test');
+      if (rawQuestionsRef.current.length > 0) {
+        setQuestions(shuffleArray(rawQuestionsRef.current));
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+    } catch (err: any) {
+      console.error('Error starting graded test:', err);
+      alert(err.message || 'Could not start graded test.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -414,13 +563,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             >
               <RotateCcw className="w-4 h-4" /> Practice Again
             </button>
-            <Link
-              href={`/quest/${encodeURIComponent(levelId)}?mode=test`}
+            <button
+              onClick={handleStartGradedTestFromTrain}
               id="train-switch-to-test-btn"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               <Award className="w-4 h-4" /> Take Graded Test
-            </Link>
+            </button>
           </div>
         </div>
 

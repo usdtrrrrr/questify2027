@@ -4,10 +4,11 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import clientPromise from '@/lib/mongodb';
 import { repository } from '@/lib/repository';
+import { ObjectId } from 'mongodb';
 
 export async function POST(req: Request) {
   try {
-    const { levelId, answers } = await req.json();
+    const { levelId, answers, attemptId } = await req.json();
     
     if (!levelId || !answers) {
       return NextResponse.json(
@@ -36,16 +37,57 @@ export async function POST(req: Request) {
         );
       }
     }
+
+    const client = await clientPromise;
+    const db = client.db();
+
+    // Verify attempt if provided
+    let attemptRecord: any = null;
+    if (attemptId) {
+      let attemptQuery: any;
+      if (/^[0-9a-fA-F]{24}$/.test(attemptId)) {
+        attemptQuery = { _id: new ObjectId(attemptId) };
+      } else {
+        attemptQuery = { _id: attemptId };
+      }
+
+      attemptRecord = await db.collection('attempts').findOne(attemptQuery);
+      if (!attemptRecord) {
+        return NextResponse.json(
+          { success: false, error: 'Invalid or non-existent attempt record' },
+          { status: 400 }
+        );
+      }
+
+      if (attemptRecord.levelId !== levelId) {
+        return NextResponse.json(
+          { success: false, error: 'Attempt does not match this level' },
+          { status: 400 }
+        );
+      }
+
+      if (attemptRecord.userId && attemptRecord.userId !== 'anonymous') {
+        const isOwner =
+          userRole === 'admin' ||
+          (userId && attemptRecord.userId === userId) ||
+          (userEmail && attemptRecord.userId === userEmail);
+        if (!isOwner) {
+          return NextResponse.json(
+            { success: false, error: 'Unauthorized: Attempt belongs to another user' },
+            { status: 403 }
+          );
+        }
+      }
+    }
     
     const result = await gradeAnswers(levelId, answers);
 
     let resultId: string | null = null;
 
     try {
-      const client = await clientPromise;
-      const db = client.db();
-      
       const resultDoc = {
+        attemptId: attemptId || null,
+        mode: attemptRecord?.mode || 'test',
         userId: userId || userEmail || 'anonymous',
         levelId,
         totalScore: result.totalScore,
@@ -65,6 +107,7 @@ export async function POST(req: Request) {
       success: true,
       _id: resultId,
       resultId,
+      mode: attemptRecord?.mode || 'test',
       ...result
     });
   } catch (err: any) {

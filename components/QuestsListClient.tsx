@@ -13,8 +13,9 @@ interface QuestsListClientProps {
 export function QuestsListClient({ levels }: QuestsListClientProps) {
   const router = useRouter();
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
+  const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
 
-  const handleStartQuest = (level: LevelSummary) => {
+  const handleStartQuest = async (level: LevelSummary) => {
     const rawModes = level.allowedModes;
     const modes: string[] = (Array.isArray(rawModes) && rawModes.length > 0)
       ? rawModes
@@ -24,7 +25,25 @@ export function QuestsListClient({ levels }: QuestsListClientProps) {
       setSelectedLevel(level);
     } else {
       const targetMode = modes[0] || 'test';
-      router.push(`/quest/${encodeURIComponent(level.id || 'unknown')}?mode=${targetMode}`);
+      try {
+        setStartingLevelId(level.id);
+        const res = await fetch('/api/quest/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ levelId: level.id, mode: targetMode })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success || !data.attemptId) {
+          throw new Error(data.error || 'Failed to start attempt');
+        }
+
+        router.push(`/quest/${encodeURIComponent(level.id)}?attemptId=${data.attemptId}`);
+      } catch (err: any) {
+        console.error('Error starting single-mode quest:', err);
+        alert(err.message || 'Could not start quest attempt.');
+        setStartingLevelId(null);
+      }
     }
   };
 

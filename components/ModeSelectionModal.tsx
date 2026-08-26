@@ -20,15 +20,34 @@ export function ModeSelectionModal({
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
+  const [startingMode, setStartingMode] = React.useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
 
-  const handleSelectMode = (mode: 'train' | 'test') => {
-    onClose();
-    router.push(`/quest/${encodeURIComponent(levelId)}?mode=${mode}`);
+  const handleSelectMode = async (mode: 'train' | 'test') => {
+    try {
+      setStartingMode(mode);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.attemptId) {
+        throw new Error(data.error || 'Failed to initialize quest attempt');
+      }
+
+      onClose();
+      router.push(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+    } catch (err: any) {
+      console.error('Error starting attempt:', err);
+      alert(err.message || 'Could not start quest attempt. Please try again.');
+      setStartingMode(null);
+    }
   };
 
   return (
