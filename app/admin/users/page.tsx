@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import {
@@ -15,9 +15,12 @@ import {
   Filter,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   Clock,
   Mail,
-  Fingerprint
+  Fingerprint,
+  Loader2,
+  X
 } from 'lucide-react';
 
 interface UserItem {
@@ -42,7 +45,14 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Status feedback banners
+  // Modal State for Deletion
+  const [userToDelete, setUserToDelete] = useState<{ id: string; email: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Modal State for Self-Demote Warning
+  const [selfDemoteTarget, setSelfDemoteTarget] = useState<{ userId: string; newRole: string } | null>(null);
+
+  // Status feedback toast banner
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Debounce search
@@ -90,17 +100,41 @@ export default function AdminUsersPage() {
     };
   }, [debouncedSearch, selectedRole, page, refreshTrigger]);
 
-  const handleRoleChange = async (userId: string, newRole: string) => {
-    if (userId === currentUserId) {
-      const confirmed = window.confirm(
-        'WARNING: You are about to change your own role. If you demote yourself from admin, you will lose access to this admin panel. Continue?'
-      );
-      if (!confirmed) {
-        refetch(); // Re-fetch to reset dropdown state
-        return;
+  // Handle ESC key to close modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (userToDelete && !isDeleting) {
+          setUserToDelete(null);
+        }
+        if (selfDemoteTarget) {
+          setSelfDemoteTarget(null);
+          refetch();
+        }
       }
-    }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [userToDelete, isDeleting, selfDemoteTarget]);
 
+  // Auto-dismiss toast feedback after 5 seconds
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => {
+      setFeedback(null);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  const handleRoleSelect = (userId: string, newRole: string) => {
+    if (userId === currentUserId && newRole !== 'admin') {
+      setSelfDemoteTarget({ userId, newRole });
+      return;
+    }
+    executeRoleChange(userId, newRole);
+  };
+
+  const executeRoleChange = async (userId: string, newRole: string) => {
     setActionLoading(userId);
     setFeedback(null);
 
@@ -134,31 +168,33 @@ export default function AdminUsersPage() {
       refetch();
     } finally {
       setActionLoading(null);
+      setSelfDemoteTarget(null);
     }
   };
 
-  const handleDeleteUser = async (userId: string, email: string) => {
+  const confirmDeleteClick = (userId: string, email: string) => {
     if (userId === currentUserId) {
-      alert('You cannot delete your own admin account.');
+      setFeedback({ type: 'error', message: 'You cannot delete your own admin account.' });
       return;
     }
+    setUserToDelete({ id: userId, email });
+  };
 
-    const confirmed = window.confirm(
-      `Are you sure you want to permanently delete user account: ${email}?\nThis action cannot be undone.`
-    );
-    if (!confirmed) return;
+  const executeDeleteUser = async () => {
+    if (!userToDelete) return;
 
-    setActionLoading(userId);
+    setIsDeleting(true);
     setFeedback(null);
 
     try {
-      const res = await fetch(`/api/admin/users/${userId}`, {
+      const res = await fetch(`/api/admin/users/${userToDelete.id}`, {
         method: 'DELETE'
       });
 
       const data = await res.json();
       if (res.ok) {
-        setFeedback({ type: 'success', message: `User ${email} has been permanently deleted.` });
+        setFeedback({ type: 'success', message: `User ${userToDelete.email} has been permanently deleted.` });
+        setUserToDelete(null);
         refetch();
       } else {
         setFeedback({ type: 'error', message: data.error || 'Failed to delete user account.' });
@@ -166,7 +202,7 @@ export default function AdminUsersPage() {
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.message || 'Network error deleting user.' });
     } finally {
-      setActionLoading(null);
+      setIsDeleting(false);
     }
   };
 
@@ -174,7 +210,7 @@ export default function AdminUsersPage() {
     switch (role) {
       case 'admin':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
             <Shield className="w-3.5 h-3.5" />
             Admin
           </span>
@@ -234,31 +270,31 @@ export default function AdminUsersPage() {
 
         <div
           onClick={() => { setSelectedRole('admin'); setPage(1); }}
-          className={`p-5 bg-white rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-rose-300 ${
-            selectedRole === 'admin' ? 'border-rose-500 ring-2 ring-rose-100' : 'border-gray-200'
+          className={`p-5 bg-white rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-purple-300 ${
+            selectedRole === 'admin' ? 'border-purple-600 ring-2 ring-purple-100' : 'border-gray-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-rose-700 uppercase tracking-wider">Administrators</span>
-            <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <span className="text-xs font-bold text-purple-700 uppercase tracking-wider">Administrators</span>
+            <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
           </div>
           <p className="text-xs text-gray-500 mt-2 font-medium">Full platform control & access</p>
-          <span className="text-xs font-bold text-rose-600 hover:underline mt-1 inline-block">Filter admins →</span>
+          <span className="text-xs font-bold text-purple-600 hover:underline mt-1 inline-block">Filter admins →</span>
         </div>
       </div>
 
-      {/* Feedback Toast */}
+      {/* Feedback Toast Notification */}
       {feedback && (
         <div
-          className={`p-4 rounded-xl text-sm font-semibold flex items-center justify-between border animate-in fade-in duration-150 ${
+          className={`p-4 rounded-xl text-sm font-semibold flex items-center justify-between border shadow-xs transition-all duration-200 ${
             feedback.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : 'bg-rose-50 text-rose-800 border-rose-200'
           }`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {feedback.type === 'success' ? (
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             ) : (
@@ -268,9 +304,9 @@ export default function AdminUsersPage() {
           </div>
           <button
             onClick={() => setFeedback(null)}
-            className="text-gray-400 hover:text-gray-600 p-1"
+            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-black/5 transition-colors"
           >
-            ×
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
@@ -392,10 +428,10 @@ export default function AdminUsersPage() {
                         <select
                           value={user.role}
                           disabled={isActionBusy}
-                          onChange={(e) => handleRoleChange(user._id, e.target.value)}
+                          onChange={(e) => handleRoleSelect(user._id, e.target.value)}
                           className={`text-xs font-bold rounded-xl px-3 py-1.5 border outline-none cursor-pointer transition-all shadow-2xs ${
                             user.role === 'admin'
-                              ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
+                              ? 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100'
                               : user.role === 'educator'
                               ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
                               : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'
@@ -425,10 +461,10 @@ export default function AdminUsersPage() {
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => handleDeleteUser(user._id, user.email)}
+                            onClick={() => confirmDeleteClick(user._id, user.email)}
                             disabled={isCurrent || isActionBusy}
                             title={isCurrent ? 'Cannot delete your own account' : 'Delete user account'}
-                            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -454,20 +490,159 @@ export default function AdminUsersPage() {
             <button
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> Previous
             </button>
             <button
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
             >
               Next <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </div>
+
+      {/* Custom Styled Delete User Modal Dialog */}
+      {userToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) {
+              setUserToDelete(null);
+            }
+          }}
+        >
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                  <AlertTriangle className="w-6 h-6 text-rose-600" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-extrabold text-[#1E1B4B]">Delete User Account</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">Permanent account termination</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isDeleting) setUserToDelete(null);
+                }}
+                disabled={isDeleting}
+                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-50"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="mt-5 space-y-4">
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Are you sure you want to permanently delete user account:
+              </p>
+
+              <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 break-all font-mono flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <span>{userToDelete.email}</span>
+              </div>
+
+              {/* Sub-text / Warning Badge */}
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>
+                  This action cannot be undone. All test submissions, progress history, and access privileges will be permanently erased.
+                </span>
+              </div>
+            </div>
+
+            {/* Actions / Footer */}
+            <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setUserToDelete(null)}
+                disabled={isDeleting}
+                className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-50 hover:border-gray-400 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={executeDeleteUser}
+                disabled={isDeleting}
+                className="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 active:bg-rose-800 transition-colors shadow-xs inline-flex items-center gap-2 disabled:opacity-75 disabled:cursor-wait cursor-pointer"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Deleting Account...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    <span>Delete Account</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Self-Demotion Confirmation Modal */}
+      {selfDemoteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !actionLoading) {
+              setSelfDemoteTarget(null);
+              refetch();
+            }
+          }}
+        >
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+                <AlertTriangle className="w-6 h-6 text-amber-600" />
+              </div>
+              <div>
+                <h3 className="text-xl font-extrabold text-[#1E1B4B]">Change Own Role?</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Admin privilege removal warning</p>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-600 leading-relaxed mb-4">
+              You are about to change your own role to <span className="font-bold text-gray-900 uppercase">{selfDemoteTarget.newRole}</span>. If you demote yourself from admin, you will immediately lose access to this admin control panel.
+            </p>
+
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelfDemoteTarget(null);
+                  refetch();
+                }}
+                disabled={!!actionLoading}
+                className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => executeRoleChange(selfDemoteTarget.userId, selfDemoteTarget.newRole)}
+                disabled={!!actionLoading}
+                className="px-5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm hover:bg-amber-700 transition-colors shadow-xs inline-flex items-center gap-2"
+              >
+                {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                Confirm Role Change
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
