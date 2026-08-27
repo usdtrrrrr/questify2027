@@ -14,9 +14,10 @@ import {
   XCircle, 
   Lightbulb, 
   RotateCcw, 
-  ArrowRight,
-  Compass,
-  Check
+  ArrowRight, 
+  Compass, 
+  Check,
+  Loader2
 } from 'lucide-react';
 
 interface SingleQuestionEvaluation {
@@ -712,51 +713,31 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               question={currentQ} 
               value={answers[currentQ.id]} 
               onChange={handleAnswerChange} 
+              evaluation={activeMode === 'train' ? currentEval : null}
+              disabled={activeMode === 'train' && Boolean(currentEval)}
             />
           </div>
 
-          {/* Inline Train Mode Evaluation Banner */}
+          {/* Compact Train Mode Explanation Strip */}
           {activeMode === 'train' && currentEval && (
             <div 
-              id={`train-eval-banner-${currentQ.id}`}
-              className={`mt-6 p-5 sm:p-6 rounded-2xl border-2 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 ${
-                currentEval.correct 
-                  ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950' 
-                  : 'bg-amber-50/90 border-amber-300 text-amber-950'
-              }`}
+              id={`train-explanation-strip-${currentQ.id}`}
+              className="mt-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1"
             >
-              <div className="flex items-start gap-3.5">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
-                  currentEval.correct ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
+              <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
+                <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+                <span className="leading-relaxed whitespace-pre-line text-slate-700">
+                  {currentEval.explanation || (currentEval.correct ? 'Well done!' : 'Review this concept to build complete mastery.')}
+                </span>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+                <span className={`px-2.5 py-1 text-[11px] font-black rounded-lg ${
+                  currentEval.correct 
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
+                    : 'bg-slate-200 text-slate-700'
                 }`}>
-                  {currentEval.correct ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-sm font-black uppercase tracking-wider ${
-                      currentEval.correct ? 'text-emerald-700' : 'text-amber-800'
-                    }`}>
-                      {currentEval.correct ? 'Correct Answer!' : 'Incorrect'}
-                    </span>
-                    {currentEval.correct && (
-                      <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold rounded-md">
-                        +{currentQ.points || 10} pts
-                      </span>
-                    )}
-                  </div>
-                  {currentEval.explanation ? (
-                    <div className="text-xs sm:text-sm text-slate-700 mt-2 space-y-1.5 leading-relaxed bg-white/80 p-4 rounded-xl border border-slate-200/60">
-                      <div className="font-bold text-slate-900 flex items-center gap-1.5 text-xs mb-1">
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> Explanation
-                      </div>
-                      <p className="whitespace-pre-line text-slate-700">{currentEval.explanation}</p>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-600 mt-1">
-                      {currentEval.correct ? 'Great job on this concept!' : 'Review this topic to build complete mastery.'}
-                    </p>
-                  )}
-                </div>
+                  {currentEval.correct ? `+${currentQ.points || 10} pts earned` : '0 pts'}
+                </span>
               </div>
             </div>
           )}
@@ -796,10 +777,11 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                       : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 cursor-pointer'
                   }`}
                 >
+                  <span>CHECK ANSWER</span>
                   {isCheckingSingle ? (
-                    <>CHECKING... <span className="animate-spin text-sm">⏳</span></>
+                    <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <>CHECK ANSWER <Check className="w-5 h-5" /></>
+                    <Check className="w-5 h-5" />
                   )}
                 </button>
               ) : isLast ? (

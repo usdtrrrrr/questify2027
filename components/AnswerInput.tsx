@@ -8,21 +8,53 @@ import { MatchingInput } from './renderers/MatchingInput';
 import { OrderingInput } from './renderers/OrderingInput';
 import { HotspotInput } from './renderers/HotspotInput';
 
+export interface QuestionEvaluation {
+  correct: boolean;
+  correctAnswer: unknown;
+  explanation?: string;
+}
+
 interface AnswerInputProps {
   question: Question;
   value: unknown;
   onChange: (val: unknown) => void;
+  evaluation?: QuestionEvaluation | null;
+  disabled?: boolean;
 }
 
-export function AnswerInput({ question, value, onChange }: AnswerInputProps) {
+export function AnswerInput({ question, value, onChange, evaluation, disabled }: AnswerInputProps) {
   switch (question.question_type) {
     case 'single_choice':
-      return <SingleChoiceInput question={question} value={value} onChange={onChange} />;
+      return (
+        <SingleChoiceInput 
+          question={question} 
+          value={value} 
+          onChange={onChange} 
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     case 'multiple_choice':
-      return <MultipleChoiceInput question={question} value={value} onChange={onChange} />;
+      return (
+        <MultipleChoiceInput 
+          question={question} 
+          value={value} 
+          onChange={onChange} 
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     case 'multiple_true_false':
     case 'matrix_choice':
-      return <MultipleTrueFalseInput question={question as any} value={value} onChange={onChange} />;
+      return (
+        <MultipleTrueFalseInput 
+          question={question as any} 
+          value={value} 
+          onChange={onChange} 
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     case 'matching':
       return <MatchingInput question={question} value={value} onChange={onChange} />;
     case 'ordering':
@@ -44,3 +76,4 @@ export function AnswerInput({ question, value, onChange }: AnswerInputProps) {
     }
   }
 }
+
