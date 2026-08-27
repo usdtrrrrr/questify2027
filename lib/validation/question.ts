@@ -188,6 +188,11 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     }));
     payload.options = [];
     payload.correct_answer = [];
+  } else if (['svg_coloring', 'coloring', 'target_identification'].includes(qType)) {
+    payload.targets = ['target-robot'];
+    payload.distractors = ['distractor-girl', 'distractor-dog'];
+    payload.correct_answer = ['target-robot'];
+    payload.options = [];
   }
 
   return { payload };

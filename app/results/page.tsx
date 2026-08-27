@@ -141,6 +141,46 @@ function ResultsContent() {
       );
     }
 
+    if (
+      q.questionType === 'svg_coloring' ||
+      q.questionType === 'coloring' ||
+      q.questionType === 'target_identification'
+    ) {
+      if (typeof answerData === 'object' && answerData !== null && !Array.isArray(answerData)) {
+        const obj = answerData as any;
+        const coloredPaths = obj.coloredPathIds || [];
+        const robotCount = coloredPaths.filter((id: string) => id.startsWith('robot-') || id.includes('robot')).length;
+        const girlCount = coloredPaths.filter((id: string) => id.startsWith('girl-') || id.includes('girl')).length;
+        const dogCount = coloredPaths.filter((id: string) => id.startsWith('dog-') || id.includes('dog')).length;
+        
+        return (
+          <div className="space-y-1.5 text-xs font-semibold">
+            <div className="flex items-center gap-2">
+              <span className={`px-2 py-0.5 rounded ${robotCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}>
+                🤖 AI Robot: {robotCount} section{robotCount === 1 ? '' : 's'} painted
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`px-2 py-0.5 rounded ${girlCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-500'}`}>
+                👧 Girl: {girlCount} section{girlCount === 1 ? '' : 's'} painted
+              </span>
+              <span className={`px-2 py-0.5 rounded ${dogCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-500'}`}>
+                🐶 Puppy: {dogCount} section{dogCount === 1 ? '' : 's'} painted
+              </span>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <ul className="list-disc list-inside space-y-1">
+          {arr.map((a, i) => (
+            <li key={i}>{String(a)}</li>
+          ))}
+        </ul>
+      );
+    }
+
     // Default for matching, multiple_true_false, matrix_choice, single_choice, multiple_choice
     return (
       <ul className="list-disc list-inside space-y-2">

@@ -7,6 +7,7 @@ import { MultipleTrueFalseInput } from './renderers/MultipleTrueFalseInput';
 import { MatchingInput } from './renderers/MatchingInput';
 import { OrderingInput } from './renderers/OrderingInput';
 import { HotspotInput } from './renderers/HotspotInput';
+import { SvgColoringInput } from './renderers/SvgColoringInput';
 
 export interface QuestionEvaluation {
   correct: boolean;
@@ -77,6 +78,18 @@ export function AnswerInput({ question, value, onChange, evaluation, disabled }:
       );
     case 'hotspot':
       return <HotspotInput question={question as any} value={value} onChange={onChange} />;
+    case 'svg_coloring':
+    case 'coloring':
+    case 'target_identification':
+      return (
+        <SvgColoringInput
+          question={question as any}
+          value={value}
+          onChange={onChange}
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     default: {
       const fallbackType = (question as any)?.question_type || 'unsupported';
       return (

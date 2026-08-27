@@ -7,6 +7,7 @@ import { MatrixChoiceEditor } from './editor/MatrixChoiceEditor';
 import { MatchingEditor } from './editor/MatchingEditor';
 import { OrderingEditor } from './editor/OrderingEditor';
 import { HotspotCanvasEditor } from './editor/HotspotCanvasEditor';
+import { SvgColoringEditor } from './editor/SvgColoringEditor';
 
 export type { AnswerEditorData };
 
@@ -29,6 +30,10 @@ export function AnswerConfigurationEditor({ data, onChange }: AnswerConfiguratio
       return <OrderingEditor data={data} onChange={onChange} />;
     case 'hotspot':
       return <HotspotCanvasEditor data={data} onChange={onChange} />;
+    case 'svg_coloring':
+    case 'coloring':
+    case 'target_identification':
+      return <SvgColoringEditor data={data} onChange={onChange} />;
     default:
       return (
         <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-500">

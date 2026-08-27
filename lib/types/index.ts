@@ -5,7 +5,10 @@ export type QuestionType =
   | 'multiple_choice'
   | 'single_choice'
   | 'ordering'
-  | 'hotspot';
+  | 'hotspot'
+  | 'svg_coloring'
+  | 'coloring'
+  | 'target_identification';
 
 export interface BaseQuestion {
   id: string;
@@ -28,6 +31,21 @@ export interface HotspotZone {
   isCorrect?: boolean;
 }
 
+export interface SvgTargetGroup {
+  id: string; // e.g. "target-robot"
+  label: string; // e.g. "AI Robot"
+  isTarget: boolean; // true for target, false for distractor
+}
+
+export interface SvgColoringQuestion extends BaseQuestion {
+  question_type: 'svg_coloring' | 'coloring' | 'target_identification';
+  targets?: string[]; // e.g. ["target-robot"]
+  distractors?: string[]; // e.g. ["distractor-girl", "distractor-dog"]
+  target_groups?: SvgTargetGroup[];
+  svg_content?: string;
+  correct_answer?: string[]; // e.g. ["target-robot"]
+}
+
 export interface AnswerEditorData {
   question_type: string;
   image_url?: string;
@@ -36,6 +54,8 @@ export interface AnswerEditorData {
   statements: string[];
   matching_pairs: { sideA: string; sideB: string }[];
   zones: HotspotZone[];
+  targets?: string[];
+  distractors?: string[];
 }
 
 export interface HotspotQuestion extends BaseQuestion {
@@ -81,7 +101,8 @@ export type Question =
   | MultipleChoiceQuestion
   | SingleChoiceQuestion
   | OrderingQuestion
-  | HotspotQuestion;
+  | HotspotQuestion
+  | SvgColoringQuestion;
 
 /**
  * Strips sensitive answer keys from a question object before sending it to the client.
@@ -96,11 +117,11 @@ export function stripAnswerKey(question: Question): Question {
     const defs = rawPairs.map((p) => p.split('|').slice(1).join('|').trim());
 
     // Deterministic server-side shuffle based on question ID
-    const shuffledDefinitions = [...defs];
     let seed = 0;
     for (let i = 0; i < (question.id || '').length; i++) {
       seed = (seed << 5) - seed + (question.id || '').charCodeAt(i);
     }
+    const shuffledDefinitions = [...defs];
     for (let i = shuffledDefinitions.length - 1; i > 0; i--) {
       seed = (seed * 9301 + 49297) % 233280;
       const rnd = seed / 233280;
@@ -137,8 +158,21 @@ export function stripAnswerKey(question: Question): Question {
   if (question.question_type === 'hotspot') {
     return {
       ...rest,
-      zones: question.zones?.map(({ isCorrect, ...zone }) => zone) || [],
+      zones: question.zones?.map(({ isCorrect, ...zone }: any) => zone) || [],
     } as HotspotQuestion;
+  }
+
+  if (
+    question.question_type === 'svg_coloring' ||
+    question.question_type === 'coloring' ||
+    question.question_type === 'target_identification'
+  ) {
+    return {
+      ...rest,
+      // Provide target groups without revealing secret answers if needed, or keep labels
+      targets: ['target-robot'],
+      distractors: ['distractor-girl', 'distractor-dog']
+    } as SvgColoringQuestion;
   }
 
   return rest as Question;

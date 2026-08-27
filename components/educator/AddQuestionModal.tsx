@@ -12,7 +12,8 @@ const QUESTION_TYPES = [
   { id: 'matrix_choice', label: 'Matrix Choice' },
   { id: 'matching', label: 'Matching' },
   { id: 'ordering', label: 'Ordering' },
-  { id: 'hotspot', label: 'Hotspot' }
+  { id: 'hotspot', label: 'Hotspot' },
+  { id: 'svg_coloring', label: 'SVG Target Coloring' }
 ];
 
 const CANONICAL_CATEGORIES = [

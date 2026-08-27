@@ -48,6 +48,56 @@ function isArrayEqual(arr1: unknown[], arr2: unknown[]): boolean {
   return arr1.every((val, idx) => String(val).trim() === String(arr2[idx]).trim());
 }
 
+export function evaluateSvgColoringAnswer(submitted: unknown): boolean {
+  if (!submitted) return false;
+
+  let coloredPathIds: string[] = [];
+  let coloredTargets: string[] = [];
+  let coloredDistractors: string[] = [];
+
+  if (Array.isArray(submitted)) {
+    coloredPathIds = submitted.map(v => String(v).trim());
+  } else if (typeof submitted === 'object' && submitted !== null) {
+    const obj = submitted as any;
+    if (Array.isArray(obj.coloredPathIds)) {
+      coloredPathIds = obj.coloredPathIds.map((v: any) => String(v).trim());
+    }
+    if (Array.isArray(obj.coloredTargets)) {
+      coloredTargets = obj.coloredTargets.map((v: any) => String(v).trim());
+    }
+    if (Array.isArray(obj.coloredDistractors)) {
+      coloredDistractors = obj.coloredDistractors.map((v: any) => String(v).trim());
+    }
+    if (obj.pathColors && typeof obj.pathColors === 'object') {
+      const activeFromMap = Object.entries(obj.pathColors)
+        .filter(([_, color]) => {
+          const c = String(color || '').toLowerCase().trim();
+          return c && c !== '#ffffff' && c !== 'white' && c !== 'transparent';
+        })
+        .map(([id]) => id);
+      coloredPathIds = Array.from(new Set([...coloredPathIds, ...activeFromMap]));
+    }
+  }
+
+  const robotPrefixes = ['target-robot', 'robot-', 'target_robot'];
+  const girlPrefixes = ['distractor-girl', 'girl-', 'distractor_girl'];
+  const dogPrefixes = ['distractor-dog', 'dog-', 'distractor_dog'];
+
+  const hasRobotColored =
+    coloredTargets.includes('target-robot') ||
+    coloredPathIds.some(id => robotPrefixes.some(p => id.startsWith(p) || id.includes('robot')));
+
+  const hasGirlColored =
+    coloredDistractors.includes('distractor-girl') ||
+    coloredPathIds.some(id => girlPrefixes.some(p => id.startsWith(p) || id.includes('girl')));
+
+  const hasDogColored =
+    coloredDistractors.includes('distractor-dog') ||
+    coloredPathIds.some(id => dogPrefixes.some(p => id.startsWith(p) || id.includes('dog')));
+
+  return hasRobotColored && !hasGirlColored && !hasDogColored;
+}
+
 export function gradeSingleQuestion(
   question: Question | any,
   submitted: unknown
@@ -57,6 +107,12 @@ export function gradeSingleQuestion(
     correctAns = ((question as any).zones || [])
       .filter((z: any) => z.isCorrect)
       .map((z: any) => z.id);
+  } else if (
+    question.question_type === 'svg_coloring' ||
+    question.question_type === 'coloring' ||
+    question.question_type === 'target_identification'
+  ) {
+    correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
   }
 
   let correct = false;
@@ -80,6 +136,11 @@ export function gradeSingleQuestion(
       case 'matching':
       case 'hotspot':
         correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+        break;
+      case 'svg_coloring':
+      case 'coloring':
+      case 'target_identification':
+        correct = evaluateSvgColoringAnswer(submitted);
         break;
       default:
         correct = false; // Graceful fallback for unsupported types
@@ -114,7 +175,14 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
       correctAns = ((question as any).zones || [])
         .filter((z: any) => z.isCorrect)
         .map((z: any) => z.id);
+    } else if (
+      question.question_type === 'svg_coloring' ||
+      question.question_type === 'coloring' ||
+      question.question_type === 'target_identification'
+    ) {
+      correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
     }
+
     const maxPoints = question.points || 10; // Default to 10 points
     
     let correct = false;
@@ -138,6 +206,11 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
         case 'matching':
         case 'hotspot':
           correct = isSetEqual(submitted as unknown[], correctAns as unknown[]);
+          break;
+        case 'svg_coloring':
+        case 'coloring':
+        case 'target_identification':
+          correct = evaluateSvgColoringAnswer(submitted);
           break;
         default:
           correct = false; // Graceful fallback for unsupported types
