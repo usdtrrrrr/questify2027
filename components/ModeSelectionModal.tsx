@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2 } from 'lucide-react';
+import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle } from 'lucide-react';
 
 interface ModeSelectionModalProps {
   isOpen: boolean;
@@ -20,20 +20,29 @@ export function ModeSelectionModal({
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
-  const [startingMode, setStartingMode] = React.useState<string | null>(null);
+  const [selectedMode, setSelectedMode] = React.useState<'train' | 'test' | null>(null);
+  const [isStarting, setIsStarting] = React.useState(false);
+
+  const handleClose = () => {
+    setSelectedMode(null);
+    setIsStarting(false);
+    onClose();
+  };
 
   if (!isOpen) return null;
 
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
 
-  const handleSelectMode = async (mode: 'train' | 'test') => {
+  const handleConfirmStart = async () => {
+    if (!selectedMode || isStarting) return;
+
     try {
-      setStartingMode(mode);
+      setIsStarting(true);
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode })
+        body: JSON.stringify({ levelId, mode: selectedMode })
       });
 
       const data = await res.json();
@@ -41,20 +50,28 @@ export function ModeSelectionModal({
         throw new Error(data.error || 'Failed to initialize quest attempt');
       }
 
-      onClose();
+      handleClose();
       router.push(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error starting attempt:', err);
       alert(err.message || 'Could not start quest attempt. Please try again.');
-      setStartingMode(null);
+      setIsStarting(false);
     }
   };
+
+  const confirmButtonLabel = isStarting
+    ? 'Starting...'
+    : selectedMode === 'train'
+    ? 'Start Training'
+    : selectedMode === 'test'
+    ? 'Start Test'
+    : 'Select a Mode';
 
   return (
     <div 
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
       id="mode-selection-modal-backdrop"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div 
         className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
@@ -77,9 +94,10 @@ export function ModeSelectionModal({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             id="close-mode-modal-btn"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            disabled={isStarting}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -91,14 +109,31 @@ export function ModeSelectionModal({
           {/* Train Mode Card */}
           {hasTrain && (
             <button
-              onClick={() => handleSelectMode('train')}
+              type="button"
+              onClick={() => setSelectedMode('train')}
               id="select-train-mode-card"
-              className="group relative text-left bg-white hover:bg-indigo-50/40 rounded-2xl border-2 border-indigo-100 hover:border-indigo-500 p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
+                selectedMode === 'train'
+                  ? 'bg-indigo-50/70 border-indigo-600 ring-2 ring-indigo-600 shadow-md'
+                  : 'bg-white hover:bg-indigo-50/30 border-slate-200 hover:border-indigo-300'
+              }`}
             >
               <div>
-                <div className="w-12 h-12 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-sm">
-                  <BookOpen className="w-6 h-6" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
+                    selectedMode === 'train'
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-indigo-100 text-indigo-700 group-hover:scale-105'
+                  }`}>
+                    <BookOpen className="w-6 h-6" />
+                  </div>
+                  {selectedMode === 'train' ? (
+                    <CheckCircle2 className="w-6 h-6 text-indigo-600 animate-in zoom-in duration-150" />
+                  ) : (
+                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-indigo-400 transition-colors" />
+                  )}
                 </div>
+
                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md uppercase tracking-wider mb-2">
                   Learning &amp; Practice
                 </div>
@@ -110,9 +145,15 @@ export function ModeSelectionModal({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600 group-hover:text-indigo-700">
-                <span>Start Training</span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
+                selectedMode === 'train'
+                  ? 'border-indigo-200 text-indigo-700'
+                  : 'border-slate-100 text-slate-500 group-hover:text-indigo-600'
+              }`}>
+                <span>{selectedMode === 'train' ? 'Selected' : 'Click to select'}</span>
+                <ArrowRight className={`w-4 h-4 transform transition-transform ${
+                  selectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                }`} />
               </div>
             </button>
           )}
@@ -120,14 +161,31 @@ export function ModeSelectionModal({
           {/* Test Mode Card */}
           {hasTest && (
             <button
-              onClick={() => handleSelectMode('test')}
+              type="button"
+              onClick={() => setSelectedMode('test')}
               id="select-test-mode-card"
-              className="group relative text-left bg-white hover:bg-amber-50/40 rounded-2xl border-2 border-amber-100 hover:border-amber-500 p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
+                selectedMode === 'test'
+                  ? 'bg-amber-50/70 border-amber-600 ring-2 ring-amber-600 shadow-md'
+                  : 'bg-white hover:bg-amber-50/30 border-slate-200 hover:border-amber-300'
+              }`}
             >
               <div>
-                <div className="w-12 h-12 rounded-xl bg-amber-100/80 text-amber-800 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white transition-all shadow-sm">
-                  <Award className="w-6 h-6" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
+                    selectedMode === 'test'
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-amber-100 text-amber-800 group-hover:scale-105'
+                  }`}>
+                    <Award className="w-6 h-6" />
+                  </div>
+                  {selectedMode === 'test' ? (
+                    <CheckCircle2 className="w-6 h-6 text-amber-600 animate-in zoom-in duration-150" />
+                  ) : (
+                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-amber-400 transition-colors" />
+                  )}
                 </div>
+
                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md uppercase tracking-wider mb-2">
                   Formal Assessment
                 </div>
@@ -139,28 +197,60 @@ export function ModeSelectionModal({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700 group-hover:text-amber-800">
-                <span>Start Test</span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
+                selectedMode === 'test'
+                  ? 'border-amber-200 text-amber-800'
+                  : 'border-slate-100 text-slate-500 group-hover:text-amber-700'
+              }`}>
+                <span>{selectedMode === 'test' ? 'Selected' : 'Click to select'}</span>
+                <ArrowRight className={`w-4 h-4 transform transition-transform ${
+                  selectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                }`} />
               </div>
             </button>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 px-6 sm:px-8">
-          <span className="flex items-center gap-1.5 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-indigo-500" />
-            Your progress will be securely saved
-          </span>
+        {/* Footer with Confirm & Cancel buttons */}
+        <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 px-6 sm:px-8">
           <button
-            onClick={onClose}
-            className="px-4 py-2 font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 rounded-xl transition-colors"
+            type="button"
+            onClick={handleClose}
+            id="cancel-mode-modal-btn"
+            disabled={isStarting}
+            className="w-full sm:w-auto px-5 py-2.5 font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer text-sm"
           >
             Cancel
+          </button>
+
+          <button
+            type="button"
+            onClick={handleConfirmStart}
+            disabled={!selectedMode || isStarting}
+            id="confirm-start-quest-btn"
+            className={`w-full sm:w-auto px-7 py-3 rounded-xl font-black text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md cursor-pointer ${
+              !selectedMode || isStarting
+                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                : selectedMode === 'train'
+                ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 hover:scale-[1.02]'
+                : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/30 hover:scale-[1.02]'
+            }`}
+          >
+            {isStarting ? (
+              <>
+                <span>Starting...</span>
+                <span className="animate-spin text-sm">⏳</span>
+              </>
+            ) : (
+              <>
+                <span>{confirmButtonLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </div>
       </div>
     </div>
   );
 }
+
