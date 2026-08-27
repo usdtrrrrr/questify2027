@@ -1,394 +1,56 @@
 'use client';
 
-import { useState, useEffect, useRef, use, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { use } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Question } from '@/lib/types';
-import { getQuestData } from './actions';
 import { AnswerInput } from '@/components/AnswerInput';
+import { useQuizEngine } from '@/hooks/useQuizEngine';
+import { QuestModePicker } from '@/components/quest/QuestModePicker';
+import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
+import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { 
   BookOpen, 
   Award, 
-  Sparkles, 
-  CheckCircle2, 
-  XCircle, 
   Lightbulb, 
-  RotateCcw, 
   ArrowRight, 
-  Compass, 
   Check,
   Loader2
 } from 'lucide-react';
 
-interface SingleQuestionEvaluation {
-  correct: boolean;
-  correctAnswer: unknown;
-  explanation: string;
-}
-
-/**
- * Fisher-Yates shuffle algorithm for client-side question randomization in test mode
- */
-function shuffleArray<T>(array: T[]): T[] {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
 export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
   const { levelId } = use(params);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
-  
-  const rawQuestionsRef = useRef<Question[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [testTitle, setTestTitle] = useState<string>('');
-  const [allowedModes, setAllowedModes] = useState<string[]>(['test']);
-  const [activeMode, setActiveMode] = useState<'train' | 'test' | null>(null);
-  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(queryAttemptId);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, unknown>>({});
-  const [loading, setLoading] = useState(true);
-  const [accessError, setAccessError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [showModal, setShowModal] = useState(false);
-  const [showModePicker, setShowModePicker] = useState(false);
 
-  // Train Mode specific states
-  const [evaluations, setEvaluations] = useState<Record<string, SingleQuestionEvaluation>>({});
-  const [isCheckingSingle, setIsCheckingSingle] = useState(false);
-  const [trainFinished, setTrainFinished] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function initQuest() {
-      setLoading(true);
-      try {
-        if (queryAttemptId) {
-          // Attempt ID is present in URL: fetch server-recorded attempt
-          const data = await getQuestData(levelId, queryAttemptId);
-          if (!isMounted) return;
-
-          rawQuestionsRef.current = data.questions;
-          setTestTitle(data.testTitle);
-          setAllowedModes(data.allowedModes);
-
-          const serverMode = data.attempt?.mode || 'test';
-          setActiveMode(serverMode);
-          setCurrentAttemptId(data.attempt?.id || queryAttemptId);
-          setShowModePicker(false);
-
-          if (serverMode === 'train') {
-            setQuestions([...data.questions]);
-          } else {
-            setQuestions(shuffleArray(data.questions));
-          }
-          setLoading(false);
-        } else {
-          // No attempt ID in URL: fetch metadata
-          const data = await getQuestData(levelId);
-          if (!isMounted) return;
-
-          rawQuestionsRef.current = data.questions;
-          setTestTitle(data.testTitle);
-          const modes = (Array.isArray(data.allowedModes) && data.allowedModes.length > 0)
-            ? data.allowedModes
-            : ['test'];
-          setAllowedModes(modes);
-
-          if (modes.length === 1) {
-            // Exactly 1 mode: auto-start attempt on server
-            const targetMode = modes[0] === 'train' ? 'train' : 'test';
-            const res = await fetch('/api/quest/start', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ levelId, mode: targetMode })
-            });
-            const startData = await res.json();
-            if (!res.ok || !startData.success) {
-              throw new Error(startData.error || 'Failed to start quest');
-            }
-
-            if (!isMounted) return;
-            setActiveMode(targetMode);
-            setCurrentAttemptId(startData.attemptId);
-            setShowModePicker(false);
-            if (targetMode === 'train') {
-              setQuestions([...data.questions]);
-            } else {
-              setQuestions(shuffleArray(data.questions));
-            }
-            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}`);
-            setLoading(false);
-          } else {
-            // Dual-mode test: show mode picker
-            setShowModePicker(true);
-            setLoading(false);
-          }
-        }
-      } catch (err: any) {
-        if (!isMounted) return;
-        console.error('Error initializing quest:', err);
-        setAccessError(err.message || 'Access Restricted');
-        setLoading(false);
-      }
-    }
-
-    initQuest();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [levelId, queryAttemptId, router]);
-
-  const handleSelectMode = async (mode: 'train' | 'test') => {
-    try {
-      setLoading(true);
-      const res = await fetch('/api/quest/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to start quest attempt');
-      }
-
-      setActiveMode(mode);
-      setCurrentAttemptId(data.attemptId);
-      setShowModePicker(false);
-      const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
-      if (mode === 'test') {
-        setQuestions(shuffleArray(sourceQuestions));
-      } else {
-        setQuestions([...sourceQuestions]);
-      }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
-      setLoading(false);
-    } catch (err: any) {
-      console.error('Error selecting mode:', err);
-      alert(err.message || 'Could not start quest attempt');
-      setLoading(false);
-    }
-  };
-
-  const handleAnswerChange = (val: unknown) => {
-    const currentQ = questions[currentIndex];
-    if (currentQ) {
-      setAnswers(prev => ({ ...prev, [currentQ.id]: val }));
-    }
-  };
-
-  const isAnswered = (qId: string) => {
-    const val = answers[qId];
-    if (val === undefined || val === null) return false;
-    if (typeof val === 'string' && val.trim() === '') return false;
-    if (Array.isArray(val) && val.length === 0) return false;
-    return true;
-  };
-
-  const handleCheckAnswer = useCallback(async () => {
-    const currentQ = questions[currentIndex];
-    if (!currentQ || isCheckingSingle || !currentAttemptId) return;
-
-    setIsCheckingSingle(true);
-    try {
-      const response = await fetch('/api/grade/question', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: currentAttemptId,
-          levelId,
-          questionId: currentQ.id,
-          answer: answers[currentQ.id]
-        })
-      });
-
-      const data = await response.json();
-      if (response.ok && data.success) {
-        setEvaluations(prev => ({
-          ...prev,
-          [currentQ.id]: {
-            correct: !!data.correct,
-            correctAnswer: data.correctAnswer,
-            explanation: data.explanation || ''
-          }
-        }));
-      } else {
-        console.error('Failed to grade single question:', data.error);
-      }
-    } catch (err) {
-      console.error('Error during single question check:', err);
-    } finally {
-      setIsCheckingSingle(false);
-    }
-  }, [currentIndex, isCheckingSingle, questions, levelId, answers, currentAttemptId]);
-
-  const handleNext = useCallback(() => {
-    if (activeMode === 'train') {
-      const currentQ = questions[currentIndex];
-      const currentEval = currentQ ? evaluations[currentQ.id] : null;
-
-      // If not yet evaluated in train mode, check it first
-      if (!currentEval) {
-        handleCheckAnswer();
-        return;
-      }
-      // If already evaluated and at the end of practice, finish
-      if (currentIndex === questions.length - 1) {
-        setTrainFinished(true);
-        return;
-      }
-    }
-
-    setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
-  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions]);
-
-  const handlePrev = useCallback(() => {
-    setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
-  }, []);
-
-  const handleSubmit = useCallback(async () => {
-    setShowModal(false);
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const response = await fetch('/api/grade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          levelId,
-          answers,
-          attemptId: currentAttemptId
-        })
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to submit quest. Please try again.');
-      }
-      
-      const resultData = await response.json();
-      const resultId = resultData._id || resultData.resultId;
-      if (resultId) {
-        sessionStorage.setItem('questResultId', resultId);
-        router.push(`/results?id=${resultId}`);
-      } else {
-        router.push('/results');
-      }
-    } catch (e: any) {
-      console.error(e);
-      setSubmitError(e.message || 'An error occurred.');
-      setSubmitting(false);
-    }
-  }, [levelId, answers, currentAttemptId, router]);
-
-  const requestSubmit = useCallback(() => {
-    setShowModal(true);
-  }, []);
-
-  const handleRestartPractice = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch('/api/quest/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode: 'train' })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to start new practice attempt');
-      }
-
-      setAnswers({});
-      setEvaluations({});
-      setCurrentIndex(0);
-      setTrainFinished(false);
-      setCurrentAttemptId(data.attemptId);
-      setActiveMode('train');
-      if (rawQuestionsRef.current.length > 0) {
-        setQuestions([...rawQuestionsRef.current]);
-      }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
-    } catch (err: any) {
-      console.error('Error restarting practice:', err);
-      alert(err.message || 'Could not restart practice.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleStartGradedTestFromTrain = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch('/api/quest/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode: 'test' })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to start graded test attempt');
-      }
-
-      setAnswers({});
-      setEvaluations({});
-      setCurrentIndex(0);
-      setTrainFinished(false);
-      setCurrentAttemptId(data.attemptId);
-      setActiveMode('test');
-      if (rawQuestionsRef.current.length > 0) {
-        setQuestions(shuffleArray(rawQuestionsRef.current));
-      }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
-    } catch (err: any) {
-      console.error('Error starting graded test:', err);
-      alert(err.message || 'Could not start graded test.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (loading || questions.length === 0 || showModal || showModePicker || trainFinished) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Guard against interfering with normal typing/interaction
-      if (document.activeElement) {
-        const tag = document.activeElement.tagName.toLowerCase();
-        const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
-        const isContentEditable = (document.activeElement as HTMLElement).isContentEditable;
-        
-        if (isInput || isContentEditable) {
-          return;
-        }
-      }
-
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        handlePrev();
-      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
-        e.preventDefault();
-        if (activeMode === 'train') {
-          handleNext();
-        } else {
-          if (currentIndex === questions.length - 1) {
-            if (!submitting) requestSubmit();
-          } else {
-            handleNext();
-          }
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, questions.length, loading, submitting, showModal, showModePicker, trainFinished, activeMode, handlePrev, handleNext, requestSubmit]);
+  const {
+    questions,
+    testTitle,
+    allowedModes,
+    activeMode,
+    currentIndex,
+    setCurrentIndex,
+    answers,
+    loading,
+    accessError,
+    submitting,
+    submitError,
+    showModal,
+    setShowModal,
+    showModePicker,
+    evaluations,
+    isCheckingSingle,
+    trainFinished,
+    handleSelectMode,
+    handleAnswerChange,
+    isAnswered,
+    handleCheckAnswer,
+    handleNext,
+    handlePrev,
+    handleSubmit,
+    requestSubmit,
+    handleRestartPractice,
+    handleStartGradedTestFromTrain
+  } = useQuizEngine(levelId, queryAttemptId);
 
   if (loading) {
     return (
@@ -435,204 +97,27 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     );
   }
 
-  // If in picker state (visited directly with multiple modes and no query mode)
   if (showModePicker && allowedModes.length > 1) {
     return (
-      <div className="w-full max-w-2xl mx-auto self-center flex flex-col my-auto py-8">
-        <div className="bg-white rounded-3xl p-8 shadow-xl border-2 border-indigo-100 flex flex-col">
-          <div className="mb-6">
-            <Link href="/quests" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1 mb-4">
-              ← BACK TO QUESTS
-            </Link>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200/80 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              Mode Selection
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {testTitle || levelId}
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Select which mode you would like to run for this quest.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {allowedModes.includes('train') && (
-              <button
-                type="button"
-                id="pick-train-mode-card"
-                onClick={() => handleSelectMode('train')}
-                className="group p-6 rounded-2xl border-2 border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50/30 text-left transition-all hover:shadow-md cursor-pointer flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                    <BookOpen className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
-                    Train Mode
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Fixed question order with instant feedback and explanations after each question.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-indigo-600">
-                  Start Training →
-                </div>
-              </button>
-            )}
-
-            {allowedModes.includes('test') && (
-              <button
-                type="button"
-                id="pick-test-mode-card"
-                onClick={() => handleSelectMode('test')}
-                className="group p-6 rounded-2xl border-2 border-amber-100 hover:border-amber-500 hover:bg-amber-50/30 text-left transition-all hover:shadow-md cursor-pointer flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                    <Award className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 group-hover:text-amber-600 transition-colors mb-1">
-                    Test Mode
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Shuffled question order with formal results, scoring, and analysis at the end.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-amber-700">
-                  Start Test →
-                </div>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      <QuestModePicker
+        levelId={levelId}
+        testTitle={testTitle}
+        allowedModes={allowedModes}
+        onSelectMode={handleSelectMode}
+      />
     );
   }
 
-  // Train Mode Lightweight Summary Screen
   if (activeMode === 'train' && trainFinished) {
-    const evalValues = Object.values(evaluations);
-    const correctCount = evalValues.filter(e => e.correct).length;
-    const answeredCount = evalValues.length;
-    const totalCount = questions.length;
-    const percentage = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-
     return (
-      <div className="w-full max-w-3xl mx-auto self-center flex flex-col py-6 pb-16" id="train-summary-view">
-        {/* Header */}
-        <div className="bg-white rounded-3xl p-8 border-2 border-indigo-100 shadow-md mb-6">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <Link 
-              href="/quests" 
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1"
-            >
-              ← BACK TO QUESTS
-            </Link>
-            <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full uppercase tracking-wider border border-indigo-200/80">
-              Practice Completed
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-2">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Practice Session Summary
-              </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                {testTitle || levelId} • Instant Feedback Results
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
-              <div className="text-center">
-                <div className="text-2xl font-black text-indigo-600" id="train-score-display">
-                  {correctCount} / {totalCount}
-                </div>
-                <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Correct ({percentage}%)
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleRestartPractice}
-              id="train-restart-btn"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" /> Practice Again
-            </button>
-            <button
-              onClick={handleStartGradedTestFromTrain}
-              id="train-switch-to-test-btn"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
-            >
-              <Award className="w-4 h-4" /> Take Graded Test
-            </button>
-          </div>
-        </div>
-
-        {/* Question Review List */}
-        <div className="space-y-4" id="train-summary-questions-list">
-          <h2 className="text-sm font-black text-slate-700 uppercase tracking-wider px-1">
-            Question Review ({answeredCount} answered)
-          </h2>
-
-          {questions.map((q, idx) => {
-            const ev = evaluations[q.id];
-            const isCorrect = ev?.correct;
-
-            return (
-              <div 
-                key={q.id || idx}
-                id={`train-summary-item-${q.id}`}
-                className="bg-white rounded-2xl p-6 border-2 border-slate-100 shadow-sm flex flex-col gap-3"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <span className="text-xs font-bold text-slate-500 uppercase">
-                      {q.category || 'General'}
-                    </span>
-                  </div>
-
-                  {ev ? (
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
-                      isCorrect 
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
-                    }`}>
-                      {isCorrect ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
-                      {isCorrect ? 'Correct' : 'Needs Practice'}
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-full">
-                      Skipped
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                  {q.question_text}
-                </h3>
-
-                {ev && ev.explanation && (
-                  <div className="mt-2 bg-slate-50 border border-slate-200/70 p-3.5 rounded-xl text-xs text-slate-700 leading-relaxed">
-                    <div className="font-bold text-slate-900 flex items-center gap-1.5 mb-1 text-[11px]">
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> Explanation
-                    </div>
-                    <p className="whitespace-pre-line text-slate-600">{ev.explanation}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <QuestTrainSummary
+        levelId={levelId}
+        testTitle={testTitle}
+        questions={questions}
+        evaluations={evaluations}
+        onRestartPractice={handleRestartPractice}
+        onStartGradedTest={handleStartGradedTestFromTrain}
+      />
     );
   }
 
@@ -646,8 +131,6 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     .map((q, idx) => ({ idx, answered: isAnswered(q.id) }))
     .filter(item => !item.answered)
     .map(item => item.idx);
-  
-  const answeredCount = questions.length - unansweredIndices.length;
 
   return (
     <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
@@ -788,10 +271,10 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                 <button
                   type="button"
                   id="train-finish-btn"
-                  onClick={() => setTrainFinished(true)}
+                  onClick={() => handleNext()}
                   className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition-colors shadow-lg shadow-emerald-600/30 flex items-center gap-2 cursor-pointer"
                 >
-                  FINISH PRACTICE <Sparkles className="w-5 h-5 text-amber-300" />
+                  FINISH PRACTICE
                 </button>
               ) : (
                 <button
@@ -832,59 +315,15 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       </div>
 
       {/* Confirmation Modal for Test Mode */}
-      {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#1E1B4B]/40 backdrop-blur-sm" id="test-submit-modal">
-          <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl border-4 border-[#E0E7FF] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-8 pb-6 text-center border-b border-[#E0E7FF]/50 bg-[#F9FAFB]">
-              <div className="w-16 h-16 bg-[#EEF2FF] rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                🏁
-              </div>
-              <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">Ready to Submit?</h2>
-              <p className="text-[#6366F1] font-medium text-sm">
-                You have answered <span className="font-bold text-[#4F46E5]">{answeredCount}</span> out of <span className="font-bold text-[#4F46E5]">{questions.length}</span> questions.
-              </p>
-            </div>
-
-            {unansweredIndices.length > 0 && (
-              <div className="p-6 bg-white overflow-y-auto max-h-48">
-                <p className="text-sm font-bold text-[#475569] mb-3">Unanswered Questions:</p>
-                <div className="flex flex-wrap gap-2">
-                  {unansweredIndices.map(idx => (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        setCurrentIndex(idx);
-                        setShowModal(false);
-                      }}
-                      className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#EF4444] font-bold border-2 border-[#FECACA] hover:bg-[#FECACA] hover:text-[#B91C1C] transition-colors flex items-center justify-center"
-                    >
-                      {idx + 1}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="p-6 bg-[#F9FAFB] border-t border-[#E0E7FF]/50 flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={() => setShowModal(false)}
-                className="flex-1 px-6 py-4 font-bold text-[#4F46E5] bg-[#E0E7FF] rounded-xl hover:bg-[#C7D2FE] transition-colors cursor-pointer"
-              >
-                {unansweredIndices.length > 0 ? 'Review Unanswered' : 'Cancel'}
-              </button>
-              <button
-                onClick={handleSubmit}
-                disabled={submitting}
-                className="flex-1 px-6 py-4 font-black text-[#1E1B4B] bg-[#FCD34D] rounded-xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {submitting ? 'Submitting...' : 'Submit Anyway'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <QuestSubmitModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onSubmit={handleSubmit}
+        submitting={submitting}
+        totalQuestions={questions.length}
+        unansweredIndices={unansweredIndices}
+        onSelectQuestion={(idx) => setCurrentIndex(idx)}
+      />
     </div>
   );
 }
-
-

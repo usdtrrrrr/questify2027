@@ -1,0 +1,406 @@
+'use client';
+
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { Question } from '@/lib/types';
+import { getQuestData } from '@/app/quest/[levelId]/actions';
+
+export interface SingleQuestionEvaluation {
+  correct: boolean;
+  correctAnswer: unknown;
+  explanation: string;
+}
+
+/**
+ * Fisher-Yates shuffle algorithm for client-side question randomization in test mode
+ */
+export function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
+  const router = useRouter();
+  
+  const rawQuestionsRef = useRef<Question[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [testTitle, setTestTitle] = useState<string>('');
+  const [allowedModes, setAllowedModes] = useState<string[]>(['test']);
+  const [activeMode, setActiveMode] = useState<'train' | 'test' | null>(null);
+  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(queryAttemptId);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [loading, setLoading] = useState(true);
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [showModePicker, setShowModePicker] = useState(false);
+
+  // Train Mode specific states
+  const [evaluations, setEvaluations] = useState<Record<string, SingleQuestionEvaluation>>({});
+  const [isCheckingSingle, setIsCheckingSingle] = useState(false);
+  const [trainFinished, setTrainFinished] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function initQuest() {
+      setLoading(true);
+      try {
+        if (queryAttemptId) {
+          // Attempt ID is present in URL: fetch server-recorded attempt
+          const data = await getQuestData(levelId, queryAttemptId);
+          if (!isMounted) return;
+
+          rawQuestionsRef.current = data.questions;
+          setTestTitle(data.testTitle);
+          setAllowedModes(data.allowedModes);
+
+          const serverMode = data.attempt?.mode || 'test';
+          setActiveMode(serverMode);
+          setCurrentAttemptId(data.attempt?.id || queryAttemptId);
+          setShowModePicker(false);
+
+          if (serverMode === 'train') {
+            setQuestions([...data.questions]);
+          } else {
+            setQuestions(shuffleArray(data.questions));
+          }
+          setLoading(false);
+        } else {
+          // No attempt ID in URL: fetch metadata
+          const data = await getQuestData(levelId);
+          if (!isMounted) return;
+
+          rawQuestionsRef.current = data.questions;
+          setTestTitle(data.testTitle);
+          const modes = (Array.isArray(data.allowedModes) && data.allowedModes.length > 0)
+            ? data.allowedModes
+            : ['test'];
+          setAllowedModes(modes);
+
+          if (modes.length === 1) {
+            // Exactly 1 mode: auto-start attempt on server
+            const targetMode = modes[0] === 'train' ? 'train' : 'test';
+            const res = await fetch('/api/quest/start', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ levelId, mode: targetMode })
+            });
+            const startData = await res.json();
+            if (!res.ok || !startData.success) {
+              throw new Error(startData.error || 'Failed to start quest');
+            }
+
+            if (!isMounted) return;
+            setActiveMode(targetMode);
+            setCurrentAttemptId(startData.attemptId);
+            setShowModePicker(false);
+            if (targetMode === 'train') {
+              setQuestions([...data.questions]);
+            } else {
+              setQuestions(shuffleArray(data.questions));
+            }
+            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}`);
+            setLoading(false);
+          } else {
+            // Dual-mode test: show mode picker
+            setShowModePicker(true);
+            setLoading(false);
+          }
+        }
+      } catch (err: any) {
+        if (!isMounted) return;
+        console.error('Error initializing quest:', err);
+        setAccessError(err.message || 'Access Restricted');
+        setLoading(false);
+      }
+    }
+
+    initQuest();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [levelId, queryAttemptId, router]);
+
+  const handleSelectMode = async (mode: 'train' | 'test') => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start quest attempt');
+      }
+
+      setActiveMode(mode);
+      setCurrentAttemptId(data.attemptId);
+      setShowModePicker(false);
+      const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
+      if (mode === 'test') {
+        setQuestions(shuffleArray(sourceQuestions));
+      } else {
+        setQuestions([...sourceQuestions]);
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      setLoading(false);
+    } catch (err: any) {
+      console.error('Error selecting mode:', err);
+      alert(err.message || 'Could not start quest attempt');
+      setLoading(false);
+    }
+  };
+
+  const handleAnswerChange = (val: unknown) => {
+    const currentQ = questions[currentIndex];
+    if (currentQ) {
+      setAnswers(prev => ({ ...prev, [currentQ.id]: val }));
+    }
+  };
+
+  const isAnswered = (qId: string) => {
+    const val = answers[qId];
+    if (val === undefined || val === null) return false;
+    if (typeof val === 'string' && val.trim() === '') return false;
+    if (Array.isArray(val) && val.length === 0) return false;
+    return true;
+  };
+
+  const handleCheckAnswer = useCallback(async () => {
+    const currentQ = questions[currentIndex];
+    if (!currentQ || isCheckingSingle || !currentAttemptId) return;
+
+    setIsCheckingSingle(true);
+    try {
+      const response = await fetch('/api/grade/question', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          attemptId: currentAttemptId,
+          levelId,
+          questionId: currentQ.id,
+          answer: answers[currentQ.id]
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok && data.success) {
+        setEvaluations(prev => ({
+          ...prev,
+          [currentQ.id]: {
+            correct: !!data.correct,
+            correctAnswer: data.correctAnswer,
+            explanation: data.explanation || ''
+          }
+        }));
+      } else {
+        console.error('Failed to grade single question:', data.error);
+      }
+    } catch (err) {
+      console.error('Error during single question check:', err);
+    } finally {
+      setIsCheckingSingle(false);
+    }
+  }, [currentIndex, isCheckingSingle, questions, levelId, answers, currentAttemptId]);
+
+  const handleNext = useCallback(() => {
+    if (activeMode === 'train') {
+      const currentQ = questions[currentIndex];
+      const currentEval = currentQ ? evaluations[currentQ.id] : null;
+
+      // If not yet evaluated in train mode, check it first
+      if (!currentEval) {
+        handleCheckAnswer();
+        return;
+      }
+      // If already evaluated and at the end of practice, finish
+      if (currentIndex === questions.length - 1) {
+        setTrainFinished(true);
+        return;
+      }
+    }
+
+    setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
+  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions]);
+
+  const handlePrev = useCallback(() => {
+    setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
+  }, []);
+
+  const handleSubmit = useCallback(async () => {
+    setShowModal(false);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const response = await fetch('/api/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          levelId,
+          answers,
+          attemptId: currentAttemptId
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to submit quest. Please try again.');
+      }
+      
+      const resultData = await response.json();
+      const resultId = resultData._id || resultData.resultId;
+      if (resultId) {
+        sessionStorage.setItem('questResultId', resultId);
+        router.push(`/results?id=${resultId}`);
+      } else {
+        router.push('/results');
+      }
+    } catch (e: any) {
+      console.error(e);
+      setSubmitError(e.message || 'An error occurred.');
+      setSubmitting(false);
+    }
+  }, [levelId, answers, currentAttemptId, router]);
+
+  const requestSubmit = useCallback(() => {
+    setShowModal(true);
+  }, []);
+
+  const handleRestartPractice = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode: 'train' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start new practice attempt');
+      }
+
+      setAnswers({});
+      setEvaluations({});
+      setCurrentIndex(0);
+      setTrainFinished(false);
+      setCurrentAttemptId(data.attemptId);
+      setActiveMode('train');
+      if (rawQuestionsRef.current.length > 0) {
+        setQuestions([...rawQuestionsRef.current]);
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+    } catch (err: any) {
+      console.error('Error restarting practice:', err);
+      alert(err.message || 'Could not restart practice.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartGradedTestFromTrain = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ levelId, mode: 'test' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to start graded test attempt');
+      }
+
+      setAnswers({});
+      setEvaluations({});
+      setCurrentIndex(0);
+      setTrainFinished(false);
+      setCurrentAttemptId(data.attemptId);
+      setActiveMode('test');
+      if (rawQuestionsRef.current.length > 0) {
+        setQuestions(shuffleArray(rawQuestionsRef.current));
+      }
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+    } catch (err: any) {
+      console.error('Error starting graded test:', err);
+      alert(err.message || 'Could not start graded test.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (loading || questions.length === 0 || showModal || showModePicker || trainFinished) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.activeElement) {
+        const tag = document.activeElement.tagName.toLowerCase();
+        const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+        const isContentEditable = (document.activeElement as HTMLElement).isContentEditable;
+        
+        if (isInput || isContentEditable) {
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        if (activeMode === 'train') {
+          handleNext();
+        } else {
+          if (currentIndex === questions.length - 1) {
+            if (!submitting) requestSubmit();
+          } else {
+            handleNext();
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentIndex, questions.length, loading, submitting, showModal, showModePicker, trainFinished, activeMode, handlePrev, handleNext, requestSubmit]);
+
+  return {
+    questions,
+    testTitle,
+    allowedModes,
+    activeMode,
+    currentAttemptId,
+    currentIndex,
+    setCurrentIndex,
+    answers,
+    loading,
+    accessError,
+    submitting,
+    submitError,
+    showModal,
+    setShowModal,
+    showModePicker,
+    evaluations,
+    isCheckingSingle,
+    trainFinished,
+    setTrainFinished,
+    handleSelectMode,
+    handleAnswerChange,
+    isAnswered,
+    handleCheckAnswer,
+    handleNext,
+    handlePrev,
+    handleSubmit,
+    requestSubmit,
+    handleRestartPractice,
+    handleStartGradedTestFromTrain
+  };
+}
