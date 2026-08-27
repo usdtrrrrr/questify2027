@@ -43,6 +43,7 @@ export interface SvgColoringQuestion extends BaseQuestion {
   distractors?: string[]; // e.g. ["distractor-girl", "distractor-dog"]
   target_groups?: SvgTargetGroup[];
   svg_content?: string;
+  zones?: HotspotZone[];
   correct_answer?: string[]; // e.g. ["target-robot"]
 }
 
@@ -169,7 +170,7 @@ export function stripAnswerKey(question: Question): Question {
   ) {
     return {
       ...rest,
-      // Provide target groups without revealing secret answers if needed, or keep labels
+      zones: question.zones?.map(({ isCorrect, ...zone }: any) => zone) || [],
       targets: ['target-robot'],
       distractors: ['distractor-girl', 'distractor-dog']
     } as SvgColoringQuestion;

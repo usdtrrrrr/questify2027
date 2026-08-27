@@ -48,7 +48,7 @@ function isArrayEqual(arr1: unknown[], arr2: unknown[]): boolean {
   return arr1.every((val, idx) => String(val).trim() === String(arr2[idx]).trim());
 }
 
-export function evaluateSvgColoringAnswer(submitted: unknown): boolean {
+export function evaluateSvgColoringAnswer(submitted: unknown, question?: Question | any): boolean {
   if (!submitted) return false;
 
   let coloredPathIds: string[] = [];
@@ -77,6 +77,20 @@ export function evaluateSvgColoringAnswer(submitted: unknown): boolean {
         .map(([id]) => id);
       coloredPathIds = Array.from(new Set([...coloredPathIds, ...activeFromMap]));
     }
+  }
+
+  // 1. If question has custom interactive zones with isCorrect flags
+  const zones: any[] = question?.zones || [];
+  if (zones.length > 0) {
+    const correctZoneIds = zones.filter(z => z.isCorrect).map(z => z.id);
+    const incorrectZoneIds = zones.filter(z => !z.isCorrect).map(z => z.id);
+
+    if (correctZoneIds.length > 0) {
+      const hasCorrectColored = correctZoneIds.some(id => coloredPathIds.includes(id));
+      const hasIncorrectColored = incorrectZoneIds.some(id => coloredPathIds.includes(id));
+      return hasCorrectColored && !hasIncorrectColored;
+    }
+    return coloredPathIds.length > 0;
   }
 
   const robotPrefixes = ['target-robot', 'robot-', 'target_robot'];
@@ -112,7 +126,12 @@ export function gradeSingleQuestion(
     question.question_type === 'coloring' ||
     question.question_type === 'target_identification'
   ) {
-    correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
+    const zones = (question as any).zones || [];
+    if (zones.length > 0) {
+      correctAns = zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
+    } else {
+      correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
+    }
   }
 
   let correct = false;
@@ -140,7 +159,7 @@ export function gradeSingleQuestion(
       case 'svg_coloring':
       case 'coloring':
       case 'target_identification':
-        correct = evaluateSvgColoringAnswer(submitted);
+        correct = evaluateSvgColoringAnswer(submitted, question);
         break;
       default:
         correct = false; // Graceful fallback for unsupported types
@@ -180,7 +199,12 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
       question.question_type === 'coloring' ||
       question.question_type === 'target_identification'
     ) {
-      correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
+      const zones = (question as any).zones || [];
+      if (zones.length > 0) {
+        correctAns = zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
+      } else {
+        correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
+      }
     }
 
     const maxPoints = question.points || 10; // Default to 10 points
@@ -210,7 +234,7 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
         case 'svg_coloring':
         case 'coloring':
         case 'target_identification':
-          correct = evaluateSvgColoringAnswer(submitted);
+          correct = evaluateSvgColoringAnswer(submitted, question);
           break;
         default:
           correct = false; // Graceful fallback for unsupported types

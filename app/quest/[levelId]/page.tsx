@@ -181,7 +181,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             {currentQ.question_text}
           </h3>
           
-          {currentQ.image_url && currentQ.question_type !== 'hotspot' && (
+          {currentQ.image_url && 
+           !['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type) && (
             <div className="mb-8 rounded-xl overflow-hidden border-2 border-[#E0E7FF] bg-[#F9FAFB] flex justify-center p-2">
               <img 
                 src={currentQ.image_url} 

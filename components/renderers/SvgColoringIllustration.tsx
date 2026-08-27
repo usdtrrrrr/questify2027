@@ -315,11 +315,11 @@ export function SvgColoringIllustration({
             pointerEvents="none"
           />
 
-          {/* Target Highlight Badge */}
-          <g transform="translate(415, 575)" pointerEvents="none">
-            <rect width="130" height="24" rx="12" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.5" />
-            <text x="65" y="16" textAnchor="middle" fill="#4F46E5" fontSize="12" fontWeight="bold">
-              AI Robot (Target)
+          {/* Semantic Label Badge */}
+          <g transform="translate(425, 575)" pointerEvents="none">
+            <rect width="110" height="24" rx="12" fill="#F1F5F9" stroke="#94A3B8" strokeWidth="1.5" />
+            <text x="55" y="16" textAnchor="middle" fill="#475569" fontSize="12" fontWeight="bold">
+              AI Robot
             </text>
           </g>
         </g>

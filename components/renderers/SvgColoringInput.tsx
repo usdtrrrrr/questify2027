@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { SvgColoringQuestion } from '@/lib/types';
 import { SvgColoringIllustration } from './SvgColoringIllustration';
+import { ImageColoringCanvas } from './ImageColoringCanvas';
 import { RotateCcw, Trash2, CheckCircle2, AlertTriangle, Sparkles, Paintbrush, Eraser } from 'lucide-react';
 
 export interface SvgColoringValue {
@@ -65,7 +66,7 @@ export function SvgColoringInput({
       
       value.forEach((id: string) => {
         pathColors[id] = '#6366F1';
-        if (id.startsWith('robot-') || id.includes('robot')) {
+        if (id.startsWith('robot-') || id.includes('robot') || id.includes('target')) {
           if (!coloredTargets.includes('target-robot')) coloredTargets.push('target-robot');
         } else if (id.startsWith('girl-') || id.includes('girl')) {
           if (!coloredDistractors.includes('distractor-girl')) coloredDistractors.push('distractor-girl');
@@ -84,9 +85,16 @@ export function SvgColoringInput({
 
     if (typeof value === 'object' && value !== null) {
       const obj = value as any;
+      const pathColors = obj.pathColors && typeof obj.pathColors === 'object' ? obj.pathColors : {};
+      const coloredPathIds = Array.isArray(obj.coloredPathIds)
+        ? obj.coloredPathIds
+        : Object.keys(pathColors).filter(
+            id => pathColors[id] && pathColors[id].toLowerCase() !== '#ffffff' && pathColors[id].toLowerCase() !== 'white'
+          );
+
       return {
-        coloredPathIds: Array.isArray(obj.coloredPathIds) ? obj.coloredPathIds : [],
-        pathColors: obj.pathColors && typeof obj.pathColors === 'object' ? obj.pathColors : {},
+        coloredPathIds,
+        pathColors,
         coloredTargets: Array.isArray(obj.coloredTargets) ? obj.coloredTargets : [],
         coloredDistractors: Array.isArray(obj.coloredDistractors) ? obj.coloredDistractors : []
       };
@@ -100,31 +108,31 @@ export function SvgColoringInput({
     };
   }, [value]);
 
-  const { pathColors, coloredTargets, coloredDistractors, coloredPathIds } = currentData;
+  const { pathColors, coloredPathIds } = currentData;
 
-  const handlePathClick = (pathId: string, groupId: 'target-robot' | 'distractor-girl' | 'distractor-dog') => {
+  const handleColorAction = (elementId: string) => {
     if (disabled) return;
 
-    const previousColor = pathColors[pathId] || '#ffffff';
+    const previousColor = pathColors[elementId] || '#ffffff';
     const newColors = { ...pathColors };
 
     if (activeColor.toLowerCase() === '#ffffff' || activeColor.toLowerCase() === 'white') {
-      delete newColors[pathId];
+      delete newColors[elementId];
     } else {
-      newColors[pathId] = activeColor;
+      newColors[elementId] = activeColor;
     }
 
-    // Recalculate colored path IDs
+    // Recalculate colored element IDs
     const newColoredPaths = Object.keys(newColors).filter(
       id => newColors[id] && newColors[id].toLowerCase() !== '#ffffff' && newColors[id].toLowerCase() !== 'white'
     );
 
-    // Recalculate target and distractor groups
+    // Recalculate target and distractor groups if applicable
     const newTargets: string[] = [];
     const newDistractors: string[] = [];
 
     newColoredPaths.forEach(id => {
-      if (id.startsWith('robot-') || id.includes('robot')) {
+      if (id.startsWith('robot-') || id.includes('robot') || id.includes('target')) {
         if (!newTargets.includes('target-robot')) newTargets.push('target-robot');
       }
       if (id.startsWith('girl-') || id.includes('girl')) {
@@ -135,7 +143,7 @@ export function SvgColoringInput({
       }
     });
 
-    setHistory(prev => [...prev, { pathId, previousColor }]);
+    setHistory(prev => [...prev, { pathId: elementId, previousColor }]);
 
     onChange({
       coloredPathIds: newColoredPaths,
@@ -153,21 +161,21 @@ export function SvgColoringInput({
     setHistory(newHistory);
 
     const newColors = { ...pathColors };
-    if (!lastAction.previousColor || lastAction.previousColor === '#ffffff') {
+    if (!lastAction.previousColor || lastAction.previousColor === '#ffffff' || lastAction.previousColor === 'white') {
       delete newColors[lastAction.pathId];
     } else {
       newColors[lastAction.pathId] = lastAction.previousColor;
     }
 
     const newColoredPaths = Object.keys(newColors).filter(
-      id => newColors[id] && newColors[id].toLowerCase() !== '#ffffff'
+      id => newColors[id] && newColors[id].toLowerCase() !== '#ffffff' && newColors[id].toLowerCase() !== 'white'
     );
 
     const newTargets: string[] = [];
     const newDistractors: string[] = [];
 
     newColoredPaths.forEach(id => {
-      if (id.startsWith('robot-') || id.includes('robot')) {
+      if (id.startsWith('robot-') || id.includes('robot') || id.includes('target')) {
         if (!newTargets.includes('target-robot')) newTargets.push('target-robot');
       }
       if (id.startsWith('girl-') || id.includes('girl')) {
@@ -197,14 +205,12 @@ export function SvgColoringInput({
     });
   };
 
-  const robotColoredCount = coloredPathIds.filter(id => id.startsWith('robot-')).length;
-  const girlColoredCount = coloredPathIds.filter(id => id.startsWith('girl-')).length;
-  const dogColoredCount = coloredPathIds.filter(id => id.startsWith('dog-')).length;
-  const hasDistractorColored = girlColoredCount > 0 || dogColoredCount > 0;
+  const totalColoredCount = coloredPathIds.length;
+  const isImageBased = Boolean(question.image_url);
 
   return (
-    <div className="flex flex-col gap-5 w-full">
-      {/* Interactive Tool Banner & Color Palette */}
+    <div className="flex flex-col gap-5 w-full" id="svg-coloring-container">
+      {/* Interactive Tool Palette & Color Swatches */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-white rounded-2xl border-2 border-[#E0E7FF] shadow-sm">
         {/* Active Color Info & Swatches */}
         <div className="flex flex-col gap-2 w-full md:w-auto">
@@ -218,7 +224,7 @@ export function SvgColoringInput({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" id="coloring-swatches-palette">
             {COLOR_SWATCHES.map(swatch => {
               const isSelected = activeColor.toLowerCase() === swatch.hex.toLowerCase();
               return (
@@ -228,6 +234,7 @@ export function SvgColoringInput({
                   onClick={() => !disabled && setActiveColor(swatch.hex)}
                   disabled={disabled}
                   title={swatch.name}
+                  aria-label={`Select color ${swatch.name}`}
                   className={`relative w-8 h-8 rounded-full transition-all flex items-center justify-center ${
                     isSelected
                       ? 'ring-4 ring-[#4F46E5] ring-offset-2 scale-110 shadow-md'
@@ -255,6 +262,7 @@ export function SvgColoringInput({
             disabled={disabled || history.length === 0}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#475569] bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             title="Undo last color stroke"
+            id="coloring-undo-btn"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Undo
@@ -262,9 +270,10 @@ export function SvgColoringInput({
           <button
             type="button"
             onClick={handleClearAll}
-            disabled={disabled || coloredPathIds.length === 0}
+            disabled={disabled || totalColoredCount === 0}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             title="Reset all colors"
+            id="coloring-clear-btn"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear All
@@ -272,37 +281,43 @@ export function SvgColoringInput({
         </div>
       </div>
 
-      {/* Target Instructions & Live Status Counters */}
+      {/* Neutral Instructions & Clean Counter (No Target/Distractor Leaks) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2 text-sm text-[#1E1B4B] font-semibold">
           <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-          <span>Click sections to paint the <strong>AI Robot</strong>. Leave other entities uncolored.</span>
+          <span>Select a color from the palette, then tap any section on the canvas to color.</span>
         </div>
 
-        {/* Live Identification Tracker */}
+        {/* Neutral Counter */}
         <div className="flex items-center gap-2 text-xs font-bold">
-          <span className={`px-2.5 py-1 rounded-lg border ${
-            robotColoredCount > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-600 border-gray-200'
+          <span className={`px-2.5 py-1 rounded-lg border transition-colors ${
+            totalColoredCount > 0
+              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+              : 'bg-gray-100 text-gray-500 border-gray-200'
           }`}>
-            🤖 Robot: {robotColoredCount} colored
+            🎨 {totalColoredCount} {totalColoredCount === 1 ? 'section colored' : 'sections colored'}
           </span>
-          {hasDistractorColored && (
-            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-              Distractor touched ({girlColoredCount + dogColoredCount})
-            </span>
-          )}
         </div>
       </div>
 
-      {/* Responsive Inline SVG Illustration Canvas */}
-      <SvgColoringIllustration
-        pathColors={pathColors}
-        onPathClick={handlePathClick}
-        disabled={disabled}
-      />
+      {/* Interactive Coloring Canvas: Real Image or Scalable SVG */}
+      {isImageBased ? (
+        <ImageColoringCanvas
+          imageUrl={question.image_url!}
+          zones={question.zones || []}
+          pathColors={pathColors}
+          onZoneClick={handleColorAction}
+          disabled={disabled}
+        />
+      ) : (
+        <SvgColoringIllustration
+          pathColors={pathColors}
+          onPathClick={(pathId) => handleColorAction(pathId)}
+          disabled={disabled}
+        />
+      )}
 
-      {/* Post-submission Evaluation Feedback (if evaluated in Train Mode / Review) */}
+      {/* Post-submission Evaluation Feedback (Only when evaluated in Train Mode / Review) */}
       {evaluation && (
         <div className={`p-4 rounded-2xl border-2 flex items-start gap-3 mt-2 ${
           evaluation.correct
@@ -316,13 +331,13 @@ export function SvgColoringInput({
           )}
           <div className="flex flex-col gap-1">
             <span className="font-black text-sm uppercase tracking-wide">
-              {evaluation.correct ? 'Target Identified & Colored Correctly!' : 'Incorrect Target Identification'}
+              {evaluation.correct ? 'Colored Correctly!' : 'Incorrect Coloring'}
             </span>
             <p className="text-xs font-medium opacity-90 leading-relaxed">
               {evaluation.explanation || (
                 evaluation.correct
-                  ? 'Great job! The AI Robot is correctly colored while leaving the child and puppy untouched.'
-                  : 'To answer correctly, you must color at least one part of the AI Robot (target-robot) and leave both the child and dog completely uncolored.'
+                  ? 'Great job! The sections have been correctly colored.'
+                  : 'Review the required coloring instructions and check that the correct sections are colored.'
               )}
             </p>
           </div>

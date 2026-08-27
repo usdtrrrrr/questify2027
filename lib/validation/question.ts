@@ -189,9 +189,23 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     payload.options = [];
     payload.correct_answer = [];
   } else if (['svg_coloring', 'coloring', 'target_identification'].includes(qType)) {
-    payload.targets = ['target-robot'];
-    payload.distractors = ['distractor-girl', 'distractor-dog'];
-    payload.correct_answer = ['target-robot'];
+    if (rawZones.length > 0) {
+      payload.zones = rawZones.map((z: any, idx: number) => ({
+        id: z.id || `zone_${Date.now()}_${idx}`,
+        label: (z.label ? String(z.label) : `Section ${idx + 1}`).trim() || `Section ${idx + 1}`,
+        x: Number(z.x) || 0,
+        y: Number(z.y) || 0,
+        width: Number(z.width) || 10,
+        height: Number(z.height) || 10,
+        isCorrect: !!z.isCorrect
+      }));
+      const correctZones = payload.zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
+      payload.correct_answer = correctZones.length > 0 ? correctZones : (rawCorrect.length > 0 ? rawCorrect : ['zone_1']);
+    } else {
+      payload.targets = ['target-robot'];
+      payload.distractors = ['distractor-girl', 'distractor-dog'];
+      payload.correct_answer = rawCorrect.length > 0 ? rawCorrect : ['target-robot'];
+    }
     payload.options = [];
   }
 

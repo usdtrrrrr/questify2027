@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { AnswerEditorData } from '@/lib/types';
 import { SvgColoringIllustration } from '@/components/renderers/SvgColoringIllustration';
-import { Sparkles, Info, Paintbrush, RotateCcw } from 'lucide-react';
+import { HotspotCanvasEditor } from './HotspotCanvasEditor';
+import { Info, Paintbrush, RotateCcw, Image as ImageIcon } from 'lucide-react';
 
 interface SvgColoringEditorProps {
   data: AnswerEditorData;
@@ -34,6 +35,29 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
     setPreviewFills({});
   };
 
+  // If an Image URL is provided, allow drawing and configuring coloring zones directly on the uploaded image
+  if (data.image_url) {
+    return (
+      <div className="space-y-4">
+        <div className="bg-indigo-50/70 border border-indigo-200 p-4 rounded-xl flex items-start gap-3">
+          <ImageIcon className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="text-xs text-indigo-950 space-y-1">
+            <p className="font-bold text-sm text-indigo-900">
+              Interactive Image Coloring Surface
+            </p>
+            <p>
+              Your uploaded worksheet image will be used as the interactive coloring surface for learners.
+              Draw or configure the coloring sections/zones on the image below:
+            </p>
+          </div>
+        </div>
+
+        <HotspotCanvasEditor data={data} onChange={onChange} />
+      </div>
+    );
+  }
+
+  // Pure vector SVG fallback mode
   return (
     <div className="space-y-6">
       <div className="bg-indigo-50/70 border border-indigo-200 p-4 rounded-xl flex items-start gap-3">
@@ -46,8 +70,8 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
             Learners are presented with a scalable vector illustration containing semantic entities:
           </p>
           <ul className="list-disc list-inside font-medium mt-1 space-y-0.5 text-indigo-800">
-            <li><strong>#target-robot</strong>: The designated correct target (must have at least one colored section).</li>
-            <li><strong>#distractor-girl</strong> & <strong>#distractor-dog</strong>: Distractor entities (must remain untouched).</li>
+            <li><strong>AI Robot</strong>: The designated target to color.</li>
+            <li><strong>Girl (Child)</strong> & <strong>Puppy (Dog)</strong>: Distractor entities that should remain uncolored.</li>
           </ul>
         </div>
       </div>
@@ -58,7 +82,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
           <div className="flex items-center gap-2">
             <Paintbrush className="w-4 h-4 text-indigo-600" />
             <span className="text-xs font-bold text-gray-700 uppercase tracking-wide">
-              Live Preview & Test Swatches
+              Live Vector Preview & Test Swatches
             </span>
           </div>
           <button
