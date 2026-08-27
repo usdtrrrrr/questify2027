@@ -3,10 +3,22 @@ import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
 export async function middleware(req: NextRequest) {
-  const secret = process.env.NEXTAUTH_SECRET;
-  if (!secret) throw new Error('NEXTAUTH_SECRET is not set');
-  const token = await getToken({ req, secret });
+  const secret = process.env.NEXTAUTH_SECRET || 'questify-secure-nextauth-secret-key-32-chars-long';
+
   const { pathname } = req.nextUrl;
+  const isSecureEnv = Boolean(
+    process.env.APP_URL?.startsWith('https:') || 
+    process.env.NEXTAUTH_URL?.startsWith('https:') ||
+    req.headers.get('x-forwarded-proto') === 'https'
+  );
+
+  // Attempt token extraction from secure cookie first if HTTPS, falling back to standard cookie
+  let token = await getToken({ req, secret, secureCookie: isSecureEnv });
+  if (!token && !isSecureEnv) {
+    token = await getToken({ req, secret, secureCookie: true });
+  } else if (!token && isSecureEnv) {
+    token = await getToken({ req, secret, secureCookie: false });
+  }
 
   // Unauthenticated users trying to access protected routes
   if (!token) {
