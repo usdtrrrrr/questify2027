@@ -56,9 +56,25 @@ export function AnswerInput({ question, value, onChange, evaluation, disabled }:
         />
       );
     case 'matching':
-      return <MatchingInput question={question} value={value} onChange={onChange} />;
+      return (
+        <MatchingInput 
+          question={question} 
+          value={value} 
+          onChange={onChange} 
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     case 'ordering':
-      return <OrderingInput question={question as any} value={value} onChange={onChange} />;
+      return (
+        <OrderingInput 
+          question={question as any} 
+          value={value} 
+          onChange={onChange} 
+          evaluation={evaluation}
+          disabled={disabled}
+        />
+      );
     case 'hotspot':
       return <HotspotInput question={question as any} value={value} onChange={onChange} />;
     default: {

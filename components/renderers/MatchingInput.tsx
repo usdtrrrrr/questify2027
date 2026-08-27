@@ -1,16 +1,30 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { X } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { MatchingQuestion } from '@/lib/types';
+
+export interface MatchingEvaluation {
+  correct: boolean;
+  correctAnswer: unknown;
+  explanation?: string;
+}
 
 interface MatchingInputProps {
   question: MatchingQuestion;
   value: unknown;
   onChange: (val: string[]) => void;
+  evaluation?: MatchingEvaluation | null;
+  disabled?: boolean;
 }
 
-export function MatchingInput({ question, value, onChange }: MatchingInputProps) {
+export function MatchingInput({
+  question,
+  value,
+  onChange,
+  evaluation,
+  disabled
+}: MatchingInputProps) {
   const isTouch = useSyncExternalStore(
     () => () => {},
     () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
@@ -19,6 +33,9 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
   const [selectedDef, setSelectedDef] = useState<string | null>(null);
   const [draggedDef, setDraggedDef] = useState<string | null>(null);
   const [dragOverTerm, setDragOverTerm] = useState<string | null>(null);
+
+  const isEvaluated = Boolean(evaluation);
+  const isInputDisabled = disabled || isEvaluated;
 
   const terms = question.terms || [];
   const shuffledDefs = question.shuffledDefinitions || [];
@@ -36,7 +53,22 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
     }
   });
 
+  // Prepare normalized correct answer set for matching pairs
+  const correctPairsSet = new Set<string>();
+  if (isEvaluated && Array.isArray(evaluation?.correctAnswer)) {
+    evaluation!.correctAnswer.forEach((p: any) => {
+      if (typeof p === 'string') {
+        const [t, ...rest] = p.split('|');
+        const d = rest.join('|');
+        if (t && d) {
+          correctPairsSet.add(`${t.trim()}|${d.trim()}`);
+        }
+      }
+    });
+  }
+
   const pairMatch = (term: string, def: string) => {
+    if (isInputDisabled) return;
     const filtered = currentPairs.filter((p) => {
       const [t, ...rest] = p.split('|');
       const d = rest.join('|');
@@ -46,6 +78,7 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
   };
 
   const handleUnpairTerm = (term: string, e?: React.MouseEvent) => {
+    if (isInputDisabled) return;
     if (e) e.stopPropagation();
     const filtered = currentPairs.filter((p) => {
       const [t] = p.split('|');
@@ -55,7 +88,7 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
   };
 
   const handleDefClick = (def: string) => {
-    if (!isTouch) return;
+    if (isInputDisabled || !isTouch) return;
     if (defToTerm.has(def)) return; // Already used
     if (selectedDef === def) {
       setSelectedDef(null);
@@ -65,15 +98,21 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
   };
 
   const handleTermSlotClick = (term: string) => {
-    if (!isTouch || !selectedDef) return;
+    if (isInputDisabled || !isTouch || !selectedDef) return;
     pairMatch(term, selectedDef);
     setSelectedDef(null);
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full select-none" style={{ WebkitUserSelect: 'none', userSelect: 'none' }}>
+    <div 
+      className="flex flex-col gap-6 w-full select-none" 
+      style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
+      id={`matching-container-${question.id}`}
+    >
       <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
-        {isTouch 
+        {isEvaluated 
+          ? "Pairing Results" 
+          : isTouch 
           ? "Tap a Definition from the pool, then tap a Term's Drop Zone" 
           : "Drag a Definition from the pool and drop it into a Term's Drop Zone"}
       </div>
@@ -86,36 +125,91 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
             Terms & Drop Zones
           </div>
           {terms.map((term, idx) => {
-            const isDragOver = dragOverTerm === term;
+            const isDragOver = !isInputDisabled && dragOverTerm === term;
             const pairedDef = termToDef.get(term);
             
+            let isPairCorrect = false;
+            let isPairWrong = false;
+
+            if (isEvaluated && pairedDef) {
+              const pairKey = `${term.trim()}|${pairedDef.trim()}`;
+              if (correctPairsSet.has(pairKey)) {
+                isPairCorrect = true;
+              } else {
+                isPairWrong = true;
+              }
+            }
+
             let dropZoneClasses = "mt-3 p-4 rounded-xl border-2 transition-all flex items-center min-h-[4.5rem] select-none ";
-            if (isDragOver) {
-              dropZoneClasses += "border-[#FCD34D] bg-[#FEF3C7] border-dashed ring-2 ring-[#F59E0B]";
-            } else if (pairedDef) {
-              dropZoneClasses += "border-[#4F46E5] bg-[#EEF2FF] border-solid shadow-sm";
-            } else if (isTouch && selectedDef) {
-              dropZoneClasses += "border-[#A5B4FC] bg-[#F5F8FF] border-dashed hover:bg-[#EEF2FF] cursor-pointer";
+            if (isEvaluated) {
+              if (isPairCorrect) {
+                dropZoneClasses += "border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-2 ring-emerald-400/50 shadow-sm";
+              } else if (isPairWrong) {
+                dropZoneClasses += "border-rose-500 bg-rose-50/90 text-rose-950 ring-2 ring-rose-400/50 shadow-sm";
+              } else {
+                dropZoneClasses += "border-slate-200 bg-slate-50/60 text-slate-400 border-dashed opacity-60";
+              }
             } else {
-              dropZoneClasses += "border-[#E2E8F0] bg-[#F8FAFC] border-dashed text-[#94A3B8]";
+              if (isDragOver) {
+                dropZoneClasses += "border-[#FCD34D] bg-[#FEF3C7] border-dashed ring-2 ring-[#F59E0B]";
+              } else if (pairedDef) {
+                dropZoneClasses += "border-[#4F46E5] bg-[#EEF2FF] border-solid shadow-sm";
+              } else if (isTouch && selectedDef) {
+                dropZoneClasses += "border-[#A5B4FC] bg-[#F5F8FF] border-dashed hover:bg-[#EEF2FF] cursor-pointer";
+              } else {
+                dropZoneClasses += "border-[#E2E8F0] bg-[#F8FAFC] border-dashed text-[#94A3B8]";
+              }
             }
 
             return (
-              <div key={idx} className="p-4 rounded-2xl border-2 border-[#E0E7FF] bg-white shadow-sm flex flex-col select-none">
-                <div className="font-bold text-[#1E1B4B] text-base leading-snug px-1 select-none">
-                  {term}
+              <div 
+                key={idx} 
+                id={`matching-term-card-${question.id}-${idx}`}
+                className={`p-4 rounded-2xl border-2 transition-all shadow-sm flex flex-col select-none ${
+                  isEvaluated 
+                    ? isPairCorrect
+                      ? 'border-emerald-200 bg-white'
+                      : isPairWrong
+                      ? 'border-rose-200 bg-white'
+                      : 'border-slate-200 bg-slate-50/40 opacity-70'
+                    : 'border-[#E0E7FF] bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between px-1">
+                  <div className="font-bold text-[#1E1B4B] text-base leading-snug select-none">
+                    {term}
+                  </div>
+                  {isEvaluated && (
+                    <div>
+                      {isPairCorrect && (
+                        <span className="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                          <Check className="w-3 h-3 stroke-[3]" /> Correct
+                        </span>
+                      )}
+                      {isPairWrong && (
+                        <span className="px-2 py-0.5 bg-rose-600 text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                          <X className="w-3 h-3 stroke-[3]" /> Incorrect
+                        </span>
+                      )}
+                      {!pairedDef && (
+                        <span className="px-2 py-0.5 bg-slate-200 text-slate-600 text-[10px] font-bold rounded uppercase tracking-wider">
+                          Unpaired
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 
                 {/* Embedded Drop Zone */}
                 <div
-                  onDragOver={isTouch ? undefined : (e) => {
+                  onDragOver={isInputDisabled || isTouch ? undefined : (e) => {
                     e.preventDefault();
                     setDragOverTerm(term);
                   }}
-                  onDragLeave={isTouch ? undefined : () => {
+                  onDragLeave={isInputDisabled || isTouch ? undefined : () => {
                     setDragOverTerm(null);
                   }}
-                  onDrop={isTouch ? undefined : (e) => {
+                  onDrop={isInputDisabled || isTouch ? undefined : (e) => {
                     e.preventDefault();
                     const droppedDef = e.dataTransfer.getData('text/plain');
                     if (droppedDef) {
@@ -123,24 +217,40 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
                     }
                     setDragOverTerm(null);
                   }}
-                  onClick={() => handleTermSlotClick(term)}
+                  onClick={() => !isInputDisabled && handleTermSlotClick(term)}
                   className={dropZoneClasses}
                 >
                   {pairedDef ? (
                     <div className="flex items-center justify-between w-full gap-3">
-                      <span className="font-bold text-sm text-[#312E81] leading-relaxed">{pairedDef}</span>
-                      <button
-                        type="button"
-                        onClick={(e) => handleUnpairTerm(term, e)}
-                        className="p-1.5 hover:bg-[#C7D2FE] rounded-lg text-[#4F46E5] transition-colors shrink-0"
-                        title="Unpair"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
+                      <span className={`font-bold text-sm leading-relaxed ${
+                        isEvaluated
+                          ? isPairCorrect
+                            ? 'text-emerald-950'
+                            : isPairWrong
+                            ? 'text-rose-950'
+                            : 'text-[#312E81]'
+                          : 'text-[#312E81]'
+                      }`}>
+                        {pairedDef}
+                      </span>
+                      {!isInputDisabled && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleUnpairTerm(term, e)}
+                          className="p-1.5 hover:bg-[#C7D2FE] rounded-lg text-[#4F46E5] transition-colors shrink-0"
+                          title="Unpair"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="w-full text-center text-xs font-bold uppercase tracking-wider opacity-60 pointer-events-none">
-                      {isTouch && selectedDef ? "Tap here to place" : "Drop definition here"}
+                      {isEvaluated 
+                        ? "No definition assigned" 
+                        : isTouch && selectedDef 
+                        ? "Tap here to place" 
+                        : "Drop definition here"}
                     </div>
                   )}
                 </div>
@@ -152,17 +262,19 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
         {/* RIGHT COLUMN: DEFINITIONS POOL */}
         <div className="flex flex-col gap-3 w-full md:w-1/2 select-none">
           <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1 select-none">
-            Unallocated Definitions
+            {isEvaluated ? "Definition Pool" : "Unallocated Definitions"}
           </div>
           
           <div className="p-4 sm:p-5 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-3 min-h-[20rem] select-none">
             {shuffledDefs.map((def, idx) => {
               const isUsed = defToTerm.has(def);
-              const isSelected = selectedDef === def;
-              const isDragged = draggedDef === def;
+              const isSelected = !isInputDisabled && selectedDef === def;
+              const isDragged = !isInputDisabled && draggedDef === def;
               
               let defClasses = "p-4 rounded-xl border-2 transition-all select-none ";
-              if (isUsed) {
+              if (isEvaluated) {
+                defClasses += "border-[#CBD5E1] bg-white opacity-60";
+              } else if (isUsed) {
                 defClasses += "border-[#CBD5E1] bg-[#F1F5F9] opacity-50 grayscale";
               } else if (isDragged) {
                 defClasses += "opacity-50 border-[#FCD34D] bg-[#FEF3C7]";
@@ -177,16 +289,18 @@ export function MatchingInput({ question, value, onChange }: MatchingInputProps)
               return (
                 <div
                   key={idx}
-                  draggable={!isTouch && !isUsed}
-                  onDragStart={isTouch || isUsed ? undefined : (e) => {
+                  draggable={!isInputDisabled && !isTouch && !isUsed}
+                  onDragStart={isInputDisabled || isTouch || isUsed ? undefined : (e) => {
                     e.dataTransfer.setData('text/plain', def);
                     setDraggedDef(def);
                   }}
-                  onDragEnd={isTouch || isUsed ? undefined : () => setDraggedDef(null)}
-                  onClick={() => handleDefClick(def)}
+                  onDragEnd={isInputDisabled || isTouch || isUsed ? undefined : () => setDraggedDef(null)}
+                  onClick={() => !isInputDisabled && handleDefClick(def)}
                   className={defClasses}
                 >
-                  <div className={`text-sm leading-relaxed select-none ${isUsed ? 'text-[#64748B] font-medium' : 'text-[#1E1B4B] font-semibold'}`}>
+                  <div className={`text-sm leading-relaxed select-none ${
+                    isUsed ? 'text-[#64748B] font-medium' : 'text-[#1E1B4B] font-semibold'
+                  }`}>
                     {def}
                   </div>
                 </div>
