@@ -3,11 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import clientPromise from "@/lib/mongodb"
 import bcrypt from "bcryptjs"
 
-if (!process.env.NEXTAUTH_URL && process.env.APP_URL) {
-  process.env.NEXTAUTH_URL = process.env.APP_URL;
-}
-
-const useSecureCookies = !!process.env.APP_URL?.startsWith('https:');
+const useSecureCookies = !!process.env.APP_URL?.startsWith('https:') || !!process.env.NEXTAUTH_URL?.startsWith('https:');
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET || 'questify-secure-nextauth-secret-key-32-chars-long',
