@@ -9,15 +9,18 @@ import {
   Layers, 
   Clock, 
   Award, 
-  BarChart 
+  BarChart,
+  Shield
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
+import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { loading, test, questions, error, togglePublish, toggleMode, addQuestionToList } = useEducatorTest(id);
+  const { loading, test, questions, error, togglePublish, toggleMode, addQuestionToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showAccessModal, setShowAccessModal] = useState(false);
 
   if (loading) {
     return (
@@ -70,6 +73,14 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowAccessModal(true)}
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-indigo-200 text-[#4F46E5] hover:bg-indigo-50 font-bold rounded-xl transition-colors text-xs shadow-sm"
+          >
+            <Shield className="w-4 h-4 text-[#4F46E5]" />
+            Manage Access {Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0 && `(${test.allowedUsers.length})`}
+          </button>
+
           <button
             onClick={togglePublish}
             className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-colors shadow-sm ${
@@ -269,6 +280,15 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onQuestionAdded={addQuestionToList}
+      />
+
+      {/* Manage Access Modal Component */}
+      <ManageAccessModal
+        test={{ id: test.id, _id: test._id || id, title: test.title || test.id }}
+        isOpen={showAccessModal}
+        onClose={() => setShowAccessModal(false)}
+        onAllowedUsersUpdated={updateAllowedUsers}
+        apiEndpoint={`/api/educator/tests/${id}/access`}
       />
     </div>
   );

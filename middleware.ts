@@ -3,7 +3,8 @@ import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
 export async function middleware(req: NextRequest) {
-  const secret = process.env.NEXTAUTH_SECRET || 'questify-secure-nextauth-secret-key-32-chars-long';
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error('NEXTAUTH_SECRET is not set');
 
   const { pathname } = req.nextUrl;
   const isSecureEnv = Boolean(

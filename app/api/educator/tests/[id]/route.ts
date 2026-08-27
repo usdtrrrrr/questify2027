@@ -70,6 +70,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         passing_threshold: test.passing_threshold ?? 75,
         is_published: !!test.is_published,
         allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
+        allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
         createdBy: test.createdBy,
         createdAt: test.createdAt
       },
