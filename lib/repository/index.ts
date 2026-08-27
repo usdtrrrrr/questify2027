@@ -38,6 +38,7 @@ export interface TestSummary {
   allowedUsers?: string[];
   allowedModes?: string[];
   questionCount?: number;
+  submissionCount?: number;
   createdBy?: string;
   creatorEmail?: string;
   createdAt?: string | Date;

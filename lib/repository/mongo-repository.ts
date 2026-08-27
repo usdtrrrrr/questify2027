@@ -319,10 +319,19 @@ export class MongoQuestionRepository implements QuestionRepository {
 
     const tests = await db.collection('tests').find(query).sort({ _id: -1 }).toArray();
 
-    const qCounts = await db.collection('questions').aggregate([
-      { $group: { _id: "$levelId", count: { $sum: 1 } } }
-    ]).toArray();
+    const [qCounts, sCounts] = await Promise.all([
+      db.collection('questions').aggregate([
+        { $group: { _id: "$levelId", count: { $sum: 1 } } }
+      ]).toArray(),
+      db.collection('results').aggregate([
+        { $group: { _id: "$levelId", count: { $sum: 1 } } }
+      ]).toArray()
+    ]);
     const qCountMap = qCounts.reduce((acc, curr) => {
+      acc[curr._id] = curr.count;
+      return acc;
+    }, {} as Record<string, number>);
+    const sCountMap = sCounts.reduce((acc, curr) => {
       acc[curr._id] = curr.count;
       return acc;
     }, {} as Record<string, number>);
@@ -354,6 +363,7 @@ export class MongoQuestionRepository implements QuestionRepository {
       allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
       allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
       questionCount: qCountMap[t.id] || 0,
+      submissionCount: sCountMap[t.id] || 0,
       createdBy: t.createdBy,
       creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
       createdAt: t.createdAt

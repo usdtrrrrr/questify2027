@@ -3,6 +3,27 @@ import { requireAuth } from '@/lib/auth-guard';
 import { repository } from '@/lib/repository';
 import { slugify } from '@/lib/slugify';
 
+export async function GET(req: Request) {
+  const auth = await requireAuth(['educator', 'admin']);
+  if ('error' in auth) return auth.error;
+
+  const userId = auth.user.id;
+  const userRole = auth.user.role;
+
+  try {
+    const { searchParams } = new URL(req.url);
+    const showAll = searchParams.get('all') === 'true' && userRole === 'admin';
+    
+    // By default, educators see their own tests; admins can see all or their own
+    const tests = await repository.listTests(showAll ? undefined : { createdBy: userId });
+
+    return NextResponse.json({ tests });
+  } catch (error) {
+    console.error('Error fetching educator tests:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
 export async function POST(req: Request) {
   const auth = await requireAuth(['educator', 'admin']);
   if ('error' in auth) return auth.error;

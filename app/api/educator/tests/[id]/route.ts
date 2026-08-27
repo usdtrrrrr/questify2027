@@ -142,3 +142,47 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(['educator', 'admin']);
+  if ('error' in auth) return auth.error;
+
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
+
+  const { id } = await params;
+
+  try {
+    const client = await clientPromise;
+    const db = client.db();
+
+    let test: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
+    if (!test) {
+      test = await db.collection('tests').findOne({ id: id });
+    }
+
+    if (!test) {
+      return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
+    }
+
+    if (userRole !== 'admin' && test.createdBy !== userId) {
+      return NextResponse.json({ error: 'Forbidden. You can only delete your own tests.' }, { status: 403 });
+    }
+
+    // Delete associated questions and the test itself
+    await Promise.all([
+      db.collection('tests').deleteOne({ _id: test._id }),
+      db.collection('questions').deleteMany({ levelId: test.id })
+    ]);
+
+    return NextResponse.json({ success: true, message: 'Test and associated questions deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting educator test:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
