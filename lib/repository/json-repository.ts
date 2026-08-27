@@ -146,7 +146,7 @@ export class JsonQuestionRepository implements QuestionRepository {
     }));
   }
 
-  async listUsers(filter?: { search?: string }, page = 1, limit = 10): Promise<UserListResult> {
+  async listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
     const mockUsers: UserSummary[] = [
       {
         _id: 'mock_admin_1',
@@ -169,9 +169,15 @@ export class JsonQuestionRepository implements QuestionRepository {
     ];
 
     const search = filter?.search?.toLowerCase() || '';
-    const filtered = search
-      ? mockUsers.filter(u => u.email.toLowerCase().includes(search))
-      : mockUsers;
+    const roleFilter = filter?.role || '';
+    let filtered = mockUsers;
+
+    if (search) {
+      filtered = filtered.filter(u => u.email.toLowerCase().includes(search));
+    }
+    if (roleFilter && ['user', 'educator', 'admin'].includes(roleFilter)) {
+      filtered = filtered.filter(u => u.role === roleFilter);
+    }
 
     const skip = (page - 1) * limit;
     const paginated = filtered.slice(skip, skip + limit);
@@ -184,6 +190,10 @@ export class JsonQuestionRepository implements QuestionRepository {
   }
 
   async updateUserRole(id: string, role: string): Promise<boolean> {
+    return true;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
     return true;
   }
 

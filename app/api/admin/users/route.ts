@@ -8,10 +8,11 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
+  const role = searchParams.get('role') || '';
   const page = parseInt(searchParams.get('page') || '1');
   const limit = parseInt(searchParams.get('limit') || '10');
 
-  const result = await repository.listUsers({ search }, page, limit);
+  const result = await repository.listUsers({ search, role }, page, limit);
 
   return NextResponse.json(result);
 }

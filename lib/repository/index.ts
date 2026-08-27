@@ -84,8 +84,9 @@ export interface QuestionRepository {
   getUserById(id: string): Promise<UserSummary | null>;
   getUserByEmail(email: string): Promise<UserSummary | null>;
   getUsersByIds(ids: string[]): Promise<UserSummary[]>;
-  listUsers(filter?: { search?: string }, page?: number, limit?: number): Promise<UserListResult>;
+  listUsers(filter?: { search?: string; role?: string }, page?: number, limit?: number): Promise<UserListResult>;
   updateUserRole(id: string, role: string): Promise<boolean>;
+  deleteUser(id: string): Promise<boolean>;
 
   // Test management
   listTests(filter?: { createdBy?: string }): Promise<TestSummary[]>;

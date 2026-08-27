@@ -240,12 +240,19 @@ export class MongoQuestionRepository implements QuestionRepository {
     }));
   }
 
-  async listUsers(filter?: { search?: string }, page = 1, limit = 10): Promise<UserListResult> {
+  async listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
     const { db } = await connectToDatabase();
     const search = filter?.search || '';
+    const roleFilter = filter?.role || '';
     const skip = (page - 1) * limit;
 
-    const query = search ? { email: { $regex: search, $options: 'i' } } : {};
+    const query: any = {};
+    if (search) {
+      query.email = { $regex: search, $options: 'i' };
+    }
+    if (roleFilter && ['user', 'educator', 'admin'].includes(roleFilter)) {
+      query.role = roleFilter;
+    }
 
     const [users, total] = await Promise.all([
       db.collection('users')
@@ -286,6 +293,19 @@ export class MongoQuestionRepository implements QuestionRepository {
     );
 
     return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('users').deleteOne(query);
+    return result.deletedCount > 0;
   }
 
   // --- Test management methods ---
