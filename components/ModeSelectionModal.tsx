@@ -73,8 +73,8 @@ export function ModeSelectionModal({
       router.push(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error starting attempt:', err);
-      alert(err.message || 'Could not start quest attempt. Please try again.');
-      setIsStarting(false);
+      handleClose();
+      router.push(`/quest/${encodeURIComponent(levelId)}`);
     }
   };
 

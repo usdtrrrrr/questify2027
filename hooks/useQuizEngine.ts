@@ -187,7 +187,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       setLoading(false);
     } catch (err: any) {
       console.error('Error selecting mode:', err);
-      alert(err.message || 'Could not start quest attempt');
+      setAccessError(err.message || 'Could not start quest attempt');
       setLoading(false);
     }
   };
@@ -358,7 +358,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error restarting practice:', err);
-      alert(err.message || 'Could not restart practice.');
+      setAccessError(err.message || 'Could not restart practice.');
     } finally {
       setLoading(false);
     }
@@ -398,7 +398,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error starting graded test:', err);
-      alert(err.message || 'Could not start graded test.');
+      setAccessError(err.message || 'Could not start graded test.');
     } finally {
       setLoading(false);
     }

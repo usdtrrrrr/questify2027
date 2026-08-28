@@ -57,7 +57,7 @@ export function QuestsListClient({ levels }: QuestsListClientProps) {
         router.push(`/quest/${encodeURIComponent(level.id)}?attemptId=${data.attemptId}`);
       } catch (err: any) {
         console.error('Error starting single-mode quest:', err);
-        alert(err.message || 'Could not start quest attempt.');
+        router.push(`/quest/${encodeURIComponent(level.id)}`);
         setStartingLevelId(null);
       }
     }

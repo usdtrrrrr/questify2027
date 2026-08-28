@@ -14,7 +14,8 @@ import {
   Lightbulb, 
   ArrowRight, 
   Check,
-  Loader2
+  Loader2,
+  Lock
 } from 'lucide-react';
 
 export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
@@ -62,24 +63,25 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
   if (accessError) {
     return (
-      <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 my-auto">
-        <div className="p-10 text-center bg-white rounded-[2rem] border-4 border-red-200 shadow-xl max-w-md w-full">
+      <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
+        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]" id="access-restricted-card">
           <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
-            🔒
+            <Lock className="w-8 h-8 text-red-500" />
           </div>
-          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">Access Restricted</h2>
-          <p className="text-gray-600 mb-6 text-sm">
-            {accessError.includes('Access Restricted')
-              ? 'This test is restricted to specific user accounts. You do not currently have permission to access it.'
-              : accessError}
+          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2" id="access-restricted-heading">
+            Access Restricted
+          </h2>
+          <p className="text-[#475569] font-medium max-w-md mx-auto mb-2" id="access-restricted-reason">
+            {accessError.replace(/^Error:\s*/, '')}
           </p>
-          <Link
-            href="/quests"
-            className="inline-flex px-6 py-3 bg-[#4F46E5] text-white font-bold rounded-xl hover:bg-[#4338CA] transition-colors"
-          >
-            ← Back to Quests
-          </Link>
         </div>
+        <Link
+          href="/quests"
+          id="access-restricted-back-btn"
+          className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors"
+        >
+          ← BACK TO QUESTS
+        </Link>
       </div>
     );
   }
