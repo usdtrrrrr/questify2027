@@ -10,9 +10,15 @@ export class MongoQuestionBankRepository {
 
   async getQuestionsByLevel(levelId: string): Promise<Question[]> {
     const { db } = await connectToDatabase();
-    const questions = await db.collection('questions')
+    let questions = await db.collection('questions')
       .find({ levelId })
       .toArray();
+
+    if (questions.length === 0 && (levelId === 'level1' || levelId === 'level2')) {
+      questions = await db.collection('questions')
+        .find({ levelId: `${levelId}_gm_1` })
+        .toArray();
+    }
       
     return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
   }

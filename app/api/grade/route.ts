@@ -27,8 +27,10 @@ export async function POST(req: Request) {
     if (test && Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
       const isAllowed =
         userRole === 'admin' ||
-        (userId && test.allowedUsers.includes(userId)) ||
-        (userEmail && test.allowedUsers.includes(userEmail));
+        (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) ||
+        (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) ||
+        (userId && test.createdBy && String(test.createdBy) === String(userId)) ||
+        (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase());
 
       if (!isAllowed) {
         return NextResponse.json(

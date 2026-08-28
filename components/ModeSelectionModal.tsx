@@ -20,8 +20,14 @@ export function ModeSelectionModal({
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
+  const hasTrain = allowedModes.includes('train');
+  const hasTest = allowedModes.includes('test');
+
+  const defaultMode: 'train' | 'test' = (hasTrain && !hasTest) ? 'train' : (hasTest && !hasTrain) ? 'test' : 'train';
   const [selectedMode, setSelectedMode] = React.useState<'train' | 'test' | null>(null);
   const [isStarting, setIsStarting] = React.useState(false);
+
+  const activeSelectedMode = selectedMode || defaultMode;
 
   const handleClose = () => {
     setSelectedMode(null);
@@ -31,23 +37,36 @@ export function ModeSelectionModal({
 
   if (!isOpen) return null;
 
-  const hasTrain = allowedModes.includes('train');
-  const hasTest = allowedModes.includes('test');
-
   const handleConfirmStart = async () => {
-    if (!selectedMode || isStarting) return;
+    if (!activeSelectedMode || isStarting) return;
 
     try {
       setIsStarting(true);
       const res = await fetch('/api/quest/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode: selectedMode })
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ levelId, mode: activeSelectedMode })
       });
 
-      const data = await res.json();
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
+        throw new Error(cleanMsg);
+      }
+
       if (!res.ok || !data.success || !data.attemptId) {
-        throw new Error(data.error || 'Failed to initialize quest attempt');
+        throw new Error(data.error || `Server returned status ${res.status}`);
       }
 
       handleClose();
@@ -61,9 +80,9 @@ export function ModeSelectionModal({
 
   const confirmButtonLabel = isStarting
     ? 'Starting...'
-    : selectedMode === 'train'
+    : activeSelectedMode === 'train'
     ? 'Start Training'
-    : selectedMode === 'test'
+    : activeSelectedMode === 'test'
     ? 'Start Test'
     : 'Select a Mode';
 
@@ -113,7 +132,7 @@ export function ModeSelectionModal({
               onClick={() => setSelectedMode('train')}
               id="select-train-mode-card"
               className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
-                selectedMode === 'train'
+                activeSelectedMode === 'train'
                   ? 'bg-indigo-50/70 border-indigo-600 ring-2 ring-indigo-600 shadow-md'
                   : 'bg-white hover:bg-indigo-50/30 border-slate-200 hover:border-indigo-300'
               }`}
@@ -121,13 +140,13 @@ export function ModeSelectionModal({
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
-                    selectedMode === 'train'
+                    activeSelectedMode === 'train'
                       ? 'bg-indigo-600 text-white'
                       : 'bg-indigo-100 text-indigo-700 group-hover:scale-105'
                   }`}>
                     <BookOpen className="w-6 h-6" />
                   </div>
-                  {selectedMode === 'train' ? (
+                  {activeSelectedMode === 'train' ? (
                     <CheckCircle2 className="w-6 h-6 text-indigo-600 animate-in zoom-in duration-150" />
                   ) : (
                     <Circle className="w-6 h-6 text-slate-300 group-hover:text-indigo-400 transition-colors" />
@@ -146,13 +165,13 @@ export function ModeSelectionModal({
               </div>
 
               <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                selectedMode === 'train'
+                activeSelectedMode === 'train'
                   ? 'border-indigo-200 text-indigo-700'
                   : 'border-slate-100 text-slate-500 group-hover:text-indigo-600'
               }`}>
-                <span>{selectedMode === 'train' ? 'Selected' : 'Click to select'}</span>
+                <span>{activeSelectedMode === 'train' ? 'Selected' : 'Click to select'}</span>
                 <ArrowRight className={`w-4 h-4 transform transition-transform ${
-                  selectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                  activeSelectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
               </div>
             </button>
@@ -165,7 +184,7 @@ export function ModeSelectionModal({
               onClick={() => setSelectedMode('test')}
               id="select-test-mode-card"
               className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
-                selectedMode === 'test'
+                activeSelectedMode === 'test'
                   ? 'bg-amber-50/70 border-amber-600 ring-2 ring-amber-600 shadow-md'
                   : 'bg-white hover:bg-amber-50/30 border-slate-200 hover:border-amber-300'
               }`}
@@ -173,13 +192,13 @@ export function ModeSelectionModal({
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
-                    selectedMode === 'test'
+                    activeSelectedMode === 'test'
                       ? 'bg-amber-600 text-white'
                       : 'bg-amber-100 text-amber-800 group-hover:scale-105'
                   }`}>
                     <Award className="w-6 h-6" />
                   </div>
-                  {selectedMode === 'test' ? (
+                  {activeSelectedMode === 'test' ? (
                     <CheckCircle2 className="w-6 h-6 text-amber-600 animate-in zoom-in duration-150" />
                   ) : (
                     <Circle className="w-6 h-6 text-slate-300 group-hover:text-amber-400 transition-colors" />
@@ -198,13 +217,13 @@ export function ModeSelectionModal({
               </div>
 
               <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                selectedMode === 'test'
+                activeSelectedMode === 'test'
                   ? 'border-amber-200 text-amber-800'
                   : 'border-slate-100 text-slate-500 group-hover:text-amber-700'
               }`}>
-                <span>{selectedMode === 'test' ? 'Selected' : 'Click to select'}</span>
+                <span>{activeSelectedMode === 'test' ? 'Selected' : 'Click to select'}</span>
                 <ArrowRight className={`w-4 h-4 transform transition-transform ${
-                  selectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                  activeSelectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
               </div>
             </button>

@@ -180,11 +180,14 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     payload.zones = rawZones.map((z: any, idx: number) => ({
       id: z.id || `zone_${Date.now()}_${idx}`,
       label: (z.label ? String(z.label) : 'Target Zone').trim() || 'Target Zone',
-      x: Number(z.x) || 0,
-      y: Number(z.y) || 0,
+      x: typeof z.x === 'number' ? z.x : (typeof z.seedX === 'number' ? z.seedX : 0),
+      y: typeof z.y === 'number' ? z.y : (typeof z.seedY === 'number' ? z.seedY : 0),
       width: Number(z.width) || 10,
       height: Number(z.height) || 10,
-      isCorrect: !!z.isCorrect
+      seedX: typeof z.seedX === 'number' ? z.seedX : (Number(z.x) || 0),
+      seedY: typeof z.seedY === 'number' ? z.seedY : (Number(z.y) || 0),
+      isCorrect: !!z.isCorrect,
+      correctColor: z.correctColor ? String(z.correctColor).trim() : undefined
     }));
     payload.options = [];
     payload.correct_answer = [];
@@ -193,14 +196,22 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
       payload.zones = rawZones.map((z: any, idx: number) => ({
         id: z.id || `zone_${Date.now()}_${idx}`,
         label: (z.label ? String(z.label) : `Section ${idx + 1}`).trim() || `Section ${idx + 1}`,
-        x: Number(z.x) || 0,
-        y: Number(z.y) || 0,
-        width: Number(z.width) || 10,
-        height: Number(z.height) || 10,
-        isCorrect: !!z.isCorrect
+        seedX: typeof z.seedX === 'number' ? z.seedX : (typeof z.x === 'number' ? z.x : 50),
+        seedY: typeof z.seedY === 'number' ? z.seedY : (typeof z.y === 'number' ? z.y : 50),
+        x: typeof z.x === 'number' ? z.x : (typeof z.seedX === 'number' ? z.seedX : 50),
+        y: typeof z.y === 'number' ? z.y : (typeof z.seedY === 'number' ? z.seedY : 50),
+        width: typeof z.width === 'number' ? z.width : 10,
+        height: typeof z.height === 'number' ? z.height : 10,
+        isCorrect: z.isCorrect !== undefined ? !!z.isCorrect : true,
+        correctColor: z.correctColor ? String(z.correctColor).trim() : undefined
       }));
-      const correctZones = payload.zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
-      payload.correct_answer = correctZones.length > 0 ? correctZones : (rawCorrect.length > 0 ? rawCorrect : ['zone_1']);
+      const zonesWithColor = payload.zones.filter((z: any) => z.correctColor);
+      if (zonesWithColor.length > 0) {
+        payload.correct_answer = zonesWithColor.map((z: any) => `${z.id}:${z.correctColor}`);
+      } else {
+        const correctZones = payload.zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
+        payload.correct_answer = correctZones.length > 0 ? correctZones : (rawCorrect.length > 0 ? rawCorrect : ['zone_1']);
+      }
     } else {
       payload.targets = ['target-robot'];
       payload.distractors = ['distractor-girl', 'distractor-dog'];

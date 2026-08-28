@@ -51,16 +51,40 @@ function isArrayEqual(arr1: unknown[], arr2: unknown[]): boolean {
 export function evaluateSvgColoringAnswer(submitted: unknown, question?: Question | any): boolean {
   if (!submitted) return false;
 
+  let submittedColors: Record<string, string> = {};
   let coloredPathIds: string[] = [];
   let coloredTargets: string[] = [];
   let coloredDistractors: string[] = [];
 
   if (Array.isArray(submitted)) {
     coloredPathIds = submitted.map(v => String(v).trim());
+    coloredPathIds.forEach(id => {
+      submittedColors[id] = '#6366F1';
+    });
   } else if (typeof submitted === 'object' && submitted !== null) {
     const obj = submitted as any;
+    if (obj.pathColors && typeof obj.pathColors === 'object') {
+      Object.entries(obj.pathColors).forEach(([id, col]) => {
+        const c = String(col || '').trim();
+        if (c && c.toLowerCase() !== '#ffffff' && c.toLowerCase() !== 'white' && c.toLowerCase() !== 'transparent') {
+          submittedColors[id] = c;
+        }
+      });
+    } else {
+      Object.entries(obj).forEach(([key, val]) => {
+        if (key !== 'coloredPathIds' && key !== 'coloredTargets' && key !== 'coloredDistractors' && typeof val === 'string') {
+          const c = String(val || '').trim();
+          if (c && c.toLowerCase() !== '#ffffff' && c.toLowerCase() !== 'white' && c.toLowerCase() !== 'transparent') {
+            submittedColors[key] = c;
+          }
+        }
+      });
+    }
+
     if (Array.isArray(obj.coloredPathIds)) {
       coloredPathIds = obj.coloredPathIds.map((v: any) => String(v).trim());
+    } else {
+      coloredPathIds = Object.keys(submittedColors);
     }
     if (Array.isArray(obj.coloredTargets)) {
       coloredTargets = obj.coloredTargets.map((v: any) => String(v).trim());
@@ -68,31 +92,54 @@ export function evaluateSvgColoringAnswer(submitted: unknown, question?: Questio
     if (Array.isArray(obj.coloredDistractors)) {
       coloredDistractors = obj.coloredDistractors.map((v: any) => String(v).trim());
     }
-    if (obj.pathColors && typeof obj.pathColors === 'object') {
-      const activeFromMap = Object.entries(obj.pathColors)
-        .filter(([_, color]) => {
-          const c = String(color || '').toLowerCase().trim();
-          return c && c !== '#ffffff' && c !== 'white' && c !== 'transparent';
-        })
-        .map(([id]) => id);
-      coloredPathIds = Array.from(new Set([...coloredPathIds, ...activeFromMap]));
-    }
   }
 
-  // 1. If question has custom interactive zones with isCorrect flags
   const zones: any[] = question?.zones || [];
+
+  // 1. If zones are configured with correctColor
+  const zonesWithCorrectColor = zones.filter(z => z.correctColor && String(z.correctColor).trim());
+  if (zonesWithCorrectColor.length > 0) {
+    // Check that every expected zone matches the submitted color
+    for (const z of zonesWithCorrectColor) {
+      const targetColor = String(z.correctColor || '').toLowerCase().trim();
+      const submittedColor = String(submittedColors[z.id] || '').toLowerCase().trim();
+      if (!submittedColor || submittedColor !== targetColor) {
+        return false;
+      }
+    }
+
+    // Check that no incorrect/distractor zones or extra colors were placed
+    for (const [coloredId, col] of Object.entries(submittedColors)) {
+      const matchedZone = zones.find(z => z.id === coloredId);
+      if (!matchedZone) {
+        return false;
+      }
+      if (matchedZone.correctColor) {
+        if (String(col).toLowerCase().trim() !== String(matchedZone.correctColor).toLowerCase().trim()) {
+          return false;
+        }
+      } else if (matchedZone.isCorrect === false) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // 2. If question has custom interactive zones with isCorrect boolean flags
   if (zones.length > 0) {
     const correctZoneIds = zones.filter(z => z.isCorrect).map(z => z.id);
-    const incorrectZoneIds = zones.filter(z => !z.isCorrect).map(z => z.id);
+    const incorrectZoneIds = zones.filter(z => z.isCorrect === false).map(z => z.id);
 
     if (correctZoneIds.length > 0) {
-      const hasCorrectColored = correctZoneIds.some(id => coloredPathIds.includes(id));
+      const hasAllCorrect = correctZoneIds.every(id => coloredPathIds.includes(id));
       const hasIncorrectColored = incorrectZoneIds.some(id => coloredPathIds.includes(id));
-      return hasCorrectColored && !hasIncorrectColored;
+      return hasAllCorrect && !hasIncorrectColored;
     }
     return coloredPathIds.length > 0;
   }
 
+  // 3. Fallback for vector AI Robot illustration
   const robotPrefixes = ['target-robot', 'robot-', 'target_robot'];
   const girlPrefixes = ['distractor-girl', 'girl-', 'distractor_girl'];
   const dogPrefixes = ['distractor-dog', 'dog-', 'distractor_dog'];
@@ -127,7 +174,14 @@ export function gradeSingleQuestion(
     question.question_type === 'target_identification'
   ) {
     const zones = (question as any).zones || [];
-    if (zones.length > 0) {
+    const zonesWithColor = zones.filter((z: any) => z.correctColor && String(z.correctColor).trim());
+    if (zonesWithColor.length > 0) {
+      correctAns = zonesWithColor.map((z: any) => ({
+        zoneId: z.id,
+        label: z.label || z.id,
+        correctColor: z.correctColor
+      }));
+    } else if (zones.length > 0) {
       correctAns = zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
     } else {
       correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
@@ -200,7 +254,14 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
       question.question_type === 'target_identification'
     ) {
       const zones = (question as any).zones || [];
-      if (zones.length > 0) {
+      const zonesWithColor = zones.filter((z: any) => z.correctColor && String(z.correctColor).trim());
+      if (zonesWithColor.length > 0) {
+        correctAns = zonesWithColor.map((z: any) => ({
+          zoneId: z.id,
+          label: z.label || z.id,
+          correctColor: z.correctColor
+        }));
+      } else if (zones.length > 0) {
         correctAns = zones.filter((z: any) => z.isCorrect).map((z: any) => z.id);
       } else {
         correctAns = ['target-robot (AI Robot colored, Distractors untouched)'];
@@ -264,8 +325,13 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
       pointsAwarded,
       maxPoints,
       options: (question as any).options,
-      zones: question.question_type === 'hotspot'
-        ? ((question as any).zones || []).map((z: any) => ({ id: z.id, label: z.label }))
+      zones: ['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(question.question_type)
+        ? ((question as any).zones || []).map((z: any) => ({
+            id: z.id,
+            label: z.label,
+            seedX: z.seedX,
+            seedY: z.seedY
+          }))
         : undefined,
     });
   }

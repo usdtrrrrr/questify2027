@@ -61,7 +61,12 @@ export class MongoTestRepository {
         stats,
         allowedModes: (testDoc && Array.isArray(testDoc.allowedModes) && testDoc.allowedModes.length > 0)
           ? testDoc.allowedModes
-          : ['test']
+          : ['test', 'train'],
+        allowedUsers: (testDoc && Array.isArray(testDoc.allowedUsers))
+          ? testDoc.allowedUsers
+          : [],
+        isPublished: testDoc ? testDoc.is_published !== false : true,
+        createdBy: testDoc?.createdBy
       };
 
       if (testDoc) {
@@ -148,7 +153,37 @@ export class MongoTestRepository {
       test = await db.collection('tests').findOne({ id });
     }
 
-    if (!test) return null;
+    if (!test) {
+      // Check if questions exist for this levelId in questions collection
+      let targetLevelId = id;
+      let qCount = await db.collection('questions').countDocuments({ levelId: id });
+      if (qCount === 0 && (id === 'level1' || id === 'level2')) {
+        targetLevelId = `${id}_gm_1`;
+        qCount = await db.collection('questions').countDocuments({ levelId: targetLevelId });
+      }
+
+      if (qCount > 0) {
+        const match = targetLevelId.match(/level(\d+)_gm_(\d+)/);
+        const title = match ? `Level ${match[1]}: GM ${match[2]}` : targetLevelId;
+        return {
+          _id: targetLevelId,
+          id: targetLevelId,
+          title,
+          description: `Digital Literacy Assessment for ${title}`,
+          category: 'Digital Literacy',
+          difficulty: targetLevelId.includes('level2') ? 'Intermediate' : 'Beginner',
+          duration: '40m',
+          passing_threshold: 75,
+          is_published: true,
+          allowedUsers: [],
+          allowedModes: ['test', 'train'],
+          questionCount: qCount,
+          createdAt: new Date()
+        };
+      }
+
+      return null;
+    }
 
     return {
       _id: test._id.toString(),
@@ -161,7 +196,7 @@ export class MongoTestRepository {
       passing_threshold: test.passing_threshold ?? 75,
       is_published: !!test.is_published,
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
-      allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
+      allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       createdBy: test.createdBy,
       createdAt: test.createdAt
     };

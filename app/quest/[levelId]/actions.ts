@@ -36,8 +36,10 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
   if (test && Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
     const isAllowed =
       userRole === 'admin' ||
-      (userId && test.allowedUsers.includes(userId)) ||
-      (userEmail && test.allowedUsers.includes(userEmail));
+      (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) ||
+      (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) ||
+      (userId && test.createdBy && String(test.createdBy) === String(userId)) ||
+      (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase());
 
     if (!isAllowed) {
       throw new Error('Access Restricted: You do not have permission to access this test.');
@@ -62,7 +64,13 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
       throw new Error('Quest attempt not found or has expired.');
     }
 
-    if (attempt.levelId !== levelId) {
+    const matchesLevel = attempt.levelId === levelId ||
+      (levelId === 'level1' && attempt.levelId === 'level1_gm_1') ||
+      (levelId === 'level1_gm_1' && attempt.levelId === 'level1') ||
+      (levelId === 'level2' && attempt.levelId === 'level2_gm_1') ||
+      (levelId === 'level2_gm_1' && attempt.levelId === 'level2');
+
+    if (!matchesLevel) {
       throw new Error('Quest attempt does not match this level.');
     }
 
@@ -88,7 +96,7 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
   const questions = rawQuestions.map(stripAnswerKey);
   const allowedModes = (test && Array.isArray(test.allowedModes) && test.allowedModes.length > 0)
     ? test.allowedModes
-    : ['test'];
+    : ['test', 'train'];
 
   return {
     questions,

@@ -10,6 +10,9 @@ export interface LevelSummary {
   duration?: string;
   passingThreshold?: number;
   allowedModes?: string[];
+  allowedUsers?: string[];
+  isPublished?: boolean;
+  createdBy?: string;
 }
 
 export interface UserSummary {

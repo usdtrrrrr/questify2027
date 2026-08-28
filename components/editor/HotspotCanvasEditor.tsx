@@ -290,7 +290,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                       <input
                         type="number"
                         step="0.1"
-                        value={Number(selectedZone.x.toFixed(2))}
+                        value={Number((selectedZone.x ?? selectedZone.seedX ?? 0).toFixed(2))}
                         onChange={(e) => handleUpdateZone(selectedZone.id, { x: Number(e.target.value) })}
                         className="w-full bg-white px-2 py-1 border border-gray-300 rounded text-xs"
                       />
@@ -300,7 +300,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                       <input
                         type="number"
                         step="0.1"
-                        value={Number(selectedZone.y.toFixed(2))}
+                        value={Number((selectedZone.y ?? selectedZone.seedY ?? 0).toFixed(2))}
                         onChange={(e) => handleUpdateZone(selectedZone.id, { y: Number(e.target.value) })}
                         className="w-full bg-white px-2 py-1 border border-gray-300 rounded text-xs"
                       />
@@ -310,7 +310,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                       <input
                         type="number"
                         step="0.1"
-                        value={Number(selectedZone.width.toFixed(2))}
+                        value={Number((selectedZone.width ?? 10).toFixed(2))}
                         onChange={(e) => handleUpdateZone(selectedZone.id, { width: Number(e.target.value) })}
                         className="w-full bg-white px-2 py-1 border border-gray-300 rounded text-xs"
                       />
@@ -320,7 +320,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                       <input
                         type="number"
                         step="0.1"
-                        value={Number(selectedZone.height.toFixed(2))}
+                        value={Number((selectedZone.height ?? 10).toFixed(2))}
                         onChange={(e) => handleUpdateZone(selectedZone.id, { height: Number(e.target.value) })}
                         className="w-full bg-white px-2 py-1 border border-gray-300 rounded text-xs"
                       />
@@ -381,7 +381,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                     {zone.label || `Zone #${idx + 1}`}
                   </span>
                   <span className="text-[11px] text-gray-400 block">
-                    x: {zone.x.toFixed(1)}%, y: {zone.y.toFixed(1)}% | {zone.width.toFixed(1)}×{zone.height.toFixed(1)}%
+                    x: {(zone.x ?? zone.seedX ?? 0).toFixed(1)}%, y: {(zone.y ?? zone.seedY ?? 0).toFixed(1)}% | {(zone.width ?? 10).toFixed(1)}×{(zone.height ?? 10).toFixed(1)}%
                   </span>
                 </div>
               </div>

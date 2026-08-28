@@ -24,11 +24,14 @@ export interface BaseQuestion {
 export interface HotspotZone {
   id: string;
   label: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  seedX?: number;
+  seedY?: number;
   isCorrect?: boolean;
+  correctColor?: string;
 }
 
 export interface SvgTargetGroup {
@@ -159,7 +162,7 @@ export function stripAnswerKey(question: Question): Question {
   if (question.question_type === 'hotspot') {
     return {
       ...rest,
-      zones: question.zones?.map(({ isCorrect, ...zone }: any) => zone) || [],
+      zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
     } as HotspotQuestion;
   }
 
@@ -170,7 +173,7 @@ export function stripAnswerKey(question: Question): Question {
   ) {
     return {
       ...rest,
-      zones: question.zones?.map(({ isCorrect, ...zone }: any) => zone) || [],
+      zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
       targets: ['target-robot'],
       distractors: ['distractor-girl', 'distractor-dog']
     } as SvgColoringQuestion;

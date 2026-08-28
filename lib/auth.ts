@@ -3,18 +3,15 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import clientPromise from "@/lib/mongodb"
 import bcrypt from "bcryptjs"
 
-const useSecureCookies = !!process.env.APP_URL?.startsWith('https:') || !!process.env.NEXTAUTH_URL?.startsWith('https:');
-
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET || 'questify-secure-nextauth-secret-key-32-chars-long',
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
-  useSecureCookies,
   cookies: {
     sessionToken: {
-      name: `${useSecureCookies ? '__Secure-' : ''}next-auth.session-token`,
+      name: `next-auth.session-token`,
       options: {
         httpOnly: true,
         sameSite: 'none',
@@ -23,7 +20,7 @@ export const authOptions: NextAuthOptions = {
       },
     },
     callbackUrl: {
-      name: `${useSecureCookies ? '__Secure-' : ''}next-auth.callback-url`,
+      name: `next-auth.callback-url`,
       options: {
         sameSite: 'none',
         path: '/',
@@ -31,9 +28,8 @@ export const authOptions: NextAuthOptions = {
       },
     },
     csrfToken: {
-      name: `${useSecureCookies ? '__Secure-' : ''}next-auth.csrf-token`,
+      name: `next-auth.csrf-token`,
       options: {
-        httpOnly: true,
         sameSite: 'none',
         path: '/',
         secure: true,

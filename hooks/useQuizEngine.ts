@@ -89,12 +89,28 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
             const targetMode = modes[0] === 'train' ? 'train' : 'test';
             const res = await fetch('/api/quest/start', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
               body: JSON.stringify({ levelId, mode: targetMode })
             });
-            const startData = await res.json();
+            let startData: any = {};
+            const contentType = res.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              try {
+                startData = await res.json();
+              } catch {
+                startData = {};
+              }
+            } else {
+              const text = await res.text();
+              const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
+              throw new Error(cleanMsg);
+            }
+
             if (!res.ok || !startData.success) {
-              throw new Error(startData.error || 'Failed to start quest');
+              throw new Error(startData.error || `Server returned status ${res.status}`);
             }
 
             if (!isMounted) return;
@@ -134,12 +150,28 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       setLoading(true);
       const res = await fetch('/api/quest/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
         body: JSON.stringify({ levelId, mode })
       });
-      const data = await res.json();
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
+        throw new Error(cleanMsg);
+      }
+
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to start quest attempt');
+        throw new Error(data.error || `Server returned status ${res.status}`);
       }
 
       setActiveMode(mode);
@@ -192,7 +224,16 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
         })
       });
 
-      const data = await response.json();
+      let data: any = {};
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Server returned status ${response.status}`;
+        throw new Error(cleanMsg);
+      }
+
       if (response.ok && data.success) {
         setEvaluations(prev => ({
           ...prev,
@@ -251,11 +292,20 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
         })
       });
       
-      if (!response.ok) {
-        throw new Error('Failed to submit quest. Please try again.');
+      let resultData: any = {};
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        resultData = await response.json();
+      } else {
+        const text = await response.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Server returned status ${response.status}`;
+        throw new Error(cleanMsg);
+      }
+
+      if (!response.ok || !resultData.success) {
+        throw new Error(resultData.error || 'Failed to submit quest. Please try again.');
       }
       
-      const resultData = await response.json();
       const resultId = resultData._id || resultData.resultId;
       if (resultId) {
         sessionStorage.setItem('questResultId', resultId);
@@ -282,7 +332,16 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ levelId, mode: 'train' })
       });
-      const data = await res.json();
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Server returned status ${res.status}`;
+        throw new Error(cleanMsg);
+      }
+
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to start new practice attempt');
       }
@@ -313,7 +372,16 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ levelId, mode: 'test' })
       });
-      const data = await res.json();
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Server returned status ${res.status}`;
+        throw new Error(cleanMsg);
+      }
+
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to start graded test attempt');
       }
