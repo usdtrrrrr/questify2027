@@ -1,3 +1,4 @@
+// lib/repository/question-bank-repository.ts — Question bank queries and mutations
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { Question } from '../types';
@@ -21,6 +22,31 @@ export class MongoQuestionBankRepository {
     }
       
     return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
+  }
+
+  async getQuestionsForTest(levelId: string): Promise<any[]> {
+    const { db } = await connectToDatabase();
+    const questions = await db.collection('questions')
+      .find({ levelId })
+      .sort({ _id: 1 })
+      .toArray();
+
+    return questions.map(q => ({
+      _id: q._id.toString(),
+      id: q.id,
+      question_text: q.question_text || q.text || 'Untitled Question',
+      question_type: q.question_type || q.type || 'single_choice',
+      category: q.category || 'General',
+      points: q.points || 1,
+      explanation: q.explanation || '',
+      image_url: q.image_url || '',
+      required: !!q.required,
+      levelId: q.levelId,
+      options: Array.isArray(q.options) ? q.options : [],
+      correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
+      statements: Array.isArray(q.statements) ? q.statements : [],
+      zones: Array.isArray(q.zones) ? q.zones : []
+    }));
   }
 
   async getQuestionsByCategory(category: string): Promise<Question[]> {
@@ -194,6 +220,34 @@ export class MongoQuestionBankRepository {
     return result.deletedCount > 0;
   }
 
+  async deleteQuestionsByLevel(levelId: string): Promise<number> {
+    const { db } = await connectToDatabase();
+    const result = await db.collection('questions').deleteMany({ levelId });
+    return result.deletedCount;
+  }
+
+  async duplicateQuestions(sourceLevelId: string, targetLevelId: string): Promise<number> {
+    const { db } = await connectToDatabase();
+    const sourceQuestions = await db.collection('questions')
+      .find({ levelId: sourceLevelId })
+      .toArray();
+
+    if (sourceQuestions.length === 0) return 0;
+
+    const clonedQuestions = sourceQuestions.map((q, idx) => {
+      const { _id, ...rest } = q;
+      return {
+        ...rest,
+        id: `${targetLevelId}_q${idx + 1}_${Date.now()}`,
+        levelId: targetLevelId,
+        createdAt: new Date()
+      };
+    });
+
+    const result = await db.collection('questions').insertMany(clonedQuestions);
+    return result.insertedCount;
+  }
+
   async createQuestionForTest(testId: string, data: Record<string, any>): Promise<any> {
     const { db } = await connectToDatabase();
     let test: any = null;
@@ -229,3 +283,5 @@ export class MongoQuestionBankRepository {
     };
   }
 }
+
+export const questionBankRepo = new MongoQuestionBankRepository();

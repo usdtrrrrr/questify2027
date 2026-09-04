@@ -214,4 +214,84 @@ export class MongoUserRepository {
     const result = await db.collection('users').deleteOne(query);
     return result.deletedCount > 0;
   }
+
+  /**
+   * Find raw user document by email (includes passwordHash for auth verification)
+   */
+  async findByEmail(email: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await db.collection('users').findOne({
+      email: { $regex: `^${cleanEmail}$`, $options: 'i' }
+    });
+    return user || null;
+  }
+
+  /**
+   * Find raw user document by ID (includes passwordHash for password updates)
+   */
+  async findById(id: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    let user: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        user = await db.collection('users').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
+    if (!user) {
+      user = await db.collection('users').findOne({ id });
+    }
+    return user || null;
+  }
+
+  /**
+   * Create a new user account document
+   */
+  async create(data: {
+    email: string;
+    passwordHash: string;
+    role?: string;
+    displayName?: string;
+    [key: string]: any;
+  }): Promise<any> {
+    const { db } = await connectToDatabase();
+    const cleanEmail = data.email.trim().toLowerCase();
+    const doc = {
+      ...data,
+      email: cleanEmail,
+      passwordHash: data.passwordHash,
+      role: data.role || 'user',
+      displayName: data.displayName || '',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    const result = await db.collection('users').insertOne(doc);
+    return { ...doc, _id: result.insertedId.toString() };
+  }
+
+  /**
+   * Update password hash for a user by their ID
+   */
+  async updatePassword(userId: string, passwordHash: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(userId)) {
+      query = { _id: new ObjectId(userId) };
+    } else {
+      query = { id: userId };
+    }
+    const result = await db.collection('users').updateOne(
+      query,
+      {
+        $set: {
+          passwordHash,
+          updatedAt: new Date()
+        }
+      }
+    );
+    return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
 }
+
+export const userRepo = new MongoUserRepository();
+

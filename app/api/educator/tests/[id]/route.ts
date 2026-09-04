@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
+// app/api/educator/tests/[id]/route.ts — Educator individual test management API route
+import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { testRepo, questionBankRepo } from '@/lib/repository';
 
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['educator', 'admin']);
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(['educator', 'admin'], req);
   if ('error' in auth) return auth.error;
 
   const userRole = auth.user.role;
@@ -13,18 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
+    const test = await testRepo.findRawById(id);
 
     if (!test) {
       return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
@@ -36,27 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     // Fetch questions associated with this test's levelId
-    const questions = await db.collection('questions')
-      .find({ levelId: test.id })
-      .sort({ _id: 1 })
-      .toArray();
-
-    const safeQuestions = questions.map(q => ({
-      _id: q._id.toString(),
-      id: q.id,
-      question_text: q.question_text || q.text || 'Untitled Question',
-      question_type: q.question_type || q.type || 'single_choice',
-      category: q.category || 'General',
-      points: q.points || 1,
-      explanation: q.explanation || '',
-      image_url: q.image_url || '',
-      required: !!q.required,
-      levelId: q.levelId,
-      options: Array.isArray(q.options) ? q.options : [],
-      correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
-      statements: Array.isArray(q.statements) ? q.statements : [],
-      zones: Array.isArray(q.zones) ? q.zones : []
-    }));
+    const safeQuestions = await questionBankRepo.getQuestionsForTest(test.id);
 
     return NextResponse.json({
       test: {
@@ -82,8 +51,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
 }
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['educator', 'admin']);
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(['educator', 'admin'], req);
   if ('error' in auth) return auth.error;
 
   const userRole = auth.user.role;
@@ -92,18 +61,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
+    const test = await testRepo.findRawById(id);
 
     if (!test) {
       return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
@@ -131,10 +89,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       updateFields.allowedModes = Array.from(new Set(body.allowedModes));
     }
 
-    await db.collection('tests').updateOne(
-      { _id: test._id },
-      { $set: updateFields }
-    );
+    await testRepo.updateTest(id, updateFields);
 
     return NextResponse.json({ success: true, updated: updateFields });
   } catch (error) {
@@ -143,8 +98,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 }
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['educator', 'admin']);
+export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  return PATCH(req, ctx);
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(['educator', 'admin'], req);
   if ('error' in auth) return auth.error;
 
   const userRole = auth.user.role;
@@ -153,18 +112,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
+    const test = await testRepo.findRawById(id);
 
     if (!test) {
       return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
@@ -174,11 +122,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ error: 'Forbidden. You can only delete your own tests.' }, { status: 403 });
     }
 
-    // Delete associated questions and the test itself
-    await Promise.all([
-      db.collection('tests').deleteOne({ _id: test._id }),
-      db.collection('questions').deleteMany({ levelId: test.id })
-    ]);
+    // Delete associated questions and the test itself via repository
+    await testRepo.deleteTestWithQuestions(id);
 
     return NextResponse.json({ success: true, message: 'Test and associated questions deleted successfully' });
   } catch (error) {
@@ -186,3 +131,4 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+

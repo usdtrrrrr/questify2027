@@ -1,8 +1,8 @@
+// app/api/quest/start/route.ts — Initialize server-verified quest attempt record
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
-import { repository } from '@/lib/repository';
+import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     const userRole = (session?.user as any)?.role;
 
     // Check if test exists
-    const test = await repository.getTestById(levelId);
+    const test = await testRepo.getTestById(levelId);
     if (!test) {
       return NextResponse.json(
         { success: false, error: `Quest '${levelId}' not found` },
@@ -65,24 +65,18 @@ export async function POST(req: Request) {
       );
     }
 
-    // Record server-side attempt
-    const client = await clientPromise;
-    const db = client.db();
-
-    const attemptDoc = {
+    // Record server-side attempt via resultsRepo
+    const attempt = await resultsRepo.createAttempt({
       userId: userId || userEmail || 'anonymous',
       levelId,
-      mode,
-      startedAt: new Date()
-    };
-
-    const insertResult = await db.collection('attempts').insertOne(attemptDoc);
+      mode
+    });
 
     return NextResponse.json({
       success: true,
-      attemptId: insertResult.insertedId.toString(),
-      levelId,
-      mode
+      attemptId: attempt.attemptId,
+      levelId: attempt.levelId,
+      mode: attempt.mode
     });
   } catch (err: any) {
     console.error('Error starting quest attempt:', err);

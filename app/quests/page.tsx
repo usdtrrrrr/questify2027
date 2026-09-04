@@ -2,6 +2,8 @@ import { repository } from '@/lib/repository';
 import { Compass } from 'lucide-react';
 import { QuestsListClient } from '@/components/QuestsListClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function QuestsPage() {
   const levels = await repository.listLevels();
 

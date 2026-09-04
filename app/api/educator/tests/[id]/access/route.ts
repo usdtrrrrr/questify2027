@@ -1,13 +1,13 @@
-import { NextResponse } from 'next/server';
+// app/api/educator/tests/[id]/access/route.ts — Access management API route for educator tests
+import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { testRepo, userRepo } from '@/lib/repository';
 
 export async function GET(
-  req: Request,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAuth(['educator', 'admin']);
+  const auth = await requireAuth(['educator', 'admin'], req);
   if ('error' in auth) return auth.error;
 
   const userRole = auth.user.role;
@@ -16,18 +16,7 @@ export async function GET(
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
+    const test = await testRepo.findRawById(id);
 
     if (!test) {
       return NextResponse.json({ error: 'Test not found' }, { status: 404 });
@@ -41,25 +30,7 @@ export async function GET(
     const rawAllowed: string[] = Array.isArray(test.allowedUsers) ? test.allowedUsers : [];
     
     // Fetch user details for allowed user IDs or emails
-    let users: any[] = [];
-    if (rawAllowed.length > 0) {
-      const objIds = rawAllowed.filter(uid => /^[0-9a-fA-F]{24}$/.test(uid)).map(uid => new ObjectId(uid));
-      const foundUsers = await db.collection('users')
-        .find({
-          $or: [
-            { _id: { $in: objIds } },
-            { email: { $in: rawAllowed } }
-          ]
-        })
-        .project({ _id: 1, email: 1, role: 1 })
-        .toArray();
-
-      users = foundUsers.map(u => ({
-        _id: u._id.toString(),
-        email: u.email,
-        role: u.role || 'user'
-      }));
-    }
+    const users = await testRepo.getAccessProfiles(rawAllowed);
 
     return NextResponse.json({
       testId: test.id,
@@ -75,10 +46,10 @@ export async function GET(
 }
 
 export async function PATCH(
-  req: Request,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAuth(['educator', 'admin']);
+  const auth = await requireAuth(['educator', 'admin'], req);
   if ('error' in auth) return auth.error;
 
   const userRole = auth.user.role;
@@ -87,18 +58,7 @@ export async function PATCH(
   const { id } = await params;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    let test: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
-      } catch (e) {}
-    }
-    if (!test) {
-      test = await db.collection('tests').findOne({ id: id });
-    }
+    const test = await testRepo.findRawById(id);
 
     if (!test) {
       return NextResponse.json({ error: 'Test not found' }, { status: 404 });
@@ -119,7 +79,7 @@ export async function PATCH(
         return NextResponse.json({ error: 'User email is required.' }, { status: 400 });
       }
 
-      const user = await db.collection('users').findOne({ email });
+      const user = await userRepo.findByEmail(email);
       if (!user) {
         return NextResponse.json({ error: `User with email "${email}" not found.` }, { status: 404 });
       }
@@ -137,7 +97,7 @@ export async function PATCH(
       }
 
       if (targetEmail) {
-        const user = await db.collection('users').findOne({ email: targetEmail });
+        const user = await userRepo.findByEmail(targetEmail);
         if (user) {
           targetUserId = user._id.toString();
         }
@@ -150,31 +110,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Invalid access update payload.' }, { status: 400 });
     }
 
-    await db.collection('tests').updateOne(
-      { _id: test._id },
-      { $set: { allowedUsers: updatedAllowed } }
-    );
+    await testRepo.updateTest(id, { allowedUsers: updatedAllowed });
 
     // Fetch refreshed user profiles
-    let updatedUserProfiles: any[] = [];
-    if (updatedAllowed.length > 0) {
-      const objIds = updatedAllowed.filter(uid => /^[0-9a-fA-F]{24}$/.test(uid)).map(uid => new ObjectId(uid));
-      const foundUsers = await db.collection('users')
-        .find({
-          $or: [
-            { _id: { $in: objIds } },
-            { email: { $in: updatedAllowed } }
-          ]
-        })
-        .project({ _id: 1, email: 1, role: 1 })
-        .toArray();
-
-      updatedUserProfiles = foundUsers.map(u => ({
-        _id: u._id.toString(),
-        email: u.email,
-        role: u.role || 'user'
-      }));
-    }
+    const updatedUserProfiles = await testRepo.getAccessProfiles(updatedAllowed);
 
     return NextResponse.json({
       success: true,

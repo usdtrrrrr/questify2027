@@ -1,6 +1,8 @@
+// lib/repository/test-repository.ts — Tests, assessments, and curriculum management repository
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { TestSummary, LevelSummary } from './index';
+import { slugify } from '../slugify';
 
 export class MongoTestRepository {
   async listLevels(): Promise<LevelSummary[]> {
@@ -202,6 +204,20 @@ export class MongoTestRepository {
     };
   }
 
+  async findRawById(id: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    let test: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
+    if (!test) {
+      test = await db.collection('tests').findOne({ id });
+    }
+    return test;
+  }
+
   async createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary> {
     const { db } = await connectToDatabase();
     const { _id, ...rest } = data;
@@ -214,8 +230,16 @@ export class MongoTestRepository {
       }
     }
 
+    const cleanTitle = (rest.title || 'test').trim();
+    const baseSlug = slugify(cleanTitle)
+      .replace(/_\d{10,}$/, '')
+      .slice(0, 30)
+      .replace(/_+$/, '') || 'test';
+    const testId = rest.id || `custom_${baseSlug}_${Date.now()}`;
+
     const newTest: any = {
       ...rest,
+      id: testId,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
       allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
@@ -267,4 +291,142 @@ export class MongoTestRepository {
     const result = await db.collection('tests').deleteOne(query);
     return result.deletedCount > 0;
   }
+
+  async deleteTestWithQuestions(id: string): Promise<{ testDeleted: boolean; questionsDeletedCount: number }> {
+    const { db } = await connectToDatabase();
+    const test = await this.findRawById(id);
+    if (!test) {
+      return { testDeleted: false, questionsDeletedCount: 0 };
+    }
+
+    const [testRes, qRes] = await Promise.all([
+      db.collection('tests').deleteOne({ _id: test._id }),
+      db.collection('questions').deleteMany({ levelId: test.id })
+    ]);
+
+    return {
+      testDeleted: testRes.deletedCount > 0,
+      questionsDeletedCount: qRes.deletedCount
+    };
+  }
+
+  async duplicateTest(id: string, userId?: string): Promise<{ success: boolean; test?: any; error?: string }> {
+    const { db } = await connectToDatabase();
+    const sourceTest = await this.findRawById(id);
+    if (!sourceTest) {
+      return { success: false, error: 'Source test not found.' };
+    }
+
+    const newTitle = `${sourceTest.title || 'Test'} (Copy)`;
+    const baseSlug = slugify(newTitle)
+      .replace(/_\d{10,}$/, '')
+      .slice(0, 30)
+      .replace(/_+$/, '') || 'test_copy';
+    const newLevelId = `custom_${baseSlug}_${Date.now()}`;
+
+    const creator = userId || sourceTest.createdBy || '';
+    const newTestDoc = {
+      id: newLevelId,
+      title: newTitle,
+      description: sourceTest.description || '',
+      category: sourceTest.category || 'General',
+      difficulty: sourceTest.difficulty || 'Medium',
+      duration: sourceTest.duration || '40m',
+      passing_threshold: sourceTest.passing_threshold ?? 75,
+      image_url: sourceTest.image_url || '',
+      certificate_enabled: sourceTest.certificate_enabled ?? true,
+      is_published: false, // default new copy to draft
+      allowedUsers: Array.isArray(sourceTest.allowedUsers) ? sourceTest.allowedUsers : [],
+      allowedModes: Array.isArray(sourceTest.allowedModes) ? sourceTest.allowedModes : ['test'],
+      createdBy: creator,
+      createdAt: new Date()
+    };
+
+    const insertResult = await db.collection('tests').insertOne(newTestDoc);
+
+    // Duplicate questions
+    const sourceQuestions = await db.collection('questions')
+      .find({ levelId: sourceTest.id })
+      .toArray();
+
+    if (sourceQuestions.length > 0) {
+      const clonedQuestions = sourceQuestions.map((q, idx) => {
+        const { _id, ...rest } = q;
+        return {
+          ...rest,
+          id: `${newLevelId}_q${idx + 1}_${Date.now()}`,
+          levelId: newLevelId,
+          createdAt: new Date()
+        };
+      });
+      await db.collection('questions').insertMany(clonedQuestions);
+    }
+
+    return {
+      success: true,
+      test: {
+        _id: insertResult.insertedId.toString(),
+        ...newTestDoc,
+        questionCount: sourceQuestions.length,
+        submissionCount: 0
+      }
+    };
+  }
+
+  /**
+   * Check if a user has access to a test based on allowedUsers and ownership
+   */
+  checkTestAccess(
+    test: any,
+    user: { userId?: string | null; userEmail?: string | null; userRole?: string | null }
+  ): boolean {
+    if (!test) return false;
+    if (!Array.isArray(test.allowedUsers) || test.allowedUsers.length === 0) {
+      return true;
+    }
+
+    const { userId, userEmail, userRole } = user;
+
+    if (userRole === 'admin') return true;
+
+    if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
+      return true;
+    }
+    if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
+      return true;
+    }
+
+    if (userId && test.createdBy && String(test.createdBy) === String(userId)) {
+      return true;
+    }
+    if (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase()) {
+      return true;
+    }
+
+    return false;
+  }
+
+  async getAccessProfiles(allowedUsers: string[]): Promise<any[]> {
+    if (!allowedUsers || allowedUsers.length === 0) return [];
+    const { db } = await connectToDatabase();
+
+    const objIds = allowedUsers.filter(uid => /^[0-9a-fA-F]{24}$/.test(uid)).map(uid => new ObjectId(uid));
+    const foundUsers = await db.collection('users')
+      .find({
+        $or: [
+          { _id: { $in: objIds } },
+          { email: { $in: allowedUsers } }
+        ]
+      })
+      .project({ _id: 1, email: 1, role: 1 })
+      .toArray();
+
+    return foundUsers.map(u => ({
+      _id: u._id.toString(),
+      email: u.email,
+      role: u.role || 'user'
+    }));
+  }
 }
+
+export const testRepo = new MongoTestRepository();

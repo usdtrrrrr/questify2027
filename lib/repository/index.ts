@@ -142,5 +142,24 @@ export interface QuestionRepository {
   getEducatorStats(userId: string, email?: string): Promise<EducatorStats>;
 }
 
+import { MongoUserRepository, userRepo } from './user-repository';
+import { MongoTestRepository, testRepo } from './test-repository';
+import { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
+import { MongoStatsRepository, statsRepo } from './stats-repository';
+import { MongoResultsRepository, resultsRepo } from './results-repository';
+
 // Export the implementation to be used by the app.
 export const repository: QuestionRepository = new MongoQuestionRepository();
+export {
+  userRepo,
+  testRepo,
+  questionBankRepo,
+  statsRepo,
+  resultsRepo,
+  MongoUserRepository,
+  MongoTestRepository,
+  MongoQuestionBankRepository,
+  MongoStatsRepository,
+  MongoResultsRepository
+};
+

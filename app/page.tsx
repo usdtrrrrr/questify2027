@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { repository } from '@/lib/repository';
 import { Sparkles, ArrowRight, BookOpen, GraduationCap, CheckCircle2 } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   const levels = await repository.listLevels();
   const totalQuestions = levels.reduce((acc, lvl) => acc + lvl.questionCount, 0);

@@ -10,15 +10,17 @@ import {
   EducatorStats,
   UserStats
 } from './index';
-import { MongoUserRepository } from './user-repository';
-import { MongoTestRepository } from './test-repository';
-import { MongoQuestionBankRepository } from './question-bank-repository';
-import { MongoStatsRepository } from './stats-repository';
+import { MongoUserRepository, userRepo } from './user-repository';
+import { MongoTestRepository, testRepo } from './test-repository';
+import { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
+import { MongoStatsRepository, statsRepo } from './stats-repository';
+import { MongoResultsRepository, resultsRepo } from './results-repository';
 
-export { MongoUserRepository } from './user-repository';
-export { MongoTestRepository } from './test-repository';
-export { MongoQuestionBankRepository } from './question-bank-repository';
-export { MongoStatsRepository } from './stats-repository';
+export { MongoUserRepository, userRepo } from './user-repository';
+export { MongoTestRepository, testRepo } from './test-repository';
+export { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
+export { MongoStatsRepository, statsRepo } from './stats-repository';
+export { MongoResultsRepository, resultsRepo } from './results-repository';
 export { connectToDatabase } from './db';
 
 /**

@@ -1,10 +1,10 @@
 import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
-import clientPromise from "@/lib/mongodb"
+import { userRepo } from "@/lib/repository/user-repository"
 import bcrypt from "bcryptjs"
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET || 'questify-secure-nextauth-secret-key-32-chars-long',
+  secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
@@ -48,11 +48,7 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
         try {
-          const client = await clientPromise;
-          const db = client.db();
-          const user = await db.collection("users").findOne({ 
-            email: credentials.email.trim().toLowerCase() 
-          });
+          const user = await userRepo.findByEmail(credentials.email);
           if (!user || !user.passwordHash) {
             return null;
           }

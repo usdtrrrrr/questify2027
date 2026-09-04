@@ -2,8 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { connectToDatabase } from '@/lib/repository/db';
-import { ObjectId } from 'mongodb';
+import { userRepo } from '@/lib/repository/user-repository';
 import bcrypt from 'bcryptjs';
 
 export async function PATCH(req: NextRequest) {
@@ -64,20 +63,13 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const { db } = await connectToDatabase();
-
     // Query user document including passwordHash
     let user = null;
-    if (userId && /^[0-9a-fA-F]{24}$/.test(userId)) {
-      user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
-    }
-    if (!user && userId) {
-      user = await db.collection('users').findOne({ id: userId });
+    if (userId) {
+      user = await userRepo.findById(userId);
     }
     if (!user && userEmail) {
-      user = await db.collection('users').findOne({
-        email: { $regex: `^${userEmail}$`, $options: 'i' }
-      });
+      user = await userRepo.findByEmail(userEmail);
     }
 
     if (!user) {
@@ -106,16 +98,8 @@ export async function PATCH(req: NextRequest) {
     // Hash the new password with bcrypt
     const newPasswordHash = await bcrypt.hash(newPassword, 10);
 
-    // Update passwordHash in database
-    await db.collection('users').updateOne(
-      { _id: user._id },
-      {
-        $set: {
-          passwordHash: newPasswordHash,
-          updatedAt: new Date()
-        }
-      }
-    );
+    // Update passwordHash in database via repository
+    await userRepo.updatePassword(user._id.toString(), newPasswordHash);
 
     return NextResponse.json({
       success: true,
@@ -129,3 +113,4 @@ export async function PATCH(req: NextRequest) {
     );
   }
 }
+
