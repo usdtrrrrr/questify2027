@@ -9,7 +9,9 @@ import {
   TestSummary,
   AdminQuestionSummary,
   AdminQuestionListResult,
-  AdminStats
+  AdminStats,
+  EducatorStats,
+  UserStats
 } from './index';
 
 export class JsonQuestionRepository implements QuestionRepository {
@@ -393,6 +395,16 @@ export class JsonQuestionRepository implements QuestionRepository {
         educator: 1,
         user: 1
       }
+    };
+  }
+
+  async getEducatorStats(userId: string, email?: string): Promise<EducatorStats> {
+    return {
+      totalTestsCreated: 0,
+      totalAttempts: 0,
+      distinctStudents: 0,
+      averageScore: 0,
+      mostAttemptedAssessment: null
     };
   }
 }

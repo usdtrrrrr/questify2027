@@ -6,7 +6,9 @@ import {
   UserListResult,
   TestSummary,
   AdminQuestionListResult,
-  AdminStats
+  AdminStats,
+  EducatorStats,
+  UserStats
 } from './index';
 import { MongoUserRepository } from './user-repository';
 import { MongoTestRepository } from './test-repository';
@@ -126,5 +128,9 @@ export class MongoQuestionRepository implements QuestionRepository {
   // Stats
   getStats(): Promise<AdminStats> {
     return this.statsRepo.getStats();
+  }
+
+  getEducatorStats(userId: string, email?: string): Promise<EducatorStats> {
+    return this.statsRepo.getEducatorStats(userId, email);
   }
 }

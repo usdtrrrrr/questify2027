@@ -19,7 +19,14 @@ export interface UserSummary {
   _id: string;
   email: string;
   role: string;
+  displayName?: string;
+  avatarInitials?: string;
+  gradeLevel?: string;
+  schoolName?: string;
+  subjectSpecialty?: string;
+  bio?: string;
   createdAt?: string | Date;
+  updatedAt?: string | Date;
 }
 
 export interface UserListResult {
@@ -75,6 +82,26 @@ export interface AdminStats {
   roleCounts: Record<string, number>;
 }
 
+export interface EducatorStats {
+  totalTestsCreated: number;
+  totalAttempts: number;
+  distinctStudents: number;
+  averageScore: number;
+  mostAttemptedAssessment: {
+    testId: string;
+    title: string;
+    attemptCount: number;
+  } | null;
+}
+
+export interface UserStats {
+  totalAttempts: number;
+  passedCount: number;
+  passRate: number;
+  averageScore: number;
+  highestScore: number;
+}
+
 export interface QuestionRepository {
   // Existing methods
   getQuestions(): Promise<Question[]>;
@@ -110,8 +137,9 @@ export interface QuestionRepository {
   deleteQuestionById(id: string): Promise<boolean>;
   createQuestionForTest(testId: string, data: Record<string, any>): Promise<any>;
 
-  // Admin Stats Overview
+  // Stats
   getStats(): Promise<AdminStats>;
+  getEducatorStats(userId: string, email?: string): Promise<EducatorStats>;
 }
 
 // Export the implementation to be used by the app.

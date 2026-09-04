@@ -1,6 +1,26 @@
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { UserSummary, UserListResult } from './index';
+import { computeAvatarInitials } from '@/lib/utils/avatar';
+
+export { computeAvatarInitials };
+
+function mapUserDocument(user: any): UserSummary {
+  const avatarInitials = user.avatarInitials || computeAvatarInitials(user.displayName, user.email);
+  return {
+    _id: user._id.toString(),
+    email: user.email,
+    role: user.role || 'user',
+    displayName: user.displayName || '',
+    avatarInitials,
+    gradeLevel: user.gradeLevel || '',
+    schoolName: user.schoolName || '',
+    subjectSpecialty: user.subjectSpecialty || '',
+    bio: user.bio || '',
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt
+  };
+}
 
 export class MongoUserRepository {
   async getUserById(id: string): Promise<UserSummary | null> {
@@ -23,12 +43,7 @@ export class MongoUserRepository {
     }
     if (!user) return null;
 
-    return {
-      _id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      createdAt: user.createdAt
-    };
+    return mapUserDocument(user);
   }
 
   async getUserByEmail(email: string): Promise<UserSummary | null> {
@@ -40,12 +55,7 @@ export class MongoUserRepository {
     );
     if (!user) return null;
 
-    return {
-      _id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      createdAt: user.createdAt
-    };
+    return mapUserDocument(user);
   }
 
   async getUsersByIds(ids: string[]): Promise<UserSummary[]> {
@@ -80,12 +90,7 @@ export class MongoUserRepository {
       .find({ $or: orClauses }, { projection: { passwordHash: 0, password: 0 } })
       .toArray();
 
-    return users.map(u => ({
-      _id: u._id.toString(),
-      email: u.email,
-      role: u.role,
-      createdAt: u.createdAt
-    }));
+    return users.map(mapUserDocument);
   }
 
   async listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
@@ -112,12 +117,7 @@ export class MongoUserRepository {
       db.collection('users').countDocuments(query)
     ]);
 
-    const safeUsers: UserSummary[] = users.map(u => ({
-      _id: u._id.toString(),
-      email: u.email,
-      role: u.role,
-      createdAt: u.createdAt
-    }));
+    const safeUsers: UserSummary[] = users.map(mapUserDocument);
 
     return {
       users: safeUsers,
@@ -137,10 +137,69 @@ export class MongoUserRepository {
 
     const result = await db.collection('users').updateOne(
       query,
-      { $set: { role } }
+      { $set: { role, updatedAt: new Date() } }
     );
 
     return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  async updateUserProfile(
+    identifier: { id?: string; email?: string },
+    updates: {
+      displayName?: string;
+      gradeLevel?: string;
+      schoolName?: string;
+      subjectSpecialty?: string;
+      bio?: string;
+    }
+  ): Promise<UserSummary | null> {
+    const { db } = await connectToDatabase();
+    let query: any = null;
+
+    if (identifier.id && /^[0-9a-fA-F]{24}$/.test(identifier.id)) {
+      query = { _id: new ObjectId(identifier.id) };
+    } else if (identifier.id) {
+      query = { id: identifier.id };
+    } else if (identifier.email) {
+      query = { email: { $regex: `^${identifier.email.trim()}$`, $options: 'i' } };
+    }
+
+    if (!query) return null;
+
+    // Fetch the existing user to get email for avatar initials derivation
+    const existing = await db.collection('users').findOne(query);
+    if (!existing) return null;
+
+    const setFields: any = {
+      updatedAt: new Date()
+    };
+
+    if (typeof updates.displayName === 'string') {
+      const trimmedName = updates.displayName.trim();
+      setFields.displayName = trimmedName;
+      setFields.avatarInitials = computeAvatarInitials(trimmedName, existing.email);
+    }
+    if (typeof updates.gradeLevel === 'string') {
+      setFields.gradeLevel = updates.gradeLevel.trim();
+    }
+    if (typeof updates.schoolName === 'string') {
+      setFields.schoolName = updates.schoolName.trim();
+    }
+    if (typeof updates.subjectSpecialty === 'string') {
+      setFields.subjectSpecialty = updates.subjectSpecialty.trim();
+    }
+    if (typeof updates.bio === 'string') {
+      setFields.bio = updates.bio.trim();
+    }
+
+    const result = await db.collection('users').findOneAndUpdate(
+      query,
+      { $set: setFields },
+      { returnDocument: 'after', projection: { passwordHash: 0, password: 0 } }
+    );
+
+    if (!result) return null;
+    return mapUserDocument(result);
   }
 
   async deleteUser(id: string): Promise<boolean> {

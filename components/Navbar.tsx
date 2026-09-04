@@ -130,11 +130,11 @@ export function Navbar() {
                   aria-haspopup="true"
                 >
                   <div className="w-7 h-7 rounded-lg bg-white text-[#4F46E5] font-black text-xs flex items-center justify-center shadow-2xs">
-                    {session.user.email ? session.user.email.substring(0, 2).toUpperCase() : 'U'}
+                    {(session.user as any)?.avatarInitials || (session.user.email ? session.user.email.substring(0, 2).toUpperCase() : 'U')}
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-white max-w-[130px] truncate leading-tight">
-                      {session.user.email}
+                      {(session.user as any)?.displayName || session.user.email}
                     </span>
                     <span className="text-[10px] text-indigo-200 font-medium capitalize">
                       {role || 'User'}
@@ -158,9 +158,14 @@ export function Navbar() {
                           {role || 'User'}
                         </span>
                       </div>
-                      <p className="text-sm font-bold text-[#1E1B4B] truncate" title={session.user.email || ''}>
-                        {session.user.email}
+                      <p className="text-sm font-black text-[#1E1B4B] truncate" title={(session.user as any)?.displayName || session.user.email || ''}>
+                        {(session.user as any)?.displayName || session.user.email}
                       </p>
+                      {(session.user as any)?.displayName && session.user.email && (
+                        <p className="text-xs text-gray-500 truncate" title={session.user.email}>
+                          {session.user.email}
+                        </p>
+                      )}
                     </div>
 
                     {/* Workspace Switcher Section */}
@@ -232,9 +237,30 @@ export function Navbar() {
                           </Link>
                         )}
 
+                        {/* My Profile */}
+                        <Link
+                          href="/profile"
+                          id="navbar-my-profile-link"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+                            pathname?.startsWith('/profile')
+                              ? 'bg-indigo-50 text-[#4F46E5]'
+                              : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                              <User className="w-3.5 h-3.5" />
+                            </div>
+                            <span>My Profile</span>
+                          </div>
+                          {pathname?.startsWith('/profile') && <Check className="w-3.5 h-3.5 text-[#4F46E5]" />}
+                        </Link>
+
                         {/* My History */}
                         <Link
                           href="/results/history"
+                          id="navbar-my-history-link"
                           onClick={() => setProfileDropdownOpen(false)}
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                             pathname?.startsWith('/results')
@@ -324,18 +350,34 @@ export function Navbar() {
               );
             })}
             {session?.user && (
-              <Link
-                href="/results/history"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                  pathname?.startsWith('/results')
-                    ? 'bg-white/20 text-white'
-                    : 'text-indigo-100 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <History className="w-4 h-4 opacity-80" />
-                <span>My History</span>
-              </Link>
+              <>
+                <Link
+                  href="/profile"
+                  id="mobile-nav-profile-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                    pathname?.startsWith('/profile')
+                      ? 'bg-white/20 text-white'
+                      : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <User className="w-4 h-4 opacity-80" />
+                  <span>My Profile</span>
+                </Link>
+                <Link
+                  href="/results/history"
+                  id="mobile-nav-history-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                    pathname?.startsWith('/results')
+                      ? 'bg-white/20 text-white'
+                      : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <History className="w-4 h-4 opacity-80" />
+                  <span>My History</span>
+                </Link>
+              </>
             )}
           </nav>
 

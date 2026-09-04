@@ -60,10 +60,16 @@ export const authOptions: NextAuthOptions = {
           if (!isPasswordValid) {
             return null;
           }
+          const displayName = user.displayName || '';
+          const avatarInitials = user.avatarInitials || (displayName ? displayName.split(/\s+/).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : user.email.substring(0, 2).toUpperCase());
+
           return {
             id: user._id.toString(),
             email: user.email,
+            name: displayName || user.email,
             role: user.role || 'user',
+            displayName: displayName,
+            avatarInitials: avatarInitials,
           };
         } catch (err) {
           console.error("Auth authorize error:", err);
@@ -73,10 +79,16 @@ export const authOptions: NextAuthOptions = {
     })
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;
         token.sub = user.id;
+        token.displayName = (user as any).displayName;
+        token.avatarInitials = (user as any).avatarInitials;
+      }
+      if (trigger === "update" && session) {
+        if (session.displayName !== undefined) token.displayName = session.displayName;
+        if (session.avatarInitials !== undefined) token.avatarInitials = session.avatarInitials;
       }
       return token;
     },
@@ -84,6 +96,8 @@ export const authOptions: NextAuthOptions = {
       if (session?.user) {
         (session.user as any).role = token.role;
         (session.user as any).id = token.sub;
+        (session.user as any).displayName = token.displayName;
+        (session.user as any).avatarInitials = token.avatarInitials;
       }
       return session;
     }
