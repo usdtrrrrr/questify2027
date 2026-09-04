@@ -139,6 +139,17 @@ export class JsonQuestionRepository implements QuestionRepository {
     };
   }
 
+  async getUserByUsername(username: string): Promise<UserSummary | null> {
+    const cleanUsername = username.trim().toLowerCase();
+    return {
+      _id: `user_${cleanUsername.replace(/[^a-z0-9]/g, '_')}`,
+      email: `${cleanUsername}@example.com`,
+      username: cleanUsername,
+      role: cleanUsername.includes('admin') ? 'admin' : 'user',
+      createdAt: new Date()
+    };
+  }
+
   async getUsersByIds(ids: string[]): Promise<UserSummary[]> {
     return ids.map(id => ({
       _id: id,

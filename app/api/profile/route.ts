@@ -110,11 +110,12 @@ export async function PATCH(req: Request) {
     }
 
     const body = await req.json();
-    const { displayName, gradeLevel, schoolName, subjectSpecialty, bio } = body;
+    const { displayName, username, gradeLevel, schoolName, subjectSpecialty, bio } = body;
 
     // Security: Only allow updating safe profile fields. Role updates are strictly forbidden here.
     const updates: {
       displayName?: string;
+      username?: string;
       gradeLevel?: string;
       schoolName?: string;
       subjectSpecialty?: string;
@@ -123,6 +124,25 @@ export async function PATCH(req: Request) {
 
     if (typeof displayName === 'string') {
       updates.displayName = displayName;
+    }
+    if (typeof username === 'string') {
+      const cleanUsername = username.trim().toLowerCase();
+      if (cleanUsername) {
+        if (!/^[a-z0-9_-]{3,24}$/.test(cleanUsername)) {
+          return NextResponse.json({
+            error: 'Username must be 3-24 characters containing only alphanumeric characters, underscores, and hyphens.'
+          }, { status: 400 });
+        }
+        const isTaken = await userRepository.isUsernameTaken(cleanUsername, userId);
+        if (isTaken) {
+          return NextResponse.json({
+            error: `Username "@${cleanUsername}" is already in use by another account.`
+          }, { status: 409 });
+        }
+        updates.username = cleanUsername;
+      } else {
+        updates.username = '';
+      }
     }
     if (typeof gradeLevel === 'string') {
       updates.gradeLevel = gradeLevel;

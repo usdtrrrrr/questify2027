@@ -111,6 +111,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.userRepo.getUserByEmail(email);
   }
 
+  getUserByUsername(username: string): Promise<UserSummary | null> {
+    return this.userRepo.getUserByUsername(username);
+  }
+
   getUsersByIds(ids: string[]): Promise<UserSummary[]> {
     return this.userRepo.getUsersByIds(ids);
   }

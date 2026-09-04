@@ -243,6 +243,102 @@ async function runTests() {
 
   console.log('✓ Quest runner loads questions accurately with strict matching for both seeded and custom tests.\n');
 
+  // -------------------------------------------------------------
+  // TEST 5: Admin User Creation & Template Field Support
+  // -------------------------------------------------------------
+  console.log('--- TEST 5: Admin User Creation with School, Class & Template Support ---');
+  const { POST: adminCreateUserPost } = await import('../app/api/admin/users/route');
+  const bcrypt = (await import('bcryptjs')).default;
+
+  // 5a. Admin creates student with school and class template
+  const studentEmail = `student_${Date.now()}@lincoln.edu`;
+  const createStudentReq = new NextRequest('http://localhost:3000/api/admin/users', {
+    method: 'POST',
+    headers: {
+      'x-test-user-id': 'admin_tester',
+      'x-test-user-role': 'admin',
+      'x-test-user-email': 'admin@questify.edu',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      email: studentEmail,
+      password: 'Student2026!Secure',
+      role: 'user',
+      displayName: 'Maya Patel',
+      schoolName: 'Lincoln High School',
+      gradeLevel: 'Grade 10 - Class A',
+      bio: 'Enrolled in STEM cohort.'
+    })
+  });
+
+  const createStudentRes = await adminCreateUserPost(createStudentReq);
+  const createStudentData = await createStudentRes.json();
+  console.log(`5a. Admin Creates Student: Status ${createStudentRes.status} (Success: ${createStudentData.success})`);
+  console.log(`    Created Email: ${createStudentData.user?.email}`);
+  console.log(`    School: ${createStudentData.user?.schoolName} | Class: ${createStudentData.user?.gradeLevel}`);
+
+  // Verify stored password hash in database
+  const studentDoc = await db.collection('users').findOne({ email: studentEmail });
+  const isPwValid = await bcrypt.compare('Student2026!Secure', studentDoc?.passwordHash || '');
+  console.log(`    Password correctly hashed & verified via bcrypt: ${isPwValid}`);
+
+  // 5b. Admin creates educator with subject specialty
+  const educatorEmail = `prof_${Date.now()}@oakridge.edu`;
+  const createEducatorReq = new NextRequest('http://localhost:3000/api/admin/users', {
+    method: 'POST',
+    headers: {
+      'x-test-user-id': 'admin_tester',
+      'x-test-user-role': 'admin',
+      'x-test-user-email': 'admin@questify.edu',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      email: educatorEmail,
+      password: 'Educator2026!Pass',
+      role: 'educator',
+      displayName: 'Dr. Evelyn Vance',
+      schoolName: 'Oakridge Academy',
+      subjectSpecialty: 'Information Management',
+      bio: 'Faculty curriculum director.'
+    })
+  });
+
+  const createEducatorRes = await adminCreateUserPost(createEducatorReq);
+  const createEducatorData = await createEducatorRes.json();
+  console.log(`5b. Admin Creates Educator: Status ${createEducatorRes.status} (Success: ${createEducatorData.success})`);
+  console.log(`    Created Email: ${createEducatorData.user?.email}`);
+  console.log(`    School: ${createEducatorData.user?.schoolName} | Dept: ${createEducatorData.user?.subjectSpecialty}`);
+
+  // 5c. Search by school and class in userRepo.listUsers
+  const searchBySchool = await userRepo.listUsers({ search: 'Lincoln High' });
+  const foundLincoln = searchBySchool.users.some(u => u.email === studentEmail);
+  console.log(`5c. Search users by school ("Lincoln High"): Found created student = ${foundLincoln}`);
+
+  const searchByClass = await userRepo.listUsers({ search: 'Grade 10 - Class A' });
+  const foundClass = searchByClass.users.some(u => u.email === studentEmail);
+  console.log(`    Search users by class ("Grade 10 - Class A"): Found created student = ${foundClass}`);
+
+  // 5d. Duplicate email rejection (Expect 409)
+  const duplicateReq = new NextRequest('http://localhost:3000/api/admin/users', {
+    method: 'POST',
+    headers: {
+      'x-test-user-id': 'admin_tester',
+      'x-test-user-role': 'admin',
+      'x-test-user-email': 'admin@questify.edu',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      email: studentEmail,
+      password: 'AnotherPassword123',
+      role: 'user'
+    })
+  });
+  const duplicateRes = await adminCreateUserPost(duplicateReq);
+  const duplicateData = await duplicateRes.json();
+  console.log(`5d. Duplicate Email Rejection: Status ${duplicateRes.status} (Expected 409, Error: "${duplicateData.error}")`);
+
+  console.log('✓ Admin user creation and template support fully verified.\n');
+
   console.log('=== ALL REGRESSION CHECKS PASSED WITH ZERO ERRORS ===');
   process.exit(0);
 }

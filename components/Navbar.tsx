@@ -134,7 +134,7 @@ export function Navbar() {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-white max-w-[130px] truncate leading-tight">
-                      {(session.user as any)?.displayName || session.user.email}
+                      {(session.user as any)?.displayName || ((session.user as any)?.username ? `@${(session.user as any).username}` : session.user.email)}
                     </span>
                     <span className="text-[10px] text-indigo-200 font-medium capitalize">
                       {role || 'User'}
@@ -161,7 +161,12 @@ export function Navbar() {
                       <p className="text-sm font-black text-[#1E1B4B] truncate" title={(session.user as any)?.displayName || session.user.email || ''}>
                         {(session.user as any)?.displayName || session.user.email}
                       </p>
-                      {(session.user as any)?.displayName && session.user.email && (
+                      {(session.user as any)?.username && (
+                        <p className="text-xs font-bold text-indigo-600 truncate">
+                          @{(session.user as any).username}
+                        </p>
+                      )}
+                      {session.user.email && (
                         <p className="text-xs text-gray-500 truncate" title={session.user.email}>
                           {session.user.email}
                         </p>

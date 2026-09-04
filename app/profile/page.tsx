@@ -72,6 +72,7 @@ export default function ProfilePage() {
 
   // Form fields
   const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [role, setRole] = useState('user');
   const [displayName, setDisplayName] = useState('');
   const [gradeLevel, setGradeLevel] = useState('');
@@ -82,12 +83,14 @@ export default function ProfilePage() {
   // Initial fetched state to support "discard changes"
   const [initialData, setInitialData] = useState<{
     displayName: string;
+    username: string;
     gradeLevel: string;
     schoolName: string;
     subjectSpecialty: string;
     bio: string;
   }>({
     displayName: '',
+    username: '',
     gradeLevel: '',
     schoolName: '',
     subjectSpecialty: '',
@@ -123,6 +126,7 @@ export default function ProfilePage() {
           if (data.success && data.profile && isMounted) {
             const p = data.profile;
             setEmail(p.email || session?.user?.email || '');
+            setUsername(p.username || (session?.user as any)?.username || '');
             setRole(p.role || (session?.user as any)?.role || 'user');
             setDisplayName(p.displayName || '');
             setGradeLevel(p.gradeLevel || '');
@@ -139,6 +143,7 @@ export default function ProfilePage() {
 
             setInitialData({
               displayName: p.displayName || '',
+              username: p.username || '',
               gradeLevel: p.gradeLevel || '',
               schoolName: p.schoolName || '',
               subjectSpecialty: p.subjectSpecialty || '',
@@ -183,6 +188,7 @@ export default function ProfilePage() {
 
   const hasChanges =
     displayName !== initialData.displayName ||
+    username !== initialData.username ||
     gradeLevel !== initialData.gradeLevel ||
     schoolName !== initialData.schoolName ||
     subjectSpecialty !== initialData.subjectSpecialty ||
@@ -190,6 +196,7 @@ export default function ProfilePage() {
 
   const handleReset = () => {
     setDisplayName(initialData.displayName);
+    setUsername(initialData.username);
     setGradeLevel(initialData.gradeLevel);
     setSchoolName(initialData.schoolName);
     setSubjectSpecialty(initialData.subjectSpecialty);
@@ -208,7 +215,8 @@ export default function ProfilePage() {
 
     try {
       const payload: Record<string, string> = {
-        displayName: displayName.trim()
+        displayName: displayName.trim(),
+        username: username.trim().toLowerCase()
       };
 
       if (role === 'educator') {
@@ -237,6 +245,7 @@ export default function ProfilePage() {
 
       const updated = data.profile;
       setDisplayName(updated.displayName || '');
+      setUsername(updated.username || '');
       setGradeLevel(updated.gradeLevel || '');
       setSchoolName(updated.schoolName || '');
       setSubjectSpecialty(updated.subjectSpecialty || '');
@@ -244,6 +253,7 @@ export default function ProfilePage() {
 
       setInitialData({
         displayName: updated.displayName || '',
+        username: updated.username || '',
         gradeLevel: updated.gradeLevel || '',
         schoolName: updated.schoolName || '',
         subjectSpecialty: updated.subjectSpecialty || '',
@@ -254,6 +264,7 @@ export default function ProfilePage() {
       if (updateSession) {
         await updateSession({
           displayName: updated.displayName,
+          username: updated.username,
           avatarInitials: updated.avatarInitials
         });
       }
@@ -430,14 +441,21 @@ export default function ProfilePage() {
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="profile-heading">
-                  {displayName || email.split('@')[0]}
+                  {displayName || username || email.split('@')[0]}
                 </h1>
                 {getRoleBadge(role)}
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-slate-400" />
-                <span>{email}</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-500 font-medium">
+                {username && (
+                  <span className="flex items-center gap-1 font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    <span>@{username}</span>
+                  </span>
+                )}
+                <p className="flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{email}</span>
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1006,29 +1024,60 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-5">
-              {/* Display Name */}
-              <div>
-                <label 
-                  htmlFor="profile-display-name-input"
-                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-                >
-                  Display Name
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    id="profile-display-name-input"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Alex Johnson"
-                    maxLength={60}
-                    className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-9"
-                  />
-                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              {/* Display Name & Username Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {/* Display Name */}
+                <div>
+                  <label 
+                    htmlFor="profile-display-name-input"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                  >
+                    Display Name
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      id="profile-display-name-input"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="e.g. Alex Johnson"
+                      maxLength={60}
+                      className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-9"
+                    />
+                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Your preferred public name. Initials ({previewInitials}) are auto-generated.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Your preferred name. Initials ({previewInitials}) are automatically generated for your avatar.
-                </p>
+
+                {/* Username */}
+                <div>
+                  <label 
+                    htmlFor="profile-username-input"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                  >
+                    Username
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold text-sm">
+                      @
+                    </span>
+                    <input
+                      type="text"
+                      id="profile-username-input"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
+                      placeholder="e.g. alex_runner"
+                      maxLength={24}
+                      pattern="^[a-zA-Z0-9_-]{3,24}$"
+                      className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-8 lowercase"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Unique handle for quick sign-in and assessment identification.
+                  </p>
+                </div>
               </div>
 
               {/* Role-Specific Fields: Student/User */}

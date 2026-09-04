@@ -40,7 +40,7 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Email or Username", type: "text" },
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
@@ -48,7 +48,7 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
         try {
-          const user = await userRepo.findByEmail(credentials.email);
+          const user = await userRepo.findByEmailOrUsername(credentials.email);
           if (!user || !user.passwordHash) {
             return null;
           }
@@ -57,12 +57,13 @@ export const authOptions: NextAuthOptions = {
             return null;
           }
           const displayName = user.displayName || '';
-          const avatarInitials = user.avatarInitials || (displayName ? displayName.split(/\s+/).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : user.email.substring(0, 2).toUpperCase());
+          const avatarInitials = user.avatarInitials || (displayName ? displayName.split(/\s+/).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : (user.email ? user.email.substring(0, 2).toUpperCase() : 'U'));
 
           return {
             id: user._id.toString(),
             email: user.email,
-            name: displayName || user.email,
+            username: user.username || '',
+            name: displayName || user.username || user.email,
             role: user.role || 'user',
             displayName: displayName,
             avatarInitials: avatarInitials,
@@ -79,10 +80,12 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as any).role;
         token.sub = user.id;
+        token.username = (user as any).username;
         token.displayName = (user as any).displayName;
         token.avatarInitials = (user as any).avatarInitials;
       }
       if (trigger === "update" && session) {
+        if (session.username !== undefined) token.username = session.username;
         if (session.displayName !== undefined) token.displayName = session.displayName;
         if (session.avatarInitials !== undefined) token.avatarInitials = session.avatarInitials;
       }
@@ -92,6 +95,7 @@ export const authOptions: NextAuthOptions = {
       if (session?.user) {
         (session.user as any).role = token.role;
         (session.user as any).id = token.sub;
+        (session.user as any).username = token.username;
         (session.user as any).displayName = token.displayName;
         (session.user as any).avatarInitials = token.avatarInitials;
       }

@@ -9,6 +9,7 @@ import { UserMetricBar } from '@/components/admin/users/UserMetricBar';
 import { UserTable } from '@/components/admin/users/UserTable';
 import { DeleteUserModal } from '@/components/admin/users/DeleteUserModal';
 import { SelfDemoteModal } from '@/components/admin/users/SelfDemoteModal';
+import { CreateUserModal } from '@/components/admin/users/CreateUserModal';
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -24,6 +25,9 @@ export default function AdminUsersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  // Modal State for Creation
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   // Modal State for Deletion
   const [userToDelete, setUserToDelete] = useState<{ id: string; email: string } | null>(null);
@@ -84,6 +88,9 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (isCreateModalOpen) {
+          setIsCreateModalOpen(false);
+        }
         if (userToDelete && !isDeleting) {
           setUserToDelete(null);
         }
@@ -95,7 +102,16 @@ export default function AdminUsersPage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [userToDelete, isDeleting, selfDemoteTarget]);
+  }, [isCreateModalOpen, userToDelete, isDeleting, selfDemoteTarget]);
+
+  // Handle user created callback
+  const handleUserCreated = (newUser: UserItem, message: string) => {
+    setFeedback({
+      type: 'success',
+      message
+    });
+    refetch();
+  };
 
   // Auto-dismiss toast feedback after 5 seconds
   useEffect(() => {
@@ -240,9 +256,17 @@ export default function AdminUsersPage() {
         actionLoading={actionLoading}
         onRoleSelect={handleRoleSelect}
         onDeleteClick={confirmDeleteClick}
+        onCreateUserClick={() => setIsCreateModalOpen(true)}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
+      />
+
+      {/* Create User Modal */}
+      <CreateUserModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onUserCreated={handleUserCreated}
       />
 
       {/* Delete User Modal */}

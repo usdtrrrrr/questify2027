@@ -10,6 +10,7 @@ function mapUserDocument(user: any): UserSummary {
   return {
     _id: user._id.toString(),
     email: user.email,
+    username: user.username || '',
     role: user.role || 'user',
     displayName: user.displayName || '',
     avatarInitials,
@@ -58,6 +59,19 @@ export class MongoUserRepository {
     return mapUserDocument(user);
   }
 
+  async getUserByUsername(username: string): Promise<UserSummary | null> {
+    const { db } = await connectToDatabase();
+    const cleanUsername = username.trim().toLowerCase();
+    if (!cleanUsername) return null;
+    const user = await db.collection('users').findOne(
+      { username: { $regex: `^${cleanUsername}$`, $options: 'i' } },
+      { projection: { passwordHash: 0, password: 0 } }
+    );
+    if (!user) return null;
+
+    return mapUserDocument(user);
+  }
+
   async getUsersByIds(ids: string[]): Promise<UserSummary[]> {
     const { db } = await connectToDatabase();
     if (!ids || ids.length === 0) return [];
@@ -82,6 +96,7 @@ export class MongoUserRepository {
     if (stringIds.length > 0) {
       orClauses.push({ id: { $in: stringIds } });
       orClauses.push({ email: { $in: stringIds } });
+      orClauses.push({ username: { $in: stringIds } });
     }
 
     if (orClauses.length === 0) return [];
@@ -101,7 +116,13 @@ export class MongoUserRepository {
 
     const query: any = {};
     if (search) {
-      query.email = { $regex: search, $options: 'i' };
+      query.$or = [
+        { email: { $regex: search, $options: 'i' } },
+        { username: { $regex: search, $options: 'i' } },
+        { displayName: { $regex: search, $options: 'i' } },
+        { schoolName: { $regex: search, $options: 'i' } },
+        { gradeLevel: { $regex: search, $options: 'i' } }
+      ];
     }
     if (roleFilter && ['user', 'educator', 'admin'].includes(roleFilter)) {
       query.role = roleFilter;
@@ -144,9 +165,10 @@ export class MongoUserRepository {
   }
 
   async updateUserProfile(
-    identifier: { id?: string; email?: string },
+    identifier: { id?: string; email?: string; username?: string },
     updates: {
       displayName?: string;
+      username?: string;
       gradeLevel?: string;
       schoolName?: string;
       subjectSpecialty?: string;
@@ -162,6 +184,8 @@ export class MongoUserRepository {
       query = { id: identifier.id };
     } else if (identifier.email) {
       query = { email: { $regex: `^${identifier.email.trim()}$`, $options: 'i' } };
+    } else if (identifier.username) {
+      query = { username: { $regex: `^${identifier.username.trim()}$`, $options: 'i' } };
     }
 
     if (!query) return null;
@@ -178,6 +202,9 @@ export class MongoUserRepository {
       const trimmedName = updates.displayName.trim();
       setFields.displayName = trimmedName;
       setFields.avatarInitials = computeAvatarInitials(trimmedName, existing.email);
+    }
+    if (typeof updates.username === 'string') {
+      setFields.username = updates.username.trim().toLowerCase();
     }
     if (typeof updates.gradeLevel === 'string') {
       setFields.gradeLevel = updates.gradeLevel.trim();
@@ -228,6 +255,60 @@ export class MongoUserRepository {
   }
 
   /**
+   * Find raw user document by username (includes passwordHash for auth verification)
+   */
+  async findByUsername(username: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    const cleanUsername = username.trim().toLowerCase();
+    if (!cleanUsername) return null;
+    const user = await db.collection('users').findOne({
+      username: { $regex: `^${cleanUsername}$`, $options: 'i' }
+    });
+    return user || null;
+  }
+
+  /**
+   * Find raw user document by either email or username (case-insensitive)
+   */
+  async findByEmailOrUsername(identifier: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    const clean = identifier.trim().toLowerCase();
+    if (!clean) return null;
+
+    const user = await db.collection('users').findOne({
+      $or: [
+        { email: { $regex: `^${clean}$`, $options: 'i' } },
+        { username: { $regex: `^${clean}$`, $options: 'i' } }
+      ]
+    });
+    return user || null;
+  }
+
+  /**
+   * Check if a username is already taken by another user
+   */
+  async isUsernameTaken(username: string, excludeUserId?: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    const cleanUsername = username.trim().toLowerCase();
+    if (!cleanUsername) return false;
+
+    const query: any = {
+      username: { $regex: `^${cleanUsername}$`, $options: 'i' }
+    };
+
+    if (excludeUserId) {
+      if (/^[0-9a-fA-F]{24}$/.test(excludeUserId)) {
+        query._id = { $ne: new ObjectId(excludeUserId) };
+      } else {
+        query.id = { $ne: excludeUserId };
+      }
+    }
+
+    const count = await db.collection('users').countDocuments(query);
+    return count > 0;
+  }
+
+  /**
    * Find raw user document by ID (includes passwordHash for password updates)
    */
   async findById(id: string): Promise<any | null> {
@@ -249,19 +330,33 @@ export class MongoUserRepository {
    */
   async create(data: {
     email: string;
+    username?: string;
     passwordHash: string;
     role?: string;
     displayName?: string;
+    schoolName?: string;
+    gradeLevel?: string;
+    subjectSpecialty?: string;
+    bio?: string;
     [key: string]: any;
   }): Promise<any> {
     const { db } = await connectToDatabase();
     const cleanEmail = data.email.trim().toLowerCase();
+    const cleanUsername = data.username ? data.username.trim().toLowerCase() : '';
+    const displayName = data.displayName?.trim() || '';
+    const avatarInitials = computeAvatarInitials(displayName, cleanEmail);
     const doc = {
       ...data,
       email: cleanEmail,
+      username: cleanUsername,
       passwordHash: data.passwordHash,
       role: data.role || 'user',
-      displayName: data.displayName || '',
+      displayName,
+      avatarInitials,
+      schoolName: data.schoolName?.trim() || '',
+      gradeLevel: data.gradeLevel?.trim() || '',
+      subjectSpecialty: data.subjectSpecialty?.trim() || '',
+      bio: data.bio?.trim() || '',
       createdAt: new Date(),
       updatedAt: new Date()
     };

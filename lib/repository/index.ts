@@ -18,6 +18,7 @@ export interface LevelSummary {
 export interface UserSummary {
   _id: string;
   email: string;
+  username?: string;
   role: string;
   displayName?: string;
   avatarInitials?: string;
@@ -114,6 +115,7 @@ export interface QuestionRepository {
   // User management
   getUserById(id: string): Promise<UserSummary | null>;
   getUserByEmail(email: string): Promise<UserSummary | null>;
+  getUserByUsername(username: string): Promise<UserSummary | null>;
   getUsersByIds(ids: string[]): Promise<UserSummary[]>;
   listUsers(filter?: { search?: string; role?: string }, page?: number, limit?: number): Promise<UserListResult>;
   updateUserRole(id: string, role: string): Promise<boolean>;
