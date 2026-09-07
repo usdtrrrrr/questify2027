@@ -31,6 +31,7 @@ export interface UserSummary {
   schoolName?: string;
   subjectSpecialty?: string;
   bio?: string;
+  preferredLanguage?: 'en' | 'vi';
   createdAt?: string | Date;
   updatedAt?: string | Date;
 }

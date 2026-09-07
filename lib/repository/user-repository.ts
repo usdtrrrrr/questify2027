@@ -20,6 +20,7 @@ function mapUserDocument(user: any): UserSummary {
     schoolName: user.schoolName || '',
     subjectSpecialty: user.subjectSpecialty || '',
     bio: user.bio || '',
+    preferredLanguage: user.preferredLanguage || 'en',
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };
@@ -208,6 +209,7 @@ export class MongoUserRepository {
       schoolName?: string;
       subjectSpecialty?: string;
       bio?: string;
+      preferredLanguage?: string;
     }
   ): Promise<UserSummary | null> {
     const { db } = await connectToDatabase();
@@ -252,6 +254,9 @@ export class MongoUserRepository {
     }
     if (typeof updates.bio === 'string') {
       setFields.bio = updates.bio.trim();
+    }
+    if (typeof updates.preferredLanguage === 'string' && ['en', 'vi'].includes(updates.preferredLanguage)) {
+      setFields.preferredLanguage = updates.preferredLanguage;
     }
 
     const result = await db.collection('users').findOneAndUpdate(

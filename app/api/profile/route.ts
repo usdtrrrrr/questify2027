@@ -110,7 +110,7 @@ export async function PATCH(req: Request) {
     }
 
     const body = await req.json();
-    const { displayName, username, gradeLevel, schoolName, subjectSpecialty, bio } = body;
+    const { displayName, username, gradeLevel, schoolName, subjectSpecialty, bio, preferredLanguage } = body;
 
     // Security: Only allow updating safe profile fields. Role updates are strictly forbidden here.
     const updates: {
@@ -120,6 +120,7 @@ export async function PATCH(req: Request) {
       schoolName?: string;
       subjectSpecialty?: string;
       bio?: string;
+      preferredLanguage?: string;
     } = {};
 
     if (typeof displayName === 'string') {
@@ -155,6 +156,9 @@ export async function PATCH(req: Request) {
     }
     if (typeof bio === 'string') {
       updates.bio = bio;
+    }
+    if (typeof preferredLanguage === 'string' && ['en', 'vi'].includes(preferredLanguage)) {
+      updates.preferredLanguage = preferredLanguage;
     }
 
     const updatedUser = await userRepository.updateUserProfile(
