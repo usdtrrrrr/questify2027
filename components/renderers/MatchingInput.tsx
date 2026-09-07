@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { X, Check } from 'lucide-react';
 import { MatchingQuestion } from '@/lib/types';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface MatchingEvaluation {
   correct: boolean;
@@ -25,6 +26,7 @@ export function MatchingInput({
   evaluation,
   disabled
 }: MatchingInputProps) {
+  const { t } = useLanguage();
   const isTouch = useSyncExternalStore(
     () => () => {},
     () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
@@ -45,11 +47,11 @@ export function MatchingInput({
   const defToTerm = new Map<string, string>();
 
   currentPairs.forEach((pair) => {
-    const [t, ...rest] = pair.split('|');
+    const [tStr, ...rest] = pair.split('|');
     const d = rest.join('|');
-    if (t && d) {
-      termToDef.set(t.trim(), d.trim());
-      defToTerm.set(d.trim(), t.trim());
+    if (tStr && d) {
+      termToDef.set(tStr.trim(), d.trim());
+      defToTerm.set(d.trim(), tStr.trim());
     }
   });
 
@@ -58,10 +60,10 @@ export function MatchingInput({
   if (isEvaluated && Array.isArray(evaluation?.correctAnswer)) {
     evaluation!.correctAnswer.forEach((p: any) => {
       if (typeof p === 'string') {
-        const [t, ...rest] = p.split('|');
+        const [tStr, ...rest] = p.split('|');
         const d = rest.join('|');
-        if (t && d) {
-          correctPairsSet.add(`${t.trim()}|${d.trim()}`);
+        if (tStr && d) {
+          correctPairsSet.add(`${tStr.trim()}|${d.trim()}`);
         }
       }
     });
@@ -70,9 +72,9 @@ export function MatchingInput({
   const pairMatch = (term: string, def: string) => {
     if (isInputDisabled) return;
     const filtered = currentPairs.filter((p) => {
-      const [t, ...rest] = p.split('|');
+      const [tStr, ...rest] = p.split('|');
       const d = rest.join('|');
-      return t.trim() !== term.trim() && d.trim() !== def.trim();
+      return tStr.trim() !== term.trim() && d.trim() !== def.trim();
     });
     onChange([...filtered, `${term}|${def}`]);
   };
@@ -81,8 +83,8 @@ export function MatchingInput({
     if (isInputDisabled) return;
     if (e) e.stopPropagation();
     const filtered = currentPairs.filter((p) => {
-      const [t] = p.split('|');
-      return t.trim() !== term.trim();
+      const [tStr] = p.split('|');
+      return tStr.trim() !== term.trim();
     });
     onChange(filtered);
   };
@@ -111,10 +113,10 @@ export function MatchingInput({
     >
       <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
         {isEvaluated 
-          ? "Pairing Results" 
+          ? t('questions.matchingEvaluated')
           : isTouch 
-          ? "Tap a Definition from the pool, then tap a Term's Drop Zone" 
-          : "Drag a Definition from the pool and drop it into a Term's Drop Zone"}
+          ? t('questions.matchingTouchHelp')
+          : t('questions.matchingDragHelp')}
       </div>
 
       <div className="flex flex-col md:flex-row gap-6 lg:gap-8 select-none">
@@ -122,7 +124,7 @@ export function MatchingInput({
         {/* LEFT COLUMN: TERMS WITH EMBEDDED DROP ZONES */}
         <div className="flex flex-col gap-4 w-full md:w-1/2 shrink-0 select-none">
           <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1 select-none">
-            Terms & Drop Zones
+            {t('questions.termsAndDropZones')}
           </div>
           {terms.map((term, idx) => {
             const isDragOver = !isInputDisabled && dragOverTerm === term;
@@ -183,17 +185,17 @@ export function MatchingInput({
                     <div>
                       {isPairCorrect && (
                         <span className="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                          <Check className="w-3 h-3 stroke-[3]" /> Correct
+                          <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correct')}
                         </span>
                       )}
                       {isPairWrong && (
                         <span className="px-2 py-0.5 bg-rose-600 text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                          <X className="w-3 h-3 stroke-[3]" /> Incorrect
+                          <X className="w-3 h-3 stroke-[3]" /> {t('questions.incorrect')}
                         </span>
                       )}
                       {!pairedDef && (
                         <span className="px-2 py-0.5 bg-slate-200 text-slate-600 text-[10px] font-bold rounded uppercase tracking-wider">
-                          Unpaired
+                          {t('questions.unpaired')}
                         </span>
                       )}
                     </div>
@@ -238,7 +240,7 @@ export function MatchingInput({
                           type="button"
                           onClick={(e) => handleUnpairTerm(term, e)}
                           className="p-1.5 hover:bg-[#C7D2FE] rounded-lg text-[#4F46E5] transition-colors shrink-0"
-                          title="Unpair"
+                          title={t('questions.unpair')}
                         >
                           <X className="w-5 h-5" />
                         </button>
@@ -247,10 +249,10 @@ export function MatchingInput({
                   ) : (
                     <div className="w-full text-center text-xs font-bold uppercase tracking-wider opacity-60 pointer-events-none">
                       {isEvaluated 
-                        ? "No definition assigned" 
+                        ? t('questions.noDefAssigned')
                         : isTouch && selectedDef 
-                        ? "Tap here to place" 
-                        : "Drop definition here"}
+                        ? t('questions.tapToPlace')
+                        : t('questions.dropHere')}
                     </div>
                   )}
                 </div>
@@ -262,7 +264,7 @@ export function MatchingInput({
         {/* RIGHT COLUMN: DEFINITIONS POOL */}
         <div className="flex flex-col gap-3 w-full md:w-1/2 select-none">
           <div className="text-xs font-black text-[#1E1B4B] uppercase tracking-wider px-1 select-none">
-            {isEvaluated ? "Definition Pool" : "Unallocated Definitions"}
+            {isEvaluated ? t('questions.definitionsPool') : t('questions.unallocatedDefs')}
           </div>
           
           <div className="p-4 sm:p-5 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-3 min-h-[20rem] select-none">
@@ -309,7 +311,7 @@ export function MatchingInput({
             
             {shuffledDefs.every(def => defToTerm.has(def)) && (
               <div className="my-auto py-8 text-center text-[#64748B] font-medium text-sm">
-                All definitions placed!
+                {t('questions.allDefsPlaced')}
               </div>
             )}
           </div>

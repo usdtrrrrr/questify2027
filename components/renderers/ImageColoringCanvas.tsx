@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { HotspotZone } from '@/lib/types';
 import { Paintbrush, Loader2 } from 'lucide-react';
 import { getCanvasPixelCoordinates } from '@/hooks/useCanvasCoordinates';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ImageColoringCanvasProps {
   imageUrl: string;
@@ -129,6 +130,7 @@ export function ImageColoringCanvas({
   onZoneClick,
   disabled = false
 }: ImageColoringCanvasProps) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const baseImgDataRef = useRef<ImageData | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -347,14 +349,14 @@ export function ImageColoringCanvas({
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-20 gap-2 text-indigo-600">
             <Loader2 className="w-8 h-8 animate-spin" />
-            <span className="text-xs font-bold">Loading interactive canvas...</span>
+            <span className="text-xs font-bold">{t('questions.loadingCanvas')}</span>
           </div>
         )}
 
         {error && (
           <div className="p-6 text-center text-red-600 space-y-2">
             <p className="font-bold text-sm">{error}</p>
-            <p className="text-xs text-gray-500">Showing standard image fallback below:</p>
+            <p className="text-xs text-gray-500">{t('questions.imageFallback')}</p>
             <img src={imageUrl} alt="Fallback" className="max-h-[400px] mx-auto rounded-lg" />
           </div>
         )}
@@ -365,14 +367,14 @@ export function ImageColoringCanvas({
           className={`w-full h-auto block max-h-[560px] object-contain mx-auto select-none ${
             disabled ? 'cursor-default' : 'cursor-crosshair hover:opacity-98'
           } ${loading || error ? 'hidden' : 'block'}`}
-          title="Click inside any region to flood-fill with the selected color"
+          title={t('questions.floodFillTooltip')}
         />
 
         {/* Floating helper tag */}
         {!loading && !error && (
           <div className="absolute top-3 left-3 pointer-events-none bg-indigo-900/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1.5 backdrop-blur-xs">
             <Paintbrush className="w-3 h-3 text-indigo-300" />
-            <span>Click any section to flood fill</span>
+            <span>{t('questions.clickToFloodFill')}</span>
           </div>
         )}
       </div>

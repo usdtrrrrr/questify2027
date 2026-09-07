@@ -3,6 +3,7 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { OrderingQuestion } from '@/lib/types';
 import { GripVertical, Check, X } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface OrderingEvaluation {
   correct: boolean;
@@ -25,6 +26,7 @@ export function OrderingInput({
   evaluation,
   disabled
 }: OrderingInputProps) {
+  const { t } = useLanguage();
   const isTouch = useSyncExternalStore(
     () => () => {},
     () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
@@ -80,10 +82,10 @@ export function OrderingInput({
     >
       <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
         {isEvaluated
-          ? "Final Sequence Evaluation"
+          ? t('questions.orderingEvaluated')
           : isTouch 
-          ? "Tap an item, then tap its new position to move it" 
-          : "Drag and drop items to reorder them"}
+          ? t('questions.orderingTouchHelp')
+          : t('questions.orderingDragHelp')}
       </div>
       <div className="flex flex-col gap-3 select-none">
         {items.map((item, idx) => {
@@ -182,11 +184,11 @@ export function OrderingInput({
                 <div className="shrink-0 flex items-center">
                   {isItemCorrect ? (
                     <span className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                      <Check className="w-3 h-3 stroke-[3]" /> Correct Pos
+                      <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correctPos')}
                     </span>
                   ) : (
                     <span className="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                      <X className="w-3 h-3 stroke-[3]" /> Wrong Pos
+                      <X className="w-3 h-3 stroke-[3]" /> {t('questions.wrongPos')}
                     </span>
                   )}
                 </div>

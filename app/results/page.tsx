@@ -159,15 +159,15 @@ function ResultsContent() {
           <div className="space-y-1.5 text-xs font-semibold">
             <div className="flex items-center gap-2">
               <span className={`px-2 py-0.5 rounded ${robotCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}>
-                🤖 AI Robot: {robotCount} section{robotCount === 1 ? '' : 's'} painted
+                {t('results.robotLabel')}: {t('results.sectionsPainted', { count: robotCount, plural: robotCount === 1 ? '' : 's' })}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className={`px-2 py-0.5 rounded ${girlCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-500'}`}>
-                👧 Girl: {girlCount} section{girlCount === 1 ? '' : 's'} painted
+                {t('results.girlLabel')}: {t('results.sectionsPainted', { count: girlCount, plural: girlCount === 1 ? '' : 's' })}
               </span>
               <span className={`px-2 py-0.5 rounded ${dogCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-500'}`}>
-                🐶 Puppy: {dogCount} section{dogCount === 1 ? '' : 's'} painted
+                {t('results.puppyLabel')}: {t('results.sectionsPainted', { count: dogCount, plural: dogCount === 1 ? '' : 's' })}
               </span>
             </div>
           </div>

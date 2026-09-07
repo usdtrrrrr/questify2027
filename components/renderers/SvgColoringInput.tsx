@@ -5,6 +5,7 @@ import { SvgColoringQuestion } from '@/lib/types';
 import { SvgColoringIllustration } from './SvgColoringIllustration';
 import { ImageColoringCanvas } from './ImageColoringCanvas';
 import { RotateCcw, Trash2, CheckCircle2, AlertTriangle, Sparkles, Paintbrush, Eraser } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface SvgColoringValue {
   coloredPathIds: string[];
@@ -45,6 +46,7 @@ export function SvgColoringInput({
   evaluation,
   disabled = false
 }: SvgColoringInputProps) {
+  const { t } = useLanguage();
   const [activeColor, setActiveColor] = useState<string>('#6366F1');
   const [history, setHistory] = useState<{ pathId: string; previousColor: string }[]>([]);
 
@@ -217,7 +219,7 @@ export function SvgColoringInput({
           <div className="flex items-center gap-2">
             <Paintbrush className="w-4 h-4 text-[#4F46E5]" />
             <span className="text-xs font-black uppercase tracking-wider text-[#1E1B4B]">
-              Color Palette:
+              {t('questions.colorPalette')}
             </span>
             <span className="text-xs font-bold text-[#6366F1]">
               {COLOR_SWATCHES.find(s => s.hex.toLowerCase() === activeColor.toLowerCase())?.name || 'Custom'}
@@ -261,22 +263,22 @@ export function SvgColoringInput({
             onClick={handleUndo}
             disabled={disabled || history.length === 0}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#475569] bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Undo last color stroke"
+            title={t('questions.undo')}
             id="coloring-undo-btn"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Undo
+            {t('questions.undo')}
           </button>
           <button
             type="button"
             onClick={handleClearAll}
             disabled={disabled || totalColoredCount === 0}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Reset all colors"
+            title={t('questions.clearAll')}
             id="coloring-clear-btn"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            Clear All
+            {t('questions.clearAll')}
           </button>
         </div>
       </div>
@@ -285,7 +287,7 @@ export function SvgColoringInput({
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2 text-sm text-[#1E1B4B] font-semibold">
           <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-          <span>Select a color from the palette, then tap any section on the canvas to color.</span>
+          <span>{t('questions.coloringHelp')}</span>
         </div>
 
         {/* Neutral Counter */}
@@ -295,7 +297,7 @@ export function SvgColoringInput({
               ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
               : 'bg-gray-100 text-gray-500 border-gray-200'
           }`}>
-            🎨 {totalColoredCount} {totalColoredCount === 1 ? 'section colored' : 'sections colored'}
+            🎨 {t('questions.sectionsColored', { count: totalColoredCount })}
           </span>
         </div>
       </div>
@@ -331,13 +333,13 @@ export function SvgColoringInput({
           )}
           <div className="flex flex-col gap-1">
             <span className="font-black text-sm uppercase tracking-wide">
-              {evaluation.correct ? 'Colored Correctly!' : 'Incorrect Coloring'}
+              {evaluation.correct ? t('questions.coloredCorrectly') : t('questions.incorrectColoring')}
             </span>
             <p className="text-xs font-medium opacity-90 leading-relaxed">
               {evaluation.explanation || (
                 evaluation.correct
-                  ? 'Great job! The sections have been correctly colored.'
-                  : 'Review the required coloring instructions and check that the correct sections are colored.'
+                  ? t('questions.coloredCorrectlyDesc')
+                  : t('questions.incorrectColoringDesc')
               )}
             </p>
           </div>

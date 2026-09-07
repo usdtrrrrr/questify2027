@@ -2,6 +2,7 @@
 
 import { Check, X } from 'lucide-react';
 import { MultipleChoiceQuestion } from '@/lib/types';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface MultipleChoiceEvaluation {
   correct: boolean;
@@ -24,6 +25,7 @@ export function MultipleChoiceInput({
   evaluation,
   disabled
 }: MultipleChoiceInputProps) {
+  const { t } = useLanguage();
   const options = question.options || [];
   const selectedList: string[] = Array.isArray(value) ? (value as string[]) : [];
 
@@ -50,7 +52,7 @@ export function MultipleChoiceInput({
   return (
     <div className="flex flex-col gap-3 w-full" id={`multiple-choice-container-${question.id}`}>
       <div className="text-xs font-bold text-[#6366F1] uppercase tracking-wider mb-1">
-        Select all that apply
+        {t('questions.selectAllThatApply')}
       </div>
       {options.map((opt, idx) => {
         const isSelected = selectedList.includes(opt);
@@ -116,12 +118,12 @@ export function MultipleChoiceInput({
               <div className="shrink-0 flex items-center">
                 {isCorrect && (
                   <span className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <Check className="w-3 h-3 stroke-[3]" /> Correct Option
+                    <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correctOption')}
                   </span>
                 )}
                 {isUserWrong && (
                   <span className="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <X className="w-3 h-3 stroke-[3]" /> Incorrect Pick
+                    <X className="w-3 h-3 stroke-[3]" /> {t('questions.incorrectPick')}
                   </span>
                 )}
               </div>

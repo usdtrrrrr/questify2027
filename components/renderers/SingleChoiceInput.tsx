@@ -2,6 +2,7 @@
 
 import { Check, X } from 'lucide-react';
 import { SingleChoiceQuestion } from '@/lib/types';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface SingleChoiceEvaluation {
   correct: boolean;
@@ -24,6 +25,7 @@ export function SingleChoiceInput({
   evaluation,
   disabled
 }: SingleChoiceInputProps) {
+  const { t } = useLanguage();
   const options = question.options || [];
   const selectedValue = Array.isArray(value) && value.length > 0 ? value[0] : null;
 
@@ -102,12 +104,12 @@ export function SingleChoiceInput({
               <div className="shrink-0 flex items-center">
                 {isCorrect && (
                   <span className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <Check className="w-3 h-3 stroke-[3]" /> Correct
+                    <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correct')}
                   </span>
                 )}
                 {isUserWrong && (
                   <span className="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <X className="w-3 h-3 stroke-[3]" /> Your Choice
+                    <X className="w-3 h-3 stroke-[3]" /> {t('questions.yourChoice')}
                   </span>
                 )}
               </div>

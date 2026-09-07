@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { HotspotQuestion } from '@/lib/types';
-import Image from 'next/image';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface HotspotInputProps {
   question: HotspotQuestion;
@@ -11,6 +11,7 @@ interface HotspotInputProps {
 }
 
 export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
+  const { t } = useLanguage();
   const selectedZones = Array.isArray(value) ? (value as string[]) : [];
 
   const handleZoneClick = (zoneId: string) => {
@@ -24,7 +25,7 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
   return (
     <div className="flex flex-col gap-4 w-full select-none" style={{ WebkitUserSelect: 'none', userSelect: 'none' }}>
       <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
-        Tap the correct zones on the image
+        {t('questions.hotspotHelp')}
       </div>
       
       <div className="relative w-full overflow-hidden rounded-2xl border-2 border-[#E2E8F0] shadow-sm select-none">
