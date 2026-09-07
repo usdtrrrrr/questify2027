@@ -4,28 +4,8 @@ import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
-
-const QUESTION_TYPES = [
-  { id: 'single_choice', label: 'Single Choice' },
-  { id: 'multiple_choice', label: 'Multiple Choice' },
-  { id: 'multiple_true_false', label: 'Multiple True / False' },
-  { id: 'matrix_choice', label: 'Matrix Choice' },
-  { id: 'matching', label: 'Matching' },
-  { id: 'ordering', label: 'Ordering' },
-  { id: 'hotspot', label: 'Hotspot' },
-  { id: 'svg_coloring', label: 'SVG Target Coloring' }
-];
-
-const CANONICAL_CATEGORIES = [
-  'General',
-  'Collaboration',
-  'Communication',
-  'Content Creation',
-  'Digital Citizenship',
-  'Information Management',
-  'Safety and Security',
-  'Technology Basics'
-];
+import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
+import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
 
 interface AddQuestionModalProps {
   testId?: string;
@@ -77,64 +57,7 @@ export function AddQuestionModal({
   if (!isOpen) return null;
 
   const handleTypeChange = (type: string) => {
-    setForm(prev => {
-      let opts = prev.options;
-      let correct = prev.correct_answer;
-      let statements = prev.statements;
-      let pairs = prev.matching_pairs;
-      let zones = prev.zones;
-
-      if (type === 'single_choice') {
-        if (opts.length < 2) opts = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-        correct = [opts[0]];
-      } else if (type === 'multiple_choice') {
-        if (opts.length < 2) opts = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-        correct = [opts[0]];
-      } else if (type === 'multiple_true_false') {
-        if (statements.length === 0) statements = ['Statement 1', 'Statement 2'];
-        correct = statements.map(() => 'true');
-      } else if (type === 'matrix_choice') {
-        if (statements.length === 0) statements = ['Statement 1', 'Statement 2'];
-        if (opts.length < 2 || !opts[0] || !opts[1]) {
-          opts = ['Đúng', 'Sai'];
-        }
-        correct = statements.map(() => opts[0] || 'Đúng');
-      } else if (type === 'matching') {
-        if (pairs.length === 0) {
-          pairs = [
-            { sideA: 'Item 1', sideB: 'Match 1' },
-            { sideA: 'Item 2', sideB: 'Match 2' }
-          ];
-        }
-      } else if (type === 'ordering') {
-        if (opts.length < 2) opts = ['Step 1', 'Step 2', 'Step 3'];
-        correct = opts;
-      } else if (type === 'hotspot') {
-        if (zones.length === 0) {
-          zones = [
-            {
-              id: `zone_${Date.now()}`,
-              label: 'Target 1',
-              x: 15,
-              y: 15,
-              width: 30,
-              height: 20,
-              isCorrect: true
-            }
-          ];
-        }
-      }
-
-      return {
-        ...prev,
-        question_type: type,
-        options: opts,
-        correct_answer: correct,
-        statements,
-        matching_pairs: pairs,
-        zones
-      };
-    });
+    setForm(prev => getDefaultQuestionFormByType(type, prev));
   };
 
   const handleAddQuestionSubmit = async (e: React.FormEvent) => {
@@ -183,15 +106,7 @@ export function AddQuestionModal({
           explanation: '',
           image_url: '',
           required: false,
-          question_type: 'single_choice',
-          options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
-          correct_answer: ['Option 1'],
-          statements: ['Statement 1', 'Statement 2'],
-          matching_pairs: [
-            { sideA: 'Item 1', sideB: 'Match 1' },
-            { sideA: 'Item 2', sideB: 'Match 2' }
-          ],
-          zones: []
+          ...getDefaultQuestionFormByType('single_choice')
         });
       } else {
         setQuestionError(data.error || 'Failed to add question.');

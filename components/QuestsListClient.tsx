@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LevelSummary } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
 import { ArrowRight, Compass, Sparkles, BookOpen, Award } from 'lucide-react';
+import { getCategoryTheme } from '@/lib/utils/category-theme';
 
 interface QuestsListClientProps {
   levels: LevelSummary[];
@@ -77,6 +78,8 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
             : ['test', 'train'];
           const isDualMode = modes.length > 1;
           const isRestricted = Array.isArray(level.allowedUsers) && level.allowedUsers.length > 0;
+          const categoryTheme = getCategoryTheme(level.category);
+          const CategoryIcon = categoryTheme.icon;
 
           return (
             <div
@@ -87,8 +90,8 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
               <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/5 rounded-bl-[100px] pointer-events-none transition-transform group-hover:scale-110"></div>
 
               <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-black shadow-sm">
-                  ⚡
+                <div className={`w-12 h-12 rounded-2xl ${categoryTheme.lightBg} flex items-center justify-center shadow-sm`}>
+                  <CategoryIcon className="w-6 h-6" />
                 </div>
                 <div className="flex items-center gap-2">
                   {level.createdBy && userId && String(level.createdBy) === String(userId) ? (
@@ -125,6 +128,11 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
               </h2>
 
               <div className="flex flex-wrap items-center gap-2 mb-4">
+                {level.category && (
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${categoryTheme.badge}`}>
+                    {level.category}
+                  </span>
+                )}
                 <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
                   {level.questionCount} Questions
                 </span>

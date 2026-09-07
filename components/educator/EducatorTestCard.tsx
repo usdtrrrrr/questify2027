@@ -22,6 +22,8 @@ import {
   BookOpen
 } from 'lucide-react';
 import type { TestItem } from '@/hooks/useEducatorTests';
+import { getCategoryTheme } from '@/lib/utils/category-theme';
+export { getCategoryTheme };
 
 interface EducatorTestCardProps {
   test: TestItem;
@@ -34,48 +36,6 @@ interface EducatorTestCardProps {
   onCopyLink: () => void;
   onOpenAccessModal: () => void;
   onRequestDelete: () => void;
-}
-
-export function getCategoryTheme(category?: string) {
-  const cat = (category || '').toLowerCase();
-  if (cat.includes('tech') || cat.includes('code') || cat.includes('dev') || cat.includes('computer')) {
-    return {
-      bg: 'from-indigo-600 to-blue-700',
-      badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      icon: Code2,
-      accent: 'text-indigo-600'
-    };
-  }
-  if (cat.includes('science') || cat.includes('physic') || cat.includes('chem') || cat.includes('bio')) {
-    return {
-      bg: 'from-emerald-600 to-teal-700',
-      badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      icon: FlaskConical,
-      accent: 'text-emerald-600'
-    };
-  }
-  if (cat.includes('math') || cat.includes('stat') || cat.includes('logic')) {
-    return {
-      bg: 'from-violet-600 to-purple-700',
-      badge: 'bg-violet-50 text-violet-700 border-violet-200',
-      icon: Calculator,
-      accent: 'text-violet-600'
-    };
-  }
-  if (cat.includes('history') || cat.includes('social') || cat.includes('geo') || cat.includes('law')) {
-    return {
-      bg: 'from-amber-600 to-orange-700',
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      icon: Globe2,
-      accent: 'text-amber-600'
-    };
-  }
-  return {
-    bg: 'from-slate-700 to-indigo-800',
-    badge: 'bg-slate-100 text-slate-700 border-slate-200',
-    icon: BookOpen,
-    accent: 'text-indigo-600'
-  };
 }
 
 export function EducatorTestCard({

@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
-import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { 
   History, 
@@ -16,105 +14,23 @@ import {
   Loader2,
   LogIn
 } from 'lucide-react';
-import { HistoryItem } from '@/app/api/results/history/route';
+import { useSubmissionHistory } from '@/hooks/useSubmissionHistory';
 
 export default function HistoryPage() {
-  const { data: session, status: authStatus } = useSession();
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [loading, setLoading] = useState(authStatus === 'loading' || authStatus === 'authenticated');
-  const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'passed' | 'failed'>('all');
-
-  const refetch = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/results/history');
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to load history');
-      }
-      setHistory(data.history || []);
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Error fetching quiz history');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (authStatus === 'authenticated') {
-      fetch('/api/results/history')
-        .then(async (res) => {
-          const data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error || 'Failed to load history');
-          }
-          if (isMounted) {
-            setHistory(data.history || []);
-            setLoading(false);
-          }
-        })
-        .catch((err: any) => {
-          if (isMounted) {
-            console.error(err);
-            setError(err.message || 'Error fetching quiz history');
-            setLoading(false);
-          }
-        });
-    }
-
-    return () => {
-      isMounted = false;
-    };
-  }, [authStatus]);
-
-  const filteredHistory = useMemo(() => {
-    return history.filter((item) => {
-      const matchesSearch =
-        item.testTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.levelId.toLowerCase().includes(searchTerm.toLowerCase());
-
-      if (!matchesSearch) return false;
-
-      if (statusFilter === 'passed') return item.passed;
-      if (statusFilter === 'failed') return !item.passed;
-      return true;
-    });
-  }, [history, searchTerm, statusFilter]);
-
-  const stats = useMemo(() => {
-    if (history.length === 0) return null;
-    const total = history.length;
-    const passedCount = history.filter((h) => h.passed).length;
-    const passRate = Math.round((passedCount / total) * 100);
-    const avgScore = Math.round(
-      history.reduce((acc, h) => acc + h.percentage, 0) / total
-    );
-    const highestScore = Math.max(...history.map((h) => h.percentage));
-
-    return { total, passedCount, passRate, avgScore, highestScore };
-  }, [history]);
-
-  const formatDate = (dateVal: string | Date | null) => {
-    if (!dateVal) return 'Unknown Date';
-    try {
-      const d = new Date(dateVal);
-      return d.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch (e) {
-      return String(dateVal);
-    }
-  };
+  const {
+    authStatus,
+    history,
+    loading,
+    error,
+    searchTerm,
+    setSearchTerm,
+    statusFilter,
+    setStatusFilter,
+    filteredHistory,
+    stats,
+    refetch,
+    formatDate
+  } = useSubmissionHistory();
 
   if (authStatus === 'loading' || (loading && authStatus === 'authenticated')) {
     return (
@@ -430,7 +346,7 @@ export default function HistoryPage() {
                       <span className="font-black text-xl text-[#1E1B4B]">
                         {item.percentage}%
                       </span>
-                      <span className="text-xs text-gray-500 font-medium">
+                      <span className="text-xs font-gray-500 font-medium">
                         ({item.totalScore}/{item.maxPossibleScore} pts)
                       </span>
                     </div>

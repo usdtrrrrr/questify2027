@@ -16,11 +16,12 @@ import {
   Sparkles
 } from 'lucide-react';
 import { computeAvatarInitials } from '@/lib/utils/avatar';
-import { useProfileData } from '@/hooks/useProfileData';
+import { useProfile } from '@/hooks/useProfile';
 import { ProfileInfoForm } from '@/components/profile/ProfileInfoForm';
 import { PasswordChangeForm } from '@/components/profile/PasswordChangeForm';
 import { RoleCapabilitiesCard } from '@/components/profile/RoleCapabilitiesCard';
 import { ProfileStatsSection } from '@/components/profile/ProfileStatsSection';
+import { UserRoleBadge } from '@/components/UserRoleBadge';
 
 export default function ProfilePage() {
   const {
@@ -67,7 +68,7 @@ export default function ProfilePage() {
     setPasswordError,
     handleChangePassword,
     handleResetPasswordForm
-  } = useProfileData();
+  } = useProfile();
 
   if (authStatus === 'loading' || (authStatus === 'authenticated' && loading)) {
     return (
@@ -106,32 +107,6 @@ export default function ProfilePage() {
 
   const previewInitials = computeAvatarInitials(displayName, email);
 
-  const getRoleBadge = (userRole: string) => {
-    switch (userRole) {
-      case 'admin':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-xs font-black uppercase tracking-wider rounded-lg">
-            <Shield className="w-3.5 h-3.5" />
-            Administrator
-          </span>
-        );
-      case 'educator':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black uppercase tracking-wider rounded-lg">
-            <GraduationCap className="w-3.5 h-3.5" />
-            Educator
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-black uppercase tracking-wider rounded-lg">
-            <Sparkles className="w-3.5 h-3.5" />
-            Student Learner
-          </span>
-        );
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20 pt-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -159,7 +134,7 @@ export default function ProfilePage() {
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="profile-heading">
                   {displayName || username || email.split('@')[0]}
                 </h1>
-                {getRoleBadge(role)}
+                <UserRoleBadge role={role} />
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-500 font-medium">
                 {username && (

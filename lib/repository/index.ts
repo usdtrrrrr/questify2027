@@ -6,6 +6,7 @@ export interface LevelSummary {
   name: string;
   questionCount: number;
   stats: { name: string; count: number }[];
+  category?: string;
   difficulty?: string;
   duration?: string;
   passingThreshold?: number;

@@ -18,6 +18,7 @@ import {
   Check,
   LayoutGrid
 } from 'lucide-react';
+import { UserRoleBadge } from '@/components/UserRoleBadge';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -66,17 +67,6 @@ export function Navbar() {
   const isLinkActive = (href: string, exact: boolean) => {
     if (exact) return pathname === href;
     return pathname?.startsWith(href) || false;
-  };
-
-  const getRoleBadgeStyle = (r: string) => {
-    switch (r) {
-      case 'admin':
-        return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'educator':
-        return 'bg-amber-100 text-amber-900 border-amber-200';
-      default:
-        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
-    }
   };
 
   return (
@@ -154,9 +144,7 @@ export function Navbar() {
                     <div className="px-4 py-3 border-b border-gray-100">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Signed in as</span>
-                        <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md border ${getRoleBadgeStyle(role)}`}>
-                          {role || 'User'}
-                        </span>
+                        <UserRoleBadge role={role} size="xs" />
                       </div>
                       <p className="text-sm font-black text-[#1E1B4B] truncate" title={(session.user as any)?.displayName || session.user.email || ''}>
                         {(session.user as any)?.displayName || session.user.email}
@@ -395,9 +383,7 @@ export function Navbar() {
                   <span className="text-xs font-bold truncate text-white" title={session.user.email || ''}>
                     {session.user.email}
                   </span>
-                  <span className="px-2 py-0.5 bg-[#FCD34D] text-[#1E1B4B] text-[10px] font-black uppercase tracking-wider rounded-md">
-                    {role || 'User'}
-                  </span>
+                  <UserRoleBadge role={role} size="xs" />
                 </div>
                 <button
                   onClick={() => {

@@ -1,149 +1,25 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import { Search, Trash2, Shield } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
+import { useAdminTests } from '@/hooks/useAdminTests';
 
 export default function AdminTestsPage() {
-  const [tests, setTests] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  
-  // Delete Modal state
-  const [testToDelete, setTestToDelete] = useState<{ id: string; title: string } | null>(null);
-
-  // Manage Access Modal state
-  const [accessModalTest, setAccessModalTest] = useState<{ id: string; _id: string; title: string } | null>(null);
-
-  const fetchTests = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/tests');
-      const data = await res.json();
-      if (res.ok) {
-        setTests(data.tests);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch('/api/admin/tests')
-      .then(res => res.json())
-      .then(data => {
-        if (!ignore) {
-          if (data.tests) setTests(data.tests);
-          setLoading(false);
-        }
-      })
-      .catch(err => {
-        if (!ignore) {
-          console.error(err);
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  const handleTogglePublish = async (id: string, currentStatus: boolean) => {
-    const newStatus = !currentStatus;
-    
-    // Optimistic update
-    setTests(tests.map(t => t._id === id ? { ...t, is_published: newStatus } : t));
-    
-    try {
-      const res = await fetch(`/api/admin/tests/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_published: newStatus })
-      });
-      
-      if (!res.ok) {
-        alert('Failed to update status');
-        fetchTests();
-      }
-    } catch (err) {
-      console.error(err);
-      fetchTests();
-    }
-  };
-
-  const handleToggleMode = async (testId: string, mode: 'train' | 'test', currentModes: string[] = ['test']) => {
-    const isChecked = currentModes.includes(mode);
-    let newModes: string[];
-    if (isChecked) {
-      newModes = currentModes.filter(m => m !== mode);
-      if (newModes.length === 0) {
-        alert('At least one mode (Train Mode or Test Mode) must be selected.');
-        return;
-      }
-    } else {
-      newModes = [...currentModes, mode];
-    }
-
-    // Optimistic update
-    setTests(prev => prev.map(t => (t._id === testId || t.id === testId) ? { ...t, allowedModes: newModes } : t));
-
-    try {
-      const res = await fetch(`/api/admin/tests/${testId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ allowedModes: newModes })
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        alert(errData.error || 'Failed to update allowed modes');
-        fetchTests();
-      }
-    } catch (err) {
-      console.error(err);
-      fetchTests();
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!testToDelete) return;
-    
-    try {
-      const res = await fetch(`/api/admin/tests/${testToDelete.id}`, {
-        method: 'DELETE'
-      });
-      
-      if (res.ok) {
-        setTests(tests.filter(t => t._id !== testToDelete.id));
-      } else {
-        alert('Failed to delete test');
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setTestToDelete(null);
-    }
-  };
-
-  // Open Access Modal
-  const openAccessModal = (test: any) => {
-    setAccessModalTest({ id: test.id, _id: test._id, title: test.title || test.id });
-  };
-
-  const handleAllowedUsersUpdated = (allowedUserIds: string[]) => {
-    if (!accessModalTest) return;
-    setTests(prev => prev.map(t => t._id === accessModalTest._id ? { ...t, allowedUsers: allowedUserIds } : t));
-  };
-
-  const filteredTests = tests.filter(t => 
-    t.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    t.creatorEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    t.id?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const {
+    loading,
+    searchTerm,
+    setSearchTerm,
+    filteredTests,
+    testToDelete,
+    setTestToDelete,
+    accessModalTest,
+    setAccessModalTest,
+    handleTogglePublish,
+    handleToggleMode,
+    handleDelete,
+    openAccessModal,
+    handleAllowedUsersUpdated
+  } = useAdminTests();
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative">
@@ -190,9 +66,9 @@ export default function AdminTestsPage() {
                 <td colSpan={8} className="px-6 py-8 text-center text-gray-400">No tests found.</td>
               </tr>
             ) : (
-              filteredTests.map(test => {
-                const isRestricted = Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0;
-                const userCount = isRestricted ? test.allowedUsers.length : 0;
+              filteredTests.map((test) => {
+                const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
+                const isRestricted = userCount > 0;
                 const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
                   ? test.allowedModes
                   : ['test'];
@@ -261,7 +137,7 @@ export default function AdminTestsPage() {
                           type="checkbox" 
                           className="sr-only peer" 
                           checked={test.is_published}
-                          onChange={() => handleTogglePublish(test._id, test.is_published)}
+                          onChange={() => handleTogglePublish(test._id, !!test.is_published)}
                         />
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#10B981]"></div>
                       </label>
@@ -277,7 +153,7 @@ export default function AdminTestsPage() {
                           Manage Access
                         </button>
                         <button
-                          onClick={() => setTestToDelete({ id: test._id, title: test.title || test.id })}
+                          onClick={() => setTestToDelete({ id: test._id, title: test.title || test.id || 'Test' })}
                           className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                           title="Delete test"
                         >

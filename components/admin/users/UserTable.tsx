@@ -2,7 +2,7 @@
 
 import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap } from 'lucide-react';
 import { UserItem } from './types';
-import { UserRoleBadge } from './UserRoleBadge';
+import { UserRoleBadge, getRoleBadgeStyle } from './UserRoleBadge';
 
 interface UserTableProps {
   users: UserItem[];
@@ -205,11 +205,7 @@ export function UserTable({
                         disabled={isActionBusy}
                         onChange={(e) => onRoleSelect(user._id, e.target.value)}
                         className={`text-xs font-bold rounded-xl px-3 py-1.5 border outline-none cursor-pointer transition-all shadow-2xs ${
-                          user.role === 'admin'
-                            ? 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100'
-                            : user.role === 'educator'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                            : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'
+                          getRoleBadgeStyle(user.role).selectClasses
                         } ${isActionBusy ? 'opacity-50 cursor-wait' : ''}`}
                       >
                         <option value="user">User (Standard)</option>
