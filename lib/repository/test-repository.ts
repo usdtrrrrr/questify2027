@@ -383,27 +383,18 @@ export class MongoTestRepository {
     user: { userId?: string | null; userEmail?: string | null; username?: string | null; userRole?: string | null }
   ): boolean {
     if (!test) return false;
-    if (!Array.isArray(test.allowedUsers) || test.allowedUsers.length === 0) {
-      return true;
-    }
 
     const { userId, userEmail, username, userRole } = user;
 
+    // Must be an authenticated user
+    if (!userId && !userEmail && !username) {
+      return false;
+    }
+
+    // Admins have access to all tests
     if (userRole === 'admin') return true;
 
-    if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
-      return true;
-    }
-    if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
-      return true;
-    }
-    if (username) {
-      const cleanTargetUsername = String(username).toLowerCase().replace(/^@/, '');
-      if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
-        return true;
-      }
-    }
-
+    // The test creator (educator) always has access to their own tests
     if (userId && test.createdBy && String(test.createdBy) === String(userId)) {
       return true;
     }
@@ -411,6 +402,23 @@ export class MongoTestRepository {
       return true;
     }
 
+    // Otherwise, the account must be explicitly granted access in allowedUsers (by ID, email, or username)
+    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
+      if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
+        return true;
+      }
+      if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
+        return true;
+      }
+      if (username) {
+        const cleanTargetUsername = String(username).toLowerCase().replace(/^@/, '');
+        if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
+          return true;
+        }
+      }
+    }
+
+    // Account was not granted or added to this test
     return false;
   }
 

@@ -52,6 +52,7 @@ export async function POST(req: Request) {
     const testUserEmail = req.headers.get('x-test-user-email');
     const userId = (session?.user as any)?.id || testUserId || null;
     const userEmail = session?.user?.email || testUserEmail || null;
+    const username = (session?.user as any)?.username || null;
     const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
 
     // Verify ownership of the attempt
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
     }
 
     // Check per-test access control
-    if (!testRepo.checkTestAccess(test, { userId, userEmail, userRole })) {
+    if (!testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },
         { status: 403 }

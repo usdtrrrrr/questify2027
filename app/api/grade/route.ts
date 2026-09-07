@@ -27,11 +27,12 @@ export async function POST(req: Request) {
     const testUserEmail = req.headers.get('x-test-user-email');
     const userId = (session?.user as any)?.id || testUserId || null;
     const userEmail = session?.user?.email || testUserEmail || null;
+    const username = (session?.user as any)?.username || null;
     const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
 
     // Check per-test access control
     const test = await testRepo.getTestById(levelId);
-    if (test && !testRepo.checkTestAccess(test, { userId, userEmail, userRole })) {
+    if (test && !testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
         { status: 403 }

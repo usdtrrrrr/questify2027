@@ -91,9 +91,17 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
                   ⚡
                 </div>
                 <div className="flex items-center gap-2">
-                  {isRestricted && (
+                  {level.createdBy && userId && String(level.createdBy) === String(userId) ? (
+                    <span className="px-2.5 py-1 bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
+                      ✨ Your Test
+                    </span>
+                  ) : userRole === 'admin' ? (
+                    <span className="px-2.5 py-1 bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
+                      🛡️ Admin Access
+                    </span>
+                  ) : (
                     <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
-                      {level.createdBy && userId && String(level.createdBy) === String(userId) ? '✨ Your Test' : '🔒 Assigned'}
+                      🔒 Assigned
                     </span>
                   )}
                   {isDualMode ? (
