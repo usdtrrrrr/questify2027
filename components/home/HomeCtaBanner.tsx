@@ -5,8 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Compass, ArrowRight, Sparkles, CheckCircle2, UserPlus, LogIn } from 'lucide-react';
 import { ScrollAnimation } from './ScrollAnimation';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export function HomeCtaBanner() {
+  const { t } = useLanguage();
+
   return (
     <section className="w-full mb-12 sm:mb-16" id="home-final-cta-section">
       <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-indigo-700/40 bg-slate-950">
@@ -30,19 +33,19 @@ export function HomeCtaBanner() {
           <ScrollAnimation animation="fade-down">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider mb-6">
               <Sparkles className="w-3.5 h-3.5" />
-              Ready to Test Your Digital IQ?
+              <span>{t('home.ctaHeading')}</span>
             </div>
           </ScrollAnimation>
 
           <ScrollAnimation animation="fade-up" delay={0.1}>
             <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-5">
-              Embark on Your Next Knowledge Quest Today
+              {t('home.ctaHeading')}
             </h2>
           </ScrollAnimation>
 
           <ScrollAnimation animation="fade-up" delay={0.2}>
             <p className="text-indigo-200 text-sm sm:text-base lg:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
-              Explore hands-on challenges across cyber safety, technology foundations, content creation, and problem solving with instant feedback.
+              {t('home.ctaSubtitle')}
             </p>
           </ScrollAnimation>
 
@@ -54,36 +57,18 @@ export function HomeCtaBanner() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-base rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:-translate-y-0.5"
               >
                 <Compass className="w-5 h-5" />
-                <span>Browse All Quests</span>
+                <span>{t('home.ctaStartBtn')}</span>
                 <ArrowRight className="w-5 h-5 ml-0.5" />
               </Link>
 
               <Link
-                href="/signup?callbackUrl=/quests"
+                href="/signin"
                 id="cta-signup-btn"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 bg-white/10 hover:bg-white/15 text-white font-bold text-base rounded-2xl border border-white/20 transition-all hover:-translate-y-0.5"
               >
-                <UserPlus className="w-4 h-4" />
-                <span>Create Free Student Account</span>
+                <LogIn className="w-4 h-4" />
+                <span>{t('home.ctaSignInBtn')}</span>
               </Link>
-            </div>
-          </ScrollAnimation>
-
-          {/* Quick Value Points */}
-          <ScrollAnimation animation="fade-up" delay={0.4}>
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-indigo-200/90 font-medium">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Zero setup required
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Unlimited practice mode
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Detailed performance analytics
-              </span>
             </div>
           </ScrollAnimation>
         </div>
@@ -91,3 +76,4 @@ export function HomeCtaBanner() {
     </section>
   );
 }
+

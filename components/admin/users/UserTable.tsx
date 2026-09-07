@@ -4,6 +4,7 @@ import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, 
 import { UserItem } from './types';
 import { getRoleBadgeStyle } from './UserRoleBadge';
 import { getStatusBadgeStyle } from './UserStatusBadge';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface UserTableProps {
   users: UserItem[];
@@ -46,14 +47,16 @@ export function UserTable({
   totalPages,
   onPageChange
 }: UserTableProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       {/* Controls Header */}
       <div className="p-6 border-b border-gray-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1E1B4B]">User Management & Permissions</h2>
+          <h2 className="text-xl font-bold text-[#1E1B4B]">{t('admin.userManagement')}</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Review user profiles, assign educator or administrative capabilities, configure account status, and provision accounts.
+            {t('admin.userManagementDesc')}
           </p>
         </div>
 
@@ -65,7 +68,7 @@ export function UserTable({
             </div>
             <input
               type="text"
-              placeholder="Search email, name, school..."
+              placeholder={t('admin.searchUsersPlaceholder')}
               className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all text-xs"
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
@@ -80,10 +83,10 @@ export function UserTable({
               onChange={(e) => onRoleFilterChange(e.target.value)}
               className="bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer"
             >
-              <option value="all">All Roles</option>
-              <option value="user">Students / Users</option>
-              <option value="educator">Educators</option>
-              <option value="admin">Admins</option>
+              <option value="all">{t('admin.allRoles')}</option>
+              <option value="user">{t('admin.studentsUsers')}</option>
+              <option value="educator">{t('admin.educators')}</option>
+              <option value="admin">{t('admin.admins')}</option>
             </select>
           </div>
 
@@ -95,10 +98,10 @@ export function UserTable({
                 onChange={(e) => onStatusFilterChange(e.target.value)}
                 className="bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer"
               >
-                <option value="all">All Statuses</option>
-                <option value="active">Active Only</option>
-                <option value="suspended">Suspended Only</option>
-                <option value="inactive">Inactive Only</option>
+                <option value="all">{t('admin.allStatuses')}</option>
+                <option value="active">{t('admin.activeOnly')}</option>
+                <option value="suspended">{t('admin.suspendedOnly')}</option>
+                <option value="inactive">{t('admin.inactiveOnly')}</option>
               </select>
             </div>
           )}
@@ -110,7 +113,7 @@ export function UserTable({
               className="px-3.5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
             >
               <UserPlus className="w-4 h-4" />
-              <span>Create User</span>
+              <span>{t('admin.createUserBtn')}</span>
             </button>
           )}
         </div>
@@ -121,12 +124,12 @@ export function UserTable({
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-6 py-4">Account Profile</th>
-              <th className="px-6 py-4">School & Cohort</th>
-              <th className="px-6 py-4">Role</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Account Created</th>
-              <th className="px-6 py-4 text-right">Actions</th>
+              <th className="px-6 py-4">{t('admin.accountProfile')}</th>
+              <th className="px-6 py-4">{t('admin.schoolCohort')}</th>
+              <th className="px-6 py-4">{t('admin.roleCol')}</th>
+              <th className="px-6 py-4">{t('admin.statusCol')}</th>
+              <th className="px-6 py-4">{t('admin.accountCreated')}</th>
+              <th className="px-6 py-4 text-right">{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -135,14 +138,14 @@ export function UserTable({
                 <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
                   <div className="inline-flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></span>
-                    Loading user accounts...
+                    {t('admin.loadingUsers')}
                   </div>
                 </td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
-                  No users found matching current filters.
+                  {t('admin.noUsersFound')}
                 </td>
               </tr>
             ) : (
@@ -177,7 +180,7 @@ export function UserTable({
                             )}
                             {isCurrent && (
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
-                                You
+                                {t('nav.you')}
                               </span>
                             )}
                           </div>
@@ -215,7 +218,7 @@ export function UserTable({
                           )}
                         </div>
                       ) : (
-                        <span className="text-xs text-gray-300 italic">Not specified</span>
+                        <span className="text-xs text-gray-300 italic">--</span>
                       )}
                     </td>
 
@@ -229,9 +232,9 @@ export function UserTable({
                           getRoleBadgeStyle(user.role).selectClasses
                         } ${isActionBusy ? 'opacity-50 cursor-wait' : ''}`}
                       >
-                        <option value="user">User / Student</option>
-                        <option value="educator">Educator</option>
-                        <option value="admin">Administrator</option>
+                        <option value="user">{t('admin.studentsUsers')}</option>
+                        <option value="educator">{t('admin.educators')}</option>
+                        <option value="admin">{t('admin.admins')}</option>
                       </select>
                     </td>
 
@@ -247,9 +250,9 @@ export function UserTable({
                             getStatusBadgeStyle(userStatus).selectClasses
                           } ${isCurrent || isActionBusy ? 'opacity-70 disabled:cursor-not-allowed' : ''}`}
                         >
-                          <option value="active">Active</option>
-                          <option value="suspended">Suspended</option>
-                          <option value="inactive">Inactive</option>
+                          <option value="active">{t('common.active')}</option>
+                          <option value="suspended">{t('common.suspended')}</option>
+                          <option value="inactive">{t('common.inactive')}</option>
                         </select>
                       ) : (
                         <span className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${getStatusBadgeStyle(userStatus).classes}`}>
@@ -296,9 +299,9 @@ export function UserTable({
       {/* Pagination Footer */}
       <div className="p-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm bg-gray-50/50">
         <div className="text-gray-500 text-xs font-medium">
-          Showing <span className="font-bold text-[#1E1B4B]">{users.length}</span> of{' '}
-          <span className="font-bold text-[#1E1B4B]">{totalCount}</span> accounts • Page{' '}
-          <span className="font-bold text-[#1E1B4B]">{page}</span> of{' '}
+          Showing <span className="font-bold text-[#1E1B4B]">{users.length}</span> {t('common.of')}{' '}
+          <span className="font-bold text-[#1E1B4B]">{totalCount}</span> accounts • {t('common.page')}{' '}
+          <span className="font-bold text-[#1E1B4B]">{page}</span> {t('common.of')}{' '}
           <span className="font-bold text-[#1E1B4B]">{totalPages}</span>
         </div>
         <div className="flex items-center gap-2">
@@ -307,14 +310,14 @@ export function UserTable({
             onClick={() => onPageChange(Math.max(1, page - 1))}
             className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" /> Previous
+            <ChevronLeft className="w-3.5 h-3.5" /> {t('common.previous')}
           </button>
           <button
             disabled={page >= totalPages || loading}
             onClick={() => onPageChange(page + 1)}
             className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs font-bold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
           >
-            Next <ChevronRight className="w-3.5 h-3.5" />
+            {t('common.next')} <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

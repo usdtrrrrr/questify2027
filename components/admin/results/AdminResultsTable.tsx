@@ -14,9 +14,9 @@ import {
   ChevronRight, 
   Clock, 
   Compass, 
-  FileQuestion,
-  HelpCircle
+  FileQuestion
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface AdminResultsTableProps {
   results: AdminResultSummary[];
@@ -76,6 +76,8 @@ export function AdminResultsTable({
   onEditResult,
   onDeleteResult
 }: AdminResultsTableProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
       <div className="overflow-x-auto">
@@ -91,12 +93,12 @@ export function AdminResultsTable({
                   className="rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5] cursor-pointer w-4 h-4"
                 />
               </th>
-              <th className="px-4 py-3.5">Student / User</th>
-              <th className="px-4 py-3.5">Assessment</th>
-              <th className="px-4 py-3.5">Score & Accuracy</th>
-              <th className="px-4 py-3.5">Mode</th>
-              <th className="px-4 py-3.5">Submitted</th>
-              <th className="px-4 py-3.5 text-right">Actions</th>
+              <th className="px-4 py-3.5">{t('admin.colStudentUser')}</th>
+              <th className="px-4 py-3.5">{t('admin.colAssessment')}</th>
+              <th className="px-4 py-3.5">{t('admin.colScore')}</th>
+              <th className="px-4 py-3.5">{t('admin.colMode')}</th>
+              <th className="px-4 py-3.5">{t('admin.colDate')}</th>
+              <th className="px-4 py-3.5 text-right">{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 font-medium">
@@ -105,7 +107,7 @@ export function AdminResultsTable({
                 <td colSpan={7} className="px-6 py-12 text-center text-gray-400">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <div className="w-6 h-6 border-2 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
-                    <span className="text-xs font-semibold text-gray-500">Loading assessment results...</span>
+                    <span className="text-xs font-semibold text-gray-500">{t('admin.loadingResults')}</span>
                   </div>
                 </td>
               </tr>
@@ -116,9 +118,9 @@ export function AdminResultsTable({
                     <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center text-gray-400 mb-3">
                       <FileQuestion className="w-6 h-6" />
                     </div>
-                    <p className="text-sm font-bold text-gray-700">No results found</p>
+                    <p className="text-sm font-bold text-gray-700">{t('admin.noResultsMatch')}</p>
                     <p className="text-xs text-gray-400 mt-1">
-                      Try adjusting your search keywords, assessment filter, or clear active filters.
+                      {t('admin.noResultsMatchDesc')}
                     </p>
                   </div>
                 </td>
@@ -219,12 +221,12 @@ export function AdminResultsTable({
                       {result.mode === 'train' ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-purple-50 text-purple-700 border border-purple-200">
                           <Compass className="w-3 h-3 text-purple-500" />
-                          Practice
+                          {t('admin.practiceRuns')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-blue-50 text-blue-700 border border-blue-200">
                           <Clock className="w-3 h-3 text-blue-500" />
-                          Timed Exam
+                          {t('admin.timedExams')}
                         </span>
                       )}
                     </td>
@@ -244,7 +246,7 @@ export function AdminResultsTable({
                           type="button"
                           onClick={() => onViewResult(result._id)}
                           title="View complete result details"
-                          className="p-1.5 text-gray-500 hover:text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors"
+                          className="p-1.5 text-gray-500 hover:text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -252,7 +254,7 @@ export function AdminResultsTable({
                           type="button"
                           onClick={() => onEditResult(result)}
                           title="Edit score or override status"
-                          className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                          className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -260,7 +262,7 @@ export function AdminResultsTable({
                           type="button"
                           onClick={() => onDeleteResult(result)}
                           title="Delete result"
-                          className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -278,9 +280,9 @@ export function AdminResultsTable({
       {!loading && total > 0 && (
         <div className="p-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-500 font-medium">
           <div>
-            Showing <span className="font-bold text-gray-800">{Math.min(total, (page - 1) * 10 + 1)}</span> to{' '}
-            <span className="font-bold text-gray-800">{Math.min(total, page * 10)}</span> of{' '}
-            <span className="font-bold text-gray-800">{total}</span> records
+            {t('common.showing')} <span className="font-bold text-gray-800">{Math.min(total, (page - 1) * 10 + 1)}</span> {t('common.to')}{' '}
+            <span className="font-bold text-gray-800">{Math.min(total, page * 10)}</span> {t('common.of')}{' '}
+            <span className="font-bold text-gray-800">{total}</span>
           </div>
 
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
@@ -288,10 +290,10 @@ export function AdminResultsTable({
               type="button"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              Previous
+              {t('common.previous')}
             </button>
 
             <span className="px-3 py-1.5 bg-gray-50 rounded-lg font-bold text-[#1E1B4B]">
@@ -302,9 +304,9 @@ export function AdminResultsTable({
               type="button"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Next
+              {t('common.next')}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -313,3 +315,4 @@ export function AdminResultsTable({
     </div>
   );
 }
+

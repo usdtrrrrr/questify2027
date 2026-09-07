@@ -1,4 +1,7 @@
+'use client';
+
 import { Sparkles, Clock, Activity, FileText, User as UserIcon } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AdminActivityEvent } from './types';
 
 function formatTimeAgo(dateInput?: Date | string): string {
@@ -22,20 +25,22 @@ interface AdminActivityFeedProps {
 }
 
 export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-amber-500" />
-          <h2 className="text-base font-bold text-[#1E1B4B]">Platform Activity Feed</h2>
+          <h2 className="text-base font-bold text-[#1E1B4B]">{t('admin.platformActivityFeed')}</h2>
         </div>
         <span className="text-[11px] font-bold text-gray-400 flex items-center gap-1">
-          <Clock className="w-3 h-3" /> Live Feed
+          <Clock className="w-3 h-3" /> {t('admin.liveFeed')}
         </span>
       </div>
 
       {activityEvents.length === 0 ? (
-        <p className="text-xs text-gray-400 py-4 text-center">No recent platform activity recorded.</p>
+        <p className="text-xs text-gray-400 py-4 text-center">{t('admin.noActivityRecorded')}</p>
       ) : (
         <div className="divide-y divide-gray-100">
           {activityEvents.map((evt) => (

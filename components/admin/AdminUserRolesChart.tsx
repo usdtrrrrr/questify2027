@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowUpRight, Shield, GraduationCap, User as UserIcon } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface AdminUserRolesChartProps {
   totalUsers: number;
@@ -20,6 +23,8 @@ export function AdminUserRolesChart({
   educatorPct,
   userPct
 }: AdminUserRolesChartProps) {
+  const { t } = useLanguage();
+
   // SVG Donut parameters
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
@@ -34,14 +39,14 @@ export function AdminUserRolesChart({
     <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-base font-bold text-[#1E1B4B]">User Roles Breakdown</h2>
-          <p className="text-xs text-gray-400">Distribution across platform</p>
+          <h2 className="text-base font-bold text-[#1E1B4B]">{t('admin.userRolesBreakdown')}</h2>
+          <p className="text-xs text-gray-400">{t('admin.distributionAcrossPlatform')}</p>
         </div>
         <Link
           href="/admin/users"
           className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-0.5"
         >
-          Manage <ArrowUpRight className="w-3 h-3" />
+          {t('admin.manage')} <ArrowUpRight className="w-3 h-3" />
         </Link>
       </div>
 
@@ -97,7 +102,7 @@ export function AdminUserRolesChart({
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-base font-black text-[#1E1B4B]">{totalUsers}</span>
-            <span className="text-[10px] font-bold text-gray-400 uppercase">Users</span>
+            <span className="text-[10px] font-bold text-gray-400 uppercase">{t('admin.users')}</span>
           </div>
         </div>
 
@@ -105,15 +110,15 @@ export function AdminUserRolesChart({
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#8B5CF6] shrink-0"></span>
-            <span className="text-gray-600 font-medium">Admins ({adminPct}%)</span>
+            <span className="text-gray-600 font-medium">{t('admin.admins')} ({adminPct}%)</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0"></span>
-            <span className="text-gray-600 font-medium">Educators ({educatorPct}%)</span>
+            <span className="text-gray-600 font-medium">{t('admin.educators')} ({educatorPct}%)</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#4F46E5] shrink-0"></span>
-            <span className="text-gray-600 font-medium">Students ({userPct}%)</span>
+            <span className="text-gray-600 font-medium">{t('admin.studentsUsers')} ({userPct}%)</span>
           </div>
         </div>
       </div>
@@ -124,7 +129,7 @@ export function AdminUserRolesChart({
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="inline-flex items-center gap-1 font-bold text-purple-800 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
-              <Shield className="w-3 h-3 text-purple-600" /> Admins
+              <Shield className="w-3 h-3 text-purple-600" /> {t('admin.admins')}
             </span>
             <span className="font-mono font-bold text-gray-700">
               {adminCount} <span className="text-gray-400 font-normal">({adminPct}%)</span>
@@ -142,7 +147,7 @@ export function AdminUserRolesChart({
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-              <GraduationCap className="w-3 h-3 text-amber-600" /> Educators
+              <GraduationCap className="w-3 h-3 text-amber-600" /> {t('admin.educators')}
             </span>
             <span className="font-mono font-bold text-gray-700">
               {educatorCount} <span className="text-gray-400 font-normal">({educatorPct}%)</span>
@@ -160,7 +165,7 @@ export function AdminUserRolesChart({
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="inline-flex items-center gap-1 font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
-              <UserIcon className="w-3 h-3 text-indigo-600" /> Students / Users
+              <UserIcon className="w-3 h-3 text-indigo-600" /> {t('admin.studentsUsers')}
             </span>
             <span className="font-mono font-bold text-gray-700">
               {userCount} <span className="text-gray-400 font-normal">({userPct}%)</span>

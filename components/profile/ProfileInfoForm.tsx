@@ -1,6 +1,7 @@
 'use client';
 
 import { User, Mail, Lock, School, GraduationCap, BookOpen, FileText } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ProfileInfoFormProps {
   email: string;
@@ -37,6 +38,8 @@ export function ProfileInfoForm({
   setBio,
   previewInitials
 }: ProfileInfoFormProps) {
+  const { t } = useLanguage();
+
   return (
     <>
       {/* Card 1: Account Details (Read-Only) */}
@@ -46,8 +49,8 @@ export function ProfileInfoForm({
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-black text-slate-900">Account Credentials</h2>
-            <p className="text-xs text-slate-500">Managed login parameters</p>
+            <h2 className="text-base font-black text-slate-900">{t('profile.accountInfoHeading')}</h2>
+            <p className="text-xs text-slate-500">{t('profile.accountInfoSubtitle')}</p>
           </div>
         </div>
 
@@ -55,7 +58,7 @@ export function ProfileInfoForm({
           {/* Email (Read-Only) */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Email Address
+              {t('profile.emailLabel')}
             </label>
             <div className="relative">
               <input
@@ -69,14 +72,14 @@ export function ProfileInfoForm({
               <Lock className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3.5" />
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Primary identifier used for security authentication and notifications.
+              {t('profile.emailDesc')}
             </p>
           </div>
 
           {/* Account Role (Read-Only) */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              System Role
+              {t('profile.systemRoleLabel')}
             </label>
             <div className="relative">
               <input
@@ -89,7 +92,7 @@ export function ProfileInfoForm({
               <Lock className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3.5" />
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Role assignments and elevated privileges are administered centrally.
+              {t('profile.systemRoleDesc')}
             </p>
           </div>
         </div>
@@ -102,8 +105,8 @@ export function ProfileInfoForm({
             <User className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-black text-slate-900">Personal Details</h2>
-            <p className="text-xs text-slate-500">Visible to educators and classmates</p>
+            <h2 className="text-base font-black text-slate-900">{t('profile.personalInfoHeading')}</h2>
+            <p className="text-xs text-slate-500">{t('profile.personalInfoSubtitle')}</p>
           </div>
         </div>
 
@@ -116,7 +119,7 @@ export function ProfileInfoForm({
                 htmlFor="profile-display-name-input"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
               >
-                Display Name
+                {t('profile.displayNameLabel')}
               </label>
               <div className="relative">
                 <input
@@ -124,14 +127,14 @@ export function ProfileInfoForm({
                   id="profile-display-name-input"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Alex Johnson"
+                  placeholder={t('profile.displayNamePlaceholder')}
                   maxLength={60}
                   className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-9"
                 />
                 <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                Your preferred public name. Initials ({previewInitials}) are auto-generated.
+                {t('profile.displayNameDesc', { initials: previewInitials })}
               </p>
             </div>
 
@@ -141,7 +144,7 @@ export function ProfileInfoForm({
                 htmlFor="profile-username-input"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
               >
-                Username
+                {t('profile.usernameLabel')}
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold text-sm">
@@ -152,14 +155,14 @@ export function ProfileInfoForm({
                   id="profile-username-input"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
-                  placeholder="e.g. alex_runner"
+                  placeholder={t('profile.usernamePlaceholder')}
                   maxLength={24}
                   pattern="^[a-zA-Z0-9_-]{3,24}$"
                   className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-8 lowercase"
                 />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                Unique handle for quick sign-in and assessment identification.
+                {t('profile.usernameDesc')}
               </p>
             </div>
           </div>
@@ -173,7 +176,7 @@ export function ProfileInfoForm({
                   htmlFor="profile-grade-level-input"
                   className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
                 >
-                  Grade Level / Educational Stage
+                  {t('profile.gradeLevelLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -181,14 +184,14 @@ export function ProfileInfoForm({
                     id="profile-grade-level-input"
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
-                    placeholder="e.g. 10th Grade, AP Chem"
+                    placeholder={t('profile.gradeLevelPlaceholder')}
                     maxLength={50}
                     className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-9"
                   />
                   <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Current year or curriculum focus.
+                  {t('profile.gradeLevelDesc')}
                 </p>
               </div>
 
@@ -198,7 +201,7 @@ export function ProfileInfoForm({
                   htmlFor="profile-school-name-input"
                   className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
                 >
-                  School / Institution Name
+                  {t('profile.schoolNameLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -206,14 +209,14 @@ export function ProfileInfoForm({
                     id="profile-school-name-input"
                     value={schoolName}
                     onChange={(e) => setSchoolName(e.target.value)}
-                    placeholder="e.g. Lincoln Science High"
+                    placeholder={t('profile.schoolNamePlaceholder')}
                     maxLength={80}
                     className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-all pl-9"
                   />
                   <School className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  School, college, or learning academy name.
+                  {t('profile.schoolNameDesc')}
                 </p>
               </div>
             </div>
@@ -228,7 +231,7 @@ export function ProfileInfoForm({
                   htmlFor="profile-subject-specialty-input"
                   className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
                 >
-                  Subject Specialty & Teaching Domain
+                  {t('profile.subjectSpecialtyLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -236,14 +239,14 @@ export function ProfileInfoForm({
                     id="profile-subject-specialty-input"
                     value={subjectSpecialty}
                     onChange={(e) => setSubjectSpecialty(e.target.value)}
-                    placeholder="e.g. AP Chemistry, Molecular Biology & Physics"
+                    placeholder={t('profile.subjectSpecialtyPlaceholder')}
                     maxLength={100}
                     className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9"
                   />
                   <BookOpen className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Primary subject areas you design assessments for.
+                  {t('profile.subjectSpecialtyDesc')}
                 </p>
               </div>
 
@@ -253,7 +256,7 @@ export function ProfileInfoForm({
                   htmlFor="profile-bio-input"
                   className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
                 >
-                  Educator Bio & Background
+                  {t('profile.educatorBioLabel')}
                 </label>
                 <div className="relative">
                   <textarea
@@ -261,14 +264,14 @@ export function ProfileInfoForm({
                     rows={3}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="Share a brief overview of your teaching background, department, or office hours..."
+                    placeholder={t('profile.educatorBioPlaceholder')}
                     maxLength={500}
                     className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9"
                   />
                   <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
                 </div>
                 <div className="flex justify-between items-center mt-1 text-[11px] text-slate-400">
-                  <span>Brief notes or curriculum background</span>
+                  <span>{t('profile.bioDesc')}</span>
                   <span>{bio.length}/500</span>
                 </div>
               </div>
@@ -282,7 +285,7 @@ export function ProfileInfoForm({
                 htmlFor="profile-admin-bio-input"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
               >
-                Administrator Profile Notes
+                {t('profile.adminBioLabel')}
               </label>
               <div className="relative">
                 <textarea
@@ -290,14 +293,14 @@ export function ProfileInfoForm({
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Administrative notes, contact info, or system responsibilities..."
+                  placeholder={t('profile.adminBioPlaceholder')}
                   maxLength={500}
                   className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition-all pl-9"
                 />
                 <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
               </div>
               <div className="flex justify-between items-center mt-1 text-[11px] text-slate-400">
-                <span>Internal administrator bio</span>
+                <span>{t('profile.adminBioPlaceholder')}</span>
                 <span>{bio.length}/500</span>
               </div>
             </div>

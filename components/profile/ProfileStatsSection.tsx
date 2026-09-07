@@ -14,6 +14,7 @@ import {
   BarChart2
 } from 'lucide-react';
 import type { UserStatsData, EducatorStatsData } from '@/hooks/useProfileData';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ProfileStatsSectionProps {
   role: string;
@@ -22,6 +23,8 @@ interface ProfileStatsSectionProps {
 }
 
 export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileStatsSectionProps) {
+  const { t } = useLanguage();
+
   return (
     <>
       {/* Role 'user' Compact Stats Card */}
@@ -34,9 +37,9 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               </div>
               <div>
                 <h2 className="text-base font-black text-slate-900" id="user-stats-heading">
-                  Learning Activity & Performance
+                  {t('profile.learningActivityHeading')}
                 </h2>
-                <p className="text-xs text-slate-500">Condensed overview of your assessment attempts</p>
+                <p className="text-xs text-slate-500">{t('profile.learningActivitySubtitle')}</p>
               </div>
             </div>
             <Link
@@ -44,7 +47,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               id="user-stats-view-history-link"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70 px-3 py-1.5 rounded-xl transition-colors self-start sm:self-auto"
             >
-              <span>View Full History</span>
+              <span>{t('profile.viewFullHistoryBtn')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -57,12 +60,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Total Attempts</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.totalAttempts')}</div>
                   <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="stat-total-attempts-value">
                     {userStats.totalAttempts}
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    {userStats.passedCount} passed assessments
+                    {t('profile.passedAssessments', { count: userStats.passedCount })}
                   </div>
                 </div>
               </div>
@@ -73,12 +76,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Pass Rate</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.passRate')}</div>
                   <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="stat-pass-rate-value">
                     {userStats.passRate}%
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    Target: 75%+ passing score
+                    {t('profile.passRateTarget')}
                   </div>
                 </div>
               </div>
@@ -89,12 +92,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <Target className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Average Score</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.avgScore')}</div>
                   <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="stat-average-score-value">
                     {userStats.averageScore}%
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    Personal Best: {userStats.highestScore}%
+                    {t('profile.personalBest', { score: userStats.highestScore })}
                   </div>
                 </div>
               </div>
@@ -102,16 +105,16 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
           ) : (
             <div className="p-6 rounded-2xl bg-slate-50/60 border border-slate-200/70 text-center" id="user-stats-empty">
               <Sparkles className="w-8 h-8 text-indigo-400 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-800">No Quest Attempts Recorded Yet</p>
+              <p className="text-sm font-bold text-slate-800">{t('profile.noAttemptsTitle')}</p>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Start your learning journey by completing interactive quizzes to unlock detailed performance metrics.
+                {t('profile.noAttemptsDesc')}
               </p>
               <Link
                 href="/levels"
                 id="user-stats-explore-link"
                 className="inline-flex items-center gap-1.5 mt-3.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs"
               >
-                <span>Explore Quests</span>
+                <span>{t('profile.exploreQuestsBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -129,10 +132,10 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               </div>
               <div>
                 <h2 className="text-base font-black text-slate-900" id="educator-stats-heading">
-                  Educator Teaching Impact & Insights
+                  {t('profile.educatorImpactHeading')}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Aggregated student engagement across tests authored by you
+                  {t('profile.educatorImpactSubtitle')}
                 </p>
               </div>
             </div>
@@ -141,7 +144,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               id="educator-stats-manage-tests-link"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition-colors self-start sm:self-auto"
             >
-              <span>Manage Tests</span>
+              <span>{t('profile.manageTestsBtn')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -154,12 +157,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Students Reached</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.studentsReached')}</div>
                   <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="stat-distinct-students-value">
                     {educatorStats.distinctStudents}
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    Across {educatorStats.totalTestsCreated} created test{educatorStats.totalTestsCreated === 1 ? '' : 's'}
+                    {t('profile.acrossCreatedTests', { count: educatorStats.totalTestsCreated })}
                   </div>
                 </div>
               </div>
@@ -170,12 +173,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Student Average Score</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.studentAvgScore')}</div>
                   <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="stat-educator-avg-score-value">
                     {educatorStats.averageScore}%
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    Across {educatorStats.totalAttempts} student attempt{educatorStats.totalAttempts === 1 ? '' : 's'}
+                    {t('profile.acrossStudentAttempts', { count: educatorStats.totalAttempts })}
                   </div>
                 </div>
               </div>
@@ -186,14 +189,14 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-slate-500">Most-Attempted Test</div>
+                  <div className="text-xs font-semibold text-slate-500">{t('profile.mostAttemptedTest')}</div>
                   <div className="text-sm font-black text-slate-900 leading-snug mt-0.5 truncate" title={educatorStats.mostAttemptedAssessment?.title || 'None'} id="stat-most-attempted-value">
-                    {educatorStats.mostAttemptedAssessment?.title || 'No attempts yet'}
+                    {educatorStats.mostAttemptedAssessment?.title || t('profile.noAttemptsYet')}
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                     {educatorStats.mostAttemptedAssessment 
-                      ? `${educatorStats.mostAttemptedAssessment.attemptCount} completed submission${educatorStats.mostAttemptedAssessment.attemptCount === 1 ? '' : 's'}`
-                      : 'Awaiting student submissions'}
+                      ? t('profile.completedSubmissions', { count: educatorStats.mostAttemptedAssessment.attemptCount })
+                      : t('profile.awaitingSubmissions')}
                   </div>
                 </div>
               </div>
@@ -201,16 +204,16 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
           ) : (
             <div className="p-6 rounded-2xl bg-slate-50/60 border border-slate-200/70 text-center" id="educator-stats-empty">
               <BookOpen className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-800">No Teaching Assessments Created Yet</p>
+              <p className="text-sm font-bold text-slate-800">{t('profile.noEducatorTestsTitle')}</p>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Author and publish interactive tests to start collecting student performance metrics and engagement insights.
+                {t('profile.noEducatorTestsDesc')}
               </p>
               <Link
                 href="/editor"
                 id="educator-stats-create-link"
                 className="inline-flex items-center gap-1.5 mt-3.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs"
               >
-                <span>Create Assessment</span>
+                <span>{t('profile.createAssessmentBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -228,9 +231,9 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               </div>
               <div>
                 <h2 className="text-base font-black text-slate-900" id="admin-stats-heading">
-                  System & Assessment Overview
+                  {t('profile.adminOverviewHeading')}
                 </h2>
-                <p className="text-xs text-slate-500">Administrative activity & authored test performance</p>
+                <p className="text-xs text-slate-500">{t('profile.adminOverviewSubtitle')}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -239,7 +242,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 id="admin-stats-manage-users-link"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-xl transition-colors"
               >
-                <span>User Manager</span>
+                <span>{t('profile.userManagerBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
@@ -247,7 +250,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 id="admin-stats-manage-tests-link"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition-colors"
               >
-                <span>Tests</span>
+                <span>{t('profile.testsBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -259,12 +262,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500">Authored Assessments</div>
+                <div className="text-xs font-semibold text-slate-500">{t('profile.authoredAssessments')}</div>
                 <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="admin-stat-tests-created-value">
                   {educatorStats?.totalTestsCreated ?? 0}
                 </div>
                 <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  {educatorStats?.totalAttempts ?? 0} total submissions
+                  {t('profile.totalSubmissions', { count: educatorStats?.totalAttempts ?? 0 })}
                 </div>
               </div>
             </div>
@@ -274,12 +277,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500">Students Reached</div>
+                <div className="text-xs font-semibold text-slate-500">{t('profile.studentsReached')}</div>
                 <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="admin-stat-distinct-students-value">
                   {educatorStats?.distinctStudents ?? 0}
                 </div>
                 <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Avg student score: {educatorStats?.averageScore ?? 0}%
+                  {t('profile.avgStudentScore', { score: educatorStats?.averageScore ?? 0 })}
                 </div>
               </div>
             </div>
@@ -289,12 +292,12 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500">Personal Quiz Runs</div>
+                <div className="text-xs font-semibold text-slate-500">{t('profile.personalQuizRuns')}</div>
                 <div className="text-2xl font-black text-slate-900 leading-tight mt-0.5" id="admin-stat-personal-attempts-value">
                   {userStats?.totalAttempts ?? 0}
                 </div>
                 <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  Pass rate: {userStats?.passRate ?? 0}%
+                  {t('profile.userPassRate', { rate: userStats?.passRate ?? 0 })}
                 </div>
               </div>
             </div>

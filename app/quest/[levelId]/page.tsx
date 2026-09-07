@@ -8,6 +8,7 @@ import { useQuizEngine } from '@/hooks/useQuizEngine';
 import { QuestModePicker } from '@/components/quest/QuestModePicker';
 import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { 
   BookOpen, 
   Award, 
@@ -22,6 +23,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const { levelId } = use(params);
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
+  const { t } = useLanguage();
 
   const {
     questions,
@@ -56,7 +58,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   if (loading) {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
-        <div className="text-[#4F46E5] font-black animate-pulse text-xl">INITIALIZING QUEST...</div>
+        <div className="text-[#4F46E5] font-black animate-pulse text-xl">{t('questRunner.initializing')}</div>
       </div>
     );
   }
@@ -71,7 +73,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             <Lock className="w-8 h-8 text-red-500" />
           </div>
           <h2 className="text-2xl font-black text-[#1E1B4B] mb-2" id="access-restricted-heading">
-            {isLoginError ? 'Authentication Required' : 'Access Restricted'}
+            {isLoginError ? t('questRunner.authRequired') : t('questRunner.accessRestricted')}
           </h2>
           <p className="text-[#475569] font-medium max-w-md mx-auto mb-6" id="access-restricted-reason">
             {accessError.replace(/^Error:\s*/, '')}
@@ -84,7 +86,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                 id="access-restricted-signin-btn"
                 className="px-6 py-3 bg-[#4F46E5] text-white font-bold rounded-xl hover:bg-[#4338CA] transition-colors shadow-md"
               >
-                Sign In to Your Account
+                {t('nav.signIn')}
               </Link>
             )}
             <Link
@@ -92,7 +94,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               id="access-restricted-back-btn"
               className="px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors"
             >
-              ← BACK TO QUESTS
+              ← {t('questRunner.backToQuests')}
             </Link>
           </div>
         </div>
@@ -104,10 +106,10 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
         <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]">
-          <p className="text-[#475569] font-medium">No questions found for this level.</p>
+          <p className="text-[#475569] font-medium">{t('quests.noTestsFound')}</p>
         </div>
         <Link href="/quests" className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors">
-          ← BACK TO QUESTS
+          ← {t('questRunner.backToQuests')}
         </Link>
       </div>
     );
@@ -153,16 +155,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/quests" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1" id="exit-quest-btn">
-            ← EXIT QUEST
+            ← {t('questRunner.backToQuests')}
           </Link>
           <div className="flex items-center gap-2">
             {activeMode === 'train' ? (
               <span className="px-2.5 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="train-mode-pill">
-                <BookOpen className="w-3 h-3" /> Train Mode
+                <BookOpen className="w-3 h-3" /> {t('questRunner.modeTrainBadge')}
               </span>
             ) : (
               <span className="px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
-                <Award className="w-3 h-3" /> Test Mode
+                <Award className="w-3 h-3" /> {t('questRunner.modeTestBadge')}
               </span>
             )}
             <div className="text-xs font-bold text-[#A5B4FC] uppercase tracking-wider">
@@ -173,7 +175,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         
         <div className="flex items-end justify-between mb-3">
           <h2 className="text-2xl font-black text-[#1E1B4B]">
-            Question {currentIndex + 1} <span className="text-[#A5B4FC] text-lg font-bold">/ {questions.length}</span>
+            {t('questRunner.questionNum').replace('{current}', String(currentIndex + 1)).replace('{total}', String(questions.length))}
           </h2>
           {currentQ.category && (
             <span className="px-3 py-1 bg-[#E0E7FF] text-[#4F46E5] text-[10px] font-bold rounded-full uppercase tracking-tighter">
@@ -227,7 +229,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
                 <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
                 <span className="leading-relaxed whitespace-pre-line text-slate-700">
-                  {currentEval.explanation || (currentEval.correct ? 'Well done!' : 'Review this concept to build complete mastery.')}
+                  {currentEval.explanation || (currentEval.correct ? t('questRunner.correctFeedback') : t('questRunner.incorrectFeedback'))}
                 </span>
               </div>
               <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
@@ -236,7 +238,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
                     : 'bg-slate-200 text-slate-700'
                 }`}>
-                  {currentEval.correct ? `+${currentQ.points || 10} pts earned` : '0 pts'}
+                  {currentEval.correct ? `+${currentQ.points || 10} pts` : '0 pts'}
                 </span>
               </div>
             </div>
@@ -259,7 +261,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                 : 'text-[#4F46E5] bg-[#E0E7FF] hover:bg-[#C7D2FE] cursor-pointer'
             }`}
           >
-            ← PREVIOUS
+            ← {t('questRunner.prevQuestionBtn')}
           </button>
           
           {activeMode === 'train' ? (
@@ -277,7 +279,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                       : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 cursor-pointer'
                   }`}
                 >
-                  <span>CHECK ANSWER</span>
+                  <span>{t('questRunner.checkAnswerBtn')}</span>
                   {isCheckingSingle ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -291,7 +293,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   onClick={() => handleNext()}
                   className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition-colors shadow-lg shadow-emerald-600/30 flex items-center gap-2 cursor-pointer"
                 >
-                  FINISH PRACTICE
+                  {t('questRunner.finishPracticeBtn')}
                 </button>
               ) : (
                 <button
@@ -300,7 +302,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   onClick={handleNext}
                   className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2 cursor-pointer"
                 >
-                  NEXT QUESTION <ArrowRight className="w-5 h-5" />
+                  {t('questRunner.nextQuestionBtn')} <ArrowRight className="w-5 h-5" />
                 </button>
               )}
             </div>
@@ -315,7 +317,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   id="test-submit-btn"
                   className="px-8 py-4 bg-[#FCD34D] text-[#1E1B4B] font-black rounded-2xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center gap-2 cursor-pointer"
                 >
-                  {submitting ? 'SUBMITTING...' : 'SUBMIT QUEST'} <span className="text-xl">⚡</span>
+                  {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')} <span className="text-xl">⚡</span>
                 </button>
               </div>
             ) : (
@@ -324,7 +326,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                 id="test-next-btn"
                 className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2 cursor-pointer"
               >
-                NEXT <span className="text-xl">→</span>
+                {t('questRunner.nextQuestionBtn')} <span className="text-xl">→</span>
               </button>
             )
           )}

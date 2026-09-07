@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Trash2, Edit2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionTableProps {
   questions: any[];
@@ -21,6 +22,7 @@ export function QuestionTable({
   onPageChange,
   onDeleteQuestion,
 }: QuestionTableProps) {
+  const { t } = useLanguage();
   const [questionToDelete, setQuestionToDelete] = useState<{ id: string; text: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -51,12 +53,12 @@ export function QuestionTable({
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 sticky top-0">
             <tr>
-              <th className="px-6 py-4 font-bold w-1/3">Question</th>
-              <th className="px-6 py-4 font-bold">Type</th>
-              <th className="px-6 py-4 font-bold">Category</th>
-              <th className="px-6 py-4 font-bold">Level</th>
-              <th className="px-6 py-4 font-bold text-center">Points</th>
-              <th className="px-6 py-4 font-bold text-right">Actions</th>
+              <th className="px-6 py-4 font-bold w-1/3">{t('admin.colQuestion')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.colType')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.colCategory')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.colLevel')}</th>
+              <th className="px-6 py-4 font-bold text-center">{t('admin.colPoints')}</th>
+              <th className="px-6 py-4 font-bold text-right">{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -65,14 +67,14 @@ export function QuestionTable({
                 <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
                   <div className="flex justify-center items-center gap-2">
                     <div className="w-4 h-4 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></div>
-                    Loading questions...
+                    {t('admin.loadingQuestions')}
                   </div>
                 </td>
               </tr>
             ) : questions.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
-                  No questions found matching criteria.
+                  {t('admin.noQuestionsFound')}
                 </td>
               </tr>
             ) : (
@@ -113,7 +115,7 @@ export function QuestionTable({
                       </Link>
                       <button
                         onClick={() => setQuestionToDelete({ id: q._id, text: q.text })}
-                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                         title="Delete question"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -129,20 +131,20 @@ export function QuestionTable({
 
       <div className="p-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between text-sm bg-gray-50 mt-auto">
         <div className="text-gray-500 mb-4 sm:mb-0">
-          Page <span className="font-bold text-[#1E1B4B]">{page}</span> of <span className="font-bold text-[#1E1B4B]">{totalPages}</span>
+          {t('common.page')} <span className="font-bold text-[#1E1B4B]">{page}</span> {t('common.of')} <span className="font-bold text-[#1E1B4B]">{totalPages}</span>
         </div>
         <div className="flex gap-2">
           <button
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -151,30 +153,30 @@ export function QuestionTable({
 
       {/* Delete Confirmation Modal */}
       {questionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
-            <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">Delete Question?</h3>
-            <p className="text-gray-600 mb-6 leading-relaxed">
-              Are you sure you want to delete this question?
+            <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">{t('admin.deleteQuestionTitle')}</h3>
+            <p className="text-gray-600 mb-6 leading-relaxed text-sm">
+              {t('admin.deleteQuestionDesc')}
               <br /><br />
               <span className="italic text-gray-500 border-l-4 border-gray-200 pl-3 block my-2">&quot;{questionToDelete.text}&quot;</span>
               <br />
-              <span className="text-sm text-red-600 font-medium">This is a direct document delete. It will automatically be removed from any dashboard aggregations counting it.</span>
+              <span className="text-xs text-red-600 font-medium">{t('admin.deleteQuestionWarning')}</span>
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setQuestionToDelete(null)}
                 disabled={deleting}
-                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {deleting ? 'Deleting...' : 'Delete'}
+                {deleting ? t('common.loading') : t('common.delete')}
               </button>
             </div>
           </div>
@@ -183,3 +185,4 @@ export function QuestionTable({
     </>
   );
 }
+

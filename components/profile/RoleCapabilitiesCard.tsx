@@ -2,12 +2,14 @@
 
 import { ShieldCheck, KeyRound, Sparkles, BookOpen, FileQuestion, Users, Shield, Check, Lock } from 'lucide-react';
 import { getRolePermissions } from '@/lib/rolePermissions';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface RoleCapabilitiesCardProps {
   role: string;
 }
 
 export function RoleCapabilitiesCard({ role }: RoleCapabilitiesCardProps) {
+  const { t } = useLanguage();
   const rolePermissions = getRolePermissions(role);
 
   const getCapabilityIcon = (id: string) => {
@@ -34,7 +36,7 @@ export function RoleCapabilitiesCard({ role }: RoleCapabilitiesCardProps) {
           </div>
           <div>
             <h2 className="text-base font-black text-slate-900" id="access-permissions-heading">
-              Your Access & Permissions
+              {t('profile.accessHeading')}
             </h2>
             <p className="text-xs text-slate-500">{rolePermissions.description}</p>
           </div>
@@ -80,14 +82,14 @@ export function RoleCapabilitiesCard({ role }: RoleCapabilitiesCardProps) {
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-black/5 text-[11px]">
-              <span className="text-slate-500 font-medium">Capability Status</span>
+              <span className="text-slate-500 font-medium">{t('profile.accessStatus')}</span>
               {cap.allowed ? (
                 <span
                   id={`permission-status-${cap.id}`}
                   className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 font-bold border border-emerald-200"
                 >
                   <Check className="w-3 h-3 text-emerald-700 stroke-[3]" />
-                  Granted
+                  {t('profile.granted')}
                 </span>
               ) : (
                 <span
@@ -95,7 +97,7 @@ export function RoleCapabilitiesCard({ role }: RoleCapabilitiesCardProps) {
                   className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-200/80 text-slate-600 font-semibold border border-slate-300/80"
                 >
                   <Lock className="w-3 h-3 text-slate-400" />
-                  Restricted
+                  {t('profile.restricted')}
                 </span>
               )}
             </div>

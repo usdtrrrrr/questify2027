@@ -20,8 +20,10 @@ import {
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useEducatorTests } from '@/hooks/useEducatorTests';
 import { EducatorTestCard } from '@/components/educator/EducatorTestCard';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export default function EducatorDashboardPage() {
+  const { t } = useLanguage();
   const {
     status,
     setTests,
@@ -58,7 +60,7 @@ export default function EducatorDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full flex items-center justify-center min-h-[50vh]">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#4F46E5]" />
-          <p className="text-sm font-bold text-gray-500">Loading Educator Workspace...</p>
+          <p className="text-sm font-bold text-gray-500">{t('educator.loadingWorkspace')}</p>
         </div>
       </div>
     );
@@ -98,12 +100,12 @@ export default function EducatorDashboardPage() {
               <GraduationCap className="w-5 h-5" />
             </span>
             <span className="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200/60">
-              Educator Workspace
+              {t('educator.title')}
             </span>
           </div>
-          <h1 className="text-3xl font-black text-[#1E1B4B] tracking-tight">Educator Dashboard</h1>
+          <h1 className="text-3xl font-black text-[#1E1B4B] tracking-tight">{t('educator.dashboard')}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Create, configure, and monitor interactive assessments, test access permissions, and student progress.
+            {t('educator.dashboardSubtitle')}
           </p>
         </div>
 
@@ -112,7 +114,7 @@ export default function EducatorDashboardPage() {
           className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#4F46E5] text-white font-extrabold rounded-2xl hover:bg-[#4338CA] active:scale-95 transition-all shadow-md hover:shadow-lg text-sm shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span>Create New Test</span>
+          <span>{t('educator.createTestBtn')}</span>
         </Link>
       </div>
 
@@ -120,10 +122,10 @@ export default function EducatorDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" id="educator-aggregate-stats">
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Total Assessments</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">{t('educator.totalAssessments')}</p>
             <div className="text-2xl font-black text-[#1E1B4B] mt-1">{totalCount}</div>
             <p className="text-xs font-semibold text-gray-500 mt-1">
-              <span className="text-emerald-600 font-bold">{publishedCount} active</span> • {draftCount} draft
+              <span className="text-emerald-600 font-bold">{publishedCount} {t('educator.activeBadge')}</span> • {draftCount} {t('educator.draftBadge')}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -133,9 +135,9 @@ export default function EducatorDashboardPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Total Submissions</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">{t('educator.totalSubmissions')}</p>
             <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.totalSubmissions}</div>
-            <p className="text-xs font-semibold text-gray-500 mt-1">Student attempts logged</p>
+            <p className="text-xs font-semibold text-gray-500 mt-1">{t('educator.attemptsLogged')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
@@ -144,9 +146,9 @@ export default function EducatorDashboardPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Curriculum Questions</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">{t('educator.questionsCount')}</p>
             <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.totalQuestions}</div>
-            <p className="text-xs font-semibold text-gray-500 mt-1">Questions across all tests</p>
+            <p className="text-xs font-semibold text-gray-500 mt-1">{t('educator.questionStudio')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <HelpCircle className="w-5 h-5" />
@@ -155,9 +157,9 @@ export default function EducatorDashboardPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Avg Questions / Test</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">{t('educator.avgPassRate')}</p>
             <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.avgQuestions}</div>
-            <p className="text-xs font-semibold text-gray-500 mt-1">Curriculum depth</p>
+            <p className="text-xs font-semibold text-gray-500 mt-1">{t('educator.studentSubmissions')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
             <BarChart3 className="w-5 h-5" />
@@ -174,7 +176,7 @@ export default function EducatorDashboardPage() {
           </div>
           <input
             type="text"
-            placeholder="Search tests by title, category, or ID..."
+            placeholder={t('educator.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-9 py-2.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] focus:bg-white outline-none transition-all"
@@ -182,7 +184,7 @@ export default function EducatorDashboardPage() {
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -194,33 +196,33 @@ export default function EducatorDashboardPage() {
           <div className="flex items-center p-1 bg-gray-100/80 rounded-xl border border-gray-200 text-xs font-bold text-gray-600">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-white text-[#1E1B4B] shadow-2xs font-extrabold'
                   : 'hover:text-gray-900'
               }`}
             >
-              All ({totalCount})
+              {t('educator.allFilter')} ({totalCount})
             </button>
             <button
               onClick={() => setStatusFilter('published')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                 statusFilter === 'published'
                   ? 'bg-white text-emerald-700 shadow-2xs font-extrabold'
                   : 'hover:text-emerald-700'
               }`}
             >
-              Published ({publishedCount})
+              {t('educator.publishedFilter')} ({publishedCount})
             </button>
             <button
               onClick={() => setStatusFilter('draft')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                 statusFilter === 'draft'
                   ? 'bg-white text-amber-700 shadow-2xs font-extrabold'
                   : 'hover:text-amber-700'
               }`}
             >
-              Drafts ({draftCount})
+              {t('educator.draftFilter')} ({draftCount})
             </button>
           </div>
 
@@ -231,10 +233,10 @@ export default function EducatorDashboardPage() {
               onChange={(e: any) => setSortBy(e.target.value)}
               className="bg-transparent outline-none cursor-pointer font-bold text-xs"
             >
-              <option value="newest">Newest First</option>
-              <option value="submissions">Most Submissions</option>
-              <option value="questions">Most Questions</option>
-              <option value="title">Title (A-Z)</option>
+              <option value="newest">{t('educator.sortByRecent')}</option>
+              <option value="submissions">{t('educator.totalSubmissions')}</option>
+              <option value="questions">{t('educator.sortByQuestions')}</option>
+              <option value="title">{t('educator.sortByTitle')}</option>
             </select>
           </div>
         </div>
@@ -257,16 +259,16 @@ export default function EducatorDashboardPage() {
           <div className="w-20 h-20 bg-indigo-50 border border-indigo-100 rounded-3xl flex items-center justify-center mx-auto mb-6 text-[#4F46E5] shadow-xs">
             <GraduationCap className="w-10 h-10" />
           </div>
-          <h2 className="text-2xl font-black text-[#1E1B4B] tracking-tight mb-2">No tests created yet</h2>
+          <h2 className="text-2xl font-black text-[#1E1B4B] tracking-tight mb-2">{t('educator.noTestsYet')}</h2>
           <p className="text-gray-500 font-medium text-sm leading-relaxed mb-8 max-w-md mx-auto">
-            You haven&apos;t created any tests yet. Click &apos;Create New Test&apos; to get started building assessments, defining question banks, and setting passing thresholds.
+            {t('educator.noTestsFoundDesc')}
           </p>
           <Link
             href="/educator/tests/new"
             className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#4F46E5] text-white font-extrabold rounded-2xl hover:bg-[#4338CA] transition-all shadow-md hover:shadow-lg text-sm"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Create New Test</span>
+            <span>{t('educator.createTestBtn')}</span>
           </Link>
         </div>
       ) : filteredAndSortedTests.length === 0 ? (
@@ -274,9 +276,9 @@ export default function EducatorDashboardPage() {
           <div className="w-14 h-14 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-4 text-gray-400">
             <Search className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-[#1E1B4B] mb-1">No matching tests found</h3>
+          <h3 className="text-lg font-bold text-[#1E1B4B] mb-1">{t('educator.noTestsFound')}</h3>
           <p className="text-gray-500 text-xs font-medium mb-6">
-            We couldn&apos;t find any tests matching &quot;{searchTerm || statusFilter}&quot;. Try adjusting your search query or filters.
+            {t('educator.noTestsFoundDesc')}
           </p>
           <button
             onClick={() => {
@@ -285,7 +287,7 @@ export default function EducatorDashboardPage() {
             }}
             className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer"
           >
-            Clear Filters
+            {t('common.clearFilters')}
           </button>
         </div>
       ) : (
@@ -341,8 +343,8 @@ export default function EducatorDashboardPage() {
                   <AlertTriangle className="w-6 h-6 text-rose-600" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-extrabold text-[#1E1B4B]">Delete Assessment</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">Permanent test deletion</p>
+                  <h3 className="text-xl font-extrabold text-[#1E1B4B]">{t('educator.deleteTestTitle')}</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">{t('admin.deleteAccountSub')}</p>
                 </div>
               </div>
               <button
@@ -359,7 +361,7 @@ export default function EducatorDashboardPage() {
 
             <div className="mt-5 space-y-4">
               <p className="text-sm text-gray-600 leading-relaxed">
-                Are you sure you want to permanently delete this assessment?
+                {t('educator.deleteTestDesc')}
               </p>
 
               <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 break-words flex items-center gap-2.5">
@@ -370,7 +372,7 @@ export default function EducatorDashboardPage() {
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <span>
-                  This action cannot be undone. All questions within this test and any student progress records will be permanently removed.
+                  {t('admin.deleteWarning')}
                 </span>
               </div>
             </div>
@@ -382,7 +384,7 @@ export default function EducatorDashboardPage() {
                 disabled={isDeleting}
                 className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -393,12 +395,12 @@ export default function EducatorDashboardPage() {
                 {isDeleting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Deleting...</span>
+                    <span>{t('admin.deletingAccount')}</span>
                   </>
                 ) : (
                   <>
                     <Trash2 className="w-4 h-4" />
-                    <span>Delete Test</span>
+                    <span>{t('educator.deleteTest')}</span>
                   </>
                 )}
               </button>

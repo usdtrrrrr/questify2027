@@ -2,16 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export default function AdminNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
+
   const tabs = [
-    { name: 'Overview', href: '/admin', exact: true },
-    { name: 'Users', href: '/admin/users' },
-    { name: 'Tests', href: '/admin/tests' },
-    { name: 'Questions', href: '/admin/questions' },
-    { name: 'Results', href: '/admin/results' },
-    { name: 'Site Settings', href: '/admin/settings' },
+    { name: t('admin.overview'), href: '/admin', exact: true },
+    { name: t('admin.users'), href: '/admin/users' },
+    { name: t('admin.tests'), href: '/admin/tests' },
+    { name: t('admin.questions'), href: '/admin/questions' },
+    { name: t('admin.results'), href: '/admin/results' },
+    { name: t('admin.siteSettings'), href: '/admin/settings' },
   ];
 
   return (
@@ -20,7 +23,7 @@ export default function AdminNav() {
         const isActive = tab.exact ? pathname === tab.href : (pathname?.startsWith(tab.href) || false);
         return (
           <Link
-            key={tab.name}
+            key={tab.href}
             href={tab.href}
             className={`px-4 py-3 text-sm font-bold whitespace-nowrap border-b-2 transition-colors ${
               isActive 

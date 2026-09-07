@@ -3,6 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ModeSelectionModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export function ModeSelectionModal({
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
 
@@ -79,12 +81,12 @@ export function ModeSelectionModal({
   };
 
   const confirmButtonLabel = isStarting
-    ? 'Starting...'
+    ? t('common.loading')
     : activeSelectedMode === 'train'
-    ? 'Start Training'
+    ? t('quests.practiceTrain')
     : activeSelectedMode === 'test'
-    ? 'Start Test'
-    : 'Select a Mode';
+    ? t('quests.startTest')
+    : t('quests.startQuestBtn');
 
   return (
     <div 
@@ -102,13 +104,13 @@ export function ModeSelectionModal({
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200/80 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2.5">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              Mode Selection
+              {t('quests.chooseModeTitle')}
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" id="mode-selection-title">
-              {levelTitle || 'Choose Quest Mode'}
+              {levelTitle || t('quests.chooseModeTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Select how you would like to experience this assessment.
+              {t('quests.chooseModeSubtitle')}
             </p>
           </div>
 
@@ -154,13 +156,13 @@ export function ModeSelectionModal({
                 </div>
 
                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md uppercase tracking-wider mb-2">
-                  Learning &amp; Practice
+                  {t('quests.modePracticeTitle')}
                 </div>
                 <h3 className="text-lg font-black text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">
-                  Train Mode
+                  {t('quests.practiceTrain')}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Fixed question order with instant feedback and explanations provided after each question to build mastery.
+                  {t('quests.modePracticeDesc')}
                 </p>
               </div>
 
@@ -169,7 +171,7 @@ export function ModeSelectionModal({
                   ? 'border-indigo-200 text-indigo-700'
                   : 'border-slate-100 text-slate-500 group-hover:text-indigo-600'
               }`}>
-                <span>{activeSelectedMode === 'train' ? 'Selected' : 'Click to select'}</span>
+                <span>{activeSelectedMode === 'train' ? t('common.status') : t('common.view')}</span>
                 <ArrowRight className={`w-4 h-4 transform transition-transform ${
                   activeSelectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
@@ -206,13 +208,13 @@ export function ModeSelectionModal({
                 </div>
 
                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md uppercase tracking-wider mb-2">
-                  Formal Assessment
+                  {t('quests.modeOfficialTitle')}
                 </div>
                 <h3 className="text-lg font-black text-slate-900 mb-2 group-hover:text-amber-600 transition-colors">
-                  Test Mode
+                  {t('quests.startTest')}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Shuffled question order with full evaluation, scoring analysis, and results reported at the end.
+                  {t('quests.modeOfficialDesc')}
                 </p>
               </div>
 
@@ -221,7 +223,7 @@ export function ModeSelectionModal({
                   ? 'border-amber-200 text-amber-800'
                   : 'border-slate-100 text-slate-500 group-hover:text-amber-700'
               }`}>
-                <span>{activeSelectedMode === 'test' ? 'Selected' : 'Click to select'}</span>
+                <span>{activeSelectedMode === 'test' ? t('common.status') : t('common.view')}</span>
                 <ArrowRight className={`w-4 h-4 transform transition-transform ${
                   activeSelectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
@@ -239,7 +241,7 @@ export function ModeSelectionModal({
             disabled={isStarting}
             className="w-full sm:w-auto px-5 py-2.5 font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer text-sm"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
 
           <button
@@ -257,7 +259,7 @@ export function ModeSelectionModal({
           >
             {isStarting ? (
               <>
-                <span>Starting...</span>
+                <span>{t('common.loading')}</span>
                 <span className="animate-spin text-sm">⏳</span>
               </>
             ) : (

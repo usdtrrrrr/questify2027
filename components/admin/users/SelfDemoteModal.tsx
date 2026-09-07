@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface SelfDemoteModalProps {
   selfDemoteTarget: { userId: string; newRole: string } | null;
@@ -15,6 +16,8 @@ export function SelfDemoteModal({
   onCancel,
   onConfirm
 }: SelfDemoteModalProps) {
+  const { t } = useLanguage();
+
   if (!selfDemoteTarget) return null;
 
   return (
@@ -32,13 +35,13 @@ export function SelfDemoteModal({
             <AlertTriangle className="w-6 h-6 text-amber-600" />
           </div>
           <div>
-            <h3 className="text-xl font-extrabold text-[#1E1B4B]">Change Own Role?</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Admin privilege removal warning</p>
+            <h3 className="text-xl font-extrabold text-[#1E1B4B]">{t('admin.changeOwnRoleTitle')}</h3>
+            <p className="text-xs text-gray-500 mt-0.5">{t('admin.adminPrivilegeWarning')}</p>
           </div>
         </div>
 
         <p className="text-sm text-gray-600 leading-relaxed mb-4">
-          You are about to change your own role to <span className="font-bold text-gray-900 uppercase">{selfDemoteTarget.newRole}</span>. If you demote yourself from admin, you will immediately lose access to this admin control panel.
+          {t('admin.changeOwnRoleDesc', { role: selfDemoteTarget.newRole.toUpperCase() })}
         </p>
 
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
@@ -48,7 +51,7 @@ export function SelfDemoteModal({
             disabled={actionLoading}
             className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-50 transition-colors cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -57,7 +60,7 @@ export function SelfDemoteModal({
             className="px-5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm hover:bg-amber-700 transition-colors shadow-xs inline-flex items-center gap-2 cursor-pointer"
           >
             {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            Confirm Role Change
+            {t('admin.confirmRoleChange')}
           </button>
         </div>
       </div>

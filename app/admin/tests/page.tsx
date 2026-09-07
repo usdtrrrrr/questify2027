@@ -3,8 +3,10 @@
 import { Search, Trash2, Shield } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export default function AdminTestsPage() {
+  const { t } = useLanguage();
   const {
     loading,
     searchTerm,
@@ -25,8 +27,8 @@ export default function AdminTestsPage() {
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative">
       <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1E1B4B]">Test Management</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Manage published status, access controls, and test configurations.</p>
+          <h2 className="text-xl font-bold text-[#1E1B4B]">{t('admin.testManagementTitle')}</h2>
+          <p className="text-xs text-gray-500 mt-0.5">{t('admin.testManagementSubtitle')}</p>
         </div>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -34,7 +36,7 @@ export default function AdminTestsPage() {
           </div>
           <input
             type="text"
-            placeholder="Search tests..."
+            placeholder={t('admin.searchTestsPlaceholder')}
             className="pl-10 pr-4 py-2 w-full sm:w-64 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -46,24 +48,24 @@ export default function AdminTestsPage() {
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 border-b border-gray-200 text-gray-500">
             <tr>
-              <th className="px-6 py-4 font-bold">Title & Level ID</th>
-              <th className="px-6 py-4 font-bold">Difficulty</th>
-              <th className="px-6 py-4 font-bold">Questions</th>
-              <th className="px-6 py-4 font-bold">Allowed Modes</th>
-              <th className="px-6 py-4 font-bold">Access Control</th>
-              <th className="px-6 py-4 font-bold">Created By</th>
-              <th className="px-6 py-4 font-bold">Published</th>
-              <th className="px-6 py-4 font-bold">Actions</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableTitleLevel')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableDifficulty')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableQuestions')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableAllowedModes')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableAccessControl')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableCreatedBy')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tablePublished')}</th>
+              <th className="px-6 py-4 font-bold">{t('admin.tableActions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr>
-                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">Loading tests...</td>
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">{t('admin.loadingTests')}</td>
               </tr>
             ) : filteredTests.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">No tests found.</td>
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">{t('admin.noTestsMatch')}</td>
               </tr>
             ) : (
               filteredTests.map((test) => {
@@ -97,7 +99,7 @@ export default function AdminTestsPage() {
                             onChange={() => handleToggleMode(test._id, 'train', currentModes)}
                             className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
                           />
-                          <span>Train Mode</span>
+                          <span>{t('admin.trainMode')}</span>
                         </label>
                         <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
                           <input
@@ -107,7 +109,7 @@ export default function AdminTestsPage() {
                             onChange={() => handleToggleMode(test._id, 'test', currentModes)}
                             className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
                           />
-                          <span>Test Mode</span>
+                          <span>{t('admin.testMode')}</span>
                         </label>
                       </div>
                     </td>
@@ -115,18 +117,18 @@ export default function AdminTestsPage() {
                       {isRestricted ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
                           <Shield className="w-3 h-3 text-amber-600" />
-                          Restricted ({userCount})
+                          {t('admin.restrictedBadge')} ({userCount})
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          Public
+                          {t('admin.publicBadge')}
                         </span>
                       )}
                     </td>
                     <td className="px-6 py-4">
                       {test.creatorEmail === 'System' ? (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">System</span>
+                        <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">{t('admin.systemCreator')}</span>
                       ) : (
                         <span className="text-gray-700">{test.creatorEmail}</span>
                       )}
@@ -146,15 +148,15 @@ export default function AdminTestsPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openAccessModal(test)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] rounded-lg transition-colors border border-indigo-100 shadow-sm"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] rounded-lg transition-colors border border-indigo-100 shadow-sm cursor-pointer"
                           title="Manage test access"
                         >
                           <Shield className="w-3.5 h-3.5" />
-                          Manage Access
+                          {t('educator.manageStudentAccess')}
                         </button>
                         <button
                           onClick={() => setTestToDelete({ id: test._id, title: test.title || test.id || 'Test' })}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                           title="Delete test"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -184,24 +186,22 @@ export default function AdminTestsPage() {
       {testToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
-            <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">Delete Test?</h3>
+            <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">{t('educator.deleteTestTitle')}</h3>
             <p className="text-gray-600 mb-6 leading-relaxed text-sm">
-              Are you sure you want to delete <span className="font-bold text-gray-900">&quot;{testToDelete.title}&quot;</span>? 
-              <br/><br/>
-              <span className="text-xs text-red-600 font-medium">Note: Deleting this test record will NOT delete its associated questions from the database.</span>
+              {t('educator.deleteTestDesc')}
             </p>
             <div className="flex gap-3 justify-end">
               <button 
                 onClick={() => setTestToDelete(null)}
-                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
+                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button 
                 onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors text-sm"
+                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors text-sm cursor-pointer"
               >
-                Delete Test
+                {t('educator.deleteTest')}
               </button>
             </div>
           </div>

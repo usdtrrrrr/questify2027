@@ -14,15 +14,11 @@ import {
   Users,
   BarChart3,
   ToggleLeft,
-  ToggleRight,
-  Code2,
-  FlaskConical,
-  Calculator,
-  Globe2,
-  BookOpen
+  ToggleRight
 } from 'lucide-react';
 import type { TestItem } from '@/hooks/useEducatorTests';
 import { getCategoryTheme } from '@/lib/utils/category-theme';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 export { getCategoryTheme };
 
 interface EducatorTestCardProps {
@@ -50,6 +46,7 @@ export function EducatorTestCard({
   onOpenAccessModal,
   onRequestDelete
 }: EducatorTestCardProps) {
+  const { t } = useLanguage();
   const theme = getCategoryTheme(test.category);
   const Icon = theme.icon;
 
@@ -72,7 +69,7 @@ export function EducatorTestCard({
             <button
               type="button"
               onClick={onToggleMenu}
-              className="w-8 h-8 rounded-xl bg-black/20 hover:bg-black/40 text-white flex items-center justify-center transition-colors focus:outline-hidden"
+              className="w-8 h-8 rounded-xl bg-black/20 hover:bg-black/40 text-white flex items-center justify-center transition-colors focus:outline-hidden cursor-pointer"
               title="More options"
             >
               <MoreVertical className="w-4 h-4" />
@@ -86,7 +83,7 @@ export function EducatorTestCard({
                   className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors"
                 >
                   <BarChart3 className="w-4 h-4 text-indigo-600" />
-                  <span>View Statistics & Results</span>
+                  <span>{t('educator.viewStats')}</span>
                 </Link>
 
                 <Link
@@ -95,7 +92,7 @@ export function EducatorTestCard({
                   className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors"
                 >
                   <Edit3 className="w-4 h-4 text-violet-600" />
-                  <span>Edit Test & Questions</span>
+                  <span>{t('educator.editTestQuestions')}</span>
                 </Link>
 
                 <button
@@ -104,7 +101,7 @@ export function EducatorTestCard({
                   className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors cursor-pointer"
                 >
                   <Shield className="w-4 h-4 text-purple-600" />
-                  <span>Manage Student Access</span>
+                  <span>{t('educator.manageStudentAccess')}</span>
                 </button>
 
                 <button
@@ -113,7 +110,7 @@ export function EducatorTestCard({
                   className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors cursor-pointer"
                 >
                   <Copy className="w-4 h-4 text-amber-600" />
-                  <span>Duplicate Test</span>
+                  <span>{t('educator.duplicateTest')}</span>
                 </button>
 
                 <button
@@ -122,7 +119,7 @@ export function EducatorTestCard({
                   className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors cursor-pointer"
                 >
                   <Share2 className="w-4 h-4 text-blue-600" />
-                  <span>Copy Quiz Link</span>
+                  <span>{t('educator.copyQuizLink')}</span>
                 </button>
 
                 <Link
@@ -131,7 +128,7 @@ export function EducatorTestCard({
                   className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors"
                 >
                   <Eye className="w-4 h-4 text-emerald-600" />
-                  <span>Preview as Student</span>
+                  <span>{t('educator.previewAsStudent')}</span>
                 </Link>
 
                 <button
@@ -142,12 +139,12 @@ export function EducatorTestCard({
                   {test.is_published ? (
                     <>
                       <ToggleLeft className="w-4 h-4 text-gray-500" />
-                      <span>Revert to Draft</span>
+                      <span>{t('educator.unpublishTest')}</span>
                     </>
                   ) : (
                     <>
                       <ToggleRight className="w-4 h-4 text-emerald-600" />
-                      <span>Publish Test Live</span>
+                      <span>{t('educator.publishTest')}</span>
                     </>
                   )}
                 </button>
@@ -160,7 +157,7 @@ export function EducatorTestCard({
                   className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4 text-rose-500" />
-                  <span>Delete Test</span>
+                  <span>{t('educator.deleteTest')}</span>
                 </button>
               </div>
             )}
@@ -196,7 +193,7 @@ export function EducatorTestCard({
               <span
                 className={`w-2 h-2 rounded-full ${test.is_published ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}
               ></span>
-              {test.is_published ? 'Published' : 'Draft'}
+              {test.is_published ? t('educator.publishedFilter') : t('educator.draftFilter')}
             </button>
 
             <span className="text-[11px] font-bold text-gray-400 capitalize">
@@ -223,9 +220,9 @@ export function EducatorTestCard({
                 <HelpCircle className="w-3.5 h-3.5" />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Questions</p>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{t('educator.questionsCount')}</p>
                 <p className="font-black text-gray-900 leading-tight">
-                  {test.questionCount ?? 0} Questions
+                  {test.questionCount ?? 0} {t('admin.questionsBank')}
                 </p>
               </div>
             </div>
@@ -235,9 +232,9 @@ export function EducatorTestCard({
                 <Users className="w-3.5 h-3.5" />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Attempts</p>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{t('admin.submissionsMetric')}</p>
                 <p className="font-black text-gray-900 leading-tight">
-                  {test.submissionCount ?? 0} Submissions
+                  {test.submissionCount ?? 0} {t('admin.submissionsMetric')}
                 </p>
               </div>
             </div>
@@ -250,7 +247,7 @@ export function EducatorTestCard({
               className="flex-1 py-2.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold rounded-xl text-center transition-colors shadow-2xs flex items-center justify-center gap-1.5"
             >
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>Manage & Stats</span>
+              <span>{t('admin.manage')}</span>
             </Link>
 
             <Link

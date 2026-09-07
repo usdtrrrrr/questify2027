@@ -14,8 +14,11 @@ import {
   Zap
 } from 'lucide-react';
 import { ScrollAnimation } from './ScrollAnimation';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export function HomeHeroSection() {
+  const { t } = useLanguage();
+
   return (
     <section className="relative w-full rounded-3xl overflow-hidden border border-slate-200/80 shadow-xl bg-slate-950 mb-12 sm:mb-16">
       {/* Background Image with Dark Mesh & Gradient Overlays */}
@@ -40,25 +43,25 @@ export function HomeHeroSection() {
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-indigo-200 text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
             <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Next-Gen Interactive Digital Competencies</span>
+            <span>{t('home.heroBadge')}</span>
           </div>
         </ScrollAnimation>
 
         {/* Main Headline */}
         <ScrollAnimation animation="fade-up" delay={0.2}>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15] max-w-4xl mb-6">
-            Master Digital Skills Through{' '}
+            {t('home.heroHeadline1')}{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-indigo-200">
-              Interactive Quests
+              {t('home.heroHeadlineHighlight')}
             </span>{' '}
-            &amp; Practical Assessments
+            {t('home.heroHeadline2')}
           </h1>
         </ScrollAnimation>
 
         {/* Subtitle */}
         <ScrollAnimation animation="fade-up" delay={0.3}>
           <p className="text-slate-300 text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-2xl mb-10">
-            Go beyond boring multiple choice. Experience interactive SVG target coloring, clickable image hotspots, sequence ordering, and matching challenges with instant automated grading.
+            {t('home.heroSubtitle')}
           </p>
         </ScrollAnimation>
 
@@ -71,7 +74,7 @@ export function HomeHeroSection() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-base rounded-2xl shadow-lg shadow-amber-500/25 hover:shadow-amber-500/35 transition-all cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
             >
               <Compass className="w-5 h-5 text-slate-950" />
-              <span>Explore Assessment Quests</span>
+              <span>{t('home.exploreQuestsBtn')}</span>
               <ArrowRight className="w-5 h-5 ml-0.5" />
             </Link>
 
@@ -81,7 +84,7 @@ export function HomeHeroSection() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 bg-white/10 hover:bg-white/15 text-white font-bold text-base rounded-2xl border border-white/20 hover:border-white/30 backdrop-blur-md transition-all cursor-pointer hover:-translate-y-0.5"
             >
               <GraduationCap className="w-5 h-5 text-indigo-300" />
-              <span>Educator Studio</span>
+              <span>{t('home.educatorStudioBtn')}</span>
             </Link>
           </div>
         </ScrollAnimation>
@@ -94,8 +97,8 @@ export function HomeHeroSection() {
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-white font-black text-lg sm:text-xl leading-none">8+ Types</p>
-                <p className="text-indigo-200/80 text-xs font-medium mt-1">Interactive Formats</p>
+                <p className="text-white font-black text-lg sm:text-xl leading-none">{t('home.statTypes')}</p>
+                <p className="text-indigo-200/80 text-xs font-medium mt-1">{t('home.statTypesDesc')}</p>
               </div>
             </div>
 
@@ -104,8 +107,8 @@ export function HomeHeroSection() {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-white font-black text-lg sm:text-xl leading-none">Instant</p>
-                <p className="text-indigo-200/80 text-xs font-medium mt-1">Algorithmic Scoring</p>
+                <p className="text-white font-black text-lg sm:text-xl leading-none">{t('home.statGrading')}</p>
+                <p className="text-indigo-200/80 text-xs font-medium mt-1">{t('home.statGradingDesc')}</p>
               </div>
             </div>
 
@@ -114,8 +117,8 @@ export function HomeHeroSection() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-white font-black text-lg sm:text-xl leading-none">Dual Mode</p>
-                <p className="text-indigo-200/80 text-xs font-medium mt-1">Practice &amp; Timed Test</p>
+                <p className="text-white font-black text-lg sm:text-xl leading-none">{t('home.statModes')}</p>
+                <p className="text-indigo-200/80 text-xs font-medium mt-1">{t('home.statModesDesc')}</p>
               </div>
             </div>
 
@@ -124,8 +127,8 @@ export function HomeHeroSection() {
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-white font-black text-lg sm:text-xl leading-none">Custom Bank</p>
-                <p className="text-indigo-200/80 text-xs font-medium mt-1">Educator Test Creator</p>
+                <p className="text-white font-black text-lg sm:text-xl leading-none">{t('home.statFramework')}</p>
+                <p className="text-indigo-200/80 text-xs font-medium mt-1">{t('home.statFrameworkDesc')}</p>
               </div>
             </div>
           </div>

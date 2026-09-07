@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { GradeResult } from '@/lib/grading';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ExtendedGradeResult extends GradeResult {
   _id?: string;
@@ -15,6 +16,7 @@ interface ExtendedGradeResult extends GradeResult {
 function ResultsContent() {
   const searchParams = useSearchParams();
   const idFromUrl = searchParams.get('id');
+  const { t } = useLanguage();
 
   const [result, setResult] = useState<ExtendedGradeResult | null>(null);
   const [loading, setLoading] = useState(Boolean(idFromUrl));
@@ -63,8 +65,8 @@ function ResultsContent() {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center flex-1 py-20">
         <Loader2 className="w-12 h-12 text-[#4F46E5] animate-spin mb-4" />
-        <p className="text-[#1E1B4B] font-bold text-lg">Loading your quest results...</p>
-        <p className="text-gray-400 text-sm mt-1">Retrieving answers and score breakdown</p>
+        <p className="text-[#1E1B4B] font-bold text-lg">{t('results.loading')}</p>
+        <p className="text-gray-400 text-sm mt-1">{t('results.retrieving')}</p>
       </div>
     );
   }
@@ -75,7 +77,7 @@ function ResultsContent() {
         <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-4xl mb-6 font-black">
           ⚠️
         </div>
-        <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">Unable to Load Result</h2>
+        <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">{t('results.unableToLoad')}</h2>
         <p className="text-[#475569] mb-8 text-center max-w-md text-sm leading-relaxed">
           {error}
         </p>
@@ -83,7 +85,7 @@ function ResultsContent() {
           href="/quests"
           className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
         >
-          ← BACK TO QUESTS
+          ← {t('questRunner.backToQuests')}
         </Link>
       </div>
     );
@@ -95,15 +97,15 @@ function ResultsContent() {
         <div className="w-20 h-20 bg-[#E0E7FF] rounded-full flex items-center justify-center text-4xl mb-6">
           🕵️
         </div>
-        <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">No Results Found</h2>
+        <h2 className="text-3xl font-black text-[#1E1B4B] mb-4 text-center">{t('results.noResultsFound')}</h2>
         <p className="text-[#475569] mb-8 text-center max-w-md text-sm leading-relaxed">
-          We could not find any saved results for this ID. The test may not have been submitted or the URL is invalid.
+          {t('results.noResultsDesc')}
         </p>
         <Link 
           href="/quests"
           className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
         >
-          ← BACK TO QUESTS
+          ← {t('questRunner.backToQuests')}
         </Link>
       </div>
     );
@@ -111,12 +113,12 @@ function ResultsContent() {
 
   const renderAnswer = (q: any, answerData: unknown) => {
     if (answerData === undefined || answerData === null) {
-      return <span className="italic text-[#94A3B8]">No answer provided</span>;
+      return <span className="italic text-[#94A3B8]">{t('results.unansweredLabel')}</span>;
     }
 
     const arr = Array.isArray(answerData) ? answerData : [answerData];
     if (arr.length === 0) {
-      return <span className="italic text-[#94A3B8]">No answer provided</span>;
+      return <span className="italic text-[#94A3B8]">{t('results.unansweredLabel')}</span>;
     }
 
     if (q.questionType === 'ordering') {
@@ -214,8 +216,8 @@ function ResultsContent() {
         <div className="absolute -top-10 -right-10 w-48 h-48 bg-[#FCD34D] rounded-full opacity-10"></div>
         
         <div className="flex flex-col gap-2 relative z-10 text-center md:text-left">
-          <h2 className="text-4xl font-black text-[#1E1B4B]">Quest Completed!</h2>
-          <p className="text-[#6366F1] font-bold text-lg">Here is how you performed.</p>
+          <h2 className="text-4xl font-black text-[#1E1B4B]">{t('results.header')}</h2>
+          <p className="text-[#6366F1] font-bold text-lg">{t('results.subtitle')}</p>
         </div>
 
         <div className="flex items-center gap-6 relative z-10">
@@ -224,7 +226,7 @@ function ResultsContent() {
               {percentage}%
             </div>
             <div className="text-[#475569] font-bold">
-              {result.totalScore} / {result.maxPossibleScore} Points
+              {result.totalScore} / {result.maxPossibleScore} {t('results.pointsLabel')}
             </div>
           </div>
         </div>
@@ -233,7 +235,7 @@ function ResultsContent() {
       {/* Category Breakdown */}
       {result.categoryScores && result.categoryScores.length > 0 && (
         <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider">Category Breakdown</h3>
+          <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider">{t('results.categoryBreakdown')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {result.categoryScores.map(cat => {
               const catPercent = cat.maxScore > 0 ? Math.round((cat.score / cat.maxScore) * 100) : 0;
@@ -258,7 +260,7 @@ function ResultsContent() {
 
       {/* Question Review */}
       <div className="flex flex-col gap-6">
-        <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider mt-4">Detailed Review</h3>
+        <h3 className="text-xl font-black text-[#1E1B4B] uppercase tracking-wider mt-4">{t('results.detailedReview')}</h3>
         
         <div className="flex flex-col gap-6">
           {result.questionResults && result.questionResults.map((q, idx) => {
@@ -282,7 +284,7 @@ function ResultsContent() {
                     <span className={`font-black uppercase tracking-wider text-sm ${
                       isCorrect ? 'text-[#166534]' : 'text-[#991B1B]'
                     }`}>
-                      {isCorrect ? 'CORRECT' : 'INCORRECT'}
+                      {isCorrect ? t('results.correctLabel') : t('results.incorrectLabel')}
                     </span>
                   </div>
                   <span className={`font-bold text-sm ${
@@ -300,7 +302,7 @@ function ResultsContent() {
                   <div className={`p-4 rounded-xl border-2 ${
                     isCorrect ? 'bg-white border-[#BBF7D0]' : 'bg-white border-[#FECACA]'
                   }`}>
-                    <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">Your Answer</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">{t('results.yourAnswer')}</div>
                     <div className="font-medium text-sm text-[#1E1B4B]">
                       {renderAnswer(q, q.submittedAnswer)}
                     </div>
@@ -308,7 +310,7 @@ function ResultsContent() {
                   
                   {!isCorrect && (
                     <div className="p-4 rounded-xl border-2 bg-white border-[#BBF7D0]">
-                      <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">Correct Answer</div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">{t('results.correctAnswer')}</div>
                       <div className="font-medium text-sm text-[#1E1B4B]">
                         {renderAnswer(q, q.correctAnswer)}
                       </div>
@@ -318,7 +320,7 @@ function ResultsContent() {
 
                 {q.explanation && (
                   <div className="mt-4 p-4 bg-white/60 rounded-xl">
-                    <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">Explanation</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#475569]">{t('results.explanation')}</div>
                     <p className="text-sm font-medium text-[#475569] leading-relaxed whitespace-pre-wrap">
                       {q.explanation}
                     </p>
@@ -335,13 +337,13 @@ function ResultsContent() {
           href="/quests"
           className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2"
         >
-          EXPLORE MORE QUESTS <span className="text-xl">⚡</span>
+          {t('results.exploreMore')} <span className="text-xl">⚡</span>
         </Link>
         <Link 
           href="/"
           className="px-8 py-4 bg-white text-[#4F46E5] border-2 border-[#E0E7FF] font-black rounded-2xl hover:bg-slate-50 transition-colors flex items-center gap-2"
         >
-          RETURN HOME <span className="text-xl">🏠</span>
+          {t('results.returnHome')} <span className="text-xl">🏠</span>
         </Link>
       </div>
 

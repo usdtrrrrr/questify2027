@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+
 interface QuestSubmitModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -19,6 +21,7 @@ export function QuestSubmitModal({
   unansweredIndices,
   onSelectQuestion
 }: QuestSubmitModalProps) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   const answeredCount = totalQuestions - unansweredIndices.length;
@@ -30,15 +33,15 @@ export function QuestSubmitModal({
           <div className="w-16 h-16 bg-[#EEF2FF] rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
             🏁
           </div>
-          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">Ready to Submit?</h2>
+          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">{t('questRunner.submitModalTitle')}</h2>
           <p className="text-[#6366F1] font-medium text-sm">
-            You have answered <span className="font-bold text-[#4F46E5]">{answeredCount}</span> out of <span className="font-bold text-[#4F46E5]">{totalQuestions}</span> questions.
+            {t('questRunner.submitModalSubtitle').replace('{answered}', String(answeredCount)).replace('{total}', String(totalQuestions))}
           </p>
         </div>
 
         {unansweredIndices.length > 0 && (
           <div className="p-6 bg-white overflow-y-auto max-h-48">
-            <p className="text-sm font-bold text-[#475569] mb-3">Unanswered Questions:</p>
+            <p className="text-sm font-bold text-[#475569] mb-3">{t('questRunner.unansweredNotice')}</p>
             <div className="flex flex-wrap gap-2">
               {unansweredIndices.map(idx => (
                 <button
@@ -61,14 +64,14 @@ export function QuestSubmitModal({
             onClick={onClose}
             className="flex-1 px-6 py-4 font-bold text-[#4F46E5] bg-[#E0E7FF] rounded-xl hover:bg-[#C7D2FE] transition-colors cursor-pointer"
           >
-            {unansweredIndices.length > 0 ? 'Review Unanswered' : 'Cancel'}
+            {unansweredIndices.length > 0 ? t('questRunner.reviewUnanswered') : t('common.cancel')}
           </button>
           <button
             onClick={onSubmit}
             disabled={submitting}
             className="flex-1 px-6 py-4 font-black text-[#1E1B4B] bg-[#FCD34D] rounded-xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer"
           >
-            {submitting ? 'Submitting...' : 'Submit Anyway'}
+            {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')}
           </button>
         </div>
       </div>

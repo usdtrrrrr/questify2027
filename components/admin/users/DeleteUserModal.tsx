@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, AlertCircle, Mail, Trash2, Loader2, X } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface DeleteUserModalProps {
   userToDelete: { id: string; email: string } | null;
@@ -15,6 +16,8 @@ export function DeleteUserModal({
   onClose,
   onConfirm
 }: DeleteUserModalProps) {
+  const { t } = useLanguage();
+
   if (!userToDelete) return null;
 
   return (
@@ -34,8 +37,8 @@ export function DeleteUserModal({
               <AlertTriangle className="w-6 h-6 text-rose-600" />
             </div>
             <div>
-              <h3 className="text-xl font-extrabold text-[#1E1B4B]">Delete User Account</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Permanent account termination</p>
+              <h3 className="text-xl font-extrabold text-[#1E1B4B]">{t('admin.deleteAccountTitle')}</h3>
+              <p className="text-xs text-gray-500 mt-0.5">{t('admin.deleteAccountSub')}</p>
             </div>
           </div>
           <button
@@ -53,7 +56,7 @@ export function DeleteUserModal({
         {/* Body */}
         <div className="mt-5 space-y-4">
           <p className="text-sm text-gray-600 leading-relaxed">
-            Are you sure you want to permanently delete user account:
+            {t('admin.deleteConfirmQuestion')}
           </p>
 
           <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 break-all font-mono flex items-center gap-2.5">
@@ -65,7 +68,7 @@ export function DeleteUserModal({
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>
-              This action cannot be undone. All test submissions, progress history, and access privileges will be permanently erased.
+              {t('admin.deleteWarning')}
             </span>
           </div>
         </div>
@@ -78,7 +81,7 @@ export function DeleteUserModal({
             disabled={isDeleting}
             className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-50 hover:border-gray-400 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -89,12 +92,12 @@ export function DeleteUserModal({
             {isDeleting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Deleting Account...</span>
+                <span>{t('admin.deletingAccount')}</span>
               </>
             ) : (
               <>
                 <Trash2 className="w-4 h-4" />
-                <span>Delete Account</span>
+                <span>{t('admin.deleteAccount')}</span>
               </>
             )}
           </button>

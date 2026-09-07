@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, Plus } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionFiltersProps {
   searchTerm: string;
@@ -25,11 +26,13 @@ export function QuestionFilters({
   availableTypes,
   onNewQuestion,
 }: QuestionFiltersProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="p-6 border-b border-gray-200 flex flex-col xl:flex-row gap-4 justify-between items-start xl:items-center bg-gray-50/50">
       <div className="flex flex-col">
-        <h2 className="text-xl font-bold text-[#1E1B4B]">Question Bank</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Manage and create questions across all quest levels.</p>
+        <h2 className="text-xl font-bold text-[#1E1B4B]">{t('admin.questionBankTitle')}</h2>
+        <p className="text-xs text-gray-500 mt-0.5">{t('admin.questionBankSubtitle')}</p>
       </div>
       
       <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto items-stretch sm:items-center">
@@ -39,7 +42,7 @@ export function QuestionFilters({
           </div>
           <input
             type="text"
-            placeholder="Search text..."
+            placeholder={t('admin.searchQuestionPlaceholder')}
             className="pl-10 pr-4 py-2 w-full sm:w-56 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all text-sm bg-white"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -52,7 +55,7 @@ export function QuestionFilters({
             onChange={(e) => onLevelChange(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[120px]"
           >
-            <option value="">All Levels</option>
+            <option value="">{t('admin.allLevels')}</option>
             {availableLevels.map((lvl) => (
               <option key={lvl} value={lvl}>{lvl}</option>
             ))}
@@ -63,9 +66,9 @@ export function QuestionFilters({
             onChange={(e) => onTypeChange(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[130px] capitalize"
           >
-            <option value="">All Types</option>
-            {availableTypes.map((t) => (
-              <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
+            <option value="">{t('admin.allTypes')}</option>
+            {availableTypes.map((tItem) => (
+              <option key={tItem} value={tItem}>{tItem.replace(/_/g, ' ')}</option>
             ))}
           </select>
         </div>
@@ -74,14 +77,15 @@ export function QuestionFilters({
           <button
             type="button"
             onClick={onNewQuestion}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm rounded-xl transition-colors shadow-sm shrink-0"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm rounded-xl transition-colors shadow-sm shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New Question</span>
+            <span>{t('admin.newQuestionBtn')}</span>
           </button>
         )}
       </div>
     </div>
   );
 }
+
 

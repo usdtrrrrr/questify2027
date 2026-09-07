@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { BookOpen, Award, Sparkles } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestModePickerProps {
   levelId: string;
@@ -16,22 +17,24 @@ export function QuestModePicker({
   allowedModes,
   onSelectMode
 }: QuestModePickerProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="w-full max-w-2xl mx-auto self-center flex flex-col my-auto py-8">
       <div className="bg-white rounded-3xl p-8 shadow-xl border-2 border-indigo-100 flex flex-col">
         <div className="mb-6">
           <Link href="/quests" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1 mb-4">
-            ← BACK TO QUESTS
+            ← {t('questRunner.backToQuests')}
           </Link>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200/80 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            Mode Selection
+            {t('quests.chooseModeTitle')}
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             {testTitle || levelId}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Select which mode you would like to run for this quest.
+            {t('quests.chooseModeSubtitle')}
           </p>
         </div>
 
@@ -48,14 +51,14 @@ export function QuestModePicker({
                   <BookOpen className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
-                  Train Mode
+                  {t('quests.practiceTrain')}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Fixed question order with instant feedback and explanations after each question.
+                  {t('quests.modePracticeDesc')}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-indigo-600">
-                Start Training →
+                {t('quests.practiceTrain')} →
               </div>
             </button>
           )}
@@ -72,14 +75,14 @@ export function QuestModePicker({
                   <Award className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-slate-900 group-hover:text-amber-600 transition-colors mb-1">
-                  Test Mode
+                  {t('quests.startTest')}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Shuffled question order with formal results, scoring, and analysis at the end.
+                  {t('quests.modeOfficialDesc')}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-amber-700">
-                Start Test →
+                {t('quests.startTest')} →
               </div>
             </button>
           )}
