@@ -204,4 +204,10 @@ export {
   MongoStatsRepository,
   MongoResultsRepository
 };
+export type {
+  AdminResultSummary,
+  AdminResultsFilter,
+  AdminResultsStats,
+  AdminResultsListResponse
+} from './results-repository';
 

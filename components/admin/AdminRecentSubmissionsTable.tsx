@@ -31,10 +31,10 @@ export function AdminRecentSubmissionsTable({ submissions }: AdminRecentSubmissi
           <h2 className="text-base font-bold text-[#1E1B4B]">Recent Quiz Submissions</h2>
         </div>
         <Link
-          href="/admin/tests"
+          href="/admin/results"
           className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-0.5"
         >
-          View Tests <ArrowUpRight className="w-3 h-3" />
+          View All Results <ArrowUpRight className="w-3 h-3" />
         </Link>
       </div>
 
