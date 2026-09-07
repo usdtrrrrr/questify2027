@@ -4,6 +4,8 @@ import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, 
 import { UserItem } from './types';
 import { getRoleBadgeStyle } from './UserRoleBadge';
 import { getStatusBadgeStyle } from './UserStatusBadge';
+import { UserRoleSelect } from './UserRoleSelect';
+import { UserStatusSelect } from './UserStatusSelect';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface UserTableProps {
@@ -224,38 +226,26 @@ export function UserTable({
 
                     {/* Single Combined Role Column */}
                     <td className="px-6 py-4">
-                      <select
+                      <UserRoleSelect
                         value={user.role}
                         disabled={isActionBusy}
-                        onChange={(e) => onRoleSelect(user._id, e.target.value)}
-                        className={`text-xs font-bold rounded-xl px-3 py-1.5 border outline-none cursor-pointer transition-all shadow-2xs ${
-                          getRoleBadgeStyle(user.role).selectClasses
-                        } ${isActionBusy ? 'opacity-50 cursor-wait' : ''}`}
-                      >
-                        <option value="user">{t('admin.studentsUsers')}</option>
-                        <option value="educator">{t('admin.educators')}</option>
-                        <option value="admin">{t('admin.admins')}</option>
-                      </select>
+                        loading={isActionBusy}
+                        onChange={(newRole) => onRoleSelect(user._id, newRole)}
+                      />
                     </td>
 
                     {/* Status Column */}
                     <td className="px-6 py-4">
                       {onStatusSelect ? (
-                        <select
+                        <UserStatusSelect
                           value={userStatus}
                           disabled={isCurrent || isActionBusy}
-                          onChange={(e) => onStatusSelect(user._id, e.target.value)}
-                          title={isCurrent ? 'Cannot change your own account status' : 'Change account status'}
-                          className={`text-xs font-bold rounded-xl px-2.5 py-1.5 border outline-none cursor-pointer transition-all shadow-2xs ${
-                            getStatusBadgeStyle(userStatus).selectClasses
-                          } ${isCurrent || isActionBusy ? 'opacity-70 disabled:cursor-not-allowed' : ''}`}
-                        >
-                          <option value="active">{t('common.active')}</option>
-                          <option value="suspended">{t('common.suspended')}</option>
-                          <option value="inactive">{t('common.inactive')}</option>
-                        </select>
+                          loading={isActionBusy}
+                          title={isCurrent ? t('admin.cannotChangeSelfStatus') || 'Cannot change your own account status' : undefined}
+                          onChange={(newStatus) => onStatusSelect(user._id, newStatus)}
+                        />
                       ) : (
-                        <span className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${getStatusBadgeStyle(userStatus).classes}`}>
+                        <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg border ${getStatusBadgeStyle(userStatus).classes}`}>
                           {getStatusBadgeStyle(userStatus).label}
                         </span>
                       )}
