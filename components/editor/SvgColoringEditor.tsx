@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { AnswerEditorData, HotspotZone } from '@/lib/types';
 import { SvgColoringIllustration } from '@/components/renderers/SvgColoringIllustration';
+import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
 import {
   Paintbrush,
   RotateCcw,
@@ -46,22 +47,18 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
     'robot-core': '#F59E0B',
   });
 
-  const zones: HotspotZone[] = Array.isArray(data.zones) ? data.zones : [];
+  const zones: HotspotZone[] = useMemo(() => Array.isArray(data.zones) ? data.zones : [], [data.zones]);
 
-  const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleImageClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (draggingZoneId) return;
     if (!imageContainerRef.current) return;
 
-    const rect = imageContainerRef.current.getBoundingClientRect();
-    const rawX = ((e.clientX - rect.left) / rect.width) * 100;
-    const rawY = ((e.clientY - rect.top) / rect.height) * 100;
-
-    const seedX = Math.round(Math.max(0, Math.min(100, rawX)) * 10) / 10;
-    const seedY = Math.round(Math.max(0, Math.min(100, rawY)) * 10) / 10;
+    const { x: seedX, y: seedY } = getRelativeContainerCoordinates(e, imageContainerRef);
 
     const newZoneNumber = zones.length + 1;
+    const newZoneId = `zone_${newZoneNumber}_${Math.random().toString(36).substring(2, 9)}`;
     const newZone: HotspotZone = {
-      id: `zone_${Date.now()}_${newZoneNumber}`,
+      id: newZoneId,
       label: `Zone ${newZoneNumber}`,
       seedX,
       seedY,
@@ -77,7 +74,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
       zones: [...zones, newZone]
     });
     setSelectedZoneId(newZone.id);
-  };
+  }, [activeColor, draggingZoneId, onChange, zones]);
 
   const handleUpdateZone = (zoneId: string, updates: Partial<HotspotZone>) => {
     onChange({
@@ -108,12 +105,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       if (!imageContainerRef.current) return;
-      const rect = imageContainerRef.current.getBoundingClientRect();
-      const rawX = ((moveEvent.clientX - rect.left) / rect.width) * 100;
-      const rawY = ((moveEvent.clientY - rect.top) / rect.height) * 100;
-
-      const seedX = Math.round(Math.max(0, Math.min(100, rawX)) * 10) / 10;
-      const seedY = Math.round(Math.max(0, Math.min(100, rawY)) * 10) / 10;
+      const { x: seedX, y: seedY } = getRelativeContainerCoordinates(moveEvent, imageContainerRef);
 
       onChange({
         zones: zones.map(z => z.id === zoneId ? { ...z, seedX, seedY, x: seedX, y: seedY } : z)

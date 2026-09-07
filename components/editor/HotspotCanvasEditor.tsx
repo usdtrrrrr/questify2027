@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { Plus, Trash2, CheckSquare, Square, Crosshair } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
+import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
 
 interface HotspotCanvasEditorProps {
   data: AnswerEditorData;
@@ -18,7 +19,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
 
   const handleAddZone = () => {
     const newZone: HotspotZone = {
-      id: `zone_${Date.now()}`,
+      id: `zone_${data.zones.length + 1}_${Math.random().toString(36).substring(2, 9)}`,
       label: `Target ${data.zones.length + 1}`,
       x: 10,
       y: 10,
@@ -53,21 +54,11 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
     });
   };
 
-  const getRelativeCoordinates = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageContainerRef.current) return { x: 0, y: 0 };
-    const rect = imageContainerRef.current.getBoundingClientRect();
-    const clientX = e.clientX;
-    const clientY = e.clientY;
-    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-    return { x, y };
-  };
-
   const handleMouseDownImage = (e: React.MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-hotspot-zone="true"]')) {
       return;
     }
-    const coords = getRelativeCoordinates(e);
+    const coords = getRelativeContainerCoordinates(e, imageContainerRef);
     setIsDrawing(true);
     setDrawStart(coords);
     setCurrentDraw({ x: coords.x, y: coords.y, width: 0, height: 0 });
@@ -76,7 +67,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
 
   const handleMouseMoveImage = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDrawing || !drawStart) return;
-    const current = getRelativeCoordinates(e);
+    const current = getRelativeContainerCoordinates(e, imageContainerRef);
     const x = Math.min(drawStart.x, current.x);
     const y = Math.min(drawStart.y, current.y);
     const width = Math.abs(current.x - drawStart.x);
@@ -88,7 +79,7 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
     if (isDrawing && currentDraw) {
       if (currentDraw.width >= 1.5 && currentDraw.height >= 1.5) {
         const newZone: HotspotZone = {
-          id: `zone_${Date.now()}`,
+          id: `zone_${data.zones.length + 1}_${Math.random().toString(36).substring(2, 9)}`,
           label: `Target ${data.zones.length + 1}`,
           x: currentDraw.x,
           y: currentDraw.y,

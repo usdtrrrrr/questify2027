@@ -3,6 +3,7 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { HotspotZone } from '@/lib/types';
 import { Paintbrush, Loader2 } from 'lucide-react';
+import { getCanvasPixelCoordinates } from '@/hooks/useCanvasCoordinates';
 
 interface ImageColoringCanvasProps {
   imageUrl: string;
@@ -260,18 +261,14 @@ export function ImageColoringCanvas({
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (disabled || loading || error || !canvasRef.current || !baseImgDataRef.current) return;
 
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const coords = getCanvasPixelCoordinates(e, canvasRef);
+    if (!coords) return;
+    const { pixelX: clickX, pixelY: clickY } = coords;
 
-    const clickX = Math.floor((e.clientX - rect.left) * scaleX);
-    const clickY = Math.floor((e.clientY - rect.top) * scaleY);
+    if (clickX < 0 || clickX >= canvasRef.current.width || clickY < 0 || clickY >= canvasRef.current.height) return;
 
-    if (clickX < 0 || clickX >= canvas.width || clickY < 0 || clickY >= canvas.height) return;
-
-    const width = canvas.width;
-    const height = canvas.height;
+    const width = canvasRef.current.width;
+    const height = canvasRef.current.height;
     const baseData = baseImgDataRef.current.data;
 
     // Run flood-fill from click pixel
