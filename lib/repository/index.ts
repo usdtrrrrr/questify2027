@@ -17,11 +17,14 @@ export interface LevelSummary {
   creatorEmail?: string;
 }
 
+export type UserStatus = 'active' | 'suspended' | 'inactive';
+
 export interface UserSummary {
   _id: string;
   email: string;
   username?: string;
   role: string;
+  status?: UserStatus;
   displayName?: string;
   avatarInitials?: string;
   gradeLevel?: string;
@@ -157,8 +160,9 @@ export interface QuestionRepository {
   getUserByEmail(email: string): Promise<UserSummary | null>;
   getUserByUsername(username: string): Promise<UserSummary | null>;
   getUsersByIds(ids: string[]): Promise<UserSummary[]>;
-  listUsers(filter?: { search?: string; role?: string }, page?: number, limit?: number): Promise<UserListResult>;
+  listUsers(filter?: { search?: string; role?: string; status?: string }, page?: number, limit?: number): Promise<UserListResult>;
   updateUserRole(id: string, role: string): Promise<boolean>;
+  updateUserStatus(id: string, status: string): Promise<boolean>;
   deleteUser(id: string): Promise<boolean>;
 
   // Test management

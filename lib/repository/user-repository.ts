@@ -7,11 +7,13 @@ export { computeAvatarInitials };
 
 function mapUserDocument(user: any): UserSummary {
   const avatarInitials = user.avatarInitials || computeAvatarInitials(user.displayName, user.email);
+  const status = (user.status as any) || 'active';
   return {
     _id: user._id.toString(),
     email: user.email,
     username: user.username || '',
     role: user.role || 'user',
+    status,
     displayName: user.displayName || '',
     avatarInitials,
     gradeLevel: user.gradeLevel || '',
@@ -108,10 +110,11 @@ export class MongoUserRepository {
     return users.map(mapUserDocument);
   }
 
-  async listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
+  async listUsers(filter?: { search?: string; role?: string; status?: string }, page = 1, limit = 10): Promise<UserListResult> {
     const { db } = await connectToDatabase();
     const search = filter?.search || '';
     const roleFilter = filter?.role || '';
+    const statusFilter = filter?.status || '';
     const skip = (page - 1) * limit;
 
     const query: any = {};
@@ -126,6 +129,21 @@ export class MongoUserRepository {
     }
     if (roleFilter && ['user', 'educator', 'admin'].includes(roleFilter)) {
       query.role = roleFilter;
+    }
+    if (statusFilter && ['active', 'suspended', 'inactive'].includes(statusFilter)) {
+      if (statusFilter === 'active') {
+        const activeCondition = {
+          $or: [{ status: 'active' }, { status: { $exists: false } }, { status: null }]
+        };
+        if (query.$or) {
+          query.$and = [{ $or: query.$or }, activeCondition];
+          delete query.$or;
+        } else {
+          query.$or = activeCondition.$or;
+        }
+      } else {
+        query.status = statusFilter;
+      }
     }
 
     const [users, total] = await Promise.all([
@@ -145,6 +163,23 @@ export class MongoUserRepository {
       total,
       pages: Math.ceil(total / limit) || 1
     };
+  }
+
+  async updateUserStatus(id: string, status: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const result = await db.collection('users').updateOne(
+      query,
+      { $set: { status, updatedAt: new Date() } }
+    );
+
+    return result.matchedCount > 0 || result.modifiedCount > 0;
   }
 
   async updateUserRole(id: string, role: string): Promise<boolean> {
@@ -335,6 +370,7 @@ export class MongoUserRepository {
     username?: string;
     passwordHash: string;
     role?: string;
+    status?: string;
     displayName?: string;
     schoolName?: string;
     gradeLevel?: string;
@@ -353,6 +389,7 @@ export class MongoUserRepository {
       username: cleanUsername,
       passwordHash: data.passwordHash,
       role: data.role || 'user',
+      status: data.status || 'active',
       displayName,
       avatarInitials,
       schoolName: data.schoolName?.trim() || '',

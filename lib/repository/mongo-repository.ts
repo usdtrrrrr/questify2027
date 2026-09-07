@@ -119,12 +119,16 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.userRepo.getUsersByIds(ids);
   }
 
-  listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
+  listUsers(filter?: { search?: string; role?: string; status?: string }, page = 1, limit = 10): Promise<UserListResult> {
     return this.userRepo.listUsers(filter, page, limit);
   }
 
   updateUserRole(id: string, role: string): Promise<boolean> {
     return this.userRepo.updateUserRole(id, role);
+  }
+
+  updateUserStatus(id: string, status: string): Promise<boolean> {
+    return this.userRepo.updateUserStatus(id, status);
   }
 
   deleteUser(id: string): Promise<boolean> {

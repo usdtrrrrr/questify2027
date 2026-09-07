@@ -56,6 +56,15 @@ export const authOptions: NextAuthOptions = {
           if (!isPasswordValid) {
             return null;
           }
+
+          const status = user.status || 'active';
+          if (status === 'suspended') {
+            throw new Error('AccountSuspended: Your account has been suspended by an administrator.');
+          }
+          if (status === 'inactive') {
+            throw new Error('AccountInactive: Your account is currently inactive. Please contact support.');
+          }
+
           const displayName = user.displayName || '';
           const avatarInitials = user.avatarInitials || (displayName ? displayName.split(/\s+/).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : (user.email ? user.email.substring(0, 2).toUpperCase() : 'U'));
 
@@ -65,10 +74,14 @@ export const authOptions: NextAuthOptions = {
             username: user.username || '',
             name: displayName || user.username || user.email,
             role: user.role || 'user',
+            status,
             displayName: displayName,
             avatarInitials: avatarInitials,
           };
-        } catch (err) {
+        } catch (err: any) {
+          if (err?.message?.startsWith('AccountSuspended:') || err?.message?.startsWith('AccountInactive:')) {
+            throw err;
+          }
           console.error("Auth authorize error:", err);
           return null;
         }
@@ -79,6 +92,7 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;
+        token.status = (user as any).status || 'active';
         token.sub = user.id;
         token.username = (user as any).username;
         token.displayName = (user as any).displayName;
@@ -88,12 +102,14 @@ export const authOptions: NextAuthOptions = {
         if (session.username !== undefined) token.username = session.username;
         if (session.displayName !== undefined) token.displayName = session.displayName;
         if (session.avatarInitials !== undefined) token.avatarInitials = session.avatarInitials;
+        if (session.status !== undefined) token.status = session.status;
       }
       return token;
     },
     async session({ session, token }) {
       if (session?.user) {
         (session.user as any).role = token.role;
+        (session.user as any).status = token.status || 'active';
         (session.user as any).id = token.sub;
         (session.user as any).username = token.username;
         (session.user as any).displayName = token.displayName;

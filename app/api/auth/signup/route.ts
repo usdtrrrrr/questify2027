@@ -37,6 +37,7 @@ export async function POST(req: Request) {
       displayName: displayName?.trim() || '',
       passwordHash,
       role: 'user',
+      status: 'active',
       createdAt: new Date()
     });
 
@@ -46,7 +47,8 @@ export async function POST(req: Request) {
         id: newUser._id,
         email: newUser.email,
         username: newUser.username,
-        displayName: newUser.displayName
+        displayName: newUser.displayName,
+        status: newUser.status || 'active'
       }
     }, { status: 201 });
   } catch (err: any) {
