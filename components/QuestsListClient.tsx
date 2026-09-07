@@ -8,9 +8,11 @@ import { ArrowRight, Compass, Sparkles, BookOpen, Award } from 'lucide-react';
 
 interface QuestsListClientProps {
   levels: LevelSummary[];
+  userRole?: string;
+  userId?: string | null;
 }
 
-export function QuestsListClient({ levels }: QuestsListClientProps) {
+export function QuestsListClient({ levels, userRole, userId }: QuestsListClientProps) {
   const router = useRouter();
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
   const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export function QuestsListClient({ levels }: QuestsListClientProps) {
                 <div className="flex items-center gap-2">
                   {isRestricted && (
                     <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
-                      🔒 Private
+                      {level.createdBy && userId && String(level.createdBy) === String(userId) ? '✨ Your Test' : '🔒 Assigned'}
                     </span>
                   )}
                   {isDualMode ? (
@@ -181,12 +183,24 @@ export function QuestsListClient({ levels }: QuestsListClientProps) {
         })}
 
         {levels.length === 0 && (
-          <div className="col-span-1 md:col-span-2 text-center py-16 bg-white rounded-3xl border border-slate-200 text-slate-500">
-            <Compass className="w-12 h-12 mx-auto text-slate-400 mb-3" />
-            <h3 className="text-lg font-bold text-slate-800 mb-1">No Active Quests Found</h3>
-            <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              Please check back soon or log in as an Educator to create new custom tests and question sets.
+          <div className="col-span-1 md:col-span-2 text-center py-16 px-6 bg-white rounded-3xl border-2 border-slate-100 shadow-sm" id="empty-quests-state">
+            <div className="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Compass className="w-8 h-8" />
+            </div>
+            <h3 className="text-xl font-black text-slate-800 mb-2">No Quests Assigned to Your Account</h3>
+            <p className="text-sm text-slate-600 max-w-md mx-auto mb-6 leading-relaxed">
+              There are currently no active tests or practice modules assigned to your account. If your educator has scheduled an assessment, please ask them to add your email or @username to the test access list.
             </p>
+            {(userRole === 'educator' || userRole === 'admin') && (
+              <button
+                type="button"
+                id="create-test-from-empty-btn"
+                onClick={() => router.push('/educator/tests/new')}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+              >
+                Create New Test in Workspace
+              </button>
+            )}
           </div>
         )}
       </div>

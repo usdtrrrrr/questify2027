@@ -62,6 +62,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   }
 
   if (accessError) {
+    const isLoginError = accessError.toLowerCase().includes('sign in') || accessError.toLowerCase().includes('log in');
+
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
         <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]" id="access-restricted-card">
@@ -69,19 +71,31 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             <Lock className="w-8 h-8 text-red-500" />
           </div>
           <h2 className="text-2xl font-black text-[#1E1B4B] mb-2" id="access-restricted-heading">
-            Access Restricted
+            {isLoginError ? 'Authentication Required' : 'Access Restricted'}
           </h2>
-          <p className="text-[#475569] font-medium max-w-md mx-auto mb-2" id="access-restricted-reason">
+          <p className="text-[#475569] font-medium max-w-md mx-auto mb-6" id="access-restricted-reason">
             {accessError.replace(/^Error:\s*/, '')}
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {isLoginError && (
+              <Link
+                href={`/signin?callbackUrl=/quest/${encodeURIComponent(levelId)}`}
+                id="access-restricted-signin-btn"
+                className="px-6 py-3 bg-[#4F46E5] text-white font-bold rounded-xl hover:bg-[#4338CA] transition-colors shadow-md"
+              >
+                Sign In to Your Account
+              </Link>
+            )}
+            <Link
+              href="/quests"
+              id="access-restricted-back-btn"
+              className="px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors"
+            >
+              ← BACK TO QUESTS
+            </Link>
+          </div>
         </div>
-        <Link
-          href="/quests"
-          id="access-restricted-back-btn"
-          className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors"
-        >
-          ← BACK TO QUESTS
-        </Link>
       </div>
     );
   }

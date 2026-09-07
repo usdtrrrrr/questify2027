@@ -13,6 +13,7 @@ export interface LevelSummary {
   allowedUsers?: string[];
   isPublished?: boolean;
   createdBy?: string;
+  creatorEmail?: string;
 }
 
 export interface UserSummary {

@@ -23,9 +23,17 @@ export async function POST(req: Request) {
     }
 
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as any)?.id || null;
-    const userEmail = session?.user?.email || null;
-    const userRole = (session?.user as any)?.role;
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, error: 'Please sign in to start this quest.' },
+        { status: 401 }
+      );
+    }
+
+    const userId = (session.user as any)?.id || null;
+    const userEmail = session.user?.email || null;
+    const username = (session.user as any)?.username || null;
+    const userRole = (session.user as any)?.role;
 
     // Check if test exists
     const test = await testRepo.getTestById(levelId);
@@ -37,20 +45,12 @@ export async function POST(req: Request) {
     }
 
     // Check access restrictions if configured
-    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
-      const isAllowed =
-        userRole === 'admin' ||
-        (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) ||
-        (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) ||
-        (userId && test.createdBy && String(test.createdBy) === String(userId)) ||
-        (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase());
-
-      if (!isAllowed) {
-        return NextResponse.json(
-          { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },
-          { status: 403 }
-        );
-      }
+    const isAllowed = testRepo.checkTestAccess(test, { userId, userEmail, username, userRole });
+    if (!isAllowed) {
+      return NextResponse.json(
+        { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },
+        { status: 403 }
+      );
     }
 
     // Validate that the requested mode is permitted for this test

@@ -36,9 +36,14 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
   }
   const userId = (session?.user as any)?.id || null;
   const userEmail = session?.user?.email || null;
+  const username = (session?.user as any)?.username || null;
   const userRole = (session?.user as any)?.role;
 
-  if (test && !testRepo.checkTestAccess(test, { userId, userEmail, userRole })) {
+  if (!session?.user) {
+    throw new Error('Please sign in to access this quest.');
+  }
+
+  if (test && !testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
     throw new Error('Access Restricted: You do not have permission to access this test.');
   }
 

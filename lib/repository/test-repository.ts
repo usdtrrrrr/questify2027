@@ -68,7 +68,8 @@ export class MongoTestRepository {
           ? testDoc.allowedUsers
           : [],
         isPublished: testDoc ? testDoc.is_published !== false : true,
-        createdBy: testDoc?.createdBy
+        createdBy: testDoc?.createdBy,
+        creatorEmail: testDoc?.creatorEmail
       };
 
       if (testDoc) {
@@ -200,6 +201,7 @@ export class MongoTestRepository {
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       createdBy: test.createdBy,
+      creatorEmail: test.creatorEmail,
       createdAt: test.createdAt
     };
   }
@@ -378,14 +380,14 @@ export class MongoTestRepository {
    */
   checkTestAccess(
     test: any,
-    user: { userId?: string | null; userEmail?: string | null; userRole?: string | null }
+    user: { userId?: string | null; userEmail?: string | null; username?: string | null; userRole?: string | null }
   ): boolean {
     if (!test) return false;
     if (!Array.isArray(test.allowedUsers) || test.allowedUsers.length === 0) {
       return true;
     }
 
-    const { userId, userEmail, userRole } = user;
+    const { userId, userEmail, username, userRole } = user;
 
     if (userRole === 'admin') return true;
 
@@ -394,6 +396,12 @@ export class MongoTestRepository {
     }
     if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
       return true;
+    }
+    if (username) {
+      const cleanTargetUsername = String(username).toLowerCase().replace(/^@/, '');
+      if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
+        return true;
+      }
     }
 
     if (userId && test.createdBy && String(test.createdBy) === String(userId)) {
