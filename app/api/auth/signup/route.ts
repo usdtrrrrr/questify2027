@@ -1,15 +1,44 @@
 import { NextResponse } from 'next/server';
 import { userRepo } from '@/lib/repository/user-repository';
+import { settingsRepo } from '@/lib/repository/settings-repository';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
   try {
+    const siteSettings = await settingsRepo.getSettings();
+
+    // 1. Check if public registration is enabled
+    if (!siteSettings.allowRegistration) {
+      return NextResponse.json({
+        error: 'Public user registration is currently disabled by the system administrator. Please contact your instructor or administrator for an invite.'
+      }, { status: 403 });
+    }
+
     const { email, password, username, displayName } = await req.json();
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
     }
 
     const cleanEmail = email.trim().toLowerCase();
+
+    // 2. Check allowed email domains restriction if set
+    if (siteSettings.allowedEmailDomains && siteSettings.allowedEmailDomains.trim()) {
+      const allowed = siteSettings.allowedEmailDomains
+        .split(',')
+        .map(d => d.trim().toLowerCase().replace(/^@/, ''))
+        .filter(Boolean);
+
+      if (allowed.length > 0) {
+        const userDomain = cleanEmail.split('@')[1];
+        const isAllowedDomain = allowed.some(d => userDomain === d || userDomain.endsWith('.' + d));
+        if (!isAllowedDomain) {
+          return NextResponse.json({
+            error: `Registration is restricted to authorized domains: ${allowed.map(d => `@${d}`).join(', ')}`
+          }, { status: 403 });
+        }
+      }
+    }
+
     const existingEmail = await userRepo.findByEmail(cleanEmail);
     if (existingEmail) {
       return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
@@ -30,13 +59,14 @@ export async function POST(req: Request) {
       }
     }
 
+    const defaultRole = siteSettings.defaultUserRole || 'user';
     const passwordHash = await bcrypt.hash(password, 10);
     const newUser = await userRepo.create({
       email: cleanEmail,
       username: cleanUsername,
       displayName: displayName?.trim() || '',
       passwordHash,
-      role: 'user',
+      role: defaultRole,
       status: 'active',
       createdAt: new Date()
     });
@@ -48,6 +78,7 @@ export async function POST(req: Request) {
         email: newUser.email,
         username: newUser.username,
         displayName: newUser.displayName,
+        role: newUser.role,
         status: newUser.status || 'active'
       }
     }, { status: 201 });

@@ -11,6 +11,7 @@ export default function AdminNav() {
     { name: 'Tests', href: '/admin/tests' },
     { name: 'Questions', href: '/admin/questions' },
     { name: 'Results', href: '/admin/results' },
+    { name: 'Site Settings', href: '/admin/settings' },
   ];
 
   return (

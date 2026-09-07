@@ -15,12 +15,14 @@ import { MongoTestRepository, testRepo } from './test-repository';
 import { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
 import { MongoStatsRepository, statsRepo } from './stats-repository';
 import { MongoResultsRepository, resultsRepo } from './results-repository';
+import { MongoSettingsRepository, settingsRepo, SiteSettings } from './settings-repository';
 
 export { MongoUserRepository, userRepo } from './user-repository';
 export { MongoTestRepository, testRepo } from './test-repository';
 export { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
 export { MongoStatsRepository, statsRepo } from './stats-repository';
 export { MongoResultsRepository, resultsRepo } from './results-repository';
+export { MongoSettingsRepository, settingsRepo } from './settings-repository';
 export { connectToDatabase } from './db';
 
 /**
@@ -31,6 +33,7 @@ export class MongoQuestionRepository implements QuestionRepository {
   private testRepo = new MongoTestRepository();
   private questionRepo = new MongoQuestionBankRepository();
   private statsRepo = new MongoStatsRepository();
+  private settingsRepo = new MongoSettingsRepository();
 
   // Questions
   getQuestions(): Promise<Question[]> {
@@ -142,5 +145,14 @@ export class MongoQuestionRepository implements QuestionRepository {
 
   getEducatorStats(userId: string, email?: string): Promise<EducatorStats> {
     return this.statsRepo.getEducatorStats(userId, email);
+  }
+
+  // Site Settings
+  getSiteSettings(): Promise<SiteSettings> {
+    return this.settingsRepo.getSettings();
+  }
+
+  updateSiteSettings(updates: Partial<SiteSettings>, updatedBy?: string): Promise<SiteSettings> {
+    return this.settingsRepo.updateSettings(updates, updatedBy);
   }
 }

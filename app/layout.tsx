@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css'; // Global styles
 import { Navbar } from '@/components/Navbar';
 import { Providers } from './providers';
+import { GlobalAnnouncement } from '@/components/GlobalAnnouncement';
+import { MaintenanceGate } from '@/components/MaintenanceGate';
 
 export const metadata: Metadata = {
   title: 'Questify - Digital Skills Assessment Platform',
@@ -23,10 +25,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="h-full">
       <body suppressHydrationWarning className="min-h-screen flex flex-col font-sans bg-[#F9FAFB] text-slate-900">
         <Providers>
+          <GlobalAnnouncement />
           <Navbar />
-          <main className="flex-1 flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {children}
-          </main>
+          <MaintenanceGate>
+            <main className="flex-1 flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              {children}
+            </main>
+          </MaintenanceGate>
         </Providers>
       </body>
     </html>

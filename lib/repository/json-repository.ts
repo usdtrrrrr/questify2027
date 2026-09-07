@@ -11,7 +11,8 @@ import {
   AdminQuestionListResult,
   AdminStats,
   EducatorStats,
-  UserStats
+  UserStats,
+  SiteSettings
 } from './index';
 
 export class JsonQuestionRepository implements QuestionRepository {
@@ -428,5 +429,40 @@ export class JsonQuestionRepository implements QuestionRepository {
       averageScore: 0,
       mostAttemptedAssessment: null
     };
+  }
+
+  async getSiteSettings(): Promise<SiteSettings> {
+    return {
+      _id: 'global_site_settings',
+      siteName: 'Questify',
+      siteTagline: 'Digital Skills Assessment & Interactive Testing Engine',
+      supportEmail: 'support@questify.edu',
+      footerText: '© 2026 Questify Assessment Systems. All rights reserved.',
+      maintenanceMode: false,
+      maintenanceTitle: 'System Under Scheduled Maintenance',
+      maintenanceMessage: 'Questify is currently undergoing routine maintenance. Please check back shortly.',
+      maintenanceAllowedRoles: ['admin'],
+      maintenanceEstimatedEndTime: '',
+      allowRegistration: true,
+      defaultUserRole: 'user',
+      allowedEmailDomains: '',
+      allowGuestPractice: true,
+      announcement: {
+        enabled: false,
+        title: 'Platform Update',
+        message: '',
+        type: 'info',
+        dismissible: true,
+        linkUrl: '',
+        linkLabel: ''
+      },
+      defaultPassingThreshold: 70,
+      defaultDurationMinutes: 30
+    };
+  }
+
+  async updateSiteSettings(updates: Partial<SiteSettings>): Promise<SiteSettings> {
+    const current = await this.getSiteSettings();
+    return { ...current, ...updates };
   }
 }

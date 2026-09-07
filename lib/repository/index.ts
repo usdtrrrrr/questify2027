@@ -186,6 +186,10 @@ export interface QuestionRepository {
   // Stats
   getStats(): Promise<AdminStats>;
   getEducatorStats(userId: string, email?: string): Promise<EducatorStats>;
+
+  // Site Settings & Maintenance
+  getSiteSettings(): Promise<SiteSettings>;
+  updateSiteSettings(updates: Partial<SiteSettings>, updatedBy?: string): Promise<SiteSettings>;
 }
 
 import { MongoUserRepository, userRepo } from './user-repository';
@@ -193,6 +197,7 @@ import { MongoTestRepository, testRepo } from './test-repository';
 import { MongoQuestionBankRepository, questionBankRepo } from './question-bank-repository';
 import { MongoStatsRepository, statsRepo } from './stats-repository';
 import { MongoResultsRepository, resultsRepo } from './results-repository';
+import { MongoSettingsRepository, settingsRepo, type SiteSettings } from './settings-repository';
 
 // Export the implementation to be used by the app.
 export const repository: QuestionRepository = new MongoQuestionRepository();
@@ -202,12 +207,15 @@ export {
   questionBankRepo,
   statsRepo,
   resultsRepo,
+  settingsRepo,
   MongoUserRepository,
   MongoTestRepository,
   MongoQuestionBankRepository,
   MongoStatsRepository,
-  MongoResultsRepository
+  MongoResultsRepository,
+  MongoSettingsRepository
 };
+export type { SiteSettings };
 export type {
   AdminResultSummary,
   AdminResultsFilter,
