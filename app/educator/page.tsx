@@ -32,7 +32,9 @@ import {
   Loader2,
   Check,
   ToggleLeft,
-  ToggleRight
+  ToggleRight,
+  BarChart3,
+  Activity
 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 
@@ -273,6 +275,16 @@ export default function EducatorDashboardPage() {
   const publishedCount = tests.filter((t) => t.is_published).length;
   const draftCount = totalCount - publishedCount;
 
+  const summaryStats = useMemo(() => {
+    const totalSubmissions = tests.reduce((sum, t) => sum + (t.submissionCount || 0), 0);
+    const totalQuestions = tests.reduce((sum, t) => sum + (t.questionCount || 0), 0);
+    return {
+      totalSubmissions,
+      totalQuestions,
+      avgQuestions: tests.length > 0 ? (totalQuestions / tests.length).toFixed(1) : '0'
+    };
+  }, [tests]);
+
   // Category Theme Generator
   const getCategoryTheme = (category?: string) => {
     const cat = (category || '').toLowerCase();
@@ -377,6 +389,55 @@ export default function EducatorDashboardPage() {
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Create New Test</span>
         </Link>
+      </div>
+
+      {/* Aggregate Educator Statistics Ribbon */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" id="educator-aggregate-stats">
+        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Total Assessments</p>
+            <div className="text-2xl font-black text-[#1E1B4B] mt-1">{totalCount}</div>
+            <p className="text-xs font-semibold text-gray-500 mt-1">
+              <span className="text-emerald-600 font-bold">{publishedCount} active</span> • {draftCount} draft
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <Layers className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Total Submissions</p>
+            <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.totalSubmissions}</div>
+            <p className="text-xs font-semibold text-gray-500 mt-1">Student attempts logged</p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Curriculum Questions</p>
+            <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.totalQuestions}</div>
+            <p className="text-xs font-semibold text-gray-500 mt-1">Questions across all tests</p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <HelpCircle className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-wider text-gray-400">Avg Questions / Test</p>
+            <div className="text-2xl font-black text-[#1E1B4B] mt-1">{summaryStats.avgQuestions}</div>
+            <p className="text-xs font-semibold text-gray-500 mt-1">Curriculum depth</p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+        </div>
       </div>
 
       {/* Search & Filtering Toolbar */}
@@ -548,13 +609,22 @@ export default function EducatorDashboardPage() {
 
                       {isMenuOpen && (
                         <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5 z-40 text-gray-700 animate-in fade-in zoom-in-95 duration-150">
-                          {/* Edit Questions */}
+                          {/* Edit Questions & Manage */}
                           <Link
                             href={`/educator/tests/${test._id || test.id}`}
                             onClick={() => setActiveMenuId(null)}
                             className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors"
                           >
-                            <Edit3 className="w-4 h-4 text-indigo-600" />
+                            <BarChart3 className="w-4 h-4 text-indigo-600" />
+                            <span>View Statistics & Results</span>
+                          </Link>
+
+                          <Link
+                            href={`/educator/tests/${test._id || test.id}`}
+                            onClick={() => setActiveMenuId(null)}
+                            className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold hover:bg-gray-50 text-gray-800 transition-colors"
+                          >
+                            <Edit3 className="w-4 h-4 text-violet-600" />
                             <span>Edit Test & Questions</span>
                           </Link>
 
@@ -723,9 +793,10 @@ export default function EducatorDashboardPage() {
                     <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
                       <Link
                         href={`/educator/tests/${test._id || test.id}`}
-                        className="flex-1 py-2.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold rounded-xl text-center transition-colors shadow-2xs"
+                        className="flex-1 py-2.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold rounded-xl text-center transition-colors shadow-2xs flex items-center justify-center gap-1.5"
                       >
-                        Edit Test
+                        <BarChart3 className="w-3.5 h-3.5" />
+                        <span>Manage & Stats</span>
                       </Link>
 
                       <Link

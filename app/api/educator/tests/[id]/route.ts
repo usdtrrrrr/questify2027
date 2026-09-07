@@ -1,7 +1,7 @@
 // app/api/educator/tests/[id]/route.ts — Educator individual test management API route
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import { testRepo, questionBankRepo } from '@/lib/repository';
+import { testRepo, questionBankRepo, statsRepo } from '@/lib/repository';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(['educator', 'admin'], req);
@@ -24,8 +24,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: 'Forbidden. You can only view and manage your own tests.' }, { status: 403 });
     }
 
-    // Fetch questions associated with this test's levelId
-    const safeQuestions = await questionBankRepo.getQuestionsForTest(test.id);
+    // Fetch questions and real-time performance statistics for this test
+    const testIdsToMatch = [test.id, test._id.toString()].filter(Boolean);
+    const passingThreshold = Number(test.passing_threshold ?? 75);
+
+    const [safeQuestions, testStats] = await Promise.all([
+      questionBankRepo.getQuestionsForTest(test.id),
+      statsRepo.getSingleTestStats(testIdsToMatch, passingThreshold)
+    ]);
 
     return NextResponse.json({
       test: {
@@ -36,14 +42,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         category: test.category || 'General',
         difficulty: test.difficulty || 'Medium',
         duration: test.duration || '40m',
-        passing_threshold: test.passing_threshold ?? 75,
+        passing_threshold: passingThreshold,
         is_published: !!test.is_published,
         allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
         allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
         createdBy: test.createdBy,
         createdAt: test.createdAt
       },
-      questions: safeQuestions
+      questions: safeQuestions,
+      stats: testStats
     });
   } catch (error) {
     console.error('Error fetching test for educator:', error);

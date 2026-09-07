@@ -61,7 +61,7 @@ export class MongoUserRepository {
 
   async getUserByUsername(username: string): Promise<UserSummary | null> {
     const { db } = await connectToDatabase();
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
     if (!cleanUsername) return null;
     const user = await db.collection('users').findOne(
       { username: { $regex: `^${cleanUsername}$`, $options: 'i' } },
@@ -259,7 +259,7 @@ export class MongoUserRepository {
    */
   async findByUsername(username: string): Promise<any | null> {
     const { db } = await connectToDatabase();
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
     if (!cleanUsername) return null;
     const user = await db.collection('users').findOne({
       username: { $regex: `^${cleanUsername}$`, $options: 'i' }
@@ -275,10 +275,12 @@ export class MongoUserRepository {
     const clean = identifier.trim().toLowerCase();
     if (!clean) return null;
 
+    const cleanUsername = clean.startsWith('@') ? clean.slice(1) : clean;
+
     const user = await db.collection('users').findOne({
       $or: [
         { email: { $regex: `^${clean}$`, $options: 'i' } },
-        { username: { $regex: `^${clean}$`, $options: 'i' } }
+        { username: { $regex: `^${cleanUsername}$`, $options: 'i' } }
       ]
     });
     return user || null;

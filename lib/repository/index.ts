@@ -95,6 +95,44 @@ export interface EducatorStats {
   } | null;
 }
 
+export interface TestSubmissionSummary {
+  id: string;
+  userId: string;
+  userName?: string;
+  userEmail?: string;
+  userUsername?: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  isPassed: boolean;
+  mode: string;
+  submittedAt: string | Date;
+}
+
+export interface TestDetailedStats {
+  totalAttempts: number;
+  distinctStudents: number;
+  passCount: number;
+  failCount: number;
+  passRate: number;
+  averageScore: number;
+  highestScore: number;
+  lowestScore: number;
+  medianScore: number;
+  modes: {
+    test: number;
+    train: number;
+  };
+  scoreDistribution: {
+    label: string;
+    range: string;
+    count: number;
+    percentage: number;
+    color: string;
+  }[];
+  recentSubmissions: TestSubmissionSummary[];
+}
+
 export interface UserStats {
   totalAttempts: number;
   passedCount: number;

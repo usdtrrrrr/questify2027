@@ -6,6 +6,7 @@ export function useEducatorTest(id: string) {
   const [loading, setLoading] = useState(true);
   const [test, setTest] = useState<any>(null);
   const [questions, setQuestions] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [error, setError] = useState('');
 
   const fetchTestData = useCallback(async () => {
@@ -19,6 +20,7 @@ export function useEducatorTest(id: string) {
       if (res.ok) {
         setTest(data.test);
         setQuestions(data.questions || []);
+        setStats(data.stats || null);
       } else {
         setError(data.error || 'Failed to load test details.');
       }
@@ -41,6 +43,7 @@ export function useEducatorTest(id: string) {
           if (data.test) {
             setTest(data.test);
             setQuestions(data.questions || []);
+            setStats(data.stats || null);
           } else {
             setError(data.error || 'Failed to load test details.');
           }
@@ -129,6 +132,7 @@ export function useEducatorTest(id: string) {
     loading,
     test,
     questions,
+    stats,
     error,
     refresh: fetchTestData,
     togglePublish,
