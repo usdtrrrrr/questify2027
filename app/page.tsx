@@ -1,93 +1,64 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { repository } from '@/lib/repository';
-import { Sparkles, ArrowRight, BookOpen, GraduationCap, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Compass } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-
-export default async function HomePage() {
-  const levels = await repository.listLevels();
-  const totalQuestions = levels.reduce((acc, lvl) => acc + lvl.questionCount, 0);
-
+export default function HomePage() {
   return (
-    <div className="w-full max-w-4xl mx-auto self-center flex flex-col gap-8 py-4 pb-16">
-      {/* Clean & Simple Hero Banner */}
-      <section className="bg-white rounded-3xl border-2 border-indigo-100 p-8 sm:p-12 shadow-sm flex flex-col gap-6 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-indigo-50 border border-indigo-200/80 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-wider self-center sm:self-start">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          Digital Literacy Platform
+    <div
+      className="w-full max-w-3xl mx-auto self-center flex flex-col items-center justify-center py-6 sm:py-10"
+      id="home-page-container"
+    >
+      <div
+        className="w-full bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-sm flex flex-col items-center text-center gap-6"
+        id="home-hero-card"
+      >
+        {/* Hero Image */}
+        <div
+          className="relative w-full aspect-video sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-inner border border-slate-100 bg-slate-100"
+          id="home-hero-image-wrapper"
+        >
+          <Image
+            src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop"
+            alt="Digital Skills & Quests Assessment"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
+            referrerPolicy="no-referrer"
+            id="home-hero-image"
+          />
         </div>
 
-        <div className="space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-            Welcome to the Digital Skills Assessment Portal
+        {/* Headline & Description */}
+        <div className="space-y-2 max-w-xl">
+          <h1
+            className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight"
+            id="home-hero-title"
+          >
+            Digital Skills Assessment Quests
           </h1>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
-            Test and strengthen your digital competencies across core domains through interactive exercises, question sets, and real-time feedback.
+          <p
+            className="text-slate-600 text-sm sm:text-base leading-relaxed"
+            id="home-hero-subtitle"
+          >
+            Sharpen and evaluate your digital competencies through interactive challenges and practice tests.
           </p>
         </div>
 
-        {/* Primary Call to Actions */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2">
+        {/* Primary CTA Button to Quests Page */}
+        <div className="pt-2 w-full sm:w-auto">
           <Link
             href="/quests"
-            className="inline-flex items-center gap-2 px-7 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base rounded-2xl shadow-md shadow-indigo-600/20 transition-all hover:-translate-y-0.5"
+            id="home-go-to-quests-btn"
+            className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-black text-base rounded-2xl shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all cursor-pointer hover:-translate-y-0.5"
           >
-            <BookOpen className="w-4 h-4" />
-            Explore Quests &amp; Tests
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-
-          <Link
-            href="/educator"
-            className="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base rounded-2xl border border-slate-200 transition-colors"
-          >
-            <GraduationCap className="w-4 h-4 text-indigo-600" />
-            Educator Workspace
+            <Compass className="w-5 h-5 text-amber-300" />
+            <span>Go to Quests</span>
+            <ArrowRight className="w-5 h-5 ml-0.5" />
           </Link>
         </div>
-      </section>
-
-      {/* Simple Information Highlights */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2">
-          <div className="text-2xl font-black text-indigo-600">{levels.length}</div>
-          <h3 className="font-bold text-slate-900 text-sm">Assessment Levels</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Multi-stage skill paths graded from beginner fundamentals to advanced applications.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2">
-          <div className="text-2xl font-black text-amber-500">{totalQuestions}+</div>
-          <h3 className="font-bold text-slate-900 text-sm">Interactive Questions</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Multiple choice, ordering, matching pairs, multiple true/false, and visual hotspots.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2">
-          <div className="text-2xl font-black text-emerald-600">Instant</div>
-          <h3 className="font-bold text-slate-900 text-sm">Detailed Feedback</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Immediate scoring breakdown, correct answer rationales, and category mastery analysis.
-          </p>
-        </div>
-      </section>
-
-      {/* Quick About / Getting Started Card */}
-      <section className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 flex flex-col gap-3">
-        <h2 className="text-base font-bold text-slate-900">Getting Started</h2>
-        <ul className="text-xs sm:text-sm text-slate-600 space-y-2">
-          <li className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-            <span>Click <strong>Explore Quests &amp; Tests</strong> to choose an assessment and begin testing.</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-            <span>Instructors can sign in to access the <strong>Educator Workspace</strong> to manage tests and questions.</span>
-          </li>
-        </ul>
-      </section>
+      </div>
     </div>
   );
 }
+
