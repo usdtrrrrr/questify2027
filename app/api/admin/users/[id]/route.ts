@@ -6,17 +6,35 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const auth = await requireAuth(['admin']);
   if ('error' in auth) return auth.error;
 
+  const currentUserId = auth.user.id;
   const { id } = await params;
 
   try {
-    const { role } = await req.json();
-    if (!['admin', 'educator', 'user'].includes(role)) {
-      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+    const body = await req.json();
+    const { role, status } = body;
+
+    if (!role && !status) {
+      return NextResponse.json({ error: 'No update payload provided (role or status required)' }, { status: 400 });
     }
 
-    await repository.updateUserRole(id, role);
+    if (role) {
+      if (!['admin', 'educator', 'user'].includes(role)) {
+        return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+      }
+      await repository.updateUserRole(id, role);
+    }
 
-    return NextResponse.json({ success: true, role });
+    if (status) {
+      if (!['active', 'suspended', 'inactive'].includes(status)) {
+        return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+      }
+      if (id === currentUserId && status !== 'active') {
+        return NextResponse.json({ error: 'Cannot suspend or deactivate your own admin account' }, { status: 400 });
+      }
+      await repository.updateUserStatus(id, status);
+    }
+
+    return NextResponse.json({ success: true, role, status });
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

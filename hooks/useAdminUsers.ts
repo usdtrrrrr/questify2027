@@ -18,6 +18,7 @@ export function useAdminUsers() {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -48,13 +49,14 @@ export function useAdminUsers() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Fetch users on query/role/page or refresh change
+  // Fetch users on query/role/status/page or refresh change
   useEffect(() => {
     let ignore = false;
     const roleParam = selectedRole !== 'all' ? `&role=${encodeURIComponent(selectedRole)}` : '';
+    const statusParam = selectedStatus !== 'all' ? `&status=${encodeURIComponent(selectedStatus)}` : '';
 
     fetch(
-      `/api/admin/users?search=${encodeURIComponent(debouncedSearch)}${roleParam}&page=${page}&limit=10`
+      `/api/admin/users?search=${encodeURIComponent(debouncedSearch)}${roleParam}${statusParam}&page=${page}&limit=10`
     )
       .then((res) => res.json())
       .then((data) => {
@@ -79,7 +81,7 @@ export function useAdminUsers() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, selectedRole, page, refreshTrigger]);
+  }, [debouncedSearch, selectedRole, selectedStatus, page, refreshTrigger]);
 
   // Handle ESC key to close modal
   useEffect(() => {
@@ -165,6 +167,45 @@ export function useAdminUsers() {
     executeRoleChange(userId, newRole);
   }, [currentUserId, executeRoleChange]);
 
+  const handleStatusSelect = useCallback(async (userId: string, newStatus: string) => {
+    if (userId === currentUserId && newStatus !== 'active') {
+      setFeedback({ type: 'error', message: 'You cannot suspend or deactivate your own admin account.' });
+      return;
+    }
+
+    setActionLoading(userId);
+    setFeedback(null);
+
+    // Optimistically update UI
+    setUsers((prev) =>
+      prev.map((u) => (u._id === userId ? { ...u, status: newStatus as any } : u))
+    );
+
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: 'error', message: data.error || 'Failed to update user status' });
+        refetch();
+      } else {
+        setFeedback({
+          type: 'success',
+          message: `Account status updated to ${newStatus.toUpperCase()}`
+        });
+      }
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Network error updating user status' });
+      refetch();
+    } finally {
+      setActionLoading(null);
+    }
+  }, [currentUserId, refetch]);
+
   const confirmDeleteClick = useCallback((userId: string, email: string) => {
     if (userId === currentUserId) {
       setFeedback({ type: 'error', message: 'You cannot delete your own admin account.' });
@@ -207,6 +248,8 @@ export function useAdminUsers() {
     debouncedSearch,
     selectedRole,
     setSelectedRole,
+    selectedStatus,
+    setSelectedStatus,
     page,
     setPage,
     totalPages,
@@ -225,6 +268,7 @@ export function useAdminUsers() {
     handleUserCreated,
     handleRoleSelect,
     executeRoleChange,
+    handleStatusSelect,
     confirmDeleteClick,
     executeDeleteUser,
     currentUserId

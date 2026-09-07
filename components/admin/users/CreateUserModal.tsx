@@ -36,6 +36,8 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
     generatePassword,
     role,
     setRole,
+    status,
+    setStatus,
     displayName,
     setDisplayName,
     schoolName,
@@ -151,8 +153,8 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
             </div>
           </div>
 
-          {/* Password & Role Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Password & Role & Status Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-bold text-gray-700 flex items-center gap-1">
@@ -164,7 +166,7 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
                   onClick={generatePassword}
                   className="text-[11px] text-[#4F46E5] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <RefreshCw className="w-3 h-3" /> Auto-Generate
+                  <RefreshCw className="w-3 h-3" /> Auto
                 </button>
               </div>
               <div className="relative">
@@ -195,9 +197,24 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
                 onChange={(e) => setRole(e.target.value as any)}
                 className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none cursor-pointer bg-white"
               >
-                <option value="user">User / Student (Standard Test Taker)</option>
-                <option value="educator">Educator (Test Author & Analytics)</option>
-                <option value="admin">Administrator (Full Access)</option>
+                <option value="user">User / Student</option>
+                <option value="educator">Educator</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                Initial Status <span className="text-rose-500">*</span>
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as any)}
+                className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none cursor-pointer bg-white"
+              >
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="inactive">Inactive</option>
               </select>
             </div>
           </div>

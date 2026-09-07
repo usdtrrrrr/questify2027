@@ -2,7 +2,8 @@
 
 import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap } from 'lucide-react';
 import { UserItem } from './types';
-import { UserRoleBadge, getRoleBadgeStyle } from './UserRoleBadge';
+import { getRoleBadgeStyle } from './UserRoleBadge';
+import { getStatusBadgeStyle } from './UserStatusBadge';
 
 interface UserTableProps {
   users: UserItem[];
@@ -12,9 +13,12 @@ interface UserTableProps {
   onSearchChange: (val: string) => void;
   selectedRole: string;
   onRoleFilterChange: (val: string) => void;
+  selectedStatus?: string;
+  onStatusFilterChange?: (val: string) => void;
   currentUserId?: string;
   actionLoading: string | null;
   onRoleSelect: (userId: string, newRole: string) => void;
+  onStatusSelect?: (userId: string, newStatus: string) => void;
   onDeleteClick: (userId: string, email: string) => void;
   onCreateUserClick?: () => void;
   page: number;
@@ -30,9 +34,12 @@ export function UserTable({
   onSearchChange,
   selectedRole,
   onRoleFilterChange,
+  selectedStatus = 'all',
+  onStatusFilterChange,
   currentUserId,
   actionLoading,
   onRoleSelect,
+  onStatusSelect,
   onDeleteClick,
   onCreateUserClick,
   page,
@@ -46,7 +53,7 @@ export function UserTable({
         <div>
           <h2 className="text-xl font-bold text-[#1E1B4B]">User Management & Permissions</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Review user profiles, assign educator or administrative capabilities, and provision accounts with school templates.
+            Review user profiles, assign educator or administrative capabilities, configure account status, and provision accounts.
           </p>
         </div>
 
@@ -80,6 +87,22 @@ export function UserTable({
             </select>
           </div>
 
+          {/* Status Filter Dropdown */}
+          {onStatusFilterChange && (
+            <div className="relative flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 border border-gray-300 rounded-xl">
+              <select
+                value={selectedStatus}
+                onChange={(e) => onStatusFilterChange(e.target.value)}
+                className="bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer"
+              >
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="suspended">Suspended Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+            </div>
+          )}
+
           {/* Create User Button */}
           {onCreateUserClick && (
             <button
@@ -99,9 +122,9 @@ export function UserTable({
           <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold text-xs uppercase tracking-wider">
             <tr>
               <th className="px-6 py-4">Account Profile</th>
-              <th className="px-6 py-4">School & Class Cohort</th>
-              <th className="px-6 py-4">Current Role</th>
-              <th className="px-6 py-4">Role Assignment</th>
+              <th className="px-6 py-4">School & Cohort</th>
+              <th className="px-6 py-4">Role</th>
+              <th className="px-6 py-4">Status</th>
               <th className="px-6 py-4">Account Created</th>
               <th className="px-6 py-4 text-right">Actions</th>
             </tr>
@@ -127,6 +150,7 @@ export function UserTable({
                 const isCurrent = user._id === currentUserId;
                 const isActionBusy = actionLoading === user._id;
                 const initials = user.avatarInitials || user.email.substring(0, 2).toUpperCase();
+                const userStatus = user.status || 'active';
 
                 return (
                   <tr
@@ -195,10 +219,7 @@ export function UserTable({
                       )}
                     </td>
 
-                    {/* Current Role Badge */}
-                    <td className="px-6 py-4"><UserRoleBadge role={user.role} /></td>
-
-                    {/* Role Selector Control */}
+                    {/* Single Combined Role Column */}
                     <td className="px-6 py-4">
                       <select
                         value={user.role}
@@ -208,10 +229,33 @@ export function UserTable({
                           getRoleBadgeStyle(user.role).selectClasses
                         } ${isActionBusy ? 'opacity-50 cursor-wait' : ''}`}
                       >
-                        <option value="user">User (Standard)</option>
-                        <option value="educator">Educator (Test Author)</option>
-                        <option value="admin">Administrator (Full Access)</option>
+                        <option value="user">User / Student</option>
+                        <option value="educator">Educator</option>
+                        <option value="admin">Administrator</option>
                       </select>
+                    </td>
+
+                    {/* Status Column */}
+                    <td className="px-6 py-4">
+                      {onStatusSelect ? (
+                        <select
+                          value={userStatus}
+                          disabled={isCurrent || isActionBusy}
+                          onChange={(e) => onStatusSelect(user._id, e.target.value)}
+                          title={isCurrent ? 'Cannot change your own account status' : 'Change account status'}
+                          className={`text-xs font-bold rounded-xl px-2.5 py-1.5 border outline-none cursor-pointer transition-all shadow-2xs ${
+                            getStatusBadgeStyle(userStatus).selectClasses
+                          } ${isCurrent || isActionBusy ? 'opacity-70 disabled:cursor-not-allowed' : ''}`}
+                        >
+                          <option value="active">Active</option>
+                          <option value="suspended">Suspended</option>
+                          <option value="inactive">Inactive</option>
+                        </select>
+                      ) : (
+                        <span className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${getStatusBadgeStyle(userStatus).classes}`}>
+                          {getStatusBadgeStyle(userStatus).label}
+                        </span>
+                      )}
                     </td>
 
                     {/* Created At */}

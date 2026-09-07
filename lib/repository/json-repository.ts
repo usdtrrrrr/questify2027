@@ -159,30 +159,34 @@ export class JsonQuestionRepository implements QuestionRepository {
     }));
   }
 
-  async listUsers(filter?: { search?: string; role?: string }, page = 1, limit = 10): Promise<UserListResult> {
+  async listUsers(filter?: { search?: string; role?: string; status?: string }, page = 1, limit = 10): Promise<UserListResult> {
     const mockUsers: UserSummary[] = [
       {
         _id: 'mock_admin_1',
         email: 'admin@example.com',
         role: 'admin',
+        status: 'active',
         createdAt: new Date()
       },
       {
         _id: 'mock_educator_1',
         email: 'educator@example.com',
         role: 'educator',
+        status: 'active',
         createdAt: new Date()
       },
       {
         _id: 'mock_user_1',
         email: 'student@example.com',
         role: 'user',
+        status: 'active',
         createdAt: new Date()
       }
     ];
 
     const search = filter?.search?.toLowerCase() || '';
     const roleFilter = filter?.role || '';
+    const statusFilter = filter?.status || '';
     let filtered = mockUsers;
 
     if (search) {
@@ -190,6 +194,9 @@ export class JsonQuestionRepository implements QuestionRepository {
     }
     if (roleFilter && ['user', 'educator', 'admin'].includes(roleFilter)) {
       filtered = filtered.filter(u => u.role === roleFilter);
+    }
+    if (statusFilter && ['active', 'suspended', 'inactive'].includes(statusFilter)) {
+      filtered = filtered.filter(u => (u.status || 'active') === statusFilter);
     }
 
     const skip = (page - 1) * limit;
@@ -203,6 +210,10 @@ export class JsonQuestionRepository implements QuestionRepository {
   }
 
   async updateUserRole(id: string, role: string): Promise<boolean> {
+    return true;
+  }
+
+  async updateUserStatus(id: string, status: string): Promise<boolean> {
     return true;
   }
 

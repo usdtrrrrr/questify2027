@@ -16,6 +16,8 @@ export default function AdminUsersPage() {
     setSearchTerm,
     selectedRole,
     setSelectedRole,
+    selectedStatus,
+    setSelectedStatus,
     page,
     setPage,
     totalPages,
@@ -34,6 +36,7 @@ export default function AdminUsersPage() {
     handleUserCreated,
     handleRoleSelect,
     executeRoleChange,
+    handleStatusSelect,
     confirmDeleteClick,
     executeDeleteUser,
     currentUserId
@@ -89,9 +92,15 @@ export default function AdminUsersPage() {
           setSelectedRole(role);
           setPage(1);
         }}
+        selectedStatus={selectedStatus}
+        onStatusFilterChange={(status) => {
+          setSelectedStatus(status);
+          setPage(1);
+        }}
         currentUserId={currentUserId}
         actionLoading={actionLoading}
         onRoleSelect={handleRoleSelect}
+        onStatusSelect={handleStatusSelect}
         onDeleteClick={confirmDeleteClick}
         onCreateUserClick={() => setIsCreateModalOpen(true)}
         page={page}

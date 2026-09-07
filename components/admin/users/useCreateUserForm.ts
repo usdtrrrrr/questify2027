@@ -17,6 +17,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   const [password, setPassword] = useState('Student2026!');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'user' | 'educator' | 'admin'>('user');
+  const [status, setStatus] = useState<'active' | 'suspended' | 'inactive'>('active');
   const [displayName, setDisplayName] = useState('');
   const [schoolName, setSchoolName] = useState('Lincoln High School');
   const [customSchool, setCustomSchool] = useState('');
@@ -113,6 +114,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
           username: username.trim().toLowerCase(),
           password,
           role,
+          status,
           displayName: displayName.trim(),
           schoolName: effectiveSchool,
           gradeLevel: effectiveGrade,
@@ -156,6 +158,8 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     generatePassword,
     role,
     setRole,
+    status,
+    setStatus,
     displayName,
     setDisplayName,
     schoolName,

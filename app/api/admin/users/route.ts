@@ -10,10 +10,11 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
   const role = searchParams.get('role') || '';
+  const status = searchParams.get('status') || '';
   const page = parseInt(searchParams.get('page') || '1');
   const limit = parseInt(searchParams.get('limit') || '10');
 
-  const result = await repository.listUsers({ search, role }, page, limit);
+  const result = await repository.listUsers({ search, role, status }, page, limit);
 
   return NextResponse.json(result);
 }
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
       username,
       password,
       role = 'user',
+      status = 'active',
       displayName = '',
       schoolName = '',
       gradeLevel = '',
@@ -99,6 +101,7 @@ export async function POST(req: Request) {
       username: cleanUsername,
       passwordHash,
       role,
+      status: ['active', 'suspended', 'inactive'].includes(status) ? status : 'active',
       displayName: displayName.trim(),
       schoolName: schoolName.trim(),
       gradeLevel: gradeLevel.trim(),
@@ -114,6 +117,7 @@ export async function POST(req: Request) {
           email: newUser.email,
           username: newUser.username,
           role: newUser.role,
+          status: newUser.status || 'active',
           displayName: newUser.displayName,
           schoolName: newUser.schoolName,
           gradeLevel: newUser.gradeLevel,
