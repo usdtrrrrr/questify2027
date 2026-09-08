@@ -11,17 +11,25 @@ import {
   Award, 
   BarChart,
   Shield,
-  Activity
+  Activity,
+  Download,
+  Upload,
+  FileSpreadsheet,
+  FileCode
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
+import { BulkQuestionImportModal } from '@/components/educator/BulkQuestionImportModal';
+import { downloadQuestionsAsCSV } from '@/lib/import-export/question-csv';
+import { downloadQuestionsAsJSON } from '@/lib/import-export/question-json';
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { loading, test, questions, stats, error, togglePublish, toggleMode, addQuestionToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showBulkImportModal, setShowBulkImportModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions'>('stats');
 
@@ -217,17 +225,48 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
 
           {/* Questions Section */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+            <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-[#1E1B4B]">Test Questions ({questions.length})</h2>
                 <p className="text-xs text-gray-500 font-medium">Questions included when students start this assessment level.</p>
               </div>
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-bold text-xs transition-colors"
-              >
-                <Plus className="w-4 h-4" /> Add Question
-              </button>
+              <div className="flex items-center flex-wrap gap-2">
+                {questions.length > 0 && (
+                  <div className="flex items-center gap-1 border border-gray-200 rounded-xl p-0.5 bg-gray-50">
+                    <button
+                      type="button"
+                      onClick={() => downloadQuestionsAsCSV(questions, `test-${test.title || id}-questions.csv`)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-white text-gray-700 rounded-lg text-xs font-bold transition-all"
+                      title="Export Questions as CSV"
+                    >
+                      <Download className="w-3.5 h-3.5 text-gray-500" />
+                      <span>CSV</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadQuestionsAsJSON(questions, `test-${test.title || id}-questions.json`)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-white text-gray-700 rounded-lg text-xs font-bold transition-all"
+                      title="Export Questions as JSON"
+                    >
+                      <FileCode className="w-3.5 h-3.5 text-gray-500" />
+                      <span>JSON</span>
+                    </button>
+                  </div>
+                )}
+                <button
+                  onClick={() => setShowBulkImportModal(true)}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl font-bold text-xs transition-colors cursor-pointer"
+                  title="Import Questions via CSV or JSON file"
+                >
+                  <Upload className="w-4 h-4" /> Bulk Import
+                </button>
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-xs cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add Question
+                </button>
+              </div>
             </div>
 
             {questions.length === 0 ? (
@@ -324,6 +363,17 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onQuestionAdded={addQuestionToList}
+      />
+
+      {/* Bulk Question Import Modal */}
+      <BulkQuestionImportModal
+        isOpen={showBulkImportModal}
+        onClose={() => setShowBulkImportModal(false)}
+        apiEndpoint={`/api/educator/tests/${id}/questions/bulk`}
+        defaultCategory={test.category || 'Technology Basics'}
+        onImportSuccess={(newQuestions) => {
+          newQuestions.forEach(q => addQuestionToList(q));
+        }}
       />
 
       {/* Manage Access Modal Component */}
