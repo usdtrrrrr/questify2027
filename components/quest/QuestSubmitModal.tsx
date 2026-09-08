@@ -1,5 +1,7 @@
+// components/quest/QuestSubmitModal.tsx — Submit confirmation modal with unanswered and flagged review buttons
 'use client';
 
+import { Bookmark } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestSubmitModalProps {
@@ -9,6 +11,7 @@ interface QuestSubmitModalProps {
   submitting: boolean;
   totalQuestions: number;
   unansweredIndices: number[];
+  bookmarkedIndices?: number[];
   onSelectQuestion: (index: number) => void;
 }
 
@@ -19,6 +22,7 @@ export function QuestSubmitModal({
   submitting,
   totalQuestions,
   unansweredIndices,
+  bookmarkedIndices = [],
   onSelectQuestion
 }: QuestSubmitModalProps) {
   const { t } = useLanguage();
@@ -39,32 +43,65 @@ export function QuestSubmitModal({
           </p>
         </div>
 
-        {unansweredIndices.length > 0 && (
-          <div className="p-6 bg-white overflow-y-auto max-h-48">
-            <p className="text-sm font-bold text-[#475569] mb-3">{t('questRunner.unansweredNotice')}</p>
-            <div className="flex flex-wrap gap-2">
-              {unansweredIndices.map(idx => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    onSelectQuestion(idx);
-                    onClose();
-                  }}
-                  className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#EF4444] font-bold border-2 border-[#FECACA] hover:bg-[#FECACA] hover:text-[#B91C1C] transition-colors flex items-center justify-center cursor-pointer"
-                >
-                  {idx + 1}
-                </button>
-              ))}
+        <div className="p-6 bg-white overflow-y-auto max-h-60 space-y-4">
+          {/* Unanswered Section */}
+          {unansweredIndices.length > 0 && (
+            <div>
+              <p className="text-xs font-black text-[#EF4444] uppercase tracking-wider mb-2.5">
+                {t('questRunner.unansweredNotice')} ({unansweredIndices.length})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {unansweredIndices.map(idx => (
+                  <button
+                    key={`unanswered-${idx}`}
+                    onClick={() => {
+                      onSelectQuestion(idx);
+                      onClose();
+                    }}
+                    className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#EF4444] font-bold border-2 border-[#FECACA] hover:bg-[#FECACA] hover:text-[#B91C1C] transition-colors flex items-center justify-center cursor-pointer"
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Bookmarked / Flagged for Review Section */}
+          {bookmarkedIndices.length > 0 && (
+            <div>
+              <p className="text-xs font-black text-amber-600 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <Bookmark className="w-3.5 h-3.5 fill-amber-500" />
+                <span>{t('gamification.flaggedQuestionsNotice')} ({bookmarkedIndices.length})</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {bookmarkedIndices.map(idx => (
+                  <button
+                    key={`bookmarked-${idx}`}
+                    onClick={() => {
+                      onSelectQuestion(idx);
+                      onClose();
+                    }}
+                    className="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 font-bold border-2 border-amber-200 hover:bg-amber-100 transition-colors flex items-center justify-center cursor-pointer"
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="p-6 bg-[#F9FAFB] border-t border-[#E0E7FF]/50 flex flex-col sm:flex-row gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-6 py-4 font-bold text-[#4F46E5] bg-[#E0E7FF] rounded-xl hover:bg-[#C7D2FE] transition-colors cursor-pointer"
+            className="flex-1 px-6 py-4 font-bold text-[#4F46E5] bg-[#E0E7FF] rounded-xl hover:bg-[#C7D2FE] transition-colors cursor-pointer text-center"
           >
-            {unansweredIndices.length > 0 ? t('questRunner.reviewUnanswered') : t('common.cancel')}
+            {unansweredIndices.length > 0
+              ? t('questRunner.reviewUnanswered')
+              : bookmarkedIndices.length > 0
+              ? t('gamification.reviewFlaggedBtn')
+              : t('common.cancel')}
           </button>
           <button
             onClick={onSubmit}

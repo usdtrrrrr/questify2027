@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { MongoUserRepository } from '@/lib/repository/user-repository';
 import { repository } from '@/lib/repository';
+import { evaluateGamification } from '@/lib/gamification/badges';
 
 const userRepository = new MongoUserRepository();
 
@@ -83,11 +84,21 @@ export async function GET() {
       };
     }
 
+    // Calculate gamification (streaks & badges) for this user
+    let gamification = null;
+    try {
+      const rawResults = await repository.getResultsByUser(effectiveId, effectiveEmail);
+      gamification = evaluateGamification(rawResults || [], 0);
+    } catch (e) {
+      console.error('Error evaluating gamification in profile route:', e);
+    }
+
     return NextResponse.json({
       success: true,
       profile: user,
       userStats,
-      educatorStats
+      educatorStats,
+      gamification
     });
   } catch (error: any) {
     console.error('Error fetching user profile:', error);

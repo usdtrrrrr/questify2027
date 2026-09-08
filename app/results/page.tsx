@@ -3,9 +3,10 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Bookmark, BookmarkCheck } from 'lucide-react';
 import { GradeResult } from '@/lib/grading';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useBookmarks } from '@/hooks/useBookmarks';
 
 interface ExtendedGradeResult extends GradeResult {
   _id?: string;
@@ -17,6 +18,7 @@ function ResultsContent() {
   const searchParams = useSearchParams();
   const idFromUrl = searchParams.get('id');
   const { t } = useLanguage();
+  const { isBookmarked, toggleBookmark } = useBookmarks();
 
   const [result, setResult] = useState<ExtendedGradeResult | null>(null);
   const [loading, setLoading] = useState(Boolean(idFromUrl));
@@ -287,11 +289,43 @@ function ResultsContent() {
                       {isCorrect ? t('results.correctLabel') : t('results.incorrectLabel')}
                     </span>
                   </div>
-                  <span className={`font-bold text-sm ${
-                    isCorrect ? 'text-[#166534]' : 'text-[#991B1B]'
-                  }`}>
-                    {q.pointsAwarded} / {q.maxPoints} pts
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className={`font-bold text-sm ${
+                      isCorrect ? 'text-[#166534]' : 'text-[#991B1B]'
+                    }`}>
+                      {q.pointsAwarded} / {q.maxPoints} pts
+                    </span>
+
+                    <button
+                      type="button"
+                      id={`result-bookmark-btn-${q.id || idx}`}
+                      onClick={() => toggleBookmark(
+                        {
+                          id: q.id || `q-${idx}`,
+                          question_text: q.questionText,
+                          question_type: q.questionType,
+                          category: q.category,
+                          difficulty: q.difficulty,
+                          points: q.maxPoints,
+                          explanation: q.explanation
+                        },
+                        result.levelId || 'quest',
+                        result.testTitle || 'Quest'
+                      )}
+                      className={`p-1.5 rounded-lg border transition-all flex items-center gap-1 text-xs font-bold cursor-pointer ${
+                        isBookmarked(q.id || `q-${idx}`)
+                          ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-2xs'
+                          : 'bg-white/80 text-slate-500 border-slate-200 hover:border-amber-300 hover:text-amber-700'
+                      }`}
+                      title={isBookmarked(q.id || `q-${idx}`) ? t('gamification.unbookmarkTooltip') : t('gamification.bookmarkTooltip')}
+                    >
+                      {isBookmarked(q.id || `q-${idx}`) ? (
+                        <BookmarkCheck className="w-3.5 h-3.5 fill-amber-500 text-amber-700" />
+                      ) : (
+                        <Bookmark className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <h4 className="text-lg font-bold text-[#1E1B4B] mt-2 mb-2 whitespace-pre-wrap">

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
 import { getQuestData } from '@/app/quest/[levelId]/actions';
+import { playCorrectSound, playIncorrectSound, playQuestCompleteSound } from '@/lib/audio/soundEffects';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -235,6 +236,12 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       }
 
       if (response.ok && data.success) {
+        if (data.correct) {
+          playCorrectSound();
+        } else {
+          playIncorrectSound();
+        }
+
         setEvaluations(prev => ({
           ...prev,
           [currentQ.id]: {
@@ -306,6 +313,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
         throw new Error(resultData.error || 'Failed to submit quest. Please try again.');
       }
       
+      playQuestCompleteSound();
       const resultId = resultData._id || resultData.resultId;
       if (resultId) {
         sessionStorage.setItem('questResultId', resultId);

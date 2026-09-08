@@ -21,6 +21,7 @@ import {
 import { UserRoleBadge } from '@/components/UserRoleBadge';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { StreakBadgePill } from '@/components/gamification/StreakBadgePill';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -110,6 +111,13 @@ export function Navbar() {
 
           {/* Right: Consolidated Profile, Language Switcher & Workspace Switcher (Desktop) */}
           <div className="hidden md:flex items-center gap-3">
+            {/* Streak Counter Pill */}
+            {session?.user && (
+              <Link href="/profile" id="navbar-streak-link">
+                <StreakBadgePill />
+              </Link>
+            )}
+
             {/* Language Switcher */}
             <LanguageToggle variant="navbar" />
 
@@ -314,6 +322,11 @@ export function Navbar() {
 
           {/* Mobile Header Actions (Language Toggle + Hamburger) */}
           <div className="flex md:hidden items-center gap-2">
+            {session?.user && (
+              <Link href="/profile" id="mobile-navbar-streak-link">
+                <StreakBadgePill />
+              </Link>
+            )}
             <LanguageToggle variant="navbar" />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

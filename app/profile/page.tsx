@@ -23,6 +23,9 @@ import { RoleCapabilitiesCard } from '@/components/profile/RoleCapabilitiesCard'
 import { ProfileStatsSection } from '@/components/profile/ProfileStatsSection';
 import { UserRoleBadge } from '@/components/UserRoleBadge';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { GamificationProfileSection } from '@/components/gamification/GamificationProfileSection';
+import { BookmarkedQuestionsCard } from '@/components/bookmarks/BookmarkedQuestionsCard';
+import { AudioPreferencesCard } from '@/components/profile/AudioPreferencesCard';
 
 export default function ProfilePage() {
   const { t } = useLanguage();
@@ -34,6 +37,7 @@ export default function ProfilePage() {
     errorMessage,
     userStats,
     educatorStats,
+    gamification,
     email,
     role,
     displayName,
@@ -180,6 +184,23 @@ export default function ProfilePage() {
           userStats={userStats}
           educatorStats={educatorStats}
         />
+
+        {/* Gamification, Streaks & Badges Section */}
+        {gamification && (
+          <div className="mb-6">
+            <GamificationProfileSection gamification={gamification} />
+          </div>
+        )}
+
+        {/* Interactive Review Bookmarks Section */}
+        <div className="mb-6">
+          <BookmarkedQuestionsCard />
+        </div>
+
+        {/* Audio Feedback Preferences Section */}
+        <div className="mb-6">
+          <AudioPreferencesCard />
+        </div>
 
         {/* Main Profile Form */}
         <form onSubmit={handleSave} className="space-y-6" id="profile-form">
