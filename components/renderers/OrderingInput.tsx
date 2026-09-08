@@ -4,6 +4,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import { OrderingQuestion } from '@/lib/types';
 import { GripVertical, Check, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { motion } from 'motion/react';
 
 export interface OrderingEvaluation {
   correct: boolean;
@@ -33,7 +34,6 @@ export function OrderingInput({
     () => false
   );
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
-  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const isEvaluated = Boolean(evaluation);
@@ -55,20 +55,56 @@ export function OrderingInput({
   }, [question.id]);
 
   const moveItem = (fromIdx: number, toIdx: number) => {
-    if (isInputDisabled) return;
+    if (isInputDisabled || fromIdx === toIdx) return;
     const newItems = [...items];
     const [moved] = newItems.splice(fromIdx, 1);
     newItems.splice(toIdx, 0, moved);
     onChange(newItems);
   };
 
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, idx: number) => {
+    if (isInputDisabled || isTouch) return;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(idx));
+    setDraggedIdx(idx);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, targetIdx: number) => {
+    if (isInputDisabled || isTouch || draggedIdx === null || draggedIdx === targetIdx) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const midpointY = rect.top + rect.height / 2;
+    const clientY = e.clientY;
+
+    // Real-time live reordering as the dragged item crosses another item's midpoint
+    if (draggedIdx < targetIdx && clientY > midpointY) {
+      moveItem(draggedIdx, targetIdx);
+      setDraggedIdx(targetIdx);
+    } else if (draggedIdx > targetIdx && clientY < midpointY) {
+      moveItem(draggedIdx, targetIdx);
+      setDraggedIdx(targetIdx);
+    }
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIdx(null);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDraggedIdx(null);
+  };
+
+  // Mobile tap-to-swap fallback
   const handleItemClick = (idx: number) => {
     if (isInputDisabled || !isTouch) return;
     if (selectedIdx === null) {
       setSelectedIdx(idx);
     } else {
       if (selectedIdx !== idx) {
-         moveItem(selectedIdx, idx);
+        moveItem(selectedIdx, idx);
       }
       setSelectedIdx(null);
     }
@@ -87,18 +123,17 @@ export function OrderingInput({
           ? t('questions.orderingTouchHelp')
           : t('questions.orderingDragHelp')}
       </div>
-      <div className="flex flex-col gap-3 select-none">
+      <div className="flex flex-col gap-3 select-none relative">
         {items.map((item, idx) => {
           const isDragged = !isInputDisabled && draggedIdx === idx;
-          const isDragOver = !isInputDisabled && dragOverIdx === idx;
           const isSelected = !isInputDisabled && selectedIdx === idx;
 
           const isItemCorrect = isEvaluated && 
             correctOrder[idx] !== undefined && 
             String(correctOrder[idx]).trim() === String(item).trim();
 
-          let itemClasses = "flex items-center justify-between gap-3 p-4 rounded-xl border-2 transition-all select-none ";
-          let numberChipClasses = "w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 transition-colors ";
+          let itemClasses = "flex items-center justify-between gap-3 p-4 rounded-xl border-2 select-none transform-gpu ";
+          let numberChipClasses = "w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 transition-colors duration-200 ";
 
           if (isEvaluated) {
             if (isItemCorrect) {
@@ -111,11 +146,9 @@ export function OrderingInput({
           } else {
             numberChipClasses += "bg-indigo-100 text-indigo-700";
             if (isDragged) {
-              itemClasses += "opacity-50 border-[#FCD34D] bg-[#FEF3C7]";
+              itemClasses += "opacity-60 border-[#6366F1] bg-[#EEF2FF] shadow-lg ring-2 ring-[#818CF8] scale-[1.01] z-20 cursor-grabbing";
             } else if (isSelected) {
               itemClasses += "border-[#FCD34D] bg-[#FEF3C7] shadow-md ring-2 ring-[#F59E0B]";
-            } else if (isDragOver) {
-              itemClasses += "border-[#A5B4FC] bg-[#EEF2FF] border-dashed ring-2 ring-[#818CF8]";
             } else if (!isTouch) {
               itemClasses += "border-[#C7D2FE] bg-white cursor-grab active:cursor-grabbing hover:border-[#818CF8] hover:shadow-sm";
             } else {
@@ -124,37 +157,21 @@ export function OrderingInput({
           }
 
           return (
-            <div
+            <motion.div
+              layout
+              transition={{
+                type: 'spring',
+                stiffness: 400,
+                damping: 30,
+                mass: 0.6
+              }}
               key={item}
               id={`ordering-item-${question.id}-${idx}`}
               draggable={!isInputDisabled && !isTouch}
-              onDragStart={isInputDisabled || isTouch ? undefined : (e) => {
-                e.dataTransfer.effectAllowed = 'move';
-                setDraggedIdx(idx);
-              }}
-              onDragEnter={isInputDisabled || isTouch ? undefined : (e) => {
-                e.preventDefault();
-                setDragOverIdx(idx);
-              }}
-              onDragOver={isInputDisabled || isTouch ? undefined : (e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-              }}
-              onDragLeave={isInputDisabled || isTouch ? undefined : () => {
-                if (dragOverIdx === idx) setDragOverIdx(null);
-              }}
-              onDrop={isInputDisabled || isTouch ? undefined : (e) => {
-                e.preventDefault();
-                if (draggedIdx !== null && draggedIdx !== idx) {
-                  moveItem(draggedIdx, idx);
-                }
-                setDraggedIdx(null);
-                setDragOverIdx(null);
-              }}
-              onDragEnd={isInputDisabled || isTouch ? undefined : () => {
-                setDraggedIdx(null);
-                setDragOverIdx(null);
-              }}
+              onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent<HTMLDivElement>, idx)}
+              onDragOver={(e) => handleDragOver(e as unknown as React.DragEvent<HTMLDivElement>, idx)}
+              onDragEnd={handleDragEnd}
+              onDrop={handleDrop as unknown as React.DragEventHandler<HTMLDivElement>}
               onClick={() => handleItemClick(idx)}
               className={itemClasses}
             >
@@ -162,9 +179,9 @@ export function OrderingInput({
                 {!isEvaluated ? (
                   <GripVertical className="text-[#94A3B8] w-5 h-5 shrink-0 select-none" />
                 ) : isItemCorrect ? (
-                  <Check className="w-5 h-5 shrink-0 stroke-[3] text-emerald-600" />
+                  <Check className="w-5 h-5 stroke-[3] text-emerald-600 shrink-0 select-none" />
                 ) : (
-                  <X className="w-5 h-5 shrink-0 stroke-[3] text-rose-600" />
+                  <X className="w-5 h-5 stroke-[3] text-rose-600 shrink-0 select-none" />
                 )}
                 
                 <div className={numberChipClasses}>
@@ -193,7 +210,7 @@ export function OrderingInput({
                   )}
                 </div>
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>
