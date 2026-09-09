@@ -116,7 +116,7 @@ export function QuestTrainSummary({
                   <span className={`px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
                     isCorrect 
                       ? 'bg-success/10 text-success border border-success/30' 
-                      : 'bg-accent/10 text-accent border border-accent/30'
+                      : 'bg-warning/10 text-warning border border-warning/30'
                   }`}>
                     {isCorrect ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                     {isCorrect ? t('results.correctLabel') : t('results.incorrectLabel')}

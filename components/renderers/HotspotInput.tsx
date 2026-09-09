@@ -24,16 +24,16 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
 
   return (
     <div className="flex flex-col gap-4 w-full select-none" style={{ WebkitUserSelect: 'none', userSelect: 'none' }}>
-      <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
+      <div className="text-sm font-bold text-primary uppercase tracking-wider select-none">
         {t('questions.hotspotHelp')}
       </div>
       
-      <div className="relative w-full overflow-hidden rounded-2xl border-2 border-[#E2E8F0] shadow-sm select-none">
+      <div className="relative w-full overflow-hidden rounded-2xl border-2 border-slate-200 shadow-sm select-none">
         {question.image_url && (
           <img 
             src={question.image_url} 
             alt="Hotspot image"
-            className="w-full h-auto block bg-[#F8FAFC] pointer-events-none select-none"
+            className="w-full h-auto block bg-slate-50 pointer-events-none select-none"
             draggable={false}
           />
         )}
@@ -48,8 +48,8 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
               onClick={() => handleZoneClick(zone.id)}
               className={`absolute transition-all ${
                 isSelected 
-                  ? 'border-4 border-[#10B981] bg-[#10B981]/30 z-10' 
-                  : 'border-2 border-dashed border-[#6366F1]/50 bg-[#6366F1]/10 hover:border-[#6366F1] hover:bg-[#6366F1]/20 z-0'
+                  ? 'border-4 border-success bg-success/30 z-10' 
+                  : 'border-2 border-dashed border-primary/50 bg-primary/10 hover:border-primary hover:bg-primary/20 z-0'
               }`}
               style={{
                 left: `${zone.x}%`,

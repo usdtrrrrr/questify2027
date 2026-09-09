@@ -63,15 +63,15 @@ export function MultipleTrueFalseInput({
             className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-4 transition-all gap-4 ${
               isEvaluated 
                 ? isStatementCorrect 
-                  ? 'bg-emerald-50/40 border-emerald-300' 
-                  : 'bg-rose-50/40 border-rose-300'
-                : 'bg-white border-[#E0E7FF]'
+                  ? 'bg-success/10 border-success/30' 
+                  : 'bg-danger/10 border-danger/30'
+                : 'bg-white border-primary/10'
             }`}
           >
             <span className={`font-medium flex-1 text-sm sm:text-base leading-relaxed ${
               isEvaluated 
-                ? isStatementCorrect ? 'text-emerald-950 font-semibold' : 'text-rose-950 font-semibold' 
-                : 'text-[#1E1B4B]'
+                ? isStatementCorrect ? 'text-success font-semibold' : 'text-danger font-semibold' 
+                : 'text-ink'
             }`}>
               {stmt}
             </span>
@@ -88,23 +88,23 @@ export function MultipleTrueFalseInput({
 
                 if (isEvaluated) {
                   if (isThisCorrect) {
-                    btnClasses += 'bg-emerald-600 border-emerald-600 text-white ring-2 ring-emerald-400 shadow-sm font-black';
+                    btnClasses += 'bg-success border-success text-white ring-2 ring-success/50 shadow-sm font-black';
                   } else if (isThisUserWrong) {
-                    btnClasses += 'bg-rose-600 border-rose-600 text-white ring-2 ring-rose-400 shadow-sm font-black';
+                    btnClasses += 'bg-danger border-danger text-white ring-2 ring-danger/50 shadow-sm font-black';
                   } else {
                     btnClasses += 'bg-slate-100 border-slate-200 text-slate-400 opacity-40';
                   }
                 } else {
                   if (isThisSelected) {
                     if (optLabel.toLowerCase() === 'true' || optLabel.toLowerCase() === 'đúng') {
-                      btnClasses += 'bg-[#10B981] border-[#059669] text-white shadow-sm cursor-pointer';
+                      btnClasses += 'bg-success border-success text-white shadow-sm cursor-pointer';
                     } else if (optLabel.toLowerCase() === 'false' || optLabel.toLowerCase() === 'sai') {
-                      btnClasses += 'bg-[#EF4444] border-[#DC2626] text-white shadow-sm cursor-pointer';
+                      btnClasses += 'bg-danger border-danger text-white shadow-sm cursor-pointer';
                     } else {
-                      btnClasses += 'bg-indigo-600 border-indigo-700 text-white shadow-sm cursor-pointer';
+                      btnClasses += 'bg-primary border-primary text-white shadow-sm cursor-pointer';
                     }
                   } else {
-                    btnClasses += 'bg-[#F9FAFB] border-[#E0E7FF] text-[#475569] hover:border-indigo-400 hover:text-indigo-600 cursor-pointer';
+                    btnClasses += 'bg-paper border-primary/10 text-slate-600 hover:border-primary hover:text-primary cursor-pointer';
                   }
                 }
 
