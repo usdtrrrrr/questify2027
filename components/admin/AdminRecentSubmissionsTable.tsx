@@ -32,12 +32,12 @@ export function AdminRecentSubmissionsTable({ submissions }: AdminRecentSubmissi
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       <div className="p-5 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#4F46E5]" />
-          <h2 className="text-base font-bold text-[#1E1B4B]">{t('admin.recentQuizSubmissions')}</h2>
+          <Activity className="w-4 h-4 text-primary" />
+          <h2 className="text-base font-bold text-ink">{t('admin.recentQuizSubmissions')}</h2>
         </div>
         <Link
           href="/admin/results"
-          className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-0.5"
+          className="text-xs font-bold text-primary hover:underline flex items-center gap-0.5"
         >
           {t('admin.viewAllResults')} <ArrowUpRight className="w-3 h-3" />
         </Link>
@@ -67,7 +67,7 @@ export function AdminRecentSubmissionsTable({ submissions }: AdminRecentSubmissi
                       <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-[10px] border border-slate-200 shrink-0">
                         {sub.user.substring(0, 2).toUpperCase()}
                       </div>
-                      <span className="font-bold text-[#1E1B4B] max-w-[140px] truncate" title={sub.user}>
+                      <span className="font-bold text-ink max-w-[140px] truncate" title={sub.user}>
                         {sub.user}
                       </span>
                     </div>
@@ -82,11 +82,11 @@ export function AdminRecentSubmissionsTable({ submissions }: AdminRecentSubmissi
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-[11px] ${
                           sub.isPassed
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-rose-50 text-rose-800 border border-rose-200'
+                            ? 'bg-success/10 text-success border border-success/30'
+                            : 'bg-danger/10 text-danger border border-danger/30'
                         }`}
                       >
-                        {sub.isPassed ? <CheckCircle2 className="w-3 h-3 text-emerald-600" /> : <XCircle className="w-3 h-3 text-rose-600" />}
+                        {sub.isPassed ? <CheckCircle2 className="w-3 h-3 text-success" /> : <XCircle className="w-3 h-3 text-danger" />}
                         {sub.totalScore}/{sub.maxPossibleScore} ({sub.scorePct}%)
                       </span>
                     </div>
