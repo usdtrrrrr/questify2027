@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import type { GamificationData } from '@/lib/gamification/types';
 
 export interface UserStatsData {
   totalAttempts: number;
@@ -42,7 +41,6 @@ export function useProfileData() {
   // Stats state
   const [userStats, setUserStats] = useState<UserStatsData | null>(null);
   const [educatorStats, setEducatorStats] = useState<EducatorStatsData | null>(null);
-  const [gamification, setGamification] = useState<GamificationData | null>(null);
 
   // Read-only account credentials from session/profile
   const [email, setEmail] = useState('');
@@ -108,9 +106,6 @@ export function useProfileData() {
             }
             if (data.educatorStats) {
               setEducatorStats(data.educatorStats);
-            }
-            if (data.gamification) {
-              setGamification(data.gamification);
             }
 
             setInitialData({
@@ -318,7 +313,6 @@ export function useProfileData() {
     setErrorMessage,
     userStats,
     educatorStats,
-    gamification,
     email,
     role,
     displayName,

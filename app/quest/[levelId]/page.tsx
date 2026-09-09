@@ -9,8 +9,6 @@ import { QuestModePicker } from '@/components/quest/QuestModePicker';
 import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { useBookmarks } from '@/hooks/useBookmarks';
-import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { 
   BookOpen, 
   Award, 
@@ -18,11 +16,7 @@ import {
   ArrowRight, 
   Check,
   Loader2,
-  Lock,
-  Volume2,
-  VolumeX,
-  Bookmark,
-  BookmarkCheck
+  Lock
 } from 'lucide-react';
 
 export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
@@ -30,8 +24,6 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
   const { t } = useLanguage();
-  const { soundEnabled, toggleSound } = useSoundEffects();
-  const { isBookmarked, toggleBookmark } = useBookmarks();
 
   const {
     questions,
@@ -158,41 +150,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     .filter(item => !item.answered)
     .map(item => item.idx);
 
-  const bookmarkedIndices = questions
-    .map((q, idx) => ({ idx, bookmarked: isBookmarked(q.id) }))
-    .filter(item => item.bookmarked)
-    .map(item => item.idx);
-
-  const currentIsBookmarked = currentQ ? isBookmarked(currentQ.id) : false;
-
   return (
     <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Link href="/quests" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1" id="exit-quest-btn">
-              ← {t('questRunner.backToQuests')}
-            </Link>
-
-            {/* In-quiz Audio Feedback Toggle */}
-            <button
-              type="button"
-              onClick={toggleSound}
-              id="quest-sound-toggle-btn"
-              title={soundEnabled ? t('gamification.soundEnabled') : t('gamification.soundMuted')}
-              className={`p-1.5 rounded-xl border transition-colors flex items-center gap-1 text-xs font-bold ${
-                soundEnabled
-                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
-                  : 'bg-slate-100 border-slate-200 text-slate-400 hover:text-slate-600'
-              }`}
-            >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline text-[11px]">
-                {soundEnabled ? t('gamification.soundShortOn') : t('gamification.soundShortMuted')}
-              </span>
-            </button>
-          </div>
-
+          <Link href="/quests" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1" id="exit-quest-btn">
+            ← {t('questRunner.backToQuests')}
+          </Link>
           <div className="flex items-center gap-2">
             {activeMode === 'train' ? (
               <span className="px-2.5 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="train-mode-pill">
@@ -213,42 +177,11 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
           <h2 className="text-2xl font-black text-[#1E1B4B]">
             {t('questRunner.questionNum').replace('{current}', String(currentIndex + 1)).replace('{total}', String(questions.length))}
           </h2>
-          <div className="flex items-center gap-2">
-            {/* Bookmark Question Button */}
-            <button
-              type="button"
-              id="bookmark-question-btn"
-              onClick={() => toggleBookmark(currentQ, levelId, testTitle)}
-              className={`px-3 py-1 rounded-full text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentIsBookmarked
-                  ? 'bg-amber-100/90 text-amber-900 border-amber-300 shadow-xs'
-                  : 'bg-white text-slate-500 border-slate-200 hover:border-amber-300 hover:text-amber-700'
-              }`}
-              title={
-                currentIsBookmarked
-                  ? t('gamification.unbookmarkTooltip')
-                  : t('gamification.bookmarkTooltip')
-              }
-            >
-              {currentIsBookmarked ? (
-                <>
-                  <BookmarkCheck className="w-3.5 h-3.5 fill-amber-500 text-amber-700" />
-                  <span>{t('gamification.flaggedBadge')}</span>
-                </>
-              ) : (
-                <>
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>{t('gamification.flagForReview')}</span>
-                </>
-              )}
-            </button>
-
-            {currentQ.category && (
-              <span className="px-3 py-1 bg-[#E0E7FF] text-[#4F46E5] text-[10px] font-bold rounded-full uppercase tracking-tighter">
-                {currentQ.category}
-              </span>
-            )}
-          </div>
+          {currentQ.category && (
+            <span className="px-3 py-1 bg-[#E0E7FF] text-[#4F46E5] text-[10px] font-bold rounded-full uppercase tracking-tighter">
+              {currentQ.category}
+            </span>
+          )}
         </div>
         
         {/* Progress Bar */}
@@ -408,7 +341,6 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         submitting={submitting}
         totalQuestions={questions.length}
         unansweredIndices={unansweredIndices}
-        bookmarkedIndices={bookmarkedIndices}
         onSelectQuestion={(idx) => setCurrentIndex(idx)}
       />
     </div>

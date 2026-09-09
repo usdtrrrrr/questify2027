@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Plus, Upload, Download, FileSpreadsheet, FileCode } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionFiltersProps {
@@ -13,9 +13,6 @@ interface QuestionFiltersProps {
   availableLevels: string[];
   availableTypes: string[];
   onNewQuestion?: () => void;
-  onBulkImport?: () => void;
-  onExportCSV?: () => void;
-  onExportJSON?: () => void;
 }
 
 export function QuestionFilters({
@@ -28,9 +25,6 @@ export function QuestionFilters({
   availableLevels,
   availableTypes,
   onNewQuestion,
-  onBulkImport,
-  onExportCSV,
-  onExportJSON,
 }: QuestionFiltersProps) {
   const { t } = useLanguage();
 
@@ -79,57 +73,16 @@ export function QuestionFilters({
           </select>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          {(onExportCSV || onExportJSON) && (
-            <div className="flex items-center gap-1 border border-gray-300 rounded-xl p-0.5 bg-white shadow-2xs">
-              {onExportCSV && (
-                <button
-                  type="button"
-                  onClick={onExportCSV}
-                  className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-gray-100 text-gray-700 rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  title="Export Filtered Questions to CSV"
-                >
-                  <Download className="w-3.5 h-3.5 text-gray-500" />
-                  <span>CSV</span>
-                </button>
-              )}
-              {onExportJSON && (
-                <button
-                  type="button"
-                  onClick={onExportJSON}
-                  className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-gray-100 text-gray-700 rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  title="Export Filtered Questions to JSON"
-                >
-                  <FileCode className="w-3.5 h-3.5 text-gray-500" />
-                  <span>JSON</span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {onBulkImport && (
-            <button
-              type="button"
-              onClick={onBulkImport}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition-colors shrink-0 cursor-pointer"
-              title="Bulk Import Questions from CSV or JSON"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Bulk Import</span>
-            </button>
-          )}
-
-          {onNewQuestion && (
-            <button
-              type="button"
-              onClick={onNewQuestion}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-xs rounded-xl transition-colors shadow-sm shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t('admin.newQuestionBtn')}</span>
-            </button>
-          )}
-        </div>
+        {onNewQuestion && (
+          <button
+            type="button"
+            onClick={onNewQuestion}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm rounded-xl transition-colors shadow-sm shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t('admin.newQuestionBtn')}</span>
+          </button>
+        )}
       </div>
     </div>
   );

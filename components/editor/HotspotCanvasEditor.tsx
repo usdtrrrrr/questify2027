@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, CheckSquare, Square, Crosshair, ImagePlus } from 'lucide-react';
+import { Plus, Trash2, CheckSquare, Square, Crosshair } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
-import { ImageDropzone } from '@/components/shared/ImageDropzone';
 
 interface HotspotCanvasEditorProps {
   data: AnswerEditorData;
@@ -107,20 +106,10 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {data.image_url && (
-            <button
-              type="button"
-              onClick={() => onChange({ image_url: '' })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-lg font-bold text-xs transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Remove Image
-            </button>
-          )}
           <button
             type="button"
             onClick={handleAddZone}
-            disabled={!data.image_url}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg font-bold text-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg font-bold text-xs transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Add Default Zone
           </button>
@@ -219,14 +208,12 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
               )}
             </div>
           ) : (
-            <div className="p-4 bg-white border border-gray-200 rounded-2xl">
-              <ImageDropzone
-                value={data.image_url || ''}
-                onChange={(url) => onChange({ image_url: url })}
-                label="Hotspot Diagram / Image"
-                helperText="Upload or drag-and-drop the diagram on which students will click hotspots"
-                required={true}
-              />
+            <div className="p-12 text-center border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50">
+              <Crosshair className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-gray-700">No Image URL specified</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Enter an Image URL in the question settings above to view and draw hotspot zones.
+              </p>
             </div>
           )}
         </div>

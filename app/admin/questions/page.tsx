@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
-import { BulkQuestionImportModal } from '@/components/educator/BulkQuestionImportModal';
-import { downloadQuestionsAsCSV } from '@/lib/import-export/question-csv';
-import { downloadQuestionsAsJSON } from '@/lib/import-export/question-json';
 
 export default function AdminQuestionsPage() {
   const [questions, setQuestions] = useState<any[]>([]);
@@ -25,7 +22,6 @@ export default function AdminQuestionsPage() {
 
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
-  const [showBulkImportModal, setShowBulkImportModal] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Debounce search
@@ -134,9 +130,6 @@ export default function AdminQuestionsPage() {
         availableLevels={availableLevels}
         availableTypes={availableTypes}
         onNewQuestion={() => setShowAddModal(true)}
-        onBulkImport={() => setShowBulkImportModal(true)}
-        onExportCSV={() => downloadQuestionsAsCSV(questions, `admin-questions-page-${page}.csv`)}
-        onExportJSON={() => downloadQuestionsAsJSON(questions, `admin-questions-page-${page}.json`)}
       />
 
       <QuestionTable
@@ -156,18 +149,6 @@ export default function AdminQuestionsPage() {
         defaultLevelId={selectedLevel || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
         isAdmin={true}
         onQuestionAdded={handleQuestionAdded}
-      />
-
-      {/* Bulk Question Import Modal */}
-      <BulkQuestionImportModal
-        isOpen={showBulkImportModal}
-        onClose={() => setShowBulkImportModal(false)}
-        apiEndpoint="/api/admin/questions/bulk"
-        availableLevels={availableLevels}
-        defaultLevelId={selectedLevel || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
-        onImportSuccess={() => {
-          setRefreshTrigger((prev) => prev + 1);
-        }}
       />
     </div>
   );

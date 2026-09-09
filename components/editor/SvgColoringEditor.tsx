@@ -4,7 +4,6 @@ import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { AnswerEditorData, HotspotZone } from '@/lib/types';
 import { SvgColoringIllustration } from '@/components/renderers/SvgColoringIllustration';
 import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
-import { ImageDropzone } from '@/components/shared/ImageDropzone';
 import {
   Paintbrush,
   RotateCcw,
@@ -141,26 +140,17 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
     return (
       <div className="space-y-6" id="svg-coloring-authoring-container">
         {/* Banner */}
-        <div className="bg-indigo-50/80 border border-indigo-200 p-4 rounded-xl flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-indigo-950 space-y-1">
-              <p className="font-bold text-sm text-indigo-900">
-                Interactive Click-to-Place Coloring Authoring
-              </p>
-              <p>
-                Click anywhere on the image below to place a <strong>Seed Point</strong> for a coloring section.
-                Select the <strong>Correct Color</strong> for each zone from the palette. During the quest, learners will click on these regions to flood-fill and match your expected colors.
-              </p>
-            </div>
+        <div className="bg-indigo-50/80 border border-indigo-200 p-4 rounded-xl flex items-start gap-3">
+          <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="text-xs text-indigo-950 space-y-1">
+            <p className="font-bold text-sm text-indigo-900">
+              Interactive Click-to-Place Coloring Authoring
+            </p>
+            <p>
+              Click anywhere on the image below to place a <strong>Seed Point</strong> for a coloring section.
+              Select the <strong>Correct Color</strong> for each zone from the palette. During the quest, learners will click on these regions to flood-fill and match your expected colors.
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onChange({ image_url: '' })}
-            className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-rose-50 hover:border-rose-300 text-gray-700 hover:text-rose-700 rounded-lg text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> Remove Worksheet
-          </button>
         </div>
 
         {/* Global Palette Bar */}
@@ -404,24 +394,15 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
   // Pure vector SVG fallback mode (when no image_url is provided)
   return (
     <div className="space-y-6">
-      {/* Upload Custom Coloring Worksheet */}
-      <div className="p-4 bg-white border border-gray-200 rounded-2xl shadow-xs">
-        <ImageDropzone
-          value={data.image_url || ''}
-          onChange={(url) => onChange({ image_url: url })}
-          label="Custom Coloring Worksheet / Diagram"
-          helperText="Upload or drag-and-drop a line art diagram, worksheet, or image to define custom seed points"
-        />
-      </div>
-
       <div className="bg-indigo-50/70 border border-indigo-200 p-4 rounded-xl flex items-start gap-3">
         <Info className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
         <div className="text-xs text-indigo-950 space-y-1">
           <p className="font-bold text-sm text-indigo-900">
-            Default Interactive Vector Mode
+            Interactive Vector Coloring & Target Identification
           </p>
           <p>
-            Without a custom image upload above, learners are presented with the built-in SVG vector illustration below.
+            No Image URL is currently provided, so learners are presented with the default vector illustration.
+            To use click-to-place seed points on your own worksheet image, provide an Image URL in the question metadata.
           </p>
           <ul className="list-disc list-inside font-medium mt-1 space-y-0.5 text-indigo-800">
             <li><strong>AI Robot</strong>: The designated target entity to color.</li>
