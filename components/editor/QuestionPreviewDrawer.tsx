@@ -17,7 +17,7 @@ import {
 import { AnswerInput } from '@/components/AnswerInput';
 import { Question } from '@/lib/types';
 import { validateAndFormatQuestion } from '@/lib/validation/question';
-import { evaluateQuestionAnswer } from '@/lib/question-types';
+import { evaluateGrade } from '@/lib/grading';
 
 interface QuestionPreviewDrawerProps {
   questionData: {
@@ -86,7 +86,8 @@ export function QuestionPreviewDrawer({
   const handleTestEvaluation = () => {
     if (userAnswer === null || userAnswer === undefined) return;
     try {
-      const isCorrect = evaluateQuestionAnswer(previewQuestion, userAnswer);
+      const singleGrade = evaluateGrade([previewQuestion], { [previewQuestion.id]: userAnswer }, levelId);
+      const isCorrect = (singleGrade.results[0]?.pointsAwarded || 0) > 0;
       setEvaluated(isCorrect);
     } catch {
       setEvaluated(false);

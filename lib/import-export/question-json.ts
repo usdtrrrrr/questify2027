@@ -172,17 +172,3 @@ export function getSampleJSONTemplate(): string {
 
   return JSON.stringify(sample, null, 2);
 }
-
-export function downloadQuestionsAsJSON(questions: any[], filename = 'questions.json') {
-  if (typeof window === 'undefined') return;
-  const jsonContent = exportQuestionsToJSON(questions);
-  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}

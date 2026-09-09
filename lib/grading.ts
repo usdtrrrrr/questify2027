@@ -1,27 +1,25 @@
-import { Question } from './types';
+/**
+ * lib/grading.ts — Server-Side Grading Engine
+ *
+ * NOTE: This module interacts directly with the database repository to load
+ * full question definitions (including hidden correct answers) and execute
+ * comprehensive grading on entire test submissions.
+ *
+ * For pure/client-safe single question evaluation without database dependencies,
+ * import from `@/lib/grading-core`.
+ */
+
+import { repository } from './repository';
 import {
   isSetEqual,
   isArrayEqual,
   evaluateSvgColoringAnswer,
-  extractQuestionCorrectAnswer,
-  evaluateQuestionAnswer
-} from './question-types';
+  QuestionResult,
+  gradeSingleQuestion
+} from './grading-core';
 
-export { isSetEqual, isArrayEqual, evaluateSvgColoringAnswer };
-
-export interface QuestionResult {
-  id: string;
-  questionType?: string;
-  questionText: string;
-  correct: boolean;
-  submittedAnswer: unknown;
-  correctAnswer: unknown;
-  explanation?: string;
-  pointsAwarded: number;
-  maxPoints: number;
-  options?: string[];
-  zones?: { id: string; label: string }[];
-}
+export { isSetEqual, isArrayEqual, evaluateSvgColoringAnswer, gradeSingleQuestion };
+export type { QuestionResult };
 
 export interface CategoryScore {
   category: string;
@@ -34,20 +32,6 @@ export interface GradeResult {
   maxPossibleScore: number;
   categoryScores: CategoryScore[];
   questionResults: QuestionResult[];
-}
-
-export function gradeSingleQuestion(
-  question: Question | any,
-  submitted: unknown
-): { correct: boolean; correctAnswer: unknown; explanation: string } {
-  const correctAnswer = extractQuestionCorrectAnswer(question);
-  const correct = evaluateQuestionAnswer(question, submitted);
-
-  return {
-    correct,
-    correctAnswer,
-    explanation: question.explanation || ''
-  };
 }
 
 export async function gradeAnswers(levelId: string, answers: Record<string, unknown>): Promise<GradeResult> {
@@ -114,3 +98,4 @@ export async function gradeAnswers(levelId: string, answers: Record<string, unkn
     questionResults
   };
 }
+
