@@ -95,14 +95,14 @@ export function CompetencyFrameworkSection() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
           <ScrollAnimation animation="fade-right">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 border border-accent/20 text-accent rounded-lg text-xs font-bold uppercase tracking-wider mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               Standardized Curriculum Matrix
             </div>
           </ScrollAnimation>
 
           <ScrollAnimation animation="fade-up" delay={0.1}>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight">
               Aligned with Recognized Digital Competency Standards
             </h2>
           </ScrollAnimation>
@@ -117,7 +117,7 @@ export function CompetencyFrameworkSection() {
         <ScrollAnimation animation="fade-left" delay={0.2}>
           <Link
             href="/quests"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-amber-800 transition-colors group shrink-0"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:text-accent/90 transition-colors group shrink-0"
           >
             <span>Explore All Domains</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -146,7 +146,7 @@ export function CompetencyFrameworkSection() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-black text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">
+                  <h3 className="text-lg font-black text-ink mb-2 group-hover:text-primary transition-colors">
                     {domain.name}
                   </h3>
 

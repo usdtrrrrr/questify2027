@@ -31,7 +31,7 @@ export function EducatorShowcaseSection() {
               </ScrollAnimation>
 
               <ScrollAnimation animation="fade-up" delay={0.1}>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight mb-4">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight leading-tight mb-4">
                   Author Custom Tests with Rich Interactive Visuals
                 </h2>
               </ScrollAnimation>
@@ -47,31 +47,31 @@ export function EducatorShowcaseSection() {
                   <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                     <Layers className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">Visual Canvas Editors</h4>
+                      <h4 className="font-bold text-ink text-sm">Visual Canvas Editors</h4>
                       <p className="text-slate-500 text-xs mt-0.5">Define coordinates and color zones visually.</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <Lock className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                    <Lock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">Targeted Access Control</h4>
+                      <h4 className="font-bold text-ink text-sm">Targeted Access Control</h4>
                       <p className="text-slate-500 text-xs mt-0.5">Restrict tests by @username or user email.</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <Settings className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <Settings className="w-5 h-5 text-accent shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">Reusable Question Bank</h4>
+                      <h4 className="font-bold text-ink text-sm">Reusable Question Bank</h4>
                       <p className="text-slate-500 text-xs mt-0.5">Curate questions and assemble tests rapidly.</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <Users className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <Users className="w-5 h-5 text-success shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">Gradebook &amp; Analytics</h4>
+                      <h4 className="font-bold text-ink text-sm">Gradebook &amp; Analytics</h4>
                       <p className="text-slate-500 text-xs mt-0.5">Export student scores and view radar trends.</p>
                     </div>
                   </div>
@@ -114,7 +114,7 @@ export function EducatorShowcaseSection() {
 
             <div className="absolute bottom-6 left-6 right-6 z-10">
               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 text-white">
-                <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                <div className="flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-wider mb-2">
                   <CheckCircle2 className="w-4 h-4" />
                   Educator Ready
                 </div>

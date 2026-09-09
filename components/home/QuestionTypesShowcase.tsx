@@ -36,9 +36,9 @@ const QUESTION_TYPE_CARDS: QuestionTypeCardData[] = [
     category: 'Visual & Conceptual',
     description: 'Learners interact with vector diagrams, coloring specific target components while leaving distractors untouched or filling designated color palettes.',
     icon: Palette,
-    colorClass: 'text-rose-600',
-    bgClass: 'bg-rose-50',
-    borderClass: 'border-rose-200',
+    colorClass: 'text-danger',
+    bgClass: 'bg-danger/10',
+    borderClass: 'border-danger/30',
     badge: 'Vector Canvas',
     previewHint: 'Vector fill palette with target zones'
   },
@@ -48,9 +48,9 @@ const QUESTION_TYPE_CARDS: QuestionTypeCardData[] = [
     category: 'Visual Inspection',
     description: 'Interactive coordinates and clickable bounding boxes placed directly on screenshots, software interfaces, or architectural diagrams.',
     icon: Target,
-    colorClass: 'text-indigo-600',
-    bgClass: 'bg-indigo-50',
-    borderClass: 'border-indigo-200',
+    colorClass: 'text-primary',
+    bgClass: 'bg-primary/10',
+    borderClass: 'border-primary/20',
     badge: 'Interactive Regions',
     previewHint: 'Click to flag security hazards or UI elements'
   },
@@ -60,9 +60,9 @@ const QUESTION_TYPE_CARDS: QuestionTypeCardData[] = [
     category: 'Relational Logic',
     description: 'Connect related concepts, software tools, definitions, and protocol standards across interactive side-by-side matching columns.',
     icon: Link2,
-    colorClass: 'text-amber-700',
-    bgClass: 'bg-amber-50',
-    borderClass: 'border-amber-200',
+    colorClass: 'text-accent',
+    bgClass: 'bg-accent/10',
+    borderClass: 'border-accent/30',
     badge: 'Two-Column Pairing',
     previewHint: 'Drag or click connector links'
   },
@@ -72,9 +72,9 @@ const QUESTION_TYPE_CARDS: QuestionTypeCardData[] = [
     category: 'Procedural Sequence',
     description: 'Arrange troubleshooting steps, algorithmic pipelines, or digital communication protocols into the correct logical sequence.',
     icon: ArrowUpDown,
-    colorClass: 'text-emerald-700',
-    bgClass: 'bg-emerald-50',
-    borderClass: 'border-emerald-200',
+    colorClass: 'text-success',
+    bgClass: 'bg-success/10',
+    borderClass: 'border-success/30',
     badge: 'Sequence Builder',
     previewHint: 'Reorder steps to solve the workflow'
   },
@@ -120,9 +120,9 @@ const QUESTION_TYPE_CARDS: QuestionTypeCardData[] = [
     category: 'Dynamic Pipeline',
     description: 'Every question type is supported in both immediate-feedback Training Mode and high-stakes Timed Assessment Mode.',
     icon: Sparkles,
-    colorClass: 'text-amber-600',
-    bgClass: 'bg-amber-50',
-    borderClass: 'border-amber-200',
+    colorClass: 'text-accent',
+    bgClass: 'bg-accent/10',
+    borderClass: 'border-accent/30',
     badge: 'Dual Execution',
     previewHint: 'Algorithmic grading with feedback'
   }
@@ -135,14 +135,14 @@ export function QuestionTypesShowcase() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
           <ScrollAnimation animation="fade-right">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 text-primary rounded-lg text-xs font-bold uppercase tracking-wider mb-2">
               <HelpCircle className="w-3.5 h-3.5" />
               Dynamic Interaction Mechanics
             </div>
           </ScrollAnimation>
 
           <ScrollAnimation animation="fade-up" delay={0.1}>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight">
               Interactive Question Types That Test True Mastery
             </h2>
           </ScrollAnimation>
@@ -157,7 +157,7 @@ export function QuestionTypesShowcase() {
         <ScrollAnimation animation="fade-left" delay={0.2}>
           <Link
             href="/quests"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors group shrink-0"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary/90 transition-colors group shrink-0"
           >
             <span>Try interactive questions</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -175,7 +175,7 @@ export function QuestionTypesShowcase() {
           return (
             <StaggerItem key={card.id} animation="fade-up">
               <div
-                className="h-full bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-6 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
+                className="h-full bg-white rounded-2xl border border-slate-200/90 hover:border-primary/40 p-6 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
                 id={`card-${card.id}`}
               >
                 <div>
@@ -188,7 +188,7 @@ export function QuestionTypesShowcase() {
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-slate-900 text-base mb-1 group-hover:text-indigo-600 transition-colors">
+                  <h3 className="font-bold text-ink text-base mb-1 group-hover:text-primary transition-colors">
                     {card.title}
                   </h3>
 
@@ -203,7 +203,7 @@ export function QuestionTypesShowcase() {
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
                   <span className="truncate max-w-[190px]">{card.previewHint}</span>
-                  <span className="text-indigo-500 group-hover:text-indigo-600 font-bold ml-1">Live</span>
+                  <span className="text-primary group-hover:text-primary/90 font-bold ml-1">Live</span>
                 </div>
               </div>
             </StaggerItem>

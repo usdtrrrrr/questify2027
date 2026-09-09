@@ -42,14 +42,14 @@ export function TestimonialsSection() {
     <section className="w-full mb-16 sm:mb-20" id="testimonials-section">
       <div className="text-center max-w-2xl mx-auto mb-12">
         <ScrollAnimation animation="fade-down">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-bold uppercase tracking-wider mb-3">
+            <Star className="w-3.5 h-3.5 fill-accent text-accent" />
             Trusted by Learners &amp; Instructors
           </div>
         </ScrollAnimation>
 
         <ScrollAnimation animation="fade-up" delay={0.1}>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight">
             Loved by Students. Built for Teachers.
           </h2>
         </ScrollAnimation>
@@ -70,9 +70,9 @@ export function TestimonialsSection() {
             <div className="h-full bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-1 text-amber-400">
+                  <div className="flex items-center gap-1 text-accent">
                     {[...Array(t.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-amber-400" />
+                      <Star key={i} className="w-4 h-4 fill-accent" />
                     ))}
                   </div>
                   <Quote className="w-6 h-6 text-slate-200" />
@@ -85,7 +85,7 @@ export function TestimonialsSection() {
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{t.name}</h4>
+                  <h4 className="font-bold text-ink text-sm">{t.name}</h4>
                   <p className="text-xs text-slate-500">{t.title}</p>
                 </div>
                 <UserRoleBadge role={t.role} />

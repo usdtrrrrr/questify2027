@@ -12,7 +12,7 @@ export function HomeCtaBanner() {
 
   return (
     <section className="w-full mb-12 sm:mb-16" id="home-final-cta-section">
-      <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-indigo-700/40 bg-slate-950">
+      <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-primary/40 bg-ink">
         {/* Background Image with Dark Gradient Mesh */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -23,15 +23,15 @@ export function HomeCtaBanner() {
             className="object-cover opacity-25"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-950/95 via-indigo-900/90 to-slate-950/95" />
-          <div className="absolute -top-20 -left-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/90 to-ink/95" />
+          <div className="absolute -top-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
         </div>
 
         {/* Content */}
         <div className="relative z-10 max-w-4xl mx-auto px-6 py-14 sm:py-20 text-center flex flex-col items-center">
           <ScrollAnimation animation="fade-down">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-accent text-xs font-bold uppercase tracking-wider mb-6">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t('home.ctaHeading')}</span>
             </div>
@@ -44,7 +44,7 @@ export function HomeCtaBanner() {
           </ScrollAnimation>
 
           <ScrollAnimation animation="fade-up" delay={0.2}>
-            <p className="text-indigo-200 text-sm sm:text-base lg:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
+            <p className="text-white/80 text-sm sm:text-base lg:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
               {t('home.ctaSubtitle')}
             </p>
           </ScrollAnimation>
@@ -54,7 +54,7 @@ export function HomeCtaBanner() {
               <Link
                 href="/quests"
                 id="cta-start-quests-btn"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-base rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:-translate-y-0.5"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-accent hover:bg-accent/90 text-ink font-black text-base rounded-2xl shadow-lg shadow-accent/20 transition-all hover:-translate-y-0.5"
               >
                 <Compass className="w-5 h-5" />
                 <span>{t('home.ctaStartBtn')}</span>
