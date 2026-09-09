@@ -17,23 +17,33 @@ import {
 import { parseQuestionsFromCSV, getSampleCSVTemplate, ParseResult } from '@/lib/import-export/question-csv';
 import { parseQuestionsFromJSON, getSampleJSONTemplate } from '@/lib/import-export/question-json';
 
-interface BulkQuestionImportModalProps {
+export interface BulkQuestionImportModalProps {
   isOpen: boolean;
   onClose: () => void;
+  apiEndpoint?: string;
   targetTestId?: string;
   targetLevelId?: string;
+  defaultLevelId?: string;
+  availableLevels?: string[];
+  defaultCategory?: string;
   testTitle?: string;
-  onSuccess: () => void;
+  onSuccess?: () => void;
+  onImportSuccess?: (newQuestions?: any[]) => void;
   isAdmin?: boolean;
 }
 
 export function BulkQuestionImportModal({
   isOpen,
   onClose,
+  apiEndpoint,
   targetTestId,
   targetLevelId,
+  defaultLevelId,
+  availableLevels,
+  defaultCategory = 'Technology Basics',
   testTitle = 'Assessment',
   onSuccess,
+  onImportSuccess,
   isAdmin = false
 }: BulkQuestionImportModalProps) {
   const [activeTab, setActiveTab] = useState<'upload' | 'paste'>('upload');
@@ -45,6 +55,9 @@ export function BulkQuestionImportModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [importStatus, setImportStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [skipErrors, setSkipErrors] = useState(true);
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(
+    defaultLevelId || targetLevelId || (availableLevels && availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!isOpen) return null;
@@ -58,9 +71,9 @@ export function BulkQuestionImportModal({
 
     let result: ParseResult;
     if (format === 'csv') {
-      result = parseQuestionsFromCSV(content);
+      result = parseQuestionsFromCSV(content, defaultCategory);
     } else {
-      result = parseQuestionsFromJSON(content);
+      result = parseQuestionsFromJSON(content, defaultCategory);
     }
     setParseResult(result);
   };
@@ -111,16 +124,21 @@ export function BulkQuestionImportModal({
     setImportStatus(null);
 
     try {
-      let endpoint = '';
+      let endpoint = apiEndpoint || '';
       let body: any = { questions: questionsToImport };
 
-      if (targetTestId) {
-        endpoint = `/api/educator/tests/${targetTestId}/questions/bulk`;
-      } else if (isAdmin) {
-        endpoint = `/api/admin/questions/bulk`;
-        body.levelId = targetLevelId;
-      } else {
-        throw new Error('No target test specified for import.');
+      if (!endpoint) {
+        if (targetTestId) {
+          endpoint = `/api/educator/tests/${targetTestId}/questions/bulk`;
+        } else if (isAdmin || targetLevelId || defaultLevelId) {
+          endpoint = `/api/admin/questions/bulk`;
+        } else {
+          throw new Error('No target test specified for import.');
+        }
+      }
+
+      if (endpoint.includes('/api/admin/questions/bulk') || isAdmin) {
+        body.levelId = selectedLevelId || defaultLevelId || targetLevelId;
       }
 
       const res = await fetch(endpoint, {
@@ -141,7 +159,12 @@ export function BulkQuestionImportModal({
       });
 
       setTimeout(() => {
-        onSuccess();
+        if (onImportSuccess) {
+          onImportSuccess(data.importedQuestions || data.questions || questionsToImport);
+        }
+        if (onSuccess) {
+          onSuccess();
+        }
         onClose();
       }, 1200);
     } catch (err: any) {
@@ -229,6 +252,23 @@ export function BulkQuestionImportModal({
                 </button>
               </div>
             </div>
+
+            {availableLevels && availableLevels.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-gray-600 uppercase tracking-wider">Target Level:</span>
+                <select
+                  value={selectedLevelId}
+                  onChange={(e) => setSelectedLevelId(e.target.value)}
+                  className="bg-gray-100 text-xs font-bold text-indigo-900 rounded-xl px-3 py-1.5 border border-transparent focus:border-indigo-500 outline-none"
+                >
+                  {availableLevels.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {lvl}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="flex bg-gray-100 p-1 rounded-xl">
               <button
