@@ -51,13 +51,13 @@ export function SingleChoiceInput({
 
         if (isEvaluated) {
           if (isCorrect) {
-            cardClasses += 'border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-2 ring-emerald-500/50 shadow-sm';
-            radioClasses += 'border-emerald-600 bg-emerald-600 text-white';
-            textClasses += 'text-emerald-950 font-bold';
+            cardClasses += 'border-success bg-success/10 text-success ring-2 ring-success/50 shadow-sm';
+            radioClasses += 'border-success bg-success text-white';
+            textClasses += 'text-success font-semibold';
           } else if (isUserWrong) {
-            cardClasses += 'border-rose-500 bg-rose-50/90 text-rose-950 ring-2 ring-rose-500/50 shadow-sm';
-            radioClasses += 'border-rose-600 bg-rose-600 text-white';
-            textClasses += 'text-rose-950 font-bold';
+            cardClasses += 'border-danger bg-danger/10 text-danger ring-2 ring-danger/50 shadow-sm';
+            radioClasses += 'border-danger bg-danger text-white';
+            textClasses += 'text-danger font-semibold';
           } else {
             cardClasses += 'border-slate-200 bg-slate-50/60 text-slate-400 opacity-60';
             radioClasses += 'border-slate-300 bg-white';
@@ -65,13 +65,13 @@ export function SingleChoiceInput({
           }
         } else {
           if (isSelected) {
-            cardClasses += 'border-[#4F46E5] bg-[#E0E7FF] cursor-pointer';
-            radioClasses += 'border-[#4F46E5] bg-[#4F46E5]';
-            textClasses += 'text-[#1E1B4B] font-bold';
+            cardClasses += 'border-primary bg-primary/10 cursor-pointer';
+            radioClasses += 'border-primary bg-primary';
+            textClasses += 'text-ink font-black';
           } else {
-            cardClasses += 'border-[#E0E7FF] bg-white hover:border-[#A5B4FC] hover:bg-slate-50/50 cursor-pointer';
-            radioClasses += 'border-[#A5B4FC] bg-white';
-            textClasses += 'text-[#475569]';
+            cardClasses += 'border-primary/20 bg-white hover:border-primary/40 hover:bg-slate-50/50 cursor-pointer';
+            radioClasses += 'border-primary/40 bg-white';
+            textClasses += 'text-slate-600';
           }
         }
 
@@ -103,12 +103,12 @@ export function SingleChoiceInput({
             {isEvaluated && (
               <div className="shrink-0 flex items-center">
                 {isCorrect && (
-                  <span className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                  <span className="px-2.5 py-1 bg-success text-white text-[11px] font-bold rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
                     <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correct')}
                   </span>
                 )}
                 {isUserWrong && (
-                  <span className="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                  <span className="px-2.5 py-1 bg-danger text-white text-[11px] font-bold rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
                     <X className="w-3 h-3 stroke-[3]" /> {t('questions.yourChoice')}
                   </span>
                 )}
