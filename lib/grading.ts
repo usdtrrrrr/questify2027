@@ -1,4 +1,3 @@
-import { repository } from './repository';
 import { Question } from './types';
 import {
   isSetEqual,

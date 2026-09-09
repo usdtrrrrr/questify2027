@@ -18,15 +18,20 @@ import {
 import { useGamification } from '@/hooks/useGamification';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { Badge } from '@/lib/gamification/types';
+import { Badge, GamificationData } from '@/lib/gamification/types';
 
 interface GamificationProfileSectionProps {
   className?: string;
+  gamification?: GamificationData | null;
 }
 
-export function GamificationProfileSection({ className = '' }: GamificationProfileSectionProps) {
+export function GamificationProfileSection({
+  className = '',
+  gamification: propGamification,
+}: GamificationProfileSectionProps) {
   const { t } = useLanguage();
-  const { gamification, loading } = useGamification();
+  const { gamification: hookGamification, loading } = useGamification();
+  const gamification = propGamification ?? hookGamification;
   const { soundEnabled, toggleSound, playCorrect, playBadgeUnlocked } = useSoundEffects();
   const [badgeFilter, setBadgeFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);

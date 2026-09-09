@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2, Bookmark, BookmarkCheck } from 'lucide-react';
-import { GradeResult } from '@/lib/grading';
+import type { GradeResult } from '@/lib/grading';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useBookmarks } from '@/hooks/useBookmarks';
 
