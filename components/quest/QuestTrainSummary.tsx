@@ -33,15 +33,15 @@ export function QuestTrainSummary({
   return (
     <div className="w-full max-w-3xl mx-auto self-center flex flex-col py-6 pb-16" id="train-summary-view">
       {/* Header */}
-      <div className="bg-white rounded-3xl p-8 border-2 border-indigo-100 shadow-md mb-6">
+      <div className="bg-white rounded-3xl p-8 border-2 border-primary/15 shadow-md mb-6">
         <div className="flex items-center justify-between gap-4 mb-4">
           <Link 
             href="/quests" 
-            className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1"
+            className="text-xs font-bold text-primary hover:text-primary transition-colors inline-flex items-center gap-1"
           >
             ← {t('questRunner.backToQuests')}
           </Link>
-          <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full uppercase tracking-wider border border-indigo-200/80">
+          <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full uppercase tracking-wider border border-primary/20">
             {t('quests.practiceTrain')}
           </span>
         </div>
@@ -58,7 +58,7 @@ export function QuestTrainSummary({
 
           <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
             <div className="text-center">
-              <div className="text-2xl font-black text-indigo-600" id="train-score-display">
+              <div className="text-2xl font-black text-primary" id="train-score-display">
                 {correctCount} / {totalCount}
               </div>
               <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -72,14 +72,14 @@ export function QuestTrainSummary({
           <button
             onClick={onRestartPractice}
             id="train-restart-btn"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" /> {t('results.retryTest')}
           </button>
           <button
             onClick={onStartGradedTest}
             id="train-switch-to-test-btn"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent/90 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
           >
             <Award className="w-4 h-4" /> {t('quests.startTest')}
           </button>
@@ -115,8 +115,8 @@ export function QuestTrainSummary({
                 {ev ? (
                   <span className={`px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${
                     isCorrect 
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      ? 'bg-success/10 text-success border border-success/30' 
+                      : 'bg-accent/10 text-accent border border-accent/30'
                   }`}>
                     {isCorrect ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                     {isCorrect ? t('results.correctLabel') : t('results.incorrectLabel')}
