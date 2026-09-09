@@ -116,7 +116,7 @@ export function OrderingInput({
       style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
       id={`ordering-container-${question.id}`}
     >
-      <div className="text-sm font-bold text-[#6366F1] uppercase tracking-wider select-none">
+      <div className="text-sm font-bold text-primary uppercase tracking-wider select-none">
         {isEvaluated
           ? t('questions.orderingEvaluated')
           : isTouch 
@@ -137,22 +137,22 @@ export function OrderingInput({
 
           if (isEvaluated) {
             if (isItemCorrect) {
-              itemClasses += "border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-2 ring-emerald-400/50 shadow-sm";
-              numberChipClasses += "bg-emerald-600 text-white";
+              itemClasses += "border-success bg-success/10 text-success ring-2 ring-success/50 shadow-sm";
+              numberChipClasses += "bg-success text-white";
             } else {
-              itemClasses += "border-rose-500 bg-rose-50/90 text-rose-950 ring-2 ring-rose-400/50 shadow-sm";
-              numberChipClasses += "bg-rose-600 text-white";
+              itemClasses += "border-danger bg-danger/10 text-danger ring-2 ring-danger/50 shadow-sm";
+              numberChipClasses += "bg-danger text-white";
             }
           } else {
-            numberChipClasses += "bg-indigo-100 text-indigo-700";
+            numberChipClasses += "bg-primary/10 text-primary";
             if (isDragged) {
-              itemClasses += "opacity-60 border-[#6366F1] bg-[#EEF2FF] shadow-lg ring-2 ring-[#818CF8] scale-[1.01] z-20 cursor-grabbing";
+              itemClasses += "opacity-60 border-primary bg-primary/10 shadow-lg ring-2 ring-primary/60 scale-[1.01] z-20 cursor-grabbing";
             } else if (isSelected) {
-              itemClasses += "border-[#FCD34D] bg-[#FEF3C7] shadow-md ring-2 ring-[#F59E0B]";
+              itemClasses += "border-accent bg-accent/10 shadow-md ring-2 ring-accent";
             } else if (!isTouch) {
-              itemClasses += "border-[#C7D2FE] bg-white cursor-grab active:cursor-grabbing hover:border-[#818CF8] hover:shadow-sm";
+              itemClasses += "border-primary/30 bg-white cursor-grab active:cursor-grabbing hover:border-primary/60 hover:shadow-sm";
             } else {
-              itemClasses += "border-[#C7D2FE] bg-white cursor-pointer hover:border-[#818CF8]";
+              itemClasses += "border-primary/30 bg-white cursor-pointer hover:border-primary/60";
             }
           }
 
@@ -177,11 +177,11 @@ export function OrderingInput({
             >
               <div className="flex items-center gap-3.5 min-w-0 flex-1 select-none">
                 {!isEvaluated ? (
-                  <GripVertical className="text-[#94A3B8] w-5 h-5 shrink-0 select-none" />
+                  <GripVertical className="text-slate-400 w-5 h-5 shrink-0 select-none" />
                 ) : isItemCorrect ? (
-                  <Check className="w-5 h-5 stroke-[3] text-emerald-600 shrink-0 select-none" />
+                  <Check className="w-5 h-5 stroke-[3] text-success shrink-0 select-none" />
                 ) : (
-                  <X className="w-5 h-5 stroke-[3] text-rose-600 shrink-0 select-none" />
+                  <X className="w-5 h-5 stroke-[3] text-danger shrink-0 select-none" />
                 )}
                 
                 <div className={numberChipClasses}>
@@ -190,8 +190,8 @@ export function OrderingInput({
 
                 <span className={`font-semibold text-sm leading-relaxed select-none ${
                   isEvaluated 
-                    ? isItemCorrect ? 'text-emerald-950 font-bold' : 'text-rose-950 font-bold'
-                    : 'text-[#1E1B4B]'
+                    ? isItemCorrect ? 'text-success font-bold' : 'text-danger font-bold'
+                    : 'text-ink'
                 }`}>
                   {item}
                 </span>
@@ -200,11 +200,11 @@ export function OrderingInput({
               {isEvaluated && (
                 <div className="shrink-0 flex items-center">
                   {isItemCorrect ? (
-                    <span className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="px-2.5 py-1 bg-success text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correctPos')}
                     </span>
                   ) : (
-                    <span className="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="px-2.5 py-1 bg-danger text-white text-[11px] font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <X className="w-3 h-3 stroke-[3]" /> {t('questions.wrongPos')}
                     </span>
                   )}
