@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full">
-      <body suppressHydrationWarning className="min-h-screen flex flex-col font-sans bg-[#F9FAFB] text-slate-900">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col font-sans bg-paper text-ink">
         <Providers>
           <GlobalAnnouncement />
           <Navbar />

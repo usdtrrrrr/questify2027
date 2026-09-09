@@ -1,1 +1,16 @@
+/*
+ * Design Token Foundation
+ * This file contains the core design tokens and theme configuration
+ * for the application using Tailwind CSS v4 CSS-first approach.
+ */
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #14172B;
+  --color-paper: #F7F8FC;
+  --color-primary: #4B4ADE;
+  --color-accent: #F2A93B;
+  --color-success: #2F9E64;
+  --color-danger: #E14F4F;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
