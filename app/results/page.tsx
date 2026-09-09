@@ -18,7 +18,7 @@ function ResultsContent() {
   const idFromUrl = searchParams.get('id');
   const { t } = useLanguage();
   const [result, setResult] = useState<ExtendedGradeResult | null>(null);
-  const [loading, setLoading] = useState(Boolean(idFromUrl));
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Accordion state
@@ -32,6 +32,7 @@ function ResultsContent() {
     }
 
     if (!resultId) {
+      setLoading(false);
       return;
     }
 
@@ -43,8 +44,8 @@ function ResultsContent() {
         const data = await res.json();
         if (!isMounted) return;
 
-        if (res.ok && data.success) {
-          setResult(data.result);
+        if (res.ok) {
+          setResult(data);
         } else {
           setError(data.error || 'Failed to load results');
         }
