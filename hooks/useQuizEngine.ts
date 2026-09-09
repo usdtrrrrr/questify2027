@@ -46,6 +46,13 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
   const [isCheckingSingle, setIsCheckingSingle] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
 
+  // Table of Contents / Flagging specific state
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+
+  const toggleFlag = useCallback((qId: string) => {
+    setFlagged(prev => ({ ...prev, [qId]: !prev[qId] }));
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -469,6 +476,8 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
     handleSubmit,
     requestSubmit,
     handleRestartPractice,
-    handleStartGradedTestFromTrain
+    handleStartGradedTestFromTrain,
+    flagged,
+    toggleFlag
   };
 }

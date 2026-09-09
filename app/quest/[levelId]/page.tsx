@@ -8,6 +8,7 @@ import { useQuizEngine } from '@/hooks/useQuizEngine';
 import { QuestModePicker } from '@/components/quest/QuestModePicker';
 import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
+import { QuestSidebar } from '@/components/quest/QuestSidebar';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { 
   BookOpen, 
@@ -16,14 +17,18 @@ import {
   ArrowRight, 
   Check,
   Loader2,
-  Lock
+  Lock,
+  Menu,
+  Flag
 } from 'lucide-react';
+import { useState } from 'react';
 
 export default function QuestLevelPage({ params }: { params: Promise<{ levelId: string }> }) {
   const { levelId } = use(params);
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
   const { t } = useLanguage();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const {
     questions,
@@ -52,7 +57,9 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     handleSubmit,
     requestSubmit,
     handleRestartPractice,
-    handleStartGradedTestFromTrain
+    handleStartGradedTestFromTrain,
+    flagged,
+    toggleFlag
   } = useQuizEngine(levelId, queryAttemptId);
 
   if (loading) {
@@ -170,6 +177,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             <div className="text-xs font-bold text-primary/40 uppercase tracking-wider">
               LEVEL: {levelId}
             </div>
+            <button 
+              onClick={() => setIsSidebarOpen(true)}
+              className="ml-2 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
+              title={t('quests.tableOfContents') || 'Table of Contents'}
+            >
+              <Menu className="w-4 h-4" />
+            </button>
           </div>
         </div>
         
@@ -195,9 +209,22 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
       <main className="flex-1 flex flex-col">
         <div className="bg-white p-8 md:p-10 rounded-[2rem] border-4 border-primary/10 flex flex-col shadow-sm">
-          <h3 className="text-2xl font-black text-ink mb-8 whitespace-pre-wrap leading-tight">
-            {currentQ.question_text}
-          </h3>
+          <div className="flex items-start justify-between gap-4 mb-8">
+            <h3 className="text-2xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
+              {currentQ.question_text}
+            </h3>
+            <button
+              onClick={() => toggleFlag(currentQ.id)}
+              className={`p-2 rounded-xl border flex-shrink-0 transition-colors ${
+                flagged[currentQ.id] 
+                  ? 'bg-warning/20 border-warning text-warning-foreground' 
+                  : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-warning/10 hover:border-warning/30 hover:text-warning-foreground'
+              }`}
+              title={t('quests.flagForReview') || 'Flag for review'}
+            >
+              <Flag className={`w-5 h-5 ${flagged[currentQ.id] ? 'fill-current' : ''}`} />
+            </button>
+          </div>
           
           {currentQ.image_url && 
            !['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type) && (
@@ -342,6 +369,18 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         totalQuestions={questions.length}
         unansweredIndices={unansweredIndices}
         onSelectQuestion={(idx) => setCurrentIndex(idx)}
+      />
+
+      {/* Table of Contents Sidebar */}
+      <QuestSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        questions={questions}
+        currentIndex={currentIndex}
+        answers={answers}
+        flagged={flagged}
+        onSelect={(idx) => setCurrentIndex(idx)}
+        t={t}
       />
     </div>
   );
