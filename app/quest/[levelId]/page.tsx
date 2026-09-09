@@ -58,7 +58,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   if (loading) {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
-        <div className="text-[#4F46E5] font-black animate-pulse text-xl">{t('questRunner.initializing')}</div>
+        <div className="text-primary font-black animate-pulse text-xl">{t('questRunner.initializing')}</div>
       </div>
     );
   }
@@ -68,14 +68,14 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
-        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]" id="access-restricted-card">
+        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-primary/10" id="access-restricted-card">
           <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
             <Lock className="w-8 h-8 text-red-500" />
           </div>
-          <h2 className="text-2xl font-black text-[#1E1B4B] mb-2" id="access-restricted-heading">
+          <h2 className="text-2xl font-black text-ink mb-2" id="access-restricted-heading">
             {isLoginError ? t('questRunner.authRequired') : t('questRunner.accessRestricted')}
           </h2>
-          <p className="text-[#475569] font-medium max-w-md mx-auto mb-6" id="access-restricted-reason">
+          <p className="text-slate-600 font-medium max-w-md mx-auto mb-6" id="access-restricted-reason">
             {accessError.replace(/^Error:\s*/, '')}
           </p>
 
@@ -84,7 +84,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               <Link
                 href={`/signin?callbackUrl=/quest/${encodeURIComponent(levelId)}`}
                 id="access-restricted-signin-btn"
-                className="px-6 py-3 bg-[#4F46E5] text-white font-bold rounded-xl hover:bg-[#4338CA] transition-colors shadow-md"
+                className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors shadow-md"
               >
                 {t('nav.signIn')}
               </Link>
@@ -92,7 +92,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             <Link
               href="/quests"
               id="access-restricted-back-btn"
-              className="px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors"
+              className="px-6 py-3 bg-primary/10 text-primary font-bold rounded-xl hover:bg-primary/20 transition-colors"
             >
               ← {t('questRunner.backToQuests')}
             </Link>
@@ -105,10 +105,10 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   if (questions.length === 0) {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
-        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-[#E0E7FF]">
-          <p className="text-[#475569] font-medium">{t('quests.noTestsFound')}</p>
+        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-primary/10">
+          <p className="text-slate-600 font-medium">{t('quests.noTestsFound')}</p>
         </div>
-        <Link href="/quests" className="mt-8 self-center px-6 py-3 bg-[#E0E7FF] text-[#4F46E5] font-bold rounded-xl hover:bg-[#C7D2FE] transition-colors">
+        <Link href="/quests" className="mt-8 self-center px-6 py-3 bg-primary/10 text-primary font-bold rounded-xl hover:bg-primary/20 transition-colors">
           ← {t('questRunner.backToQuests')}
         </Link>
       </div>
@@ -154,54 +154,54 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <Link href="/quests" className="text-xs font-bold text-[#6366F1] hover:text-[#4F46E5] transition-colors flex items-center gap-1" id="exit-quest-btn">
+          <Link href="/quests" className="text-xs font-bold text-primary hover:text-primary transition-colors flex items-center gap-1" id="exit-quest-btn">
             ← {t('questRunner.backToQuests')}
           </Link>
           <div className="flex items-center gap-2">
             {activeMode === 'train' ? (
-              <span className="px-2.5 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="train-mode-pill">
+              <span className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="train-mode-pill">
                 <BookOpen className="w-3 h-3" /> {t('questRunner.modeTrainBadge')}
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
+              <span className="px-2.5 py-0.5 bg-accent/10 border border-accent/20 text-accent text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
                 <Award className="w-3 h-3" /> {t('questRunner.modeTestBadge')}
               </span>
             )}
-            <div className="text-xs font-bold text-[#A5B4FC] uppercase tracking-wider">
+            <div className="text-xs font-bold text-primary/40 uppercase tracking-wider">
               LEVEL: {levelId}
             </div>
           </div>
         </div>
         
         <div className="flex items-end justify-between mb-3">
-          <h2 className="text-2xl font-black text-[#1E1B4B]">
+          <h2 className="text-2xl font-black text-ink">
             {t('questRunner.questionNum').replace('{current}', String(currentIndex + 1)).replace('{total}', String(questions.length))}
           </h2>
           {currentQ.category && (
-            <span className="px-3 py-1 bg-[#E0E7FF] text-[#4F46E5] text-[10px] font-bold rounded-full uppercase tracking-tighter">
+            <span className="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-tighter">
               {currentQ.category}
             </span>
           )}
         </div>
         
         {/* Progress Bar */}
-        <div className="w-full h-2 bg-[#E0E7FF] rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-primary/10 rounded-full overflow-hidden">
           <div 
-            className="h-full bg-[#4F46E5] transition-all duration-300 ease-out" 
+            className="h-full bg-primary transition-all duration-300 ease-out" 
             style={{ width: `${progressPercent}%` }} 
           />
         </div>
       </header>
 
       <main className="flex-1 flex flex-col">
-        <div className="bg-white p-8 md:p-10 rounded-[2rem] border-4 border-[#E0E7FF] flex flex-col shadow-sm">
-          <h3 className="text-2xl font-black text-[#1E1B4B] mb-8 whitespace-pre-wrap leading-tight">
+        <div className="bg-white p-8 md:p-10 rounded-[2rem] border-4 border-primary/10 flex flex-col shadow-sm">
+          <h3 className="text-2xl font-black text-ink mb-8 whitespace-pre-wrap leading-tight">
             {currentQ.question_text}
           </h3>
           
           {currentQ.image_url && 
            !['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type) && (
-            <div className="mb-8 rounded-xl overflow-hidden border-2 border-[#E0E7FF] bg-[#F9FAFB] flex justify-center p-2">
+            <div className="mb-8 rounded-xl overflow-hidden border-2 border-primary/10 bg-slate-50 flex justify-center p-2">
               <img 
                 src={currentQ.image_url} 
                 alt="Question visual reference" 
@@ -235,7 +235,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
                 <span className={`px-2.5 py-1 text-[11px] font-black rounded-lg ${
                   currentEval.correct 
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
+                    ? 'bg-success/10 text-success border border-success/30' 
                     : 'bg-slate-200 text-slate-700'
                 }`}>
                   {currentEval.correct ? `+${currentQ.points || 10} pts` : '0 pts'}
@@ -249,7 +249,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       {/* Spacer so content doesn't get hidden under the fixed bar */}
       <div className="h-32 shrink-0"></div>
 
-      <div className="fixed bottom-0 inset-x-0 bg-[#F8FAFC]/80 backdrop-blur-lg border-t-2 border-[#E0E7FF] p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
+      <div className="fixed bottom-0 inset-x-0 bg-slate-50/80 backdrop-blur-lg border-t-2 border-primary/10 p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
         <div className="w-full max-w-3xl mx-auto flex items-center justify-between">
           <button
             onClick={handlePrev}
@@ -257,8 +257,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             id="runner-prev-btn"
             className={`px-6 py-4 font-black rounded-2xl transition-all ${
               currentIndex === 0 
-                ? 'text-[#A5B4FC] bg-transparent cursor-not-allowed opacity-50' 
-                : 'text-[#4F46E5] bg-[#E0E7FF] hover:bg-[#C7D2FE] cursor-pointer'
+                ? 'text-primary/40 bg-transparent cursor-not-allowed opacity-50' 
+                : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
             }`}
           >
             ← {t('questRunner.prevQuestionBtn')}
@@ -276,7 +276,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   className={`px-8 py-4 font-black rounded-2xl transition-all shadow-lg flex items-center gap-2 ${
                     !hasAnsweredCurrent
                       ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                      : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 cursor-pointer'
+                      : 'bg-primary hover:bg-primary/90 text-white shadow-primary/30 cursor-pointer'
                   }`}
                 >
                   <span>{t('questRunner.checkAnswerBtn')}</span>
@@ -291,7 +291,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   type="button"
                   id="train-finish-btn"
                   onClick={() => handleNext()}
-                  className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition-colors shadow-lg shadow-emerald-600/30 flex items-center gap-2 cursor-pointer"
+                  className="px-8 py-4 bg-success hover:bg-success/90 text-white font-black rounded-2xl transition-colors shadow-lg shadow-success/30 flex items-center gap-2 cursor-pointer"
                 >
                   {t('questRunner.finishPracticeBtn')}
                 </button>
@@ -300,7 +300,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   type="button"
                   id="train-next-btn"
                   onClick={handleNext}
-                  className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2 cursor-pointer"
+                  className="px-8 py-4 bg-primary text-white font-black rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 flex items-center gap-2 cursor-pointer"
                 >
                   {t('questRunner.nextQuestionBtn')} <ArrowRight className="w-5 h-5" />
                 </button>
@@ -315,7 +315,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
                   onClick={requestSubmit}
                   disabled={submitting}
                   id="test-submit-btn"
-                  className="px-8 py-4 bg-[#FCD34D] text-[#1E1B4B] font-black rounded-2xl hover:bg-[#FBBF24] transition-colors shadow-lg flex items-center gap-2 cursor-pointer"
+                  className="px-8 py-4 bg-accent text-ink font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-lg flex items-center gap-2 cursor-pointer"
                 >
                   {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')} <span className="text-xl">⚡</span>
                 </button>
@@ -324,7 +324,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               <button
                 onClick={handleNext}
                 id="test-next-btn"
-                className="px-8 py-4 bg-[#4F46E5] text-white font-black rounded-2xl hover:bg-[#4338CA] transition-colors shadow-lg shadow-[#4F46E5]/30 flex items-center gap-2 cursor-pointer"
+                className="px-8 py-4 bg-primary text-white font-black rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 flex items-center gap-2 cursor-pointer"
               >
                 {t('questRunner.nextQuestionBtn')} <span className="text-xl">→</span>
               </button>

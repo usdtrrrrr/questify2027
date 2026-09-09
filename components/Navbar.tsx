@@ -73,7 +73,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#4F46E5] text-white border-b border-[#4338CA] shadow-md">
+    <header className="sticky top-0 z-50 bg-primary text-white border-b border-primary/90 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
@@ -81,7 +81,7 @@ export function Navbar() {
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center gap-3 group">
               <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                <div className="w-5 h-5 bg-[#4F46E5] rounded-md rotate-45"></div>
+                <div className="w-5 h-5 bg-primary rounded-md rotate-45"></div>
               </div>
               <span className="text-2xl font-black tracking-tight italic text-white">questify</span>
             </Link>
@@ -97,7 +97,7 @@ export function Navbar() {
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all ${
                       active
                         ? 'bg-white/20 text-white shadow-inner'
-                        : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                        : 'text-white/80 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <link.icon className="w-4 h-4 opacity-80" />
@@ -114,30 +114,30 @@ export function Navbar() {
             <LanguageToggle variant="navbar" />
 
             {status === 'loading' ? (
-              <div className="text-xs text-indigo-200 animate-pulse">Loading...</div>
+              <div className="text-xs text-white/80 animate-pulse">Loading...</div>
             ) : session?.user ? (
               <div className="relative" ref={dropdownRef}>
                 {/* Profile Trigger Button */}
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen((prev) => !prev)}
-                  className="flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 bg-indigo-900/40 hover:bg-indigo-900/60 border border-indigo-400/30 rounded-xl transition-all text-left focus:outline-hidden focus:ring-2 focus:ring-white/40 cursor-pointer"
+                  className="flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 bg-black/20 hover:bg-black/30 border border-white/20 rounded-xl transition-all text-left focus:outline-hidden focus:ring-2 focus:ring-white/40 cursor-pointer"
                   aria-expanded={profileDropdownOpen}
                   aria-haspopup="true"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-white text-[#4F46E5] font-black text-xs flex items-center justify-center shadow-2xs">
+                  <div className="w-7 h-7 rounded-lg bg-white text-primary font-black text-xs flex items-center justify-center shadow-2xs">
                     {(session.user as any)?.avatarInitials || (session.user.email ? session.user.email.substring(0, 2).toUpperCase() : 'U')}
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-white max-w-[130px] truncate leading-tight">
                       {(session.user as any)?.displayName || ((session.user as any)?.username ? `@${(session.user as any).username}` : session.user.email)}
                     </span>
-                    <span className="text-[10px] text-indigo-200 font-medium capitalize">
+                    <span className="text-[10px] text-white/80 font-medium capitalize">
                       {role || 'User'}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-indigo-200 transition-transform duration-200 ${
+                    className={`w-3.5 h-3.5 text-white/80 transition-transform duration-200 ${
                       profileDropdownOpen ? 'rotate-180 text-white' : ''
                     }`}
                   />
@@ -152,11 +152,11 @@ export function Navbar() {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t('nav.signedInAs')}</span>
                         <UserRoleBadge role={role} size="xs" />
                       </div>
-                      <p className="text-sm font-black text-[#1E1B4B] truncate" title={(session.user as any)?.displayName || session.user.email || ''}>
+                      <p className="text-sm font-black text-ink truncate" title={(session.user as any)?.displayName || session.user.email || ''}>
                         {(session.user as any)?.displayName || session.user.email}
                       </p>
                       {(session.user as any)?.username && (
-                        <p className="text-xs font-bold text-indigo-600 truncate">
+                        <p className="text-xs font-bold text-primary truncate">
                           @{(session.user as any).username}
                         </p>
                       )}
@@ -181,17 +181,17 @@ export function Navbar() {
                           onClick={() => setProfileDropdownOpen(false)}
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                             pathname?.startsWith('/quests')
-                              ? 'bg-indigo-50 text-[#4F46E5]'
+                              ? 'bg-primary/10 text-primary'
                               : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                               <Compass className="w-3.5 h-3.5" />
                             </div>
                             <span>{t('nav.studentHub')}</span>
                           </div>
-                          {pathname?.startsWith('/quests') && <Check className="w-3.5 h-3.5 text-[#4F46E5]" />}
+                          {pathname?.startsWith('/quests') && <Check className="w-3.5 h-3.5 text-primary" />}
                         </Link>
 
                         {/* Educator Workspace (if educator or admin) */}
@@ -243,17 +243,17 @@ export function Navbar() {
                           onClick={() => setProfileDropdownOpen(false)}
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                             pathname?.startsWith('/profile')
-                              ? 'bg-indigo-50 text-[#4F46E5]'
+                              ? 'bg-primary/10 text-primary'
                               : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                               <User className="w-3.5 h-3.5" />
                             </div>
                             <span>{t('nav.profile')}</span>
                           </div>
-                          {pathname?.startsWith('/profile') && <Check className="w-3.5 h-3.5 text-[#4F46E5]" />}
+                          {pathname?.startsWith('/profile') && <Check className="w-3.5 h-3.5 text-primary" />}
                         </Link>
 
                         {/* My History */}
@@ -263,7 +263,7 @@ export function Navbar() {
                           onClick={() => setProfileDropdownOpen(false)}
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                             pathname?.startsWith('/results')
-                              ? 'bg-indigo-50 text-[#4F46E5]'
+                              ? 'bg-primary/10 text-primary'
                               : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                           }`}
                         >
@@ -273,7 +273,7 @@ export function Navbar() {
                             </div>
                             <span>{t('nav.history')}</span>
                           </div>
-                          {pathname?.startsWith('/results') && <Check className="w-3.5 h-3.5 text-[#4F46E5]" />}
+                          {pathname?.startsWith('/results') && <Check className="w-3.5 h-3.5 text-primary" />}
                         </Link>
                       </div>
                     </div>
@@ -285,9 +285,9 @@ export function Navbar() {
                           setProfileDropdownOpen(false);
                           signOut({ callbackUrl: '/' });
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-danger hover:bg-danger/10 rounded-xl transition-colors cursor-pointer"
                       >
-                        <LogOut className="w-4 h-4 text-rose-500" />
+                        <LogOut className="w-4 h-4 text-danger" />
                         <span>{t('nav.signOut')}</span>
                       </button>
                     </div>
@@ -298,13 +298,13 @@ export function Navbar() {
               <div className="flex items-center gap-2.5">
                 <Link
                   href="/signin"
-                  className="px-4 py-2 bg-white text-[#4F46E5] text-xs font-black rounded-xl hover:bg-indigo-50 shadow-sm transition-all"
+                  className="px-4 py-2 bg-white text-primary text-xs font-black rounded-xl hover:bg-slate-50 shadow-sm transition-all"
                 >
                   {t('nav.signIn')}
                 </Link>
                 <Link
                   href="/signup"
-                  className="px-4 py-2 bg-indigo-700/50 hover:bg-indigo-700 text-white text-xs font-black rounded-xl border border-indigo-400/40 transition-all"
+                  className="px-4 py-2 bg-black/20 hover:bg-black/30 text-white text-xs font-black rounded-xl border border-white/20 transition-all"
                 >
                   {t('nav.signUp')}
                 </Link>
@@ -317,7 +317,7 @@ export function Navbar() {
             <LanguageToggle variant="navbar" />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-indigo-200 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -329,7 +329,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#4338CA] border-t border-indigo-700 px-4 pt-3 pb-5 space-y-3">
+        <div className="md:hidden bg-primary border-t border-primary/90 px-4 pt-3 pb-5 space-y-3">
           <nav className="space-y-1">
             {navLinks.map((link) => {
               const active = isLinkActive(link.href, link.exact);
@@ -341,7 +341,7 @@ export function Navbar() {
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
                     active
                       ? 'bg-white/20 text-white'
-                      : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <link.icon className="w-4 h-4 opacity-80" />
@@ -358,7 +358,7 @@ export function Navbar() {
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
                     pathname?.startsWith('/profile')
                       ? 'bg-white/20 text-white'
-                      : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <User className="w-4 h-4 opacity-80" />
@@ -371,7 +371,7 @@ export function Navbar() {
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
                     pathname?.startsWith('/results')
                       ? 'bg-white/20 text-white'
-                      : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <History className="w-4 h-4 opacity-80" />
@@ -381,9 +381,9 @@ export function Navbar() {
             )}
           </nav>
 
-          <div className="pt-3 border-t border-indigo-700/80">
+          <div className="pt-3 border-t border-white/20">
             {status === 'loading' ? (
-              <div className="text-xs text-indigo-200 py-2">Loading...</div>
+              <div className="text-xs text-white/80 py-2">Loading...</div>
             ) : session?.user ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
@@ -397,7 +397,7 @@ export function Navbar() {
                     setMobileMenuOpen(false);
                     signOut({ callbackUrl: '/' });
                   }}
-                  className="w-full text-left px-3 py-2 text-xs font-bold text-indigo-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-xs font-bold text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   {t('nav.signOut')}
@@ -408,14 +408,14 @@ export function Navbar() {
                 <Link
                   href="/signin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center px-4 py-2.5 bg-white text-[#4F46E5] text-sm font-black rounded-xl hover:bg-indigo-50 transition-colors"
+                  className="w-full text-center px-4 py-2.5 bg-white text-primary text-sm font-black rounded-xl hover:bg-slate-50 transition-colors"
                 >
                   {t('nav.signIn')}
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center px-4 py-2.5 bg-indigo-700/60 text-white border border-indigo-400/40 text-sm font-black rounded-xl hover:bg-indigo-700 transition-colors"
+                  className="w-full text-center px-4 py-2.5 bg-black/20 text-white border border-white/20 text-sm font-black rounded-xl hover:bg-black/30 transition-colors"
                 >
                   {t('nav.signUp')}
                 </Link>

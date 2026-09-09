@@ -341,13 +341,13 @@ export function ImageColoringCanvas({
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border-2 border-[#E2E8F0] bg-[#FAFBFD] shadow-sm select-none p-2 sm:p-4">
+    <div className="relative w-full overflow-hidden rounded-2xl border-2 border-slate-200 bg-slate-50 shadow-sm select-none p-2 sm:p-4">
       <div 
         className="relative w-full overflow-hidden rounded-xl bg-white border border-gray-200 flex items-center justify-center min-h-[280px]"
         style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
       >
         {loading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-20 gap-2 text-indigo-600">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-20 gap-2 text-primary">
             <Loader2 className="w-8 h-8 animate-spin" />
             <span className="text-xs font-bold">{t('questions.loadingCanvas')}</span>
           </div>
@@ -372,8 +372,8 @@ export function ImageColoringCanvas({
 
         {/* Floating helper tag */}
         {!loading && !error && (
-          <div className="absolute top-3 left-3 pointer-events-none bg-indigo-900/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1.5 backdrop-blur-xs">
-            <Paintbrush className="w-3 h-3 text-indigo-300" />
+          <div className="absolute top-3 left-3 pointer-events-none bg-ink/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1.5 backdrop-blur-xs">
+            <Paintbrush className="w-3 h-3 text-primary/60" />
             <span>{t('questions.clickToFloodFill')}</span>
           </div>
         )}
