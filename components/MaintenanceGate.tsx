@@ -1,46 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useSession } from 'next-auth/react';
-import { Wrench, ShieldAlert, Mail, Clock, Lock, LogIn } from 'lucide-react';
+import { Wrench, ShieldAlert, Mail, Clock, LogIn } from 'lucide-react';
 import Link from 'next/link';
-
-interface SiteConfigData {
-  maintenanceMode: boolean;
-  maintenanceTitle: string;
-  maintenanceMessage: string;
-  maintenanceAllowedRoles: string[];
-  maintenanceEstimatedEndTime?: string;
-  supportEmail: string;
-  siteName: string;
-}
+import { useSiteConfig } from '@/hooks/useSiteConfig';
 
 export function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const { data: session, status: authStatus } = useSession();
-  const [config, setConfig] = useState<SiteConfigData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('/api/site-config')
-      .then((res) => res.json())
-      .then((data) => {
-        setConfig(data);
-      })
-      .catch((e) => {
-        console.error('Failed to check maintenance mode status', e);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const { config, loading, maintenance } = useSiteConfig();
 
   if (loading || authStatus === 'loading') {
     return <>{children}</>;
   }
 
-  const isMaintenance = Boolean(config?.maintenanceMode);
+  const isMaintenance = maintenance.isActive;
   const userRole = (session?.user as any)?.role || 'guest';
-  const allowedRoles = config?.maintenanceAllowedRoles || ['admin'];
+  const allowedRoles = maintenance.allowedRoles;
   const hasBypass = allowedRoles.includes(userRole);
 
   // If maintenance is NOT active, render normal children

@@ -17,6 +17,7 @@ import {
   FileQuestion
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { formatDateParts } from '@/lib/utils/date';
 
 interface AdminResultsTableProps {
   results: AdminResultSummary[];
@@ -32,33 +33,6 @@ interface AdminResultsTableProps {
   onViewResult: (id: string) => void;
   onEditResult: (result: AdminResultSummary) => void;
   onDeleteResult: (result: AdminResultSummary) => void;
-}
-
-function formatSubmissionDate(dateInput: Date | string): { relative: string; full: string } {
-  if (!dateInput) return { relative: 'Recently', full: 'Unknown date' };
-  const d = new Date(dateInput);
-  const full = d.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-
-  const now = new Date();
-  const diffSecs = Math.floor((now.getTime() - d.getTime()) / 1000);
-
-  if (diffSecs < 60) return { relative: 'Just now', full };
-  const diffMins = Math.floor(diffSecs / 60);
-  if (diffMins < 60) return { relative: `${diffMins}m ago`, full };
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return { relative: `${diffHours}h ago`, full };
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return { relative: `${diffDays}d ago`, full };
-  return {
-    relative: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-    full
-  };
 }
 
 export function AdminResultsTable({
@@ -128,7 +102,7 @@ export function AdminResultsTable({
             ) : (
               results.map((result) => {
                 const isSelected = selectedIds.includes(result._id);
-                const { relative, full } = formatSubmissionDate(result.submittedAt);
+                const { relative, full } = formatDateParts(result.submittedAt);
                 const initials = (result.userName || result.userId || 'U')
                   .substring(0, 2)
                   .toUpperCase();

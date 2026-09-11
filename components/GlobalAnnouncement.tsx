@@ -1,51 +1,43 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Info, AlertTriangle, AlertCircle, CheckCircle, X, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useSiteConfig } from '@/hooks/useSiteConfig';
 
-interface AnnouncementData {
-  enabled: boolean;
-  title?: string;
-  message: string;
-  type: 'info' | 'warning' | 'alert' | 'success';
-  dismissible: boolean;
-  linkUrl?: string;
-  linkLabel?: string;
+function isMessageDismissed(message?: string): boolean {
+  if (!message || typeof window === 'undefined') return false;
+  const storageKey = `dismissed_announcement_${encodeURIComponent(message.substring(0, 32))}`;
+  try {
+    return localStorage.getItem(storageKey) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 export function GlobalAnnouncement() {
-  const [announcement, setAnnouncement] = useState<AnnouncementData | null>(null);
-  const [dismissed, setDismissed] = useState(true);
+  const { announcement } = useSiteConfig();
+  const [dismissedMessage, setDismissedMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch('/api/site-config')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.announcement?.enabled && data.announcement.message) {
-          const ann = data.announcement;
-          // Check if this specific announcement message was previously dismissed
-          const storageKey = `dismissed_announcement_${encodeURIComponent(ann.message.substring(0, 32))}`;
-          const isDismissed = localStorage.getItem(storageKey) === 'true';
-          if (!isDismissed || !ann.dismissible) {
-            setAnnouncement(ann);
-            setDismissed(false);
-          }
-        }
-      })
-      .catch((e) => console.error('Failed to load global announcement', e));
-  }, []);
+  if (!announcement || !announcement.enabled || !announcement.message) {
+    return null;
+  }
 
-  if (!announcement || !announcement.enabled || dismissed) {
+  const isLocallyDismissed = isMessageDismissed(announcement.message);
+  if (dismissedMessage === announcement.message || (isLocallyDismissed && announcement.dismissible)) {
     return null;
   }
 
   const handleDismiss = () => {
     if (announcement.message) {
       const storageKey = `dismissed_announcement_${encodeURIComponent(announcement.message.substring(0, 32))}`;
-      localStorage.setItem(storageKey, 'true');
+      try {
+        localStorage.setItem(storageKey, 'true');
+      } catch {
+        // Ignore localStorage quota/access restrictions
+      }
+      setDismissedMessage(announcement.message);
     }
-    setDismissed(true);
   };
 
   const styleConfig = {

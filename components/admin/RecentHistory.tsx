@@ -21,23 +21,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Activity, ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { formatTimeAgo } from '@/lib/utils/date';
 import { AdminRecentSubmission } from './types';
-
-function formatTimeAgo(dateInput?: Date | string): string {
-  if (!dateInput) return 'Recently';
-  const date = new Date(dateInput);
-  const now = new Date();
-  const diffSecs = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffSecs < 60) return 'Just now';
-  const diffMins = Math.floor(diffSecs / 60);
-  if (diffMins < 60) return `${diffMins}m ago`;
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
 
 export interface RecentHistoryProps {
   submissions: AdminRecentSubmission[];
