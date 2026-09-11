@@ -18,6 +18,8 @@ export interface QuestionFormData {
   statements: string[];
   matching_pairs: { sideA: string; sideB: string }[];
   zones: HotspotZone[];
+  classification_zones: { id: string; label: string }[];
+  classification_items: { id: string; text: string; correct_zone: string }[];
 }
 
 export function useQuestionEditor(id: string) {
@@ -38,7 +40,9 @@ export function useQuestionEditor(id: string) {
     correct_answer: [],
     statements: [],
     matching_pairs: [],
-    zones: []
+    zones: [],
+    classification_zones: [],
+    classification_items: []
   });
 
   const fetchQuestion = useCallback(async () => {
@@ -74,6 +78,9 @@ export function useQuestionEditor(id: string) {
           });
         }
 
+        const classificationZones = Array.isArray(data.question.classification_zones) ? data.question.classification_zones : [];
+        const classificationItems = Array.isArray(data.question.classification_items) ? data.question.classification_items : [];
+
         setFormData({
           question_text: data.question.question_text || '',
           category: data.question.category || '',
@@ -87,7 +94,9 @@ export function useQuestionEditor(id: string) {
           correct_answer: data.question.correct_answer || [],
           statements: data.question.statements || [],
           matching_pairs: matchingPairs,
-          zones: Array.isArray(data.question.zones) ? data.question.zones : []
+          zones: Array.isArray(data.question.zones) ? data.question.zones : [],
+          classification_zones: classificationZones,
+          classification_items: classificationItems
         });
       } else {
         setError(data.error || 'Failed to fetch question');
@@ -134,6 +143,9 @@ export function useQuestionEditor(id: string) {
               });
             }
 
+            const classificationZones = Array.isArray(data.question.classification_zones) ? data.question.classification_zones : [];
+            const classificationItems = Array.isArray(data.question.classification_items) ? data.question.classification_items : [];
+
             setFormData({
               question_text: data.question.question_text || '',
               category: data.question.category || '',
@@ -147,7 +159,9 @@ export function useQuestionEditor(id: string) {
               correct_answer: data.question.correct_answer || [],
               statements: data.question.statements || [],
               matching_pairs: matchingPairs,
-              zones: Array.isArray(data.question.zones) ? data.question.zones : []
+              zones: Array.isArray(data.question.zones) ? data.question.zones : [],
+              classification_zones: classificationZones,
+              classification_items: classificationItems
             });
           } else {
             setError(data.error || 'Failed to fetch question');
