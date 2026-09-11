@@ -124,24 +124,28 @@ export class MongoTestRepository {
       }, {} as Record<string, string>);
     }
 
-    return tests.map(t => ({
-      _id: t._id.toString(),
-      id: t.id,
-      title: t.title,
-      description: t.description || '',
-      category: t.category || 'General',
-      difficulty: t.difficulty || 'Medium',
-      duration: t.duration || '40m',
-      passing_threshold: t.passing_threshold ?? 75,
-      is_published: !!t.is_published,
-      allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
-      allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
-      questionCount: qCountMap[t.id] || 0,
-      submissionCount: sCountMap[t.id] || 0,
-      createdBy: t.createdBy,
-      creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
-      createdAt: t.createdAt
-    }));
+    return tests.map(t => {
+      const testId = t.id || t._id.toString();
+      const qCount = qCountMap[testId] || (t.id ? qCountMap[t.id] : 0) || (t._id ? qCountMap[t._id.toString()] : 0) || (Array.isArray(t.questionIds) ? t.questionIds.length : 0);
+      return {
+        _id: t._id.toString(),
+        id: testId,
+        title: t.title,
+        description: t.description || '',
+        category: t.category || 'General',
+        difficulty: t.difficulty || 'Medium',
+        duration: t.duration || '40m',
+        passing_threshold: t.passing_threshold ?? 75,
+        is_published: !!t.is_published,
+        allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
+        allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
+        questionCount: qCount,
+        submissionCount: sCountMap[testId] || (t.id ? sCountMap[t.id] : 0) || 0,
+        createdBy: t.createdBy,
+        creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
+        createdAt: t.createdAt
+      };
+    });
   }
 
   async getTestById(id: string): Promise<TestSummary | null> {
@@ -188,9 +192,17 @@ export class MongoTestRepository {
       return null;
     }
 
+    const testId = test.id || test._id.toString();
+    const qCount = await db.collection('questions').countDocuments({
+      $or: [
+        { levelId: testId },
+        { levelId: test._id.toString() }
+      ]
+    });
+
     return {
       _id: test._id.toString(),
-      id: test.id,
+      id: testId,
       title: test.title,
       description: test.description || '',
       category: test.category || 'General',
@@ -200,6 +212,7 @@ export class MongoTestRepository {
       is_published: !!test.is_published,
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
+      questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
       createdBy: test.createdBy,
       creatorEmail: test.creatorEmail,
       createdAt: test.createdAt
@@ -446,16 +459,126 @@ export class MongoTestRepository {
 
   async attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean> {
     const { db } = await connectToDatabase();
-    let query: any;
-    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
-      query = { _id: new ObjectId(testId) };
-    } else {
-      query = { id: testId };
+    if (!testId || !Array.isArray(questionIds) || questionIds.length === 0) {
+      return false;
     }
-    const result = await db.collection('tests').updateOne(query, {
-      $addToSet: { questionIds: { $each: questionIds } }
-    });
-    return result.matchedCount > 0;
+
+    // 1. Resolve test document
+    let testDoc: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
+      try {
+        testDoc = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
+      } catch (e) {}
+    }
+    if (!testDoc) {
+      testDoc = await db.collection('tests').findOne({ id: testId });
+    }
+
+    if (!testDoc) {
+      return false;
+    }
+
+    // Ensure testDoc has a valid id field in DB
+    const targetLevelId = testDoc.id || `custom_test_${testDoc._id.toString()}`;
+    if (!testDoc.id) {
+      await db.collection('tests').updateOne(
+        { _id: testDoc._id },
+        { $set: { id: targetLevelId } }
+      );
+      testDoc.id = targetLevelId;
+    }
+
+    // 2. Find source questions from questions collection
+    const objectIds = questionIds
+      .filter(qid => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
+      .map(qid => new ObjectId(qid));
+
+    const sourceQuestions = await db.collection('questions').find({
+      $or: [
+        { id: { $in: questionIds } },
+        { _id: { $in: objectIds } }
+      ]
+    }).toArray();
+
+    // 3. Find existing questions already belonging to this test
+    const existingInTest = await db.collection('questions').find({
+      $or: [
+        { levelId: targetLevelId },
+        { levelId: testDoc._id.toString() }
+      ]
+    }).toArray();
+
+    const existingSourceIds = new Set<string>();
+    const existingTexts = new Set<string>();
+    for (const eq of existingInTest) {
+      if (eq.sourceQuestionId) existingSourceIds.add(String(eq.sourceQuestionId));
+      if (eq.id) existingSourceIds.add(String(eq.id));
+      if (eq.question_text) existingTexts.add(String(eq.question_text).trim().toLowerCase());
+    }
+
+    const newClonedQuestions: any[] = [];
+    const newQuestionIdsToAdd: string[] = [...questionIds];
+
+    for (const srcQ of sourceQuestions) {
+      const srcId = String(srcQ.id || srcQ._id.toString());
+      const srcText = String(srcQ.question_text || srcQ.text || '').trim().toLowerCase();
+
+      // Check if already in test
+      if (existingSourceIds.has(srcId) || (srcText && existingTexts.has(srcText))) {
+        continue;
+      }
+
+      const cleanSlug = srcId.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 15);
+      const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const newQuestionId = `${targetLevelId}_bank_${cleanSlug}_${uniqueSuffix}`;
+
+      const cloned = {
+        question_text: srcQ.question_text || srcQ.text || 'Untitled Question',
+        text: srcQ.text || srcQ.question_text || 'Untitled Question',
+        question_type: srcQ.question_type || srcQ.type || 'single_choice',
+        type: srcQ.type || srcQ.question_type || 'single_choice',
+        category: srcQ.category || testDoc.category || 'General',
+        points: typeof srcQ.points === 'number' ? srcQ.points : 1,
+        explanation: srcQ.explanation || '',
+        image_url: srcQ.image_url || '',
+        required: !!srcQ.required,
+        levelId: targetLevelId,
+        id: newQuestionId,
+        sourceQuestionId: srcId,
+        options: Array.isArray(srcQ.options) ? [...srcQ.options] : [],
+        correct_answer: Array.isArray(srcQ.correct_answer)
+          ? [...srcQ.correct_answer]
+          : (srcQ.correct_answer !== undefined ? [srcQ.correct_answer] : []),
+        statements: Array.isArray(srcQ.statements) ? [...srcQ.statements] : [],
+        zones: Array.isArray(srcQ.zones) ? [...srcQ.zones] : [],
+        classification_zones: Array.isArray(srcQ.classification_zones) ? [...srcQ.classification_zones] : [],
+        classification_items: Array.isArray(srcQ.classification_items) ? [...srcQ.classification_items] : [],
+        tags: Array.isArray(srcQ.tags) ? [...srcQ.tags] : [],
+        createdBy: testDoc.createdBy || srcQ.createdBy,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      newClonedQuestions.push(cloned);
+      newQuestionIdsToAdd.push(newQuestionId);
+      existingSourceIds.add(srcId);
+      if (srcText) existingTexts.add(srcText);
+    }
+
+    if (newClonedQuestions.length > 0) {
+      await db.collection('questions').insertMany(newClonedQuestions);
+    }
+
+    // 4. Update the test's questionIds array
+    await db.collection('tests').updateOne(
+      { _id: testDoc._id },
+      {
+        $addToSet: { questionIds: { $each: newQuestionIdsToAdd } },
+        $set: { updatedAt: new Date() }
+      }
+    );
+
+    return true;
   }
 }
 

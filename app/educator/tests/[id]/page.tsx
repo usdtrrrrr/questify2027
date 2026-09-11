@@ -372,7 +372,10 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showImportModal}
         onClose={() => setShowImportModal(false)}
         testId={id}
-        onQuestionsImported={addQuestionsToList}
+        onQuestionsImported={(imported) => {
+          addQuestionsToList(imported);
+          setActiveTab('questions');
+        }}
       />
 
       {/* Manage Access Modal Component */}

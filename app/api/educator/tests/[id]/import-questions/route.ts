@@ -34,10 +34,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    await repository.attachQuestionsToTest(test.id, questionIds);
+    const targetId = test.id || id;
+    await repository.attachQuestionsToTest(targetId, questionIds);
+
+    const questions = await repository.getQuestionsForTest(targetId);
 
     return NextResponse.json(
-      { success: true, importedCount: questionIds.length },
+      {
+        success: true,
+        message: 'Questions imported and saved successfully.',
+        importedCount: questionIds.length,
+        totalQuestions: questions.length,
+        questions
+      },
       { status: 200 }
     );
   } catch (error) {

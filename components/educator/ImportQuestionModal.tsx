@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, X, Check, Loader2, BookOpen, Layers } from 'lucide-react';
+import { Search, X, Check, Loader2, BookOpen, Layers, Save, CheckCircle2 } from 'lucide-react';
 
 export interface ImportQuestionModalProps {
   isOpen: boolean;
@@ -23,6 +23,7 @@ export function ImportQuestionModal({
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   // Fetch questions from Question Bank API when modal is open or filters change
   useEffect(() => {
@@ -33,6 +34,7 @@ export function ImportQuestionModal({
     const loadQuestions = async () => {
       setLoading(true);
       setError('');
+      setSuccessMessage('');
 
       try {
         const params = new URLSearchParams();
@@ -80,6 +82,7 @@ export function ImportQuestionModal({
     setSelectedTags([]);
     setSelectedQuestionIds([]);
     setError('');
+    setSuccessMessage('');
     onClose();
   };
 
@@ -128,12 +131,13 @@ export function ImportQuestionModal({
     }
   };
 
-  // Handle import submit
+  // Handle Save / Import submit
   const handleImportSubmit = async () => {
     if (selectedQuestionIds.length === 0 || importing) return;
 
     setImporting(true);
     setError('');
+    setSuccessMessage('');
 
     try {
       const res = await fetch(`/api/educator/tests/${testId}/import-questions`, {
@@ -149,7 +153,7 @@ export function ImportQuestionModal({
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to import questions.');
+        throw new Error(data.error || 'Failed to save questions to test.');
       }
 
       // Filter questions that were imported to notify parent
@@ -157,15 +161,20 @@ export function ImportQuestionModal({
         selectedQuestionIds.includes(q.id || q._id)
       );
 
+      const count = selectedQuestionIds.length;
+      setSuccessMessage(`Successfully saved ${count} question${count > 1 ? 's' : ''} to this test!`);
+
       if (onQuestionsImported) {
-        onQuestionsImported(importedQuestions);
+        onQuestionsImported(data.questions || importedQuestions);
       }
 
-      // Reset and close
-      handleClose();
+      // Reset and close after brief feedback
+      setTimeout(() => {
+        handleClose();
+      }, 700);
     } catch (err: any) {
-      console.error('Error importing questions:', err);
-      setError(err.message || 'An error occurred during question import.');
+      console.error('Error saving questions to test:', err);
+      setError(err.message || 'An error occurred during question save.');
     } finally {
       setImporting(false);
     }
@@ -178,47 +187,74 @@ export function ImportQuestionModal({
     visibleIds.length > 0 && visibleIds.every((id) => selectedQuestionIds.includes(id));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <div className="bg-white rounded-2xl border border-primary/10 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-xs p-3 sm:p-4">
+      <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-3xl h-[88vh] max-h-[850px] flex flex-col shadow-2xl overflow-hidden relative">
         {/* Modal Header */}
-        <div className="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div className="shrink-0 px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white z-20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-ink">Import from Question Bank</h3>
-              <p className="text-xs text-gray-500 font-medium mt-0.5">
-                Search and attach existing questions from your library to this test.
+              <h3 className="text-lg sm:text-xl font-black text-ink">Import from Question Bank</h3>
+              <p className="text-xs text-slate-500 font-medium">
+                Select questions from the bank and save them to this test.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center gap-2">
+            {/* Direct Header Save Button */}
+            <button
+              type="button"
+              id="header-save-questions-btn"
+              onClick={handleImportSubmit}
+              disabled={selectedQuestionIds.length === 0 || importing}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-white font-bold rounded-xl text-xs shadow-sm hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              title="Save selected questions to this test"
+            >
+              {importing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {importing
+                  ? 'Saving...'
+                  : selectedQuestionIds.length > 0
+                  ? `Save to Test (${selectedQuestionIds.length})`
+                  : 'Save to Test'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              title="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Filters & Search Toolbar */}
-        <div className="p-6 border-b border-gray-100 space-y-4 bg-paper/50">
+        <div className="shrink-0 px-6 py-3.5 border-b border-slate-100 space-y-3 bg-slate-50/70">
           {/* Search Input */}
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search questions by text or keyword..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-ink placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-xs"
+              className="w-full pl-10 pr-16 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-ink placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-2xs"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-semibold px-1.5 py-0.5 rounded"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-semibold px-1.5 py-0.5 rounded cursor-pointer"
               >
                 Clear
               </button>
@@ -228,20 +264,20 @@ export function ImportQuestionModal({
           {/* Tags Filter Chips */}
           {allTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400 mr-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
                 Tags:
               </span>
-              {allTags.map((tag) => {
+              {allTags.slice(0, 15).map((tag) => {
                 const isSelected = selectedTags.includes(tag);
                 return (
                   <button
                     key={tag}
                     type="button"
                     onClick={() => handleToggleTag(tag)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-primary text-white border border-primary shadow-xs'
-                        : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+                        ? 'bg-primary text-white border border-primary shadow-2xs'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
                     {isSelected && <Check className="w-3 h-3" />}
@@ -253,7 +289,7 @@ export function ImportQuestionModal({
                 <button
                   type="button"
                   onClick={() => setSelectedTags([])}
-                  className="text-xs font-semibold text-primary hover:underline ml-1"
+                  className="text-xs font-semibold text-primary hover:underline ml-1 cursor-pointer"
                 >
                   Reset tags
                 </button>
@@ -262,21 +298,29 @@ export function ImportQuestionModal({
           )}
         </div>
 
+        {/* Success Message Banner */}
+        {successMessage && (
+          <div className="mx-6 mt-3 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2 animate-fade-in shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{successMessage}</span>
+          </div>
+        )}
+
         {/* Error message */}
         {error && (
-          <div className="mx-6 mt-4 p-4 bg-danger/10 border border-danger/20 text-danger rounded-xl text-sm font-semibold flex items-center gap-2">
+          <div className="mx-6 mt-3 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0">
             <span>{error}</span>
           </div>
         )}
 
         {/* Selection summary & batch select */}
-        <div className="px-6 py-3 bg-white border-b border-gray-100 flex items-center justify-between text-xs font-semibold text-gray-500">
+        <div className="shrink-0 px-6 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleSelectAll}
               disabled={questions.length === 0}
-              className="text-primary hover:underline font-bold disabled:opacity-40 disabled:no-underline"
+              className="text-primary hover:underline font-bold disabled:opacity-40 disabled:no-underline cursor-pointer"
             >
               {isAllSelected ? 'Deselect All' : 'Select All Visible'}
             </button>
@@ -288,19 +332,19 @@ export function ImportQuestionModal({
           </div>
         </div>
 
-        {/* Questions List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-3">
+        {/* Questions List (min-h-0 allows proper flex scrolling without overflowing parent) */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3 bg-slate-50/40">
           {loading ? (
-            <div className="py-16 flex flex-col items-center justify-center text-gray-400 gap-3">
+            <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
               <p className="text-sm font-medium">Loading question bank...</p>
             </div>
           ) : questions.length === 0 ? (
-            <div className="py-16 text-center text-gray-400 space-y-2">
-              <Layers className="w-10 h-10 mx-auto text-gray-300" />
-              <p className="text-base font-semibold text-gray-600">No questions found</p>
-              <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                No matching questions in your library. Try clearing search keywords or filters.
+            <div className="py-16 text-center text-slate-400 space-y-2">
+              <Layers className="w-10 h-10 mx-auto text-slate-300" />
+              <p className="text-base font-semibold text-slate-600">No questions found</p>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                No matching questions in your question bank. Try clearing search keywords or tags.
               </p>
             </div>
           ) : (
@@ -313,15 +357,15 @@ export function ImportQuestionModal({
                   key={qId}
                   className={`flex items-start gap-3.5 p-4 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-primary/5 border-primary/40 shadow-xs'
-                      : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/50'
+                      ? 'bg-primary/5 border-primary/50 shadow-xs'
+                      : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => handleToggleQuestion(qId)}
-                    className="mt-1 w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary focus:ring-2 cursor-pointer"
+                    className="mt-1 w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary focus:ring-2 cursor-pointer accent-primary shrink-0"
                   />
 
                   <div className="flex-1 min-w-0 space-y-2">
@@ -331,7 +375,7 @@ export function ImportQuestionModal({
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {/* Question Type Badge */}
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
                         {String(q.question_type || 'single_choice').replace(/_/g, ' ')}
                       </span>
 
@@ -344,7 +388,7 @@ export function ImportQuestionModal({
 
                       {/* Points Badge */}
                       {typeof q.points === 'number' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-50 border border-gray-200 text-gray-600">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 border border-slate-200 text-slate-600">
                           {q.points} {q.points === 1 ? 'pt' : 'pts'}
                         </span>
                       )}
@@ -367,28 +411,44 @@ export function ImportQuestionModal({
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-6 border-t border-gray-100 bg-white flex items-center justify-between sticky bottom-0 z-10">
-          <button
-            type="button"
-            onClick={handleClose}
-            disabled={importing}
-            className="px-4 py-2.5 border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
-          >
-            Cancel
-          </button>
+        {/* Modal Footer (Always pinned at bottom with shrink-0) */}
+        <div className="shrink-0 p-4 sm:p-5 border-t border-slate-200 bg-white flex items-center justify-between sticky bottom-0 z-20 shadow-xs">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={importing}
+              className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+              {selectedQuestionIds.length > 0
+                ? `${selectedQuestionIds.length} question${selectedQuestionIds.length > 1 ? 's' : ''} selected to save`
+                : 'Check boxes above to select questions'}
+            </span>
+          </div>
 
+          {/* Primary Save Button with distinct ID and explicit "Save to Test" label */}
           <button
             type="button"
+            id="save-questions-to-test-btn"
             onClick={handleImportSubmit}
             disabled={selectedQuestionIds.length === 0 || importing}
-            className="px-5 py-2.5 bg-primary text-white font-semibold rounded-xl text-sm transition-all shadow-md shadow-primary/20 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 bg-primary text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-primary/20 hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+            title={selectedQuestionIds.length === 0 ? 'Select questions to save' : 'Save selected questions to test'}
           >
-            {importing && <Loader2 className="w-4 h-4 animate-spin" />}
+            {importing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
             <span>
               {importing
-                ? 'Importing...'
-                : `Import Selected (${selectedQuestionIds.length})`}
+                ? 'Saving to Test...'
+                : selectedQuestionIds.length > 0
+                ? `Save to Test (${selectedQuestionIds.length})`
+                : 'Select Questions to Save'}
             </span>
           </button>
         </div>

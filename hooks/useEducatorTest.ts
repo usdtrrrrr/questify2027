@@ -125,7 +125,14 @@ export function useEducatorTest(id: string) {
   };
 
   const addQuestionsToList = (newQuestions: any[]) => {
-    setQuestions((prev) => [...prev, ...newQuestions]);
+    if (Array.isArray(newQuestions)) {
+      setQuestions((prev) => {
+        const existingIds = new Set(prev.map(q => q.id || q._id));
+        const filtered = newQuestions.filter(q => !existingIds.has(q.id || q._id));
+        return [...prev, ...filtered];
+      });
+    }
+    fetchTestData();
   };
 
   const updateAllowedUsers = (allowedUsers: string[]) => {

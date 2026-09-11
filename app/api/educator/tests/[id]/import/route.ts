@@ -72,37 +72,15 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // De-duplicate question IDs using Set to prevent adding duplicate questions
-    const existingQuestionIds: string[] = Array.isArray(test.questionIds) ? test.questionIds : [];
-    const questionIdSet = new Set<string>(existingQuestionIds);
-    let addedCount = 0;
-
-    for (const qId of incomingQuestionIds) {
-      if (!questionIdSet.has(qId)) {
-        questionIdSet.add(qId);
-        addedCount++;
-      }
-    }
-
-    const updatedQuestionIds = Array.from(questionIdSet);
-
-    const { db } = await connectToDatabase();
-    await db.collection('tests').updateOne(
-      { _id: test._id },
-      {
-        $set: {
-          questionIds: updatedQuestionIds,
-          updatedAt: new Date()
-        }
-      }
-    );
+    const targetId = test.id || test._id.toString() || id;
+    await testRepo.attachQuestionsToTest(targetId, incomingQuestionIds);
 
     // 4. Response: 200 OK with success message
     return NextResponse.json({
       success: true,
       message: 'Questions imported successfully',
-      importedCount: addedCount,
-      totalQuestions: updatedQuestionIds.length
+      importedCount: incomingQuestionIds.length,
+      totalQuestions: (test.questionIds?.length || 0) + incomingQuestionIds.length
     }, { status: 200 });
 
   } catch (error) {

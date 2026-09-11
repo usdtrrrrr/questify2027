@@ -20,16 +20,129 @@ export class MongoQuestionBankRepository {
         .find({ levelId: `${levelId}_gm_1` })
         .toArray();
     }
+
+    if (questions.length === 0) {
+      let testDoc: any = null;
+      if (/^[0-9a-fA-F]{24}$/.test(levelId)) {
+        try {
+          testDoc = await db.collection('tests').findOne({ _id: new ObjectId(levelId) });
+        } catch (e) {}
+      }
+      if (!testDoc) {
+        testDoc = await db.collection('tests').findOne({ id: levelId });
+      }
+
+      if (testDoc) {
+        const altId = testDoc.id || testDoc._id.toString();
+        if (altId && altId !== levelId) {
+          questions = await db.collection('questions').find({ levelId: altId }).toArray();
+        }
+
+        if (questions.length === 0 && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
+          const objectIds = testDoc.questionIds
+            .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
+            .map((qid: string) => new ObjectId(qid));
+
+          questions = await db.collection('questions').find({
+            $or: [
+              { id: { $in: testDoc.questionIds } },
+              { _id: { $in: objectIds } }
+            ]
+          }).toArray();
+        }
+      }
+    }
       
     return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
   }
 
   async getQuestionsForTest(levelId: string): Promise<any[]> {
     const { db } = await connectToDatabase();
-    const questions = await db.collection('questions')
-      .find({ levelId })
+
+    let testDoc: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(levelId)) {
+      try {
+        testDoc = await db.collection('tests').findOne({ _id: new ObjectId(levelId) });
+      } catch (e) {}
+    }
+    if (!testDoc) {
+      testDoc = await db.collection('tests').findOne({ id: levelId });
+    }
+
+    const targetLevelIds = [levelId];
+    if (testDoc?.id && !targetLevelIds.includes(testDoc.id)) {
+      targetLevelIds.push(testDoc.id);
+    }
+    if (testDoc?._id && !targetLevelIds.includes(testDoc._id.toString())) {
+      targetLevelIds.push(testDoc._id.toString());
+    }
+
+    let questions = await db.collection('questions')
+      .find({ levelId: { $in: targetLevelIds } })
       .sort({ _id: 1 })
       .toArray();
+
+    // If test has questionIds, ensure any questions not yet cloned or matched are included
+    if (testDoc && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
+      const existingIds = new Set<string>();
+      const existingTexts = new Set<string>();
+      for (const q of questions) {
+        if (q.id) existingIds.add(String(q.id));
+        if (q._id) existingIds.add(String(q._id.toString()));
+        if (q.sourceQuestionId) existingIds.add(String(q.sourceQuestionId));
+        if (q.question_text) existingTexts.add(String(q.question_text).trim().toLowerCase());
+      }
+
+      const missingQIds = testDoc.questionIds.filter((qid: string) => !existingIds.has(qid));
+      if (missingQIds.length > 0) {
+        const objectIds = missingQIds
+          .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
+          .map((qid: string) => new ObjectId(qid));
+
+        const bankQuestions = await db.collection('questions').find({
+          $or: [
+            { id: { $in: missingQIds } },
+            { _id: { $in: objectIds } }
+          ]
+        }).toArray();
+
+        const toClone: any[] = [];
+        const canonicalLevelId = testDoc.id || testDoc._id.toString();
+
+        for (const bq of bankQuestions) {
+          const bqId = String(bq.id || bq._id.toString());
+          const bqText = String(bq.question_text || bq.text || '').trim().toLowerCase();
+
+          if (!existingIds.has(bqId) && !(bqText && existingTexts.has(bqText))) {
+            existingIds.add(bqId);
+            if (bqText) existingTexts.add(bqText);
+
+            // Auto-clone to guarantee direct levelId association in questions collection
+            const cleanSlug = bqId.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 15);
+            const clonedId = `${canonicalLevelId}_bank_${cleanSlug}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+            const clonedDoc = {
+              ...bq,
+              _id: new ObjectId(),
+              id: clonedId,
+              levelId: canonicalLevelId,
+              sourceQuestionId: bqId,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            };
+            toClone.push(clonedDoc);
+            questions.push(clonedDoc);
+          }
+        }
+
+        if (toClone.length > 0) {
+          try {
+            await db.collection('questions').insertMany(toClone);
+          } catch (e) {
+            console.error('Error auto-syncing questions into test:', e);
+          }
+        }
+      }
+    }
 
     return questions.map(q => ({
       _id: q._id.toString(),
@@ -45,7 +158,9 @@ export class MongoQuestionBankRepository {
       options: Array.isArray(q.options) ? q.options : [],
       correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
       statements: Array.isArray(q.statements) ? q.statements : [],
-      zones: Array.isArray(q.zones) ? q.zones : []
+      zones: Array.isArray(q.zones) ? q.zones : [],
+      classification_zones: Array.isArray(q.classification_zones) ? q.classification_zones : [],
+      classification_items: Array.isArray(q.classification_items) ? q.classification_items : []
     }));
   }
 
@@ -287,15 +402,36 @@ export class MongoQuestionBankRepository {
     const { db } = await connectToDatabase();
     const query: any = {};
     if (filter.createdBy) {
-      query.createdBy = filter.createdBy;
+      query.$or = [
+        { createdBy: filter.createdBy },
+        { createdBy: { $exists: false } },
+        { createdBy: null },
+        { createdBy: 'System' },
+        { createdBy: '' }
+      ];
     }
     if (filter.tags && filter.tags.length > 0) {
       query.tags = { $all: filter.tags };
     }
     if (filter.search) {
-      query.question_text = { $regex: filter.search, $options: 'i' };
+      const searchRegex = { $regex: filter.search, $options: 'i' };
+      const searchConditions = [
+        { question_text: searchRegex },
+        { text: searchRegex },
+        { category: searchRegex },
+        { tags: { $in: [new RegExp(filter.search, 'i')] } }
+      ];
+      if (query.$or) {
+        query.$and = [
+          { $or: query.$or },
+          { $or: searchConditions }
+        ];
+        delete query.$or;
+      } else {
+        query.$or = searchConditions;
+      }
     }
-    const questions = await db.collection('questions').find(query).sort({ _id: -1 }).limit(200).toArray();
+    const questions = await db.collection('questions').find(query).sort({ _id: -1 }).limit(300).toArray();
     return questions.map(q => ({
       _id: q._id.toString(),
       id: q.id,
@@ -303,7 +439,10 @@ export class MongoQuestionBankRepository {
       question_type: q.question_type || q.type || 'single_choice',
       category: q.category || 'General',
       tags: Array.isArray(q.tags) ? q.tags : [],
-      points: q.points || 1,
+      points: typeof q.points === 'number' ? q.points : 1,
+      options: Array.isArray(q.options) ? q.options : [],
+      correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
+      explanation: q.explanation || '',
       levelId: q.levelId
     }));
   }
