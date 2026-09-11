@@ -57,15 +57,15 @@ export function AdminUserRolesChart({
       label: t('admin.students') || 'Learners',
       count: userCount,
       pct: userPct,
-      icon: <UserIcon className="w-3.5 h-3.5 text-indigo-400" />,
-      colorClass: 'bg-indigo-500',
+      icon: <UserIcon className="w-3.5 h-3.5 text-primary" />,
+      colorClass: 'bg-primary',
     },
     {
       label: t('admin.educators') || 'Educators',
       count: educatorCount,
       pct: educatorPct,
-      icon: <GraduationCap className="w-3.5 h-3.5 text-yellow-500" />,
-      colorClass: 'bg-yellow-500',
+      icon: <GraduationCap className="w-3.5 h-3.5 text-accent" />,
+      colorClass: 'bg-accent',
     },
     {
       label: t('admin.administrators') || 'Admins',
@@ -77,19 +77,19 @@ export function AdminUserRolesChart({
   ];
 
   return (
-    <div className="bg-neutral-900 p-5 rounded-2xl animate-[fade-in-up_0.4s_ease-out_forwards] delay-150">
+    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl animate-[fade-in-up_0.4s_ease-out_forwards] delay-150">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-base font-bold text-white tracking-tight">
+          <h2 className="text-base font-bold text-ink tracking-tight">
             {t('admin.userRolesBreakdown') || 'User Roles Distribution'}
           </h2>
-          <p className="text-xs text-neutral-400 font-sans mt-0.5">
+          <p className="text-xs text-slate-500 font-sans mt-0.5">
             {t('admin.distributionAcrossPlatform') || 'Platform demographic composition'}
           </p>
         </div>
         <Link
           href="/admin/users"
-          className="text-xs font-bold text-yellow-500 hover:text-yellow-400 flex items-center gap-0.5 transition-colors"
+          className="text-xs font-bold text-primary hover:text-primary/90 flex items-center gap-0.5 transition-colors"
         >
           {t('admin.manage') || 'Manage'} <ArrowUpRight className="w-3 h-3" />
         </Link>
@@ -98,12 +98,12 @@ export function AdminUserRolesChart({
       <div className="flex items-center justify-center gap-6 py-2">
         <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
           <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r={radius} className="stroke-neutral-800" strokeWidth="12" fill="transparent" />
+            <circle cx="50" cy="50" r={radius} className="stroke-slate-100" strokeWidth="12" fill="transparent" />
             <circle
               cx="50"
               cy="50"
               r={radius}
-              stroke="#6366F1"
+              stroke="var(--color-primary)"
               strokeWidth="12"
               strokeDasharray={`${userDash} ${circumference}`}
               strokeDashoffset={userOffset}
@@ -113,7 +113,7 @@ export function AdminUserRolesChart({
               cx="50"
               cy="50"
               r={radius}
-              stroke="#EAB308"
+              stroke="var(--color-accent)"
               strokeWidth="12"
               strokeDasharray={`${educatorDash} ${circumference}`}
               strokeDashoffset={educatorOffset}
@@ -131,8 +131,8 @@ export function AdminUserRolesChart({
             />
           </svg>
           <div className="absolute flex flex-col items-center justify-center">
-            <span className="font-mono text-lg font-black text-white">{totalUsers}</span>
-            <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Total</span>
+            <span className="font-mono text-lg font-black text-ink">{totalUsers}</span>
+            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Total</span>
           </div>
         </div>
 
@@ -141,11 +141,11 @@ export function AdminUserRolesChart({
             <div key={item.label} className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${item.colorClass}`} />
-                <span className="text-neutral-300 font-sans">{item.label}</span>
+                <span className="text-slate-600 font-sans">{item.label}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-white">{item.count}</span>
-                <span className="font-mono text-neutral-500 text-[11px]">({item.pct}%)</span>
+                <span className="font-mono font-bold text-ink">{item.count}</span>
+                <span className="font-mono text-slate-400 text-[11px]">({item.pct}%)</span>
               </div>
             </div>
           ))}
