@@ -10,6 +10,7 @@ import { MatchingInput } from './renderers/MatchingInput';
 import { OrderingInput } from './renderers/OrderingInput';
 import { HotspotInput } from './renderers/HotspotInput';
 import { SvgColoringInput } from './renderers/SvgColoringInput';
+import { DragDropClassificationInput } from './renderers/DragDropClassificationInput';
 
 export interface QuestionEvaluation {
   correct: boolean;
@@ -33,7 +34,8 @@ const RENDERER_MAP: Partial<Record<QuestionTypeId, React.ComponentType<any>>> = 
   matching: MatchingInput,
   ordering: OrderingInput,
   hotspot: HotspotInput,
-  svg_coloring: SvgColoringInput
+  svg_coloring: SvgColoringInput,
+  drag_drop_classification: DragDropClassificationInput,
 };
 
 export function AnswerInput({ question, value, onChange, evaluation, disabled }: AnswerInputProps) {
