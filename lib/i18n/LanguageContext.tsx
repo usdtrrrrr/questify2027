@@ -65,9 +65,26 @@ function getInitialClientLocale(): Locale {
   return 'en';
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({
+  children,
+  initialLocale = 'en'
+}: {
+  children: React.ReactNode;
+  initialLocale?: Locale;
+}) {
   const { data: session } = useSession();
-  const [locale, setLocaleState] = useState<Locale>(getInitialClientLocale);
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+
+  // Sync client-side language preference after initial hydration
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const saved = getInitialClientLocale();
+      if (saved && saved !== initialLocale) {
+        setLocaleState(saved);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialLocale]);
 
   const setLocale = useCallback(
     (newLocale: Locale) => {

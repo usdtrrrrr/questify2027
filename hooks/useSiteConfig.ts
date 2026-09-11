@@ -96,12 +96,14 @@ function getSnapshot(): SiteConfigStoreState {
   return storeState;
 }
 
+const SERVER_SNAPSHOT: SiteConfigStoreState = {
+  config: null,
+  loading: true,
+  error: null
+};
+
 function getServerSnapshot(): SiteConfigStoreState {
-  return {
-    config: null,
-    loading: true,
-    error: null
-  };
+  return SERVER_SNAPSHOT;
 }
 
 /**
