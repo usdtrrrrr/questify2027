@@ -8,7 +8,8 @@ export type QuestionType =
   | 'hotspot'
   | 'svg_coloring'
   | 'coloring'
-  | 'target_identification';
+  | 'target_identification'
+  | 'drag_drop_classification';
 
 export interface BaseQuestion {
   id: string;
@@ -99,6 +100,12 @@ export interface OrderingQuestion extends BaseQuestion {
   correct_answer?: string[];
 }
 
+export interface DragDropClassificationQuestion extends BaseQuestion {
+  question_type: 'drag_drop_classification';
+  classification_zones: { id: string; label: string }[];
+  classification_items: { id: string; text: string; correct_zone: string }[];
+}
+
 export type Question =
   | MatchingQuestion
   | MultipleTrueFalseQuestion
@@ -106,7 +113,8 @@ export type Question =
   | SingleChoiceQuestion
   | OrderingQuestion
   | HotspotQuestion
-  | SvgColoringQuestion;
+  | SvgColoringQuestion
+  | DragDropClassificationQuestion;
 
 /**
  * Strips sensitive answer keys from a question object before sending it to the client.
