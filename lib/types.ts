@@ -187,5 +187,12 @@ export function stripAnswerKey(question: Question): Question {
     } as SvgColoringQuestion;
   }
 
+  if (question.question_type === 'drag_drop_classification') {
+    return {
+      ...rest,
+      classification_items: question.classification_items?.map(({ correct_zone, ...item }: any) => item) || [],
+    } as DragDropClassificationQuestion;
+  }
+
   return rest as Question;
 }
