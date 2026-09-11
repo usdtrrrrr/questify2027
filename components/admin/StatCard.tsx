@@ -14,8 +14,7 @@
  * - isHighlighted: Flags strategic gold accent styling with glow drop-shadow.
  *
  * Render Logic:
- * - Employs High-Contrast Monolith structure: bg-neutral-900 transitioning to bg-neutral-800 on hover.
- * - Strictly zero borders on cards.
+ * - Employs Control Panel sáng structure: bg-white with slate border, subtle shadow on hover.
  * - Mandatory font-mono formatting for the primary numerical metric.
  */
 
@@ -48,17 +47,17 @@ export function StatCard({
 }: StatCardProps) {
   const content = (
     <div
-      className={`bg-neutral-900 hover:bg-neutral-800 p-5 rounded-2xl transition-colors duration-300 flex flex-col justify-between h-full group animate-[fade-in-up_0.4s_ease-out_forwards] ${delayClass}`}
+      className={`bg-white border border-slate-200/80 hover:border-primary/30 hover:shadow-xs p-5 rounded-2xl transition-all duration-300 flex flex-col justify-between h-full group animate-[fade-in-up_0.4s_ease-out_forwards] ${delayClass}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider font-sans">
+        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-sans">
           {label}
         </span>
         <div
           className={`w-8 h-8 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105 ${
             isHighlighted
-              ? 'bg-neutral-800 text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]'
-              : 'bg-neutral-800 text-neutral-300'
+              ? 'bg-accent/10 text-accent'
+              : 'bg-slate-50 text-slate-600'
           }`}
         >
           {icon}
@@ -69,8 +68,8 @@ export function StatCard({
         <p
           className={`text-2xl font-black font-mono tracking-tight ${
             isHighlighted
-              ? 'text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]'
-              : 'text-white'
+              ? 'text-accent'
+              : 'text-ink'
           }`}
         >
           {value}
@@ -78,13 +77,13 @@ export function StatCard({
 
         <div className="flex items-center justify-between mt-2 pt-1">
           {subText && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500">
               {subIcon}
               {subText}
             </span>
           )}
           {href && (
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-yellow-500 transition-colors ml-auto" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-accent transition-colors ml-auto" />
           )}
         </div>
       </div>
