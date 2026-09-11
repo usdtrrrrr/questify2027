@@ -401,6 +401,14 @@ export class JsonQuestionRepository implements QuestionRepository {
     };
   }
 
+  async attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean> {
+    return true;
+  }
+
+  async listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]> {
+    return [];
+  }
+
   // --- Admin Stats Overview ---
 
   async getStats(): Promise<AdminStats> {
