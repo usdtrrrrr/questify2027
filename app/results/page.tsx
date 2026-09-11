@@ -31,12 +31,18 @@ function ResultsContent() {
       resultId = sessionStorage.getItem('questResultId');
     }
 
-    if (!resultId) {
-      setLoading(false);
-      return;
-    }
-
     let isMounted = true;
+
+    if (!resultId) {
+      setTimeout(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }, 0);
+      return () => {
+        isMounted = false;
+      };
+    }
 
     async function loadResult(targetId: string) {
       try {
