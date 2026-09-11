@@ -15,6 +15,8 @@ export interface QuestionValidationInput {
   statements?: string[];
   matching_pairs?: { sideA: string; sideB: string }[];
   zones?: HotspotZone[] | any[];
+  classification_zones?: any[];
+  classification_items?: any[];
 }
 
 export interface QuestionValidationResult {
@@ -33,6 +35,8 @@ export interface QuestionValidationResult {
     correct_answer: string[];
     statements?: string[];
     zones?: HotspotZone[];
+    classification_zones?: { id: string; label: string }[];
+    classification_items?: { id: string; text: string; correct_zone: string }[];
   };
 }
 
@@ -218,6 +222,49 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
       payload.correct_answer = rawCorrect.length > 0 ? rawCorrect : ['target-robot'];
     }
     payload.options = [];
+  } else if (qType === 'drag_drop_classification') {
+    const rawClassZones = Array.isArray(data.classification_zones) ? data.classification_zones : [];
+    const rawClassItems = Array.isArray(data.classification_items) ? data.classification_items : [];
+
+    if (rawClassZones.length < 2) {
+      return { error: 'Classification questions require at least 2 zones.' };
+    }
+    if (rawClassZones.some((z: any) => !String(z?.label || '').trim())) {
+      return { error: 'Zone label cannot be empty.' };
+    }
+    if (rawClassItems.length < 2) {
+      return { error: 'Classification questions require at least 2 items.' };
+    }
+    if (rawClassItems.some((item: any) => !String(item?.text || '').trim())) {
+      return { error: 'Item text cannot be empty.' };
+    }
+
+    const trimmedZones = rawClassZones.map((z: any, idx: number) => ({
+      id: z.id ? String(z.id).trim() : `zone_${Date.now()}_${idx}`,
+      label: String(z.label || '').trim()
+    }));
+
+    const zoneIds = new Set(trimmedZones.map(z => z.id));
+
+    const invalidAssignment = rawClassItems.some((item: any) => {
+      const cz = item?.correct_zone ? String(item.correct_zone).trim() : '';
+      return !cz || !zoneIds.has(cz);
+    });
+
+    if (invalidAssignment) {
+      return { error: 'Each item must be assigned to a valid zone.' };
+    }
+
+    const trimmedItems = rawClassItems.map((item: any, idx: number) => ({
+      id: item.id ? String(item.id).trim() : `item_${Date.now()}_${idx}`,
+      text: String(item.text || '').trim(),
+      correct_zone: String(item.correct_zone).trim()
+    }));
+
+    payload.classification_zones = trimmedZones;
+    payload.classification_items = trimmedItems;
+    payload.options = [];
+    payload.correct_answer = [];
   }
 
   return { payload };

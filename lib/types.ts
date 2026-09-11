@@ -61,6 +61,8 @@ export interface AnswerEditorData {
   zones: HotspotZone[];
   targets?: string[];
   distractors?: string[];
+  classification_zones?: { id: string; label: string }[];
+  classification_items?: { id: string; text: string; correct_zone: string }[];
 }
 
 export interface HotspotQuestion extends BaseQuestion {
