@@ -11,7 +11,7 @@ interface LanguageContextType {
   locale: Locale;
   setLocale: (newLocale: Locale) => void;
   toggleLanguage: () => void;
-  t: (path: string, params?: Record<string, string | number>) => string;
+  t: (path: string, params?: Record<string, string | number>, fallback?: string) => string;
 }
 
 const dictionaries: Record<Locale, TranslationDictionary> = {
@@ -120,7 +120,7 @@ export function LanguageProvider({
 
   // Translation helper function with nested fallback and template replacement
   const t = useCallback(
-    (path: string, params?: Record<string, string | number>): string => {
+    (path: string, params?: Record<string, string | number>, fallback?: string): string => {
       const activeDict = dictionaries[locale] || dictionaries.en;
       let text = getNestedValue(activeDict, path);
 
@@ -129,9 +129,9 @@ export function LanguageProvider({
         text = getNestedValue(dictionaries.en, path);
       }
 
-      // If still not found, return the path key
+      // If still not found, return fallback if provided, otherwise the path key
       if (!text) {
-        return path;
+        return fallback !== undefined ? fallback : path;
       }
 
       // Replace interpolated parameters: {key}

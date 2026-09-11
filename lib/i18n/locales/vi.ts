@@ -462,6 +462,8 @@ export const vi: TranslationDictionary = {
     loadingWorkspace: 'Đang tải Không gian Giáo viên...'
   },
   admin: {
+    controlPanelTitle: 'Bảng Điều Khiển Quản Trị',
+    controlPanelSubtitle: 'Bảng điều khiển tập trung để quản lý tài nguyên nền tảng, bài đánh giá, ngân hàng câu hỏi và quyền truy cập người dùng.',
     overview: 'Tổng quan',
     users: 'Người dùng',
     tests: 'Đề thi',

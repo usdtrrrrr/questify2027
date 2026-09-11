@@ -460,6 +460,8 @@ export const en = {
     loadingWorkspace: 'Loading Educator Workspace...'
   },
   admin: {
+    controlPanelTitle: 'Admin Control Panel',
+    controlPanelSubtitle: 'Centralized dashboard for managing platform assets, assessments, test banks, and user access.',
     overview: 'Overview',
     users: 'Users',
     tests: 'Tests',

@@ -30,11 +30,11 @@ export function AdminHeader() {
             <ShieldAlert className="w-4 h-4" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight">
-            {t('admin.controlPanelTitle') || 'Admin Control Panel'}
+            {t('admin.controlPanelTitle', undefined, 'Admin Control Panel')}
           </h1>
         </div>
         <p className="text-slate-500 mt-1.5 text-sm font-sans max-w-2xl">
-          {t('admin.controlPanelSubtitle') || 'Centralized dashboard for managing platform assets, assessments, test banks, and user access.'}
+          {t('admin.controlPanelSubtitle', undefined, 'Centralized dashboard for managing platform assets, assessments, test banks, and user access.')}
         </p>
       </div>
 
