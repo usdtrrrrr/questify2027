@@ -310,7 +310,45 @@ export const en = {
     personalBestScore: 'Personal Best: {score}%',
     noActivityTitle: 'No Quest Attempts Recorded Yet',
     noActivityDesc: 'Start your learning journey by completing interactive quizzes to unlock detailed performance metrics.',
-    exploreQuests: 'Explore Quests'
+    exploreQuests: 'Explore Quests',
+
+    // User Role Stats
+    learningActivityHeading: 'Learning Activity & Performance',
+    learningActivitySubtitle: 'Condensed overview of your assessment attempts and quiz results',
+    viewFullHistoryBtn: 'View Full History',
+    passRateTarget: 'Target: 75%+ passing score',
+    avgScore: 'Average Score',
+    personalBest: 'Personal Best: {score}%',
+    noAttemptsTitle: 'No Quest Attempts Recorded Yet',
+    noAttemptsDesc: 'Start your learning journey by completing interactive quizzes to unlock detailed performance metrics.',
+    exploreQuestsBtn: 'Explore Quests',
+
+    // Educator Role Stats
+    educatorImpactHeading: 'Educator Impact & Assessment Metrics',
+    educatorImpactSubtitle: 'Student reach and assessment performance statistics',
+    manageTestsBtn: 'Manage Assessments',
+    studentsReached: 'Students Reached',
+    acrossCreatedTests: 'Across {count} created assessments',
+    studentAvgScore: 'Student Average Score',
+    acrossStudentAttempts: 'Across {count} student submissions',
+    mostAttemptedTest: 'Most Attempted Assessment',
+    noAttemptsYet: 'No attempts yet',
+    completedSubmissions: '{count} completed submissions',
+    awaitingSubmissions: 'Awaiting student submissions',
+    noEducatorTestsTitle: 'No Assessments Created Yet',
+    noEducatorTestsDesc: 'Create your first interactive quiz or test in the authoring workspace to track student performance.',
+    createAssessmentBtn: 'Create Assessment',
+
+    // Admin Role Stats
+    adminOverviewHeading: 'System & Administrative Overview',
+    adminOverviewSubtitle: 'Platform activity, test metrics, and personal participation',
+    userManagerBtn: 'User Management',
+    testsBtn: 'Manage Assessments',
+    authoredAssessments: 'Authored Assessments',
+    totalSubmissions: '{count} student submissions',
+    avgStudentScore: 'Avg Student Score: {score}%',
+    personalQuizRuns: 'Personal Quiz Runs',
+    userPassRate: 'Pass Rate: {rate}%'
   },
   history: {
     title: 'My Quiz History',

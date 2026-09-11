@@ -312,7 +312,45 @@ export const vi: TranslationDictionary = {
     personalBestScore: 'Kỷ lục Cá nhân: {score}%',
     noActivityTitle: 'Chưa Có Lần Làm Bài Nào',
     noActivityDesc: 'Bắt đầu hành trình học tập bằng cách hoàn thành các bài thi tương tác để mở khóa thống kê chi tiết.',
-    exploreQuests: 'Khám phá Bài thi'
+    exploreQuests: 'Khám phá Bài thi',
+
+    // User Role Stats
+    learningActivityHeading: 'Hoạt động Học tập & Hiệu suất',
+    learningActivitySubtitle: 'Tổng quan tóm tắt các lần làm bài kiểm tra và kết quả làm bài của bạn',
+    viewFullHistoryBtn: 'Xem Lịch sử Đầy đủ',
+    passRateTarget: 'Mục tiêu: Đạt điểm từ 75% trở lên',
+    avgScore: 'Điểm Trung bình',
+    personalBest: 'Kỷ lục Cá nhân: {score}%',
+    noAttemptsTitle: 'Chưa Có Lần Làm Bài Nào',
+    noAttemptsDesc: 'Bắt đầu hành trình học tập bằng cách hoàn thành các bài thi tương tác để mở khóa thống kê chi tiết.',
+    exploreQuestsBtn: 'Khám phá Bài thi',
+
+    // Educator Role Stats
+    educatorImpactHeading: 'Hiệu quả Giảng dạy & Thống kê Bài thi',
+    educatorImpactSubtitle: 'Thống kê lượng học sinh tiếp cận và kết quả làm bài',
+    manageTestsBtn: 'Quản lý Bài thi',
+    studentsReached: 'Học sinh Tiếp cận',
+    acrossCreatedTests: 'Trên {count} bài thi đã biên soạn',
+    studentAvgScore: 'Điểm Trung bình Học sinh',
+    acrossStudentAttempts: 'Trên {count} lượt nộp bài của học sinh',
+    mostAttemptedTest: 'Bài thi Được làm Nhiều nhất',
+    noAttemptsYet: 'Chưa có lượt làm bài',
+    completedSubmissions: '{count} lượt hoàn thành bài thi',
+    awaitingSubmissions: 'Đang chờ học sinh làm bài',
+    noEducatorTestsTitle: 'Chưa Tạo Bài thi Nào',
+    noEducatorTestsDesc: 'Tạo bài kiểm tra hoặc thử thách tương tác đầu tiên trong trình biên soạn để theo dõi kết quả của học sinh.',
+    createAssessmentBtn: 'Tạo Bài thi Mới',
+
+    // Admin Role Stats
+    adminOverviewHeading: 'Tổng quan Quản trị & Hệ thống',
+    adminOverviewSubtitle: 'Hoạt động nền tảng, số liệu bài thi và lịch sử tham gia cá nhân',
+    userManagerBtn: 'Quản lý Người dùng',
+    testsBtn: 'Quản lý Bài thi',
+    authoredAssessments: 'Bài thi Đã biên soạn',
+    totalSubmissions: '{count} lượt nộp bài của học sinh',
+    avgStudentScore: 'Điểm TB Học sinh: {score}%',
+    personalQuizRuns: 'Lượt Thi Cá nhân',
+    userPassRate: 'Tỷ lệ Đạt: {rate}%'
   },
   history: {
     title: 'Lịch sử Làm bài của Tôi',
