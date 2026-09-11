@@ -9,6 +9,7 @@ import { MatchingEditor } from './editor/MatchingEditor';
 import { OrderingEditor } from './editor/OrderingEditor';
 import { HotspotCanvasEditor } from './editor/HotspotCanvasEditor';
 import { SvgColoringEditor } from './editor/SvgColoringEditor';
+import { DragDropClassificationEditor } from './editor/DragDropClassificationEditor';
 
 export type { AnswerEditorData };
 
@@ -25,7 +26,8 @@ const EDITOR_MAP: Partial<Record<QuestionTypeId, React.ComponentType<{ data: Ans
   matching: MatchingEditor,
   ordering: OrderingEditor,
   hotspot: HotspotCanvasEditor,
-  svg_coloring: SvgColoringEditor
+  svg_coloring: SvgColoringEditor,
+  drag_drop_classification: DragDropClassificationEditor,
 };
 
 export function AnswerConfigurationEditor({ data, onChange }: AnswerConfigurationEditorProps) {
