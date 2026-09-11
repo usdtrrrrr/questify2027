@@ -22,7 +22,7 @@ import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { loading, test, questions, stats, error, togglePublish, toggleMode, addQuestionToList, updateAllowedUsers } = useEducatorTest(id);
+  const { loading, test, questions, stats, error, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
@@ -372,7 +372,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showImportModal}
         onClose={() => setShowImportModal(false)}
         testId={id}
-        onQuestionsImported={addQuestionToList}
+        onQuestionsImported={addQuestionsToList}
       />
 
       {/* Manage Access Modal Component */}

@@ -124,6 +124,10 @@ export function useEducatorTest(id: string) {
     setQuestions((prev) => [...prev, newQuestion]);
   };
 
+  const addQuestionsToList = (newQuestions: any[]) => {
+    setQuestions((prev) => [...prev, ...newQuestions]);
+  };
+
   const updateAllowedUsers = (allowedUsers: string[]) => {
     setTest((prev: any) => prev ? { ...prev, allowedUsers } : prev);
   };
@@ -138,6 +142,7 @@ export function useEducatorTest(id: string) {
     togglePublish,
     toggleMode,
     addQuestionToList,
+    addQuestionsToList,
     updateAllowedUsers
   };
 }
