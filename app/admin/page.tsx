@@ -1,4 +1,19 @@
-// app/admin/page.tsx — Administrative overview dashboard page with platform metrics and activity feed
+/**
+ * AdminOverviewPage Component
+ *
+ * Primary dashboard view for platform administrators, aggregating
+ * system KPIs, demographic distributions, health telemetry, and recent submissions.
+ *
+ * Props: None (Next.js server page component).
+ *
+ * Render Logic:
+ * - Validates administrator privileges with NextAuth session.
+ * - Queries data from statsRepo.getAdminDashboardData().
+ * - Renders High-Contrast Monolith grid with StatCard metrics, RecentHistory,
+ *   role breakdown, system telemetry, and audit logs.
+ */
+
+import React from 'react';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { statsRepo } from '@/lib/repository/stats-repository';
@@ -6,7 +21,7 @@ import { redirect } from 'next/navigation';
 import { AdminMetricCards } from '@/components/admin/AdminMetricCards';
 import { AdminUserRolesChart } from '@/components/admin/AdminUserRolesChart';
 import { AdminSystemHealthCard } from '@/components/admin/AdminSystemHealthCard';
-import { AdminRecentSubmissionsTable } from '@/components/admin/AdminRecentSubmissionsTable';
+import { RecentHistory } from '@/components/admin/RecentHistory';
 import { AdminActivityFeed } from '@/components/admin/AdminActivityFeed';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +41,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* 5-Column Responsive Metric Cards with Clickable Navigation & Trend Badges */}
+      {/* High-Contrast Monolith 5-Column Metrics */}
       <AdminMetricCards
         totalUsers={metrics.totalUsers}
         totalTests={metrics.totalTests}
@@ -52,9 +67,9 @@ export default async function AdminOverviewPage() {
           <AdminSystemHealthCard />
         </div>
 
-        {/* Right Column (8 cols): Recent Submissions Table & Live Activity Feed */}
+        {/* Right Column (8 cols): Recent Submissions & Activity Audit Feed */}
         <div className="lg:col-span-8 space-y-6">
-          <AdminRecentSubmissionsTable submissions={recentSubmissions} />
+          <RecentHistory submissions={recentSubmissions} />
           <AdminActivityFeed activityEvents={activityEvents} />
         </div>
       </div>

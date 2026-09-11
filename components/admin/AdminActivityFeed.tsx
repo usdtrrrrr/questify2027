@@ -1,5 +1,22 @@
+/**
+ * AdminActivityFeed Component
+ *
+ * Displays chronological audit events and administrative actions
+ * across assessments, user management, and quiz submissions.
+ *
+ * Props:
+ * - activityEvents: Array of recent platform activity items.
+ *
+ * Render Logic:
+ * - High-Contrast Monolith card (bg-neutral-900 with subtle row hover effects).
+ * - Zero borders across the container and items.
+ * - Monospace typography (font-mono) for chronological timestamps and status badges.
+ * - Strategic gold glow accents for the feed indicator.
+ */
+
 'use client';
 
+import React from 'react';
 import { Sparkles, Clock, Activity, FileText, User as UserIcon } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AdminActivityEvent } from './types';
@@ -20,7 +37,7 @@ function formatTimeAgo(dateInput?: Date | string): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-interface AdminActivityFeedProps {
+export interface AdminActivityFeedProps {
   activityEvents: AdminActivityEvent[];
 }
 
@@ -28,43 +45,52 @@ export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+    <div className="bg-neutral-900 p-5 rounded-2xl animate-[fade-in-up_0.4s_ease-out_forwards] delay-250">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-amber-500" />
-          <h2 className="text-base font-bold text-[#1E1B4B]">{t('admin.platformActivityFeed')}</h2>
+          <div className="w-7 h-7 rounded-lg bg-neutral-800 flex items-center justify-center text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+            <Sparkles className="w-3.5 h-3.5" />
+          </div>
+          <h2 className="text-base font-bold text-white tracking-tight">
+            {t('admin.platformActivityFeed') || 'Activity Audit Log'}
+          </h2>
         </div>
-        <span className="text-[11px] font-bold text-gray-400 flex items-center gap-1">
-          <Clock className="w-3 h-3" /> {t('admin.liveFeed')}
+        <span className="text-[11px] font-mono text-neutral-400 flex items-center gap-1">
+          <Clock className="w-3 h-3 text-neutral-500" /> {t('admin.liveFeed') || 'Live Stream'}
         </span>
       </div>
 
       {activityEvents.length === 0 ? (
-        <p className="text-xs text-gray-400 py-4 text-center">{t('admin.noActivityRecorded')}</p>
+        <p className="text-xs text-neutral-500 py-6 text-center font-sans">
+          {t('admin.noActivityRecorded') || 'No recent activity recorded.'}
+        </p>
       ) : (
-        <div className="divide-y divide-gray-100">
+        <div className="space-y-1.5">
           {activityEvents.map((evt) => (
-            <div key={evt.id} className="py-3 flex items-start justify-between gap-3 first:pt-0 last:pb-0">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center shrink-0 border border-gray-200">
+            <div
+              key={evt.id}
+              className="py-2 px-2.5 rounded-xl hover:bg-neutral-800/60 transition-colors duration-200 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-neutral-800 flex items-center justify-center shrink-0 text-neutral-300">
                   {evt.type === 'submission' ? (
-                    <Activity className="w-3.5 h-3.5 text-rose-500" />
+                    <Activity className="w-3.5 h-3.5 text-rose-400" />
                   ) : evt.type === 'test' ? (
-                    <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                    <FileText className="w-3.5 h-3.5 text-yellow-500" />
                   ) : (
-                    <UserIcon className="w-3.5 h-3.5 text-emerald-500" />
+                    <UserIcon className="w-3.5 h-3.5 text-indigo-400" />
                   )}
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-[#1E1B4B]">{evt.title}</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{evt.subtitle}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-neutral-200 truncate">{evt.title}</p>
+                  <p className="text-[11px] text-neutral-400 truncate font-sans">{evt.subtitle}</p>
                 </div>
               </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${evt.badgeColor}`}>
+              <div className="flex flex-col items-end gap-0.5 shrink-0">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-neutral-800 text-neutral-300">
                   {evt.badgeText}
                 </span>
-                <span className="text-[10px] text-gray-400 font-mono">
+                <span className="text-[10px] text-neutral-500 font-mono">
                   {formatTimeAgo(evt.timestamp)}
                 </span>
               </div>
