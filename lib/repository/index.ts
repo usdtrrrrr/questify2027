@@ -151,6 +151,7 @@ export interface QuestionRepository {
   // Existing methods
   getQuestions(): Promise<Question[]>;
   getQuestionsByLevel(levelId: string): Promise<Question[]>;
+  getQuestionsForTest(levelId: string): Promise<any[]>;
   getQuestionsByCategory(category: string): Promise<Question[]>;
   listLevels(): Promise<LevelSummary[]>;
   getResultsByUser(userId: string, email?: string): Promise<any[]>;

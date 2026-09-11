@@ -30,23 +30,23 @@ export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="bg-neutral-900 p-5 rounded-2xl animate-[fade-in-up_0.4s_ease-out_forwards] delay-250">
+    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs animate-[fade-in-up_0.4s_ease-out_forwards] delay-250">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-neutral-800 flex items-center justify-center text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+          <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center text-accent">
             <Sparkles className="w-3.5 h-3.5" />
           </div>
-          <h2 className="text-base font-bold text-white tracking-tight">
+          <h2 className="text-base font-bold text-ink tracking-tight">
             {t('admin.platformActivityFeed') || 'Activity Audit Log'}
           </h2>
         </div>
-        <span className="text-[11px] font-mono text-neutral-400 flex items-center gap-1">
-          <Clock className="w-3 h-3 text-neutral-500" /> {t('admin.liveFeed') || 'Live Stream'}
+        <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+          <Clock className="w-3 h-3 text-slate-400" /> {t('admin.liveFeed') || 'Live Stream'}
         </span>
       </div>
 
       {activityEvents.length === 0 ? (
-        <p className="text-xs text-neutral-500 py-6 text-center font-sans">
+        <p className="text-xs text-slate-500 py-6 text-center font-sans">
           {t('admin.noActivityRecorded') || 'No recent activity recorded.'}
         </p>
       ) : (
@@ -54,28 +54,28 @@ export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
           {activityEvents.map((evt) => (
             <div
               key={evt.id}
-              className="py-2 px-2.5 rounded-xl hover:bg-neutral-800/60 transition-colors duration-200 flex items-center justify-between gap-3"
+              className="py-2 px-2.5 rounded-xl hover:bg-slate-50 transition-colors duration-200 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-neutral-800 flex items-center justify-center shrink-0 text-neutral-300">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-600">
                   {evt.type === 'submission' ? (
-                    <Activity className="w-3.5 h-3.5 text-rose-400" />
+                    <Activity className="w-3.5 h-3.5 text-rose-500" />
                   ) : evt.type === 'test' ? (
-                    <FileText className="w-3.5 h-3.5 text-yellow-500" />
+                    <FileText className="w-3.5 h-3.5 text-accent" />
                   ) : (
-                    <UserIcon className="w-3.5 h-3.5 text-indigo-400" />
+                    <UserIcon className="w-3.5 h-3.5 text-primary" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-neutral-200 truncate">{evt.title}</p>
-                  <p className="text-[11px] text-neutral-400 truncate font-sans">{evt.subtitle}</p>
+                  <p className="text-xs font-bold text-ink truncate">{evt.title}</p>
+                  <p className="text-[11px] text-slate-500 truncate font-sans">{evt.subtitle}</p>
                 </div>
               </div>
               <div className="flex flex-col items-end gap-0.5 shrink-0">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-neutral-800 text-neutral-300">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                   {evt.badgeText}
                 </span>
-                <span className="text-[10px] text-neutral-500 font-mono">
+                <span className="text-[10px] text-slate-400 font-mono">
                   {formatTimeAgo(evt.timestamp)}
                 </span>
               </div>

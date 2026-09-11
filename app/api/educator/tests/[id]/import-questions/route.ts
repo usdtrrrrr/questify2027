@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import { repository } from '@/lib/repository';
+import { testRepo, questionBankRepo } from '@/lib/repository';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(['educator', 'admin']);
@@ -12,7 +12,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   try {
-    const test = await repository.getTestById(id);
+    const test = (await testRepo.findRawById(id)) || (await testRepo.getTestById(id));
     if (!test) {
       return NextResponse.json({ error: 'Test not found.' }, { status: 404 });
     }
@@ -34,10 +34,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    const targetId = test.id || id;
-    await repository.attachQuestionsToTest(targetId, questionIds);
+    const targetId = test.id || test._id?.toString() || id;
+    await testRepo.attachQuestionsToTest(targetId, questionIds);
 
-    const questions = await repository.getQuestionsForTest(targetId);
+    const questions = await questionBankRepo.getQuestionsForTest(targetId);
 
     return NextResponse.json(
       {
@@ -49,8 +49,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       },
       { status: 200 }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error importing questions into test:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error?.message || 'Internal Server Error'
+      },
+      { status: 500 }
+    );
   }
 }

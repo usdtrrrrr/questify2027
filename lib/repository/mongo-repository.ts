@@ -44,6 +44,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.questionRepo.getQuestionsByLevel(levelId);
   }
 
+  getQuestionsForTest(levelId: string): Promise<any[]> {
+    return this.questionBankRepo.getQuestionsForTest(levelId);
+  }
+
   getQuestionsByCategory(category: string): Promise<Question[]> {
     return this.questionRepo.getQuestionsByCategory(category);
   }

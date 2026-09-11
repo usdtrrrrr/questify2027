@@ -19,11 +19,11 @@ import { NavigationTabs } from '@/components/admin/NavigationTabs';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-black text-neutral-300 w-full">
-      <div className="max-w-7xl mx-auto w-full p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="w-full text-ink">
+      <div className="w-full space-y-6">
         <AdminHeader />
         <NavigationTabs />
-        <main>{children}</main>
+        <div>{children}</div>
       </div>
     </div>
   );

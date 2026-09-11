@@ -33,7 +33,7 @@ export function NavigationTabs() {
   ];
 
   return (
-    <nav className="flex items-center gap-1.5 p-1.5 bg-neutral-900 rounded-2xl overflow-x-auto">
+    <nav className="flex items-center gap-1.5 p-1.5 bg-white border border-slate-200/80 rounded-2xl overflow-x-auto shadow-xs">
       {tabs.map((tab) => {
         const isActive = tab.exact
           ? pathname === tab.href
@@ -43,10 +43,10 @@ export function NavigationTabs() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`px-4 py-2.5 text-xs font-bold rounded-xl whitespace-nowrap transition-colors duration-300 ${
+            className={`px-4 py-2.5 text-xs font-bold rounded-xl whitespace-nowrap transition-colors duration-200 ${
               isActive
-                ? 'bg-neutral-800 text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]'
-                : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50'
+                ? 'bg-primary/10 text-primary font-extrabold'
+                : 'text-slate-500 hover:text-ink hover:bg-slate-50'
             }`}
           >
             {tab.name}
