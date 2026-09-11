@@ -25,7 +25,7 @@ interface AnswerInputProps {
   disabled?: boolean;
 }
 
-const RENDERER_MAP: Record<QuestionTypeId, React.ComponentType<any>> = {
+const RENDERER_MAP: Partial<Record<QuestionTypeId, React.ComponentType<any>>> = {
   single_choice: SingleChoiceInput,
   multiple_choice: MultipleChoiceInput,
   multiple_true_false: MultipleTrueFalseInput,

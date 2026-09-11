@@ -8,7 +8,8 @@ export type QuestionTypeId =
   | 'matching'
   | 'ordering'
   | 'hotspot'
-  | 'svg_coloring';
+  | 'svg_coloring'
+  | 'drag_drop_classification';
 
 export interface QuestionTypeMeta {
   id: QuestionTypeId;
@@ -30,6 +31,11 @@ export const QUESTION_TYPES: QuestionTypeMeta[] = [
     label: 'SVG Target Coloring',
     description: 'Color target vector areas or identify zones',
     aliases: ['coloring', 'target_identification']
+  },
+  {
+    id: 'drag_drop_classification',
+    label: 'Drag & Drop Classification',
+    description: 'Sort items into 2+ category zones'
   }
 ];
 
@@ -37,6 +43,9 @@ export function normalizeQuestionType(rawType?: string | null): QuestionTypeId {
   const t = (rawType || '').toLowerCase().trim();
   if (t === 'coloring' || t === 'target_identification' || t === 'svg_coloring') {
     return 'svg_coloring';
+  }
+  if (t === 'drag_drop_classification' || t === 'classification') {
+    return 'drag_drop_classification';
   }
   if (t === 'multiple_true_false') return 'multiple_true_false';
   if (t === 'matrix_choice') return 'matrix_choice';
@@ -176,8 +185,52 @@ export function evaluateSvgColoringAnswer(submitted: unknown, question?: Questio
   return hasRobotColored && !hasGirlColored && !hasDogColored;
 }
 
+export function evaluateDragDropClassification(submitted: unknown, question?: Question | any): boolean {
+  if (!submitted || typeof submitted !== 'object' || Array.isArray(submitted)) {
+    return false;
+  }
+
+  const items = Array.isArray(question?.classification_items) ? question.classification_items : [];
+  if (items.length === 0) {
+    return false;
+  }
+
+  const itemToZoneMap: Record<string, string> = {};
+  const record = submitted as Record<string, unknown>;
+
+  for (const [zoneId, zoneItems] of Object.entries(record)) {
+    if (Array.isArray(zoneItems)) {
+      for (const rawItemId of zoneItems) {
+        if (rawItemId !== null && rawItemId !== undefined) {
+          const itemIdStr = String(rawItemId).trim();
+          if (itemToZoneMap[itemIdStr] !== undefined) {
+            // An item placed in more than one zone is invalid
+            return false;
+          }
+          itemToZoneMap[itemIdStr] = String(zoneId).trim();
+        }
+      }
+    }
+  }
+
+  return items.every((it: any) => {
+    if (!it || it.id === undefined || it.id === null) return false;
+    const assignedZone = itemToZoneMap[String(it.id).trim()];
+    if (!assignedZone) return false;
+    return assignedZone === String(it.correct_zone || '').trim();
+  });
+}
+
 export function extractQuestionCorrectAnswer(question: any): unknown {
   const norm = normalizeQuestionType(question?.question_type || question?.type);
+
+  if (norm === 'drag_drop_classification') {
+    const items = Array.isArray(question?.classification_items) ? question.classification_items : [];
+    return items.map((it: any) => ({
+      itemId: it.id,
+      correctZone: it.correct_zone
+    }));
+  }
 
   if (norm === 'hotspot') {
     const zones = question?.zones || [];
@@ -233,6 +286,9 @@ export function evaluateQuestionAnswer(question: any, submitted: unknown): boole
     case 'svg_coloring':
       return evaluateSvgColoringAnswer(submitted, question);
 
+    case 'drag_drop_classification':
+      return evaluateDragDropClassification(submitted, question);
+
     default:
       return false;
   }
@@ -245,6 +301,8 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
   let statements = Array.isArray(prevForm?.statements) ? [...prevForm.statements] : [];
   let pairs = Array.isArray(prevForm?.matching_pairs) ? [...prevForm.matching_pairs] : [];
   let zones: HotspotZone[] = Array.isArray(prevForm?.zones) ? [...prevForm.zones] : [];
+  let classificationZones = Array.isArray(prevForm?.classification_zones) ? [...prevForm.classification_zones] : [];
+  let classificationItems = Array.isArray(prevForm?.classification_items) ? [...prevForm.classification_items] : [];
 
   switch (norm) {
     case 'single_choice':
@@ -293,6 +351,22 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
         ];
       }
       break;
+    case 'drag_drop_classification':
+      if (classificationZones.length === 0) {
+        classificationZones = [
+          { id: 'zone_a', label: 'Zone A' },
+          { id: 'zone_b', label: 'Zone B' }
+        ];
+      }
+      if (classificationItems.length === 0) {
+        classificationItems = [
+          { id: 'item_1', text: 'Item 1', correct_zone: classificationZones[0]?.id || 'zone_a' },
+          { id: 'item_2', text: 'Item 2', correct_zone: classificationZones[1]?.id || 'zone_b' },
+          { id: 'item_3', text: 'Item 3', correct_zone: classificationZones[0]?.id || 'zone_a' },
+          { id: 'item_4', text: 'Item 4', correct_zone: classificationZones[1]?.id || 'zone_b' }
+        ];
+      }
+      break;
     case 'svg_coloring':
       break;
   }
@@ -304,6 +378,8 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
     correct_answer: correct,
     statements,
     matching_pairs: pairs,
-    zones
+    zones,
+    classification_zones: classificationZones,
+    classification_items: classificationItems
   };
 }

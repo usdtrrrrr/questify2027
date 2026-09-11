@@ -17,7 +17,7 @@ interface AnswerConfigurationEditorProps {
   onChange: (updates: Partial<AnswerEditorData>) => void;
 }
 
-const EDITOR_MAP: Record<QuestionTypeId, React.ComponentType<{ data: AnswerEditorData; onChange: (updates: Partial<AnswerEditorData>) => void }>> = {
+const EDITOR_MAP: Partial<Record<QuestionTypeId, React.ComponentType<{ data: AnswerEditorData; onChange: (updates: Partial<AnswerEditorData>) => void }>>> = {
   single_choice: ChoiceEditor,
   multiple_choice: ChoiceEditor,
   multiple_true_false: MatrixChoiceEditor,
