@@ -48,8 +48,8 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
     <div className="space-y-4">
       {/* Custom Matrix Choice Column Labels */}
       {data.question_type === 'matrix_choice' && (
-        <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 flex flex-wrap items-center gap-3">
-          <span className="text-xs font-bold text-indigo-950">Column Options:</span>
+        <div className="p-3 bg-primary/5 rounded-xl border border-primary/20 flex flex-wrap items-center gap-3">
+          <span className="text-xs font-bold text-primary">Column Options:</span>
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -59,9 +59,9 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
                 onChange({ options: newOpts });
               }}
               placeholder="Option 1 (e.g. Đúng)"
-              className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+              className="bg-card px-2.5 py-1 border border-border rounded-lg text-xs font-bold text-primary focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
             />
-            <span className="text-gray-400 text-xs font-bold">/</span>
+            <span className="text-muted-foreground text-xs font-bold">/</span>
             <input
               type="text"
               value={data.options?.[1] || 'Sai'}
@@ -70,25 +70,25 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
                 onChange({ options: newOpts });
               }}
               placeholder="Option 2 (e.g. Sai)"
-              className="bg-white px-2.5 py-1 border border-indigo-200 rounded-lg text-xs font-bold text-rose-700 focus:ring-2 focus:ring-indigo-500 outline-none w-28"
+              className="bg-card px-2.5 py-1 border border-border rounded-lg text-xs font-bold text-destructive focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
             />
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-bold text-gray-700">Statements & Answers</span>
+        <span className="text-sm font-bold text-foreground">Statements & Answers</span>
         <button 
           type="button"
           onClick={handleAddStatement}
-          className="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200"
         >
           + Add Statement
         </button>
       </div>
 
       {data.statements.length === 0 && (
-        <p className="text-sm text-gray-500 italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
+        <p className="text-sm text-muted-foreground italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
       )}
 
       {data.statements.map((stmt, i) => {
@@ -100,23 +100,23 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
           (opt1 === 'Đúng' && (currentAnswer === 'Đúng' || currentAnswer.toLowerCase() === 'true'));
 
         return (
-          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
-            <span className="font-bold text-xs text-gray-500 w-6 shrink-0">{i + 1}.</span>
+          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-card p-2 sm:p-3 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
+            <span className="font-bold text-xs text-muted-foreground w-6 shrink-0">{i + 1}.</span>
             <input
               type="text"
               value={stmt}
               onChange={(e) => handleStatementChange(i, e.target.value)}
-              className="flex-1 bg-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm"
+              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder={`Statement ${i + 1}`}
             />
             <div className="flex items-center gap-1.5 shrink-0 justify-end">
               <button
                 type="button"
                 onClick={() => handleStatementTruthToggle(i, true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 ${
                   isOpt1Selected 
-                    ? 'bg-emerald-600 text-white shadow-sm' 
-                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                    ? 'bg-success text-success-foreground shadow-sm' 
+                    : 'bg-card text-muted-foreground border border-border hover:bg-muted'
                 }`}
               >
                 {opt1.toUpperCase()}
@@ -124,10 +124,10 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
               <button
                 type="button"
                 onClick={() => handleStatementTruthToggle(i, false)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 ${
                   !isOpt1Selected 
-                    ? 'bg-rose-600 text-white shadow-sm' 
-                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                    ? 'bg-destructive text-destructive-foreground shadow-sm' 
+                    : 'bg-card text-muted-foreground border border-border hover:bg-muted'
                 }`}
               >
                 {opt2.toUpperCase()}
@@ -135,7 +135,7 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
               <button 
                 type="button"
                 onClick={() => handleRemoveStatement(i)}
-                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-1"
+                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 ml-1"
                 title="Remove statement"
               >
                 <Trash2 className="w-4 h-4" />

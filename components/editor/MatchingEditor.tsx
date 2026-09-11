@@ -40,35 +40,35 @@ export function MatchingEditor({ data, onChange }: MatchingEditorProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <span className="text-sm font-bold text-gray-700 block">Matching Pairs (Side A ↔ Side B)</span>
-          <p className="text-xs text-gray-500">Each pair defined here will be the correct match.</p>
+          <span className="text-sm font-bold text-foreground block">Matching Pairs (Side A ↔ Side B)</span>
+          <p className="text-xs text-muted-foreground">Each pair defined here will be the correct match.</p>
         </div>
         <button 
           type="button"
           onClick={handleAddPair}
-          className="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200"
         >
           + Add Pair
         </button>
       </div>
       {data.matching_pairs.length === 0 && (
-        <p className="text-sm text-gray-500 italic">No matching pairs added yet. Click &quot;+ Add Pair&quot; to add one.</p>
+        <p className="text-sm text-muted-foreground italic">No matching pairs added yet. Click &quot;+ Add Pair&quot; to add one.</p>
       )}
       <div className="space-y-3">
         {data.matching_pairs.map((pair, i) => (
-          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
-            <span className="font-bold text-xs text-gray-500 w-6 shrink-0">{i + 1}.</span>
+          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-card p-2 sm:p-3 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
+            <span className="font-bold text-xs text-muted-foreground w-6 shrink-0">{i + 1}.</span>
             <input
               type="text"
               value={pair.sideA}
               onChange={(e) => handlePairChange(i, 'sideA', e.target.value)}
-              className="flex-1 bg-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm"
+              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder="Side A (e.g. Concept)"
             />
             <button
               type="button"
               onClick={() => handleSwapPair(i)}
-              className="p-1.5 self-center text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+              className="p-2 self-center text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
               title="Swap Side A and Side B"
             >
               <ArrowLeftRight className="w-4 h-4" />
@@ -77,13 +77,13 @@ export function MatchingEditor({ data, onChange }: MatchingEditorProps) {
               type="text"
               value={pair.sideB}
               onChange={(e) => handlePairChange(i, 'sideB', e.target.value)}
-              className="flex-1 bg-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm"
+              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder="Side B (e.g. Definition)"
             />
             <button 
               type="button"
               onClick={() => handleRemovePair(i)}
-              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors self-center sm:self-auto"
+              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 self-center sm:self-auto"
               title="Remove pair"
             >
               <Trash2 className="w-4 h-4" />

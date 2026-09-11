@@ -39,28 +39,28 @@ export function OrderingEditor({ data, onChange }: OrderingEditorProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-1">
         <div>
-          <span className="text-sm font-bold text-gray-700 block">Sequence Items (Correct Order)</span>
-          <p className="text-xs text-amber-600 font-medium mt-0.5">
+          <span className="text-sm font-bold text-foreground block">Sequence Items (Correct Order)</span>
+          <p className="text-xs text-warning font-medium mt-0.5">
             This order IS the correct answer — the player will see these items shuffled.
           </p>
         </div>
         <button 
           type="button"
           onClick={handleAddOrderingItem}
-          className="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200"
         >
           + Add Item
         </button>
       </div>
       
       {data.options.length === 0 && (
-        <p className="text-sm text-gray-500 italic">No sequence items added yet. Click &quot;+ Add Item&quot; to add one.</p>
+        <p className="text-sm text-muted-foreground italic">No sequence items added yet. Click &quot;+ Add Item&quot; to add one.</p>
       )}
       
       <div className="space-y-3">
         {data.options.map((item, i) => (
-          <div key={i} className="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
-            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0">
+          <div key={i} className="flex items-center gap-3 bg-card p-2 sm:p-3 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 transition-colors">
               {i + 1}
             </div>
             
@@ -68,7 +68,7 @@ export function OrderingEditor({ data, onChange }: OrderingEditorProps) {
               type="text"
               value={item}
               onChange={(e) => handleOrderingItemChange(i, e.target.value)}
-              className="flex-1 bg-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm"
+              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder={`Step / Item ${i + 1}`}
             />
 
@@ -77,7 +77,7 @@ export function OrderingEditor({ data, onChange }: OrderingEditorProps) {
                 type="button"
                 onClick={() => handleMoveOrderingItem(i, 'up')}
                 disabled={i === 0}
-                className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-500 rounded-lg transition-colors"
+                className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
                 title="Move up"
               >
                 <ArrowUp className="w-4 h-4" />
@@ -86,7 +86,7 @@ export function OrderingEditor({ data, onChange }: OrderingEditorProps) {
                 type="button"
                 onClick={() => handleMoveOrderingItem(i, 'down')}
                 disabled={i === data.options.length - 1}
-                className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-500 rounded-lg transition-colors"
+                className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
                 title="Move down"
               >
                 <ArrowDown className="w-4 h-4" />
@@ -94,7 +94,7 @@ export function OrderingEditor({ data, onChange }: OrderingEditorProps) {
               <button 
                 type="button"
                 onClick={() => handleRemoveOrderingItem(i)}
-                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200"
                 title="Remove item"
               >
                 <Trash2 className="w-4 h-4" />
