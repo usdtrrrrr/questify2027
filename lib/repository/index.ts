@@ -172,6 +172,7 @@ export interface QuestionRepository {
   createTest(data: Partial<TestSummary> & Record<string, any>): Promise<TestSummary>;
   updateTest(id: string, data: Partial<TestSummary> & Record<string, any>): Promise<boolean>;
   deleteTest(id: string): Promise<boolean>;
+  attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean>;
 
   // Admin Question Bank
   listQuestionsAdmin(
@@ -183,6 +184,7 @@ export interface QuestionRepository {
   updateQuestionById(id: string, data: Record<string, any>): Promise<boolean>;
   deleteQuestionById(id: string): Promise<boolean>;
   createQuestionForTest(testId: string, data: Record<string, any>): Promise<any>;
+  listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]>;
 
   // Stats
   getStats(): Promise<AdminStats>;

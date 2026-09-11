@@ -443,6 +443,20 @@ export class MongoTestRepository {
       role: u.role || 'user'
     }));
   }
+
+  async attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    let query: any;
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
+      query = { _id: new ObjectId(testId) };
+    } else {
+      query = { id: testId };
+    }
+    const result = await db.collection('tests').updateOne(query, {
+      $addToSet: { questionIds: { $each: questionIds } }
+    });
+    return result.matchedCount > 0;
+  }
 }
 
 export const testRepo = new MongoTestRepository();

@@ -282,6 +282,31 @@ export class MongoQuestionBankRepository {
       ...newQuestion
     };
   }
+
+  async listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]> {
+    const { db } = await connectToDatabase();
+    const query: any = {};
+    if (filter.createdBy) {
+      query.createdBy = filter.createdBy;
+    }
+    if (filter.tags && filter.tags.length > 0) {
+      query.tags = { $all: filter.tags };
+    }
+    if (filter.search) {
+      query.question_text = { $regex: filter.search, $options: 'i' };
+    }
+    const questions = await db.collection('questions').find(query).sort({ _id: -1 }).limit(200).toArray();
+    return questions.map(q => ({
+      _id: q._id.toString(),
+      id: q.id,
+      question_text: q.question_text || q.text || 'Untitled Question',
+      question_type: q.question_type || q.type || 'single_choice',
+      category: q.category || 'General',
+      tags: Array.isArray(q.tags) ? q.tags : [],
+      points: q.points || 1,
+      levelId: q.levelId
+    }));
+  }
 }
 
 export const questionBankRepo = new MongoQuestionBankRepository();

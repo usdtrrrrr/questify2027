@@ -11,10 +11,12 @@ import {
   Award, 
   BarChart,
   Shield,
-  Activity
+  Activity,
+  Library
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
+import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
 
@@ -22,13 +24,14 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   const { id } = use(params);
   const { loading, test, questions, stats, error, togglePublish, toggleMode, addQuestionToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions'>('stats');
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-gray-500 font-medium">
-        <div className="w-6 h-6 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin mr-3"></div>
+      <div className="flex h-64 items-center justify-center text-muted-foreground font-medium">
+        <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin mr-3"></div>
         Loading test management workspace...
       </div>
     );
@@ -37,12 +40,12 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   if (error || !test) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="p-6 bg-red-50 border border-red-200 text-red-700 rounded-2xl">
+        <div className="p-6 bg-destructive/10 border border-destructive/20 text-destructive rounded-2xl">
           <h2 className="font-bold text-lg mb-1">Access Restricted or Not Found</h2>
           <p className="text-sm">{error || 'Test could not be loaded.'}</p>
           <Link
             href="/educator"
-            className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-red-600 text-white rounded-xl text-sm font-bold hover:bg-red-700 transition-colors"
+            className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-destructive text-destructive-foreground rounded-xl text-sm font-bold hover:bg-destructive/90 transition-all duration-200"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Educator Dashboard
           </Link>
@@ -58,46 +61,58 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         <div className="flex items-center gap-4">
           <Link
             href="/educator"
-            className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors text-gray-600 shadow-sm"
+            className="p-2.5 bg-card border border-border rounded-xl hover:bg-muted transition-all duration-200 text-muted-foreground shadow-sm"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 text-xs font-black uppercase tracking-wider rounded-md">
+              <span className="px-2.5 py-0.5 bg-primary/10 text-primary text-xs font-black uppercase tracking-wider rounded-md">
                 {test.category || 'General'}
               </span>
-              <span className="text-xs font-bold text-gray-400 font-mono">
+              <span className="text-xs font-bold text-muted-foreground font-mono">
                 {test.id}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#1E1B4B] tracking-tight">{test.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">{test.title}</h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
+            type="button"
             onClick={() => setShowAccessModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-indigo-200 text-[#4F46E5] hover:bg-indigo-50 font-bold rounded-xl transition-colors text-xs shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-card border border-primary/20 text-primary hover:bg-primary/10 font-bold rounded-xl transition-all duration-200 text-xs shadow-sm"
           >
-            <Shield className="w-4 h-4 text-[#4F46E5]" />
+            <Shield className="w-4 h-4 text-primary" />
             Manage Access {Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0 && `(${test.allowedUsers.length})`}
           </button>
 
           <button
+            type="button"
             onClick={togglePublish}
-            className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-colors shadow-sm ${
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 shadow-sm ${
               test.is_published
-                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-success/10 text-success hover:bg-success/20'
+                : 'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
             {test.is_published ? '● Published (Active)' : '○ Draft (Unpublished)'}
           </button>
 
+          {/* Location 1: Top Header Action Buttons */}
           <button
+            type="button"
+            onClick={() => setShowImportModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 text-primary hover:bg-primary/20 font-bold rounded-xl transition-all duration-200 text-sm shadow-sm"
+          >
+            <Library className="w-4 h-4" /> Import from Bank
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors text-sm shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all duration-200 text-sm shadow-sm"
           >
             <Plus className="w-4 h-4" /> Add Question
           </button>
@@ -105,35 +120,37 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
       </div>
 
       {/* Primary Tab Switcher */}
-      <div className="flex items-center gap-2 p-1.5 bg-gray-100/80 rounded-2xl w-fit border border-gray-200">
+      <div className="flex items-center gap-2 p-1.5 bg-muted rounded-2xl w-fit border border-border">
         <button
+          type="button"
           onClick={() => setActiveTab('stats')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 ${
             activeTab === 'stats'
-              ? 'bg-white text-indigo-950 shadow-xs'
-              : 'text-gray-500 hover:text-gray-900'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Activity className="w-4 h-4 text-indigo-600" />
+          <Activity className="w-4 h-4 text-primary" />
           <span>Test Statistics & Analytics</span>
           {stats && stats.totalAttempts > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black border border-indigo-200">
+            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-black border border-primary/20">
               {stats.totalAttempts} {stats.totalAttempts === 1 ? 'attempt' : 'attempts'}
             </span>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('questions')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 ${
             activeTab === 'questions'
-              ? 'bg-white text-indigo-950 shadow-xs'
-              : 'text-gray-500 hover:text-gray-900'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Layers className="w-4 h-4 text-indigo-600" />
+          <Layers className="w-4 h-4 text-primary" />
           <span>Question Bank & Settings</span>
-          <span className="px-2 py-0.5 rounded-full bg-gray-200/80 text-gray-700 text-[10px] font-black">
+          <span className="px-2 py-0.5 rounded-full bg-muted text-foreground text-[10px] font-black">
             {questions.length}
           </span>
         </button>
@@ -145,63 +162,63 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         <div className="space-y-8">
           {/* Test Overview Metadata Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">
-                <Layers className="w-4 h-4 text-indigo-600" />
+            <div className="bg-card p-5 rounded-2xl border border-border shadow-sm">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold uppercase tracking-wider mb-2">
+                <Layers className="w-4 h-4 text-primary" />
                 Questions
               </div>
-              <p className="text-2xl font-black text-[#1E1B4B]">{questions.length}</p>
+              <p className="text-2xl font-black text-foreground">{questions.length}</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">
-                <BarChart className="w-4 h-4 text-indigo-600" />
+            <div className="bg-card p-5 rounded-2xl border border-border shadow-sm">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold uppercase tracking-wider mb-2">
+                <BarChart className="w-4 h-4 text-primary" />
                 Difficulty
               </div>
-              <p className="text-2xl font-black text-[#1E1B4B]">{test.difficulty || 'Medium'}</p>
+              <p className="text-2xl font-black text-foreground">{test.difficulty || 'Medium'}</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">
-                <Clock className="w-4 h-4 text-indigo-600" />
+            <div className="bg-card p-5 rounded-2xl border border-border shadow-sm">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold uppercase tracking-wider mb-2">
+                <Clock className="w-4 h-4 text-primary" />
                 Duration
               </div>
-              <p className="text-2xl font-black text-[#1E1B4B]">{test.duration || '40m'}</p>
+              <p className="text-2xl font-black text-foreground">{test.duration || '40m'}</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">
-                <Award className="w-4 h-4 text-indigo-600" />
+            <div className="bg-card p-5 rounded-2xl border border-border shadow-sm">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold uppercase tracking-wider mb-2">
+                <Award className="w-4 h-4 text-primary" />
                 Passing Threshold
               </div>
-              <p className="text-2xl font-black text-[#1E1B4B]">{test.passing_threshold}%</p>
+              <p className="text-2xl font-black text-foreground">{test.passing_threshold}%</p>
             </div>
           </div>
 
           {/* Allowed Modes Configuration */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-card p-5 sm:p-6 rounded-2xl border border-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-[#1E1B4B]">Allowed Modes</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Control whether students can practice in Train Mode, take formal Test Mode assessments, or both.</p>
+              <h3 className="text-sm font-bold text-foreground">Allowed Modes</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Control whether students can practice in Train Mode, take formal Test Mode assessments, or both.</p>
             </div>
             <div className="flex items-center gap-6" id="allowed-modes-educator-group">
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700 select-none">
+              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-foreground select-none">
                 <input
                   type="checkbox"
                   id="educator-train-mode-checkbox"
                   checked={(test.allowedModes || ['test']).includes('train')}
                   onChange={() => toggleMode('train')}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300 cursor-pointer accent-indigo-600"
+                  className="w-4 h-4 rounded text-primary focus:ring-primary border-border cursor-pointer accent-primary"
                 />
                 <span>Train Mode</span>
               </label>
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700 select-none">
+              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-foreground select-none">
                 <input
                   type="checkbox"
                   id="educator-test-mode-checkbox"
                   checked={(test.allowedModes || ['test']).includes('test')}
                   onChange={() => toggleMode('test')}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300 cursor-pointer accent-indigo-600"
+                  className="w-4 h-4 rounded text-primary focus:ring-primary border-border cursor-pointer accent-primary"
                 />
                 <span>Test Mode</span>
               </label>
@@ -209,64 +226,88 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
           </div>
 
           {test.description && (
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Test Description & Instructions</h3>
-              <p className="text-gray-700 text-sm leading-relaxed">{test.description}</p>
+            <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Test Description & Instructions</h3>
+              <p className="text-foreground text-sm leading-relaxed">{test.description}</p>
             </div>
           )}
 
           {/* Questions Section */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-[#1E1B4B]">Test Questions ({questions.length})</h2>
-                <p className="text-xs text-gray-500 font-medium">Questions included when students start this assessment level.</p>
+                <h2 className="text-lg font-bold text-foreground">Test Questions ({questions.length})</h2>
+                <p className="text-xs text-muted-foreground font-medium">Questions included when students start this assessment level.</p>
               </div>
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-bold text-xs transition-colors"
-              >
-                <Plus className="w-4 h-4" /> Add Question
-              </button>
+
+              {/* Location 2: Test Questions title bar action buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(true)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
+                >
+                  <Library className="w-4 h-4" /> Import from Bank
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
+                >
+                  <Plus className="w-4 h-4" /> Add Question
+                </button>
+              </div>
             </div>
 
             {questions.length === 0 ? (
               <div className="p-12 text-center">
-                <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-3">
                   <FileQuestion className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-[#1E1B4B] mb-1">No questions added yet</h3>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto mb-5 font-medium">
+                <h3 className="text-base font-bold text-foreground mb-1">No questions added yet</h3>
+                <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-5 font-medium">
                   Click &quot;Add Question&quot; to build questions for this test using single choice, multiple choice, true/false, matching, ordering, or hotspot formats.
                 </p>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors text-xs shadow-sm"
-                >
-                  <Plus className="w-4 h-4" /> Add First Question
-                </button>
+
+                {/* Location 3: Empty state action buttons */}
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowImportModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary/10 text-primary font-bold rounded-xl hover:bg-primary/20 transition-all duration-200 text-xs shadow-sm"
+                  >
+                    <Library className="w-4 h-4" /> Import from Bank
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddModal(true)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all duration-200 text-xs shadow-sm"
+                  >
+                    <Plus className="w-4 h-4" /> Add First Question
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border">
                 {questions.map((q, idx) => (
-                  <div key={q._id || q.id || idx} className="p-6 hover:bg-gray-50/70 transition-colors flex items-start justify-between gap-4">
+                  <div key={q._id || q.id || idx} className="p-6 hover:bg-muted/50 transition-all duration-200 flex items-start justify-between gap-4">
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-muted text-foreground text-xs font-bold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
-                        <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[11px] font-bold uppercase tracking-wider rounded-md capitalize">
+                        <span className="px-2 py-0.5 bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider rounded-md capitalize">
                           {q.question_type?.replace(/_/g, ' ') || 'Unknown'}
                         </span>
-                        <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-[11px] font-semibold rounded-md">
+                        <span className="px-2 py-0.5 bg-muted text-muted-foreground text-[11px] font-semibold rounded-md">
                           {q.category || 'General'}
                         </span>
-                        <span className="text-xs text-emerald-600 font-bold">
+                        <span className="text-xs text-success font-bold">
                           {q.points || 1} {q.points === 1 ? 'pt' : 'pts'}
                         </span>
                       </div>
 
-                      <p className="text-sm font-semibold text-gray-900 leading-snug whitespace-pre-line">
+                      <p className="text-sm font-semibold text-foreground leading-snug whitespace-pre-line">
                         {q.question_text || q.text}
                       </p>
 
@@ -282,8 +323,8 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                                 key={optIdx}
                                 className={`text-xs px-2 py-0.5 rounded-md ${
                                   isCorrect
-                                    ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200'
-                                    : 'bg-gray-100 text-gray-600'
+                                    ? 'bg-success/10 text-success font-bold border border-success/20'
+                                    : 'bg-muted text-muted-foreground'
                                 }`}
                               >
                                 {opt}
@@ -292,19 +333,19 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                           })}
                         </div>
                       ) : q.question_type === 'hotspot' ? (
-                        <p className="text-xs text-indigo-600 font-medium">
+                        <p className="text-xs text-primary font-medium">
                           🎯 Hotspot Canvas: {q.zones?.length || 0} target zones configured
                         </p>
                       ) : q.question_type === 'matching' ? (
-                        <p className="text-xs text-indigo-600 font-medium">
+                        <p className="text-xs text-primary font-medium">
                           🔄 Matching: {Array.isArray(q.correct_answer) ? q.correct_answer.length : 0} item pairs
                         </p>
                       ) : q.question_type === 'ordering' ? (
-                        <p className="text-xs text-indigo-600 font-medium">
+                        <p className="text-xs text-primary font-medium">
                           🔢 Ordering Sequence: {q.options?.length || 0} steps
                         </p>
                       ) : q.question_type === 'multiple_true_false' || q.question_type === 'matrix_choice' ? (
-                        <p className="text-xs text-indigo-600 font-medium">
+                        <p className="text-xs text-primary font-medium">
                           ✓/✗ Statements: {q.statements?.length || 0} evaluations ({q.options?.[0] || 'Đúng'} / {q.options?.[1] || 'Sai'})
                         </p>
                       ) : null}
@@ -324,6 +365,14 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onQuestionAdded={addQuestionToList}
+      />
+
+      {/* Import Question Modal Component */}
+      <ImportQuestionModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        testId={id}
+        onQuestionsImported={addQuestionToList}
       />
 
       {/* Manage Access Modal Component */}

@@ -80,6 +80,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.questionRepo.createQuestionForTest(testId, data);
   }
 
+  listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]> {
+    return this.questionRepo.listQuestionBankForImport(filter);
+  }
+
   // Levels & Tests
   listLevels(): Promise<LevelSummary[]> {
     return this.testRepo.listLevels();
@@ -103,6 +107,10 @@ export class MongoQuestionRepository implements QuestionRepository {
 
   deleteTest(id: string): Promise<boolean> {
     return this.testRepo.deleteTest(id);
+  }
+
+  attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean> {
+    return this.testRepo.attachQuestionsToTest(testId, questionIds);
   }
 
   // Users
