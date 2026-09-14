@@ -1,0 +1,9 @@
+'use client';
+
+import { GradeResult } from '@/lib/grading';
+
+export interface ExtendedGradeResult extends GradeResult {
+  _id?: string;
+  levelId?: string;
+  submittedAt?: string | Date;
+}
