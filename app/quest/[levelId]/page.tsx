@@ -19,7 +19,8 @@ import {
   Loader2,
   Lock,
   Menu,
-  Flag
+  Flag,
+  Zap
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -76,8 +77,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
         <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-primary/10" id="access-restricted-card">
-          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
-            <Lock className="w-8 h-8 text-red-500" />
+          <div className="w-16 h-16 bg-danger/10 text-danger rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
+            <Lock className="w-8 h-8 text-danger" />
           </div>
           <h2 className="text-2xl font-black text-ink mb-2" id="access-restricted-heading">
             {isLoginError ? t('questRunner.authRequired') : t('questRunner.accessRestricted')}
@@ -337,14 +338,14 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
             /* Test Mode Action Buttons */
             isLast ? (
               <div className="flex flex-col items-end gap-2">
-                {submitError && <span className="text-red-500 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg absolute -top-10">{submitError}</span>}
+                {submitError && <span className="text-danger font-bold text-sm bg-danger/10 px-3 py-1 rounded-lg absolute -top-10">{submitError}</span>}
                 <button
                   onClick={requestSubmit}
                   disabled={submitting}
                   id="test-submit-btn"
                   className="px-8 py-4 bg-accent text-ink font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-lg flex items-center gap-2 cursor-pointer"
                 >
-                  {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')} <span className="text-xl">⚡</span>
+                  {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')} <Zap className="w-5 h-5" />
                 </button>
               </div>
             ) : (

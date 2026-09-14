@@ -1,10 +1,11 @@
-'use client';
-
 /**
  * @file DragDropClassificationInput.tsx
- * @description Interactive Drag-and-Drop and Tap-to-place renderer for Classification questions.
- * Supports desktop mouse drag & drop and mobile tap-to-place interaction without external libraries.
+ * @description Drag-and-Drop & Tap-to-Place interactive classification input component.
+ * Allows categorizing unsorted items from a Source Pool into multiple Target Zones.
+ * Supports HTML5 native drag-and-drop for desktop and touch-friendly tap-to-place for mobile devices.
  */
+
+'use client';
 
 import React, { useState, useSyncExternalStore, useMemo } from 'react';
 import { X, Check } from 'lucide-react';
@@ -22,8 +23,8 @@ export interface ClassificationItem {
 
 export interface DragDropClassificationQuestion {
   id: string;
-  classification_zones?: ClassificationZone[];
-  classification_items?: ClassificationItem[];
+  classification_zones: ClassificationZone[];
+  classification_items: ClassificationItem[];
   [key: string]: unknown;
 }
 
@@ -33,7 +34,7 @@ export interface DragDropClassificationEvaluation {
   explanation?: string;
 }
 
-interface DragDropClassificationInputProps {
+export interface DragDropClassificationInputProps {
   question: DragDropClassificationQuestion;
   value?: Record<string, string[]> | null | unknown;
   onChange: (val: Record<string, string[]>) => void;
@@ -48,7 +49,7 @@ export function DragDropClassificationInput({
   evaluation,
   disabled
 }: DragDropClassificationInputProps) {
-  // Mobile touch detection using useSyncExternalStore
+  // Touch detection via useSyncExternalStore matching MatchingInput pattern
   const isTouch = useSyncExternalStore(
     () => () => {},
     () =>
@@ -57,10 +58,9 @@ export function DragDropClassificationInput({
     () => false
   );
 
-  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const [dragOverZoneId, setDragOverZoneId] = useState<string | null>(null);
-  const [isDragOverPool, setIsDragOverPool] = useState<boolean>(false);
+  const [draggedItem, setDraggedItem] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const [dragOverZone, setDragOverZone] = useState<string | null>(null);
 
   const isEvaluated = Boolean(evaluation);
   const isInputDisabled = Boolean(disabled || isEvaluated);
@@ -70,50 +70,53 @@ export function DragDropClassificationInput({
     [question.classification_zones]
   );
 
-  const allItems = useMemo(
+  const items = useMemo(
     () => (Array.isArray(question.classification_items) ? question.classification_items : []),
     [question.classification_items]
   );
 
-  // Safely normalize placements map: { [zoneId]: string[] }
-  const placements = useMemo<Record<string, string[]>>(() => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      const result: Record<string, string[]> = {};
-      zones.forEach(z => {
-        const itemIds = (value as Record<string, unknown>)[z.id];
-        result[z.id] = Array.isArray(itemIds) ? (itemIds as string[]).map(String) : [];
-      });
-      return result;
-    }
-    const empty: Record<string, string[]> = {};
+  // Normalize current placements: Record<zoneId, string[]>
+  const currentPlacements = useMemo<Record<string, string[]>>(() => {
+    const map: Record<string, string[]> = {};
     zones.forEach(z => {
-      empty[z.id] = [];
+      map[z.id] = [];
     });
-    return empty;
+
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const valObj = value as Record<string, unknown>;
+      zones.forEach(z => {
+        const itemIds = valObj[z.id];
+        if (Array.isArray(itemIds)) {
+          map[z.id] = itemIds.map(String);
+        }
+      });
+    }
+
+    return map;
   }, [value, zones]);
 
-  // Set of all item IDs currently placed in any zone
-  const placedItemIdSet = useMemo(() => {
+  // Set of all placed item IDs across all zones
+  const placedItemIds = useMemo(() => {
     const set = new Set<string>();
-    Object.values(placements).forEach(list => {
+    Object.values(currentPlacements).forEach(list => {
       list.forEach(id => set.add(id));
     });
     return set;
-  }, [placements]);
+  }, [currentPlacements]);
 
-  // Items remaining in the Source Pool
-  const sourcePoolItems = useMemo(() => {
-    return allItems.filter(item => !placedItemIdSet.has(item.id));
-  }, [allItems, placedItemIdSet]);
+  // Items remaining in the Source Pool (not placed in any zone)
+  const poolItems = useMemo(() => {
+    return items.filter(it => !placedItemIds.has(it.id));
+  }, [items, placedItemIds]);
 
   // Quick lookup map: itemId -> ClassificationItem
   const itemMap = useMemo(() => {
     const map = new Map<string, ClassificationItem>();
-    allItems.forEach(it => map.set(it.id, it));
+    items.forEach(it => map.set(it.id, it));
     return map;
-  }, [allItems]);
+  }, [items]);
 
-  // Evaluation lookup map: itemId -> correctZoneId
+  // Correct answer lookup map: itemId -> correctZone
   const correctZoneMap = useMemo(() => {
     const map = new Map<string, string>();
     if (isEvaluated && Array.isArray(evaluation?.correctAnswer)) {
@@ -126,71 +129,60 @@ export function DragDropClassificationInput({
     return map;
   }, [isEvaluated, evaluation]);
 
-  // Helper: Move item to a target zone (removing it from any previous zone)
+  // Move an item to a target zone
   const moveItemToZone = (itemId: string, targetZoneId: string) => {
     if (isInputDisabled) return;
 
     const nextPlacements: Record<string, string[]> = {};
     zones.forEach(z => {
-      // Filter out this item if it existed in any zone
-      nextPlacements[z.id] = (placements[z.id] || []).filter(id => id !== itemId);
+      nextPlacements[z.id] = (currentPlacements[z.id] || []).filter(id => id !== itemId);
     });
 
-    // Add to the targeted zone
     if (!nextPlacements[targetZoneId]) {
       nextPlacements[targetZoneId] = [];
     }
     nextPlacements[targetZoneId].push(itemId);
 
     onChange(nextPlacements);
-    setSelectedItemId(null);
+    setSelectedItem(null);
   };
 
-  // Helper: Return an item from its current zone back to the Source Pool
-  const returnItemToPool = (itemId: string, e?: React.MouseEvent) => {
+  // Return an item from its zone back to the Source Pool
+  const removeItemFromZone = (itemId: string, e?: React.MouseEvent) => {
     if (isInputDisabled) return;
     if (e) e.stopPropagation();
 
     const nextPlacements: Record<string, string[]> = {};
     zones.forEach(z => {
-      nextPlacements[z.id] = (placements[z.id] || []).filter(id => id !== itemId);
+      nextPlacements[z.id] = (currentPlacements[z.id] || []).filter(id => id !== itemId);
     });
 
     onChange(nextPlacements);
-    if (selectedItemId === itemId) {
-      setSelectedItemId(null);
+    if (selectedItem === itemId) {
+      setSelectedItem(null);
     }
   };
 
-  // Mobile Tap Handler for an Item Chip (in pool or zone)
-  const handleItemTap = (itemId: string, e: React.MouseEvent) => {
+  // Mobile item tap handler
+  const handleItemClick = (itemId: string, e?: React.MouseEvent) => {
     if (isInputDisabled || !isTouch) return;
-    e.stopPropagation();
+    if (e) e.stopPropagation();
 
-    if (selectedItemId === itemId) {
-      setSelectedItemId(null);
+    if (selectedItem === itemId) {
+      setSelectedItem(null);
     } else {
-      setSelectedItemId(itemId);
+      setSelectedItem(itemId);
     }
   };
 
-  // Mobile Tap Handler on a Target Zone container
-  const handleZoneTap = (zoneId: string) => {
-    if (isInputDisabled || !isTouch || !selectedItemId) return;
-    moveItemToZone(selectedItemId, zoneId);
+  // Mobile zone tap handler
+  const handleZoneClick = (zoneId: string) => {
+    if (isInputDisabled || !isTouch || !selectedItem) return;
+    moveItemToZone(selectedItem, zoneId);
   };
 
-  // Mobile Tap Handler on the Source Pool container
-  const handlePoolTap = () => {
-    if (isInputDisabled || !isTouch || !selectedItemId) return;
-    // If the selected item is currently in a zone, tapping pool returns it
-    if (placedItemIdSet.has(selectedItemId)) {
-      returnItemToPool(selectedItemId);
-    }
-  };
-
-  const sortedCount = placedItemIdSet.size;
-  const totalCount = allItems.length;
+  const sortedCount = placedItemIds.size;
+  const totalCount = items.length;
 
   return (
     <div
@@ -198,90 +190,55 @@ export function DragDropClassificationInput({
       className="flex flex-col gap-6 w-full select-none"
       style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
     >
-      {/* 1. PROGRESS / HELP HEADER */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-        <div className="text-xs font-black uppercase tracking-wider text-primary">
-          {isEvaluated
-            ? 'Classification Results'
-            : isTouch
-            ? selectedItemId
-              ? 'Tap a target zone below to place the selected item'
-              : 'Tap an item to select, then tap a zone to place'
-            : 'Drag items from the pool into their respective category zones'}
-        </div>
-
-        {!isEvaluated && totalCount > 0 && (
-          <div className="text-xs font-bold text-foreground bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
-            Sorted: <span className="text-primary font-black">{sortedCount}</span> / {totalCount}
-          </div>
-        )}
-      </div>
-
-      {/* 2. SOURCE POOL SECTION */}
-      <div className="flex flex-col gap-2">
+      {/* 1. PROGRESS INDICATOR (BEFORE CHECK) */}
+      {!isEvaluated && (
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Source Pool ({sourcePoolItems.length})
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            {isTouch
+              ? selectedItem
+                ? 'Tap a target zone to place the selected item'
+                : 'Tap an item to select, then tap a zone'
+              : 'Drag items from pool into target zones'}
           </span>
-          {isTouch && selectedItemId && placedItemIdSet.has(selectedItemId) && !isInputDisabled && (
-            <span className="text-xs font-medium text-primary animate-pulse">
-              Tap here to return item to pool
-            </span>
-          )}
+          <span className="text-xs font-bold text-slate-700 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
+            Sorted: <strong className="text-primary font-black">{sortedCount}</strong> / {totalCount}
+          </span>
+        </div>
+      )}
+
+      {/* 2. SOURCE POOL (FLEX-WRAP OF UNPLACED ITEMS) */}
+      <div className="flex flex-col gap-2">
+        <div className="text-xs font-black text-slate-700 uppercase tracking-wider px-1">
+          Source Pool ({poolItems.length})
         </div>
 
         <div
-          onClick={handlePoolTap}
-          onDragOver={
-            isInputDisabled || isTouch
-              ? undefined
-              : e => {
-                  e.preventDefault();
-                  setIsDragOverPool(true);
-                }
-          }
-          onDragLeave={
-            isInputDisabled || isTouch
-              ? undefined
-              : () => {
-                  setIsDragOverPool(false);
-                }
-          }
-          onDrop={
-            isInputDisabled || isTouch
-              ? undefined
-              : e => {
-                  e.preventDefault();
-                  const itemId = e.dataTransfer.getData('text/plain');
-                  if (itemId) {
-                    returnItemToPool(itemId);
-                  }
-                  setIsDragOverPool(false);
-                }
-          }
-          className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex flex-wrap gap-2.5 min-h-[5.5rem] items-center ${
-            isDragOverPool
-              ? 'border-primary bg-primary/15 border-dashed ring-2 ring-primary/40'
-              : isTouch && selectedItemId && placedItemIdSet.has(selectedItemId)
-              ? 'border-primary/40 bg-primary/5 border-dashed cursor-pointer hover:bg-primary/10'
-              : 'border-primary/20 bg-primary/5'
+          className={`p-4 rounded-2xl border-2 border-primary/20 bg-primary/5 flex flex-wrap gap-2.5 min-h-[5.5rem] items-center transition-all ${
+            isTouch && selectedItem && placedItemIds.has(selectedItem) && !isInputDisabled
+              ? 'border-primary/40 border-dashed cursor-pointer hover:bg-primary/10'
+              : ''
           }`}
+          onClick={() => {
+            if (isTouch && selectedItem && placedItemIds.has(selectedItem)) {
+              removeItemFromZone(selectedItem);
+            }
+          }}
         >
-          {sourcePoolItems.length === 0 ? (
-            <div className="w-full text-center text-xs font-semibold text-muted-foreground py-2 italic">
-              {isEvaluated ? 'All items were sorted.' : 'All items placed! Drag or tap to reorganize.'}
+          {poolItems.length === 0 ? (
+            <div className="w-full text-center text-xs font-semibold text-slate-400 py-3 italic">
+              {isEvaluated ? 'All items were sorted.' : 'All items placed in zones!'}
             </div>
           ) : (
-            sourcePoolItems.map(item => {
-              const isSelected = selectedItemId === item.id;
-              const isDragged = draggedItemId === item.id;
+            poolItems.map(item => {
+              const isSelected = !isInputDisabled && selectedItem === item.id;
+              const isDragged = !isInputDisabled && draggedItem === item.id;
 
               let chipClasses =
                 'inline-flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-sm font-semibold select-none ';
 
               if (isEvaluated) {
-                // Item left unplaced in pool during evaluation
-                chipClasses += 'border-border bg-card text-muted-foreground opacity-60';
+                // Item left in Pool when evaluated: light gray border, considered incorrect/missed
+                chipClasses += 'border-slate-200 bg-slate-100/80 text-slate-400 opacity-60';
               } else if (isDragged) {
                 chipClasses += 'opacity-50 border-primary bg-primary/20';
               } else if (isSelected) {
@@ -289,9 +246,9 @@ export function DragDropClassificationInput({
                   'border-primary bg-primary/15 text-primary shadow-sm ring-2 ring-primary/40 cursor-pointer';
               } else if (!isTouch) {
                 chipClasses +=
-                  'border-primary/30 bg-card text-foreground cursor-grab active:cursor-grabbing hover:border-primary hover:bg-primary/5 hover:shadow-xs';
+                  'border-primary/30 bg-white text-ink cursor-grab active:cursor-grabbing hover:border-primary/60 hover:shadow-xs';
               } else {
-                chipClasses += 'border-primary/30 bg-card text-foreground cursor-pointer hover:border-primary';
+                chipClasses += 'border-primary/30 bg-white text-ink cursor-pointer hover:border-primary/60';
               }
 
               return (
@@ -303,17 +260,17 @@ export function DragDropClassificationInput({
                       ? undefined
                       : e => {
                           e.dataTransfer.setData('text/plain', item.id);
-                          setDraggedItemId(item.id);
+                          setDraggedItem(item.id);
                         }
                   }
                   onDragEnd={
                     isInputDisabled || isTouch
                       ? undefined
                       : () => {
-                          setDraggedItemId(null);
+                          setDraggedItem(null);
                         }
                   }
-                  onClick={e => handleItemTap(item.id, e)}
+                  onClick={e => handleItemClick(item.id, e)}
                   className={chipClasses}
                 >
                   <span>{item.text}</span>
@@ -325,8 +282,8 @@ export function DragDropClassificationInput({
       </div>
 
       {/* 3. TARGET ZONES GRID */}
-      <div className="space-y-2">
-        <div className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="flex flex-col gap-2">
+        <div className="text-xs font-black text-slate-700 uppercase tracking-wider px-1">
           Target Zones ({zones.length})
         </div>
 
@@ -336,39 +293,36 @@ export function DragDropClassificationInput({
           } gap-4 items-stretch`}
         >
           {zones.map(zone => {
-            const placedIds = placements[zone.id] || [];
-            const isDragOver = dragOverZoneId === zone.id;
-            const isTargetedForTap = isTouch && selectedItemId && !isInputDisabled;
+            const placedIds = currentPlacements[zone.id] || [];
+            const isDragOver = !isInputDisabled && dragOverZone === zone.id;
+            const isTargetedForTap = isTouch && selectedItem && !isInputDisabled;
 
-            let zoneCardClasses =
-              'p-4 rounded-2xl border-2 transition-all flex flex-col justify-between min-h-[12rem] ';
+            let zoneClasses =
+              'p-4 rounded-2xl border-2 border-dashed border-primary/30 bg-white transition-all flex flex-col justify-between min-h-[12rem] ';
 
             if (isDragOver) {
-              zoneCardClasses += 'border-primary bg-primary/15 border-dashed ring-2 ring-primary/40 shadow-sm';
+              zoneClasses += 'border-primary bg-primary/15 ring-2 ring-primary/40 shadow-sm';
             } else if (isTargetedForTap) {
-              zoneCardClasses +=
-                'border-primary/40 bg-primary/5 border-dashed hover:bg-primary/10 hover:border-primary cursor-pointer';
-            } else {
-              zoneCardClasses += 'border-border bg-card border-dashed';
+              zoneClasses += 'border-primary/60 bg-primary/5 hover:bg-primary/10 cursor-pointer';
             }
 
             return (
               <div
                 key={zone.id}
-                onClick={() => handleZoneTap(zone.id)}
+                onClick={() => handleZoneClick(zone.id)}
                 onDragOver={
                   isInputDisabled || isTouch
                     ? undefined
                     : e => {
                         e.preventDefault();
-                        setDragOverZoneId(zone.id);
+                        setDragOverZone(zone.id);
                       }
                 }
                 onDragLeave={
                   isInputDisabled || isTouch
                     ? undefined
                     : () => {
-                        setDragOverZoneId(null);
+                        setDragOverZone(null);
                       }
                 }
                 onDrop={
@@ -380,27 +334,27 @@ export function DragDropClassificationInput({
                         if (itemId) {
                           moveItemToZone(itemId, zone.id);
                         }
-                        setDragOverZoneId(null);
+                        setDragOverZone(null);
                       }
                 }
-                className={zoneCardClasses}
+                className={zoneClasses}
               >
-                {/* Zone Header / Label */}
                 <div>
-                  <div className="flex items-center justify-between pb-2 border-b border-border">
-                    <span className="font-bold text-sm text-foreground">{zone.label}</span>
-                    <span className="text-[11px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
-                      {placedIds.length} {placedIds.length === 1 ? 'item' : 'items'}
+                  {/* Zone Label */}
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="font-bold text-sm text-ink">{zone.label}</span>
+                    <span className="text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                      {placedIds.length}
                     </span>
                   </div>
 
-                  {/* Placed Items Flex Container */}
+                  {/* Placed Chips Container */}
                   <div className="flex flex-wrap gap-2 pt-3 min-h-[4.5rem]">
                     {placedIds.length === 0 ? (
-                      <div className="w-full text-center text-xs font-semibold text-muted-foreground/60 py-6 italic pointer-events-none">
+                      <div className="w-full text-center text-xs font-semibold text-slate-400 py-6 italic pointer-events-none">
                         {isEvaluated
                           ? 'No items placed'
-                          : isTouch && selectedItemId
+                          : isTouch && selectedItem
                           ? 'Tap here to place selected item'
                           : 'Drop items here'}
                       </div>
@@ -408,44 +362,41 @@ export function DragDropClassificationInput({
                       placedIds.map(itemId => {
                         const itemObj = itemMap.get(itemId);
                         const itemText = itemObj ? itemObj.text : itemId;
-                        const isSelected = selectedItemId === itemId;
-                        const isDragged = draggedItemId === itemId;
+                        const isSelected = !isInputDisabled && selectedItem === itemId;
+                        const isDragged = !isInputDisabled && draggedItem === itemId;
 
-                        // Evaluation logic for each item
-                        let isItemCorrect = false;
-                        let isItemWrong = false;
+                        // Evaluation check
+                        let isCorrect = false;
+                        let isWrong = false;
 
                         if (isEvaluated) {
                           const correctZone = correctZoneMap.get(itemId);
                           if (correctZone && correctZone === zone.id) {
-                            isItemCorrect = true;
+                            isCorrect = true;
                           } else {
-                            isItemWrong = true;
+                            isWrong = true;
                           }
                         }
 
-                        let itemClasses =
-                          'group inline-flex items-center gap-2 p-2.5 sm:p-3 rounded-xl border-2 transition-all text-sm font-semibold select-none ';
+                        let chipClasses =
+                          'inline-flex items-center gap-1.5 p-2.5 sm:p-3 rounded-xl border-2 transition-all text-sm font-semibold select-none ';
 
                         if (isEvaluated) {
-                          if (isItemCorrect) {
-                            itemClasses +=
-                              'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-400/50 shadow-xs';
-                          } else if (isItemWrong) {
-                            itemClasses +=
-                              'border-rose-500 bg-rose-50 text-rose-800 ring-2 ring-rose-400/50 shadow-xs';
+                          if (isCorrect) {
+                            chipClasses += 'border-success bg-success/10 text-success ring-2 ring-success/50';
+                          } else if (isWrong) {
+                            chipClasses += 'border-danger bg-danger/10 text-danger ring-2 ring-danger/50';
                           }
                         } else if (isDragged) {
-                          itemClasses += 'opacity-50 border-primary bg-primary/20';
+                          chipClasses += 'opacity-50 border-primary bg-primary/20';
                         } else if (isSelected) {
-                          itemClasses +=
+                          chipClasses +=
                             'border-primary bg-primary/15 text-primary ring-2 ring-primary/40 shadow-xs cursor-pointer';
                         } else if (!isTouch) {
-                          itemClasses +=
-                            'border-primary/30 bg-card text-foreground cursor-grab active:cursor-grabbing hover:border-primary hover:bg-primary/5';
+                          chipClasses +=
+                            'border-primary/30 bg-white text-ink cursor-grab active:cursor-grabbing hover:border-primary/60 hover:shadow-xs';
                         } else {
-                          itemClasses +=
-                            'border-primary/30 bg-card text-foreground cursor-pointer hover:border-primary';
+                          chipClasses += 'border-primary/30 bg-white text-ink cursor-pointer hover:border-primary/60';
                         }
 
                         return (
@@ -457,36 +408,36 @@ export function DragDropClassificationInput({
                                 ? undefined
                                 : e => {
                                     e.dataTransfer.setData('text/plain', itemId);
-                                    setDraggedItemId(itemId);
+                                    setDraggedItem(itemId);
                                   }
                             }
                             onDragEnd={
                               isInputDisabled || isTouch
                                 ? undefined
                                 : () => {
-                                    setDraggedItemId(null);
+                                    setDraggedItem(null);
                                   }
                             }
-                            onClick={e => handleItemTap(itemId, e)}
-                            className={itemClasses}
+                            onClick={e => handleItemClick(itemId, e)}
+                            className={chipClasses}
                           >
                             <span>{itemText}</span>
 
-                            {/* Correct / Incorrect Indicator */}
+                            {/* Evaluation Status Icon */}
                             {isEvaluated && (
-                              <span className="shrink-0 ml-1">
-                                {isItemCorrect && <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />}
-                                {isItemWrong && <X className="w-3.5 h-3.5 stroke-[3] text-rose-600" />}
+                              <span className="shrink-0 ml-0.5">
+                                {isCorrect && <Check className="w-3.5 h-3.5 stroke-[3] text-success" />}
+                                {isWrong && <X className="w-3.5 h-3.5 stroke-[3] text-danger" />}
                               </span>
                             )}
 
-                            {/* Return to pool "x" button */}
+                            {/* Remove "x" Button: visible only when not disabled & not evaluated */}
                             {!isInputDisabled && (
                               <button
                                 type="button"
-                                onClick={e => returnItemToPool(itemId, e)}
-                                className="p-0.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors shrink-0 ml-0.5"
-                                title="Return item to pool"
+                                onClick={e => removeItemFromZone(itemId, e)}
+                                className="p-0.5 text-slate-400 hover:text-danger hover:bg-danger/10 rounded-md transition-colors shrink-0 ml-0.5"
+                                title="Remove item back to pool"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -498,8 +449,8 @@ export function DragDropClassificationInput({
                   </div>
                 </div>
 
-                {/* Optional bottom help caption for mobile */}
-                {isTouch && selectedItemId && !isInputDisabled && (
+                {/* Touch hint for target zone */}
+                {isTouch && selectedItem && !isInputDisabled && (
                   <div className="pt-2 text-[11px] font-bold text-primary text-center pointer-events-none">
                     Tap to drop here
                   </div>

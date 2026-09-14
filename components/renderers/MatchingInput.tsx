@@ -220,9 +220,9 @@ export function MatchingInput({
               
               let defClasses = "p-4 rounded-xl border-2 transition-all select-none ";
               if (isEvaluated) {
-                defClasses += "border-border bg-card opacity-60";
+                defClasses += "border-slate-200 bg-white opacity-60";
               } else if (isUsed) {
-                defClasses += "border-border bg-muted opacity-50 grayscale";
+                defClasses += "border-slate-200 bg-slate-100 opacity-50 grayscale";
               } else if (isDragged) {
                 defClasses += "opacity-50 border-accent bg-accent/10";
               } else if (isSelected) {

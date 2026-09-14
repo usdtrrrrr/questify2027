@@ -8,10 +8,9 @@
  * - activityEvents: Array of recent platform activity items.
  *
  * Render Logic:
- * - High-Contrast Monolith card (bg-neutral-900 with subtle row hover effects).
- * - Zero borders across the container and items.
+ * - Light Card (bg-white border border-slate-200/80 with subtle row hover effects).
  * - Monospace typography (font-mono) for chronological timestamps and status badges.
- * - Strategic gold glow accents for the feed indicator.
+ * - Clean accent badges and indicators.
  */
 
 'use client';
@@ -30,7 +29,7 @@ export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs animate-[fade-in-up_0.4s_ease-out_forwards] delay-250">
+    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl animate-[fade-in-up_0.4s_ease-out_forwards] delay-250">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center text-accent">
@@ -57,9 +56,9 @@ export function AdminActivityFeed({ activityEvents }: AdminActivityFeedProps) {
               className="py-2 px-2.5 rounded-xl hover:bg-slate-50 transition-colors duration-200 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-600">
+                <div className="w-7 h-7 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 text-slate-500">
                   {evt.type === 'submission' ? (
-                    <Activity className="w-3.5 h-3.5 text-rose-500" />
+                    <Activity className="w-3.5 h-3.5 text-danger" />
                   ) : evt.type === 'test' ? (
                     <FileText className="w-3.5 h-3.5 text-accent" />
                   ) : (
