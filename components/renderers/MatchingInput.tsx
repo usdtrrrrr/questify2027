@@ -68,7 +68,7 @@ export function MatchingInput({
         
         {/* LEFT COLUMN: TERMS WITH EMBEDDED DROP ZONES */}
         <div className="flex flex-col gap-4 w-full md:w-1/2 shrink-0 select-none">
-          <div className="text-xs font-black text-foreground uppercase tracking-wider px-1 select-none">
+          <div className="text-xs font-black text-ink uppercase tracking-wider px-1 select-none">
             {t('questions.termsAndDropZones')}
           </div>
           {terms.map((term, idx) => {
@@ -92,9 +92,9 @@ export function MatchingInput({
               if (isPairCorrect) {
                 dropZoneClasses += "border-success bg-success/10 text-success ring-2 ring-success/50 shadow-sm";
               } else if (isPairWrong) {
-                dropZoneClasses += "border-destructive bg-destructive/10 text-destructive ring-2 ring-destructive/50 shadow-sm";
+                dropZoneClasses += "border-danger bg-danger/10 text-danger ring-2 ring-danger/50 shadow-sm";
               } else {
-                dropZoneClasses += "border-border bg-muted/60 text-muted-foreground border-dashed opacity-60";
+                dropZoneClasses += "border-slate-200 bg-slate-50 text-slate-500 border-dashed opacity-60";
               }
             } else {
               if (isDragOver) {
@@ -104,7 +104,7 @@ export function MatchingInput({
               } else if (isTouch && selectedDef) {
                 dropZoneClasses += "border-primary/40 bg-primary/5 border-dashed hover:bg-primary/10 cursor-pointer";
               } else {
-                dropZoneClasses += "border-border bg-muted border-dashed text-muted-foreground";
+                dropZoneClasses += "border-slate-200 bg-slate-50 border-dashed text-slate-500";
               }
             }
 
@@ -115,31 +115,31 @@ export function MatchingInput({
                 className={`p-4 rounded-2xl border-2 transition-all shadow-sm flex flex-col select-none ${
                   isEvaluated 
                     ? isPairCorrect
-                      ? 'border-success/30 bg-card'
+                      ? 'border-success/30 bg-white'
                       : isPairWrong
-                      ? 'border-destructive/30 bg-card'
-                      : 'border-border bg-muted/40 opacity-70'
-                    : 'border-primary/10 bg-card'
+                      ? 'border-danger/30 bg-white'
+                      : 'border-slate-200 bg-slate-50 opacity-70'
+                    : 'border-primary/10 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between px-1">
-                  <div className="font-bold text-foreground text-base leading-snug select-none">
+                  <div className="font-bold text-ink text-base leading-snug select-none">
                     {term}
                   </div>
                   {isEvaluated && (
                     <div>
                       {isPairCorrect && (
-                        <span className="px-2 py-0.5 bg-success text-success-foreground text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                        <span className="px-2 py-0.5 bg-success text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
                           <Check className="w-3 h-3 stroke-[3]" /> {t('questions.correct')}
                         </span>
                       )}
                       {isPairWrong && (
-                        <span className="px-2 py-0.5 bg-destructive text-destructive-foreground text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                        <span className="px-2 py-0.5 bg-danger text-white text-[10px] font-black rounded uppercase tracking-wider flex items-center gap-1 shadow-sm">
                           <X className="w-3 h-3 stroke-[3]" /> {t('questions.incorrect')}
                         </span>
                       )}
                       {!pairedDef && (
-                        <span className="px-2 py-0.5 bg-muted text-muted-foreground text-[10px] font-bold rounded uppercase tracking-wider">
+                        <span className="px-2 py-0.5 bg-slate-50 text-slate-500 text-[10px] font-bold rounded uppercase tracking-wider">
                           {t('questions.unpaired')}
                         </span>
                       )}
@@ -174,7 +174,7 @@ export function MatchingInput({
                           ? isPairCorrect
                             ? 'text-success'
                             : isPairWrong
-                            ? 'text-destructive'
+                            ? 'text-danger'
                             : 'text-primary'
                           : 'text-primary'
                       }`}>
@@ -208,11 +208,11 @@ export function MatchingInput({
 
         {/* RIGHT COLUMN: DEFINITIONS POOL */}
         <div className="flex flex-col gap-3 w-full md:w-1/2 select-none">
-          <div className="text-xs font-black text-foreground uppercase tracking-wider px-1 select-none">
+          <div className="text-xs font-black text-ink uppercase tracking-wider px-1 select-none">
             {isEvaluated ? t('questions.definitionsPool') : t('questions.unallocatedDefs')}
           </div>
           
-          <div className="p-4 sm:p-5 rounded-2xl border-2 border-border bg-muted/30 flex flex-col gap-3 min-h-[20rem] select-none">
+          <div className="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 flex flex-col gap-3 min-h-[20rem] select-none">
             {shuffledDefs.map((def, idx) => {
               const isUsed = defToTerm.has(def);
               const isSelected = !isInputDisabled && selectedDef === def;
@@ -228,9 +228,9 @@ export function MatchingInput({
               } else if (isSelected) {
                 defClasses += "border-accent bg-accent/10 shadow-md ring-2 ring-accent";
               } else if (!isTouch) {
-                defClasses += "border-primary/30 bg-card cursor-grab active:cursor-grabbing hover:border-primary/60 hover:shadow-sm";
+                defClasses += "border-primary/30 bg-white cursor-grab active:cursor-grabbing hover:border-primary/60 hover:shadow-sm";
               } else {
-                defClasses += "border-primary/30 bg-card cursor-pointer hover:border-primary/60";
+                defClasses += "border-primary/30 bg-white cursor-pointer hover:border-primary/60";
               }
 
               return (
@@ -246,7 +246,7 @@ export function MatchingInput({
                   className={defClasses}
                 >
                   <div className={`text-sm leading-relaxed select-none ${
-                    isUsed ? 'text-muted-foreground font-medium' : 'text-foreground font-semibold'
+                    isUsed ? 'text-slate-500 font-medium' : 'text-ink font-semibold'
                   }`}>
                     {def}
                   </div>
@@ -255,7 +255,7 @@ export function MatchingInput({
             })}
             
             {shuffledDefs.every(def => defToTerm.has(def)) && (
-              <div className="my-auto py-8 text-center text-muted-foreground font-medium text-sm">
+              <div className="my-auto py-8 text-center text-slate-500 font-medium text-sm">
                 {t('questions.allDefsPlaced')}
               </div>
             )}

@@ -36,13 +36,13 @@ export function QuestSidebar({
         onClick={onClose}
       />
       <div 
-        className="fixed inset-y-0 right-0 w-80 max-w-[90vw] bg-card border-l border-border shadow-2xl z-50 flex flex-col transform transition-transform duration-300"
+        className="fixed inset-y-0 right-0 w-80 max-w-[90vw] bg-white border-l border-slate-200 shadow-2xl z-50 flex flex-col transform transition-transform duration-300"
       >
-        <div className="flex items-center justify-between p-4 border-b border-border bg-muted/30">
-          <h2 className="font-bold text-foreground text-lg">{t('quests.tableOfContents') || 'Table of Contents'}</h2>
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50/50">
+          <h2 className="font-bold text-ink text-lg">{t('quests.tableOfContents') || 'Table of Contents'}</h2>
           <button 
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,13 +78,13 @@ export function QuestSidebar({
                     relative w-10 h-10 rounded-xl font-semibold text-sm flex items-center justify-center transition-all
                     ${isCurrent ? 'ring-2 ring-primary border-primary scale-110 shadow-sm z-10' : ''}
                     ${!isCurrent && isAnswered ? 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20' : ''}
-                    ${!isCurrent && !isAnswered ? 'bg-card border border-border text-foreground hover:bg-muted/50' : ''}
+                    ${!isCurrent && !isAnswered ? 'bg-white border border-slate-200 text-ink hover:bg-slate-50' : ''}
                   `}
                 >
                   {idx + 1}
                   {isFlagged && (
-                    <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-warning flex items-center justify-center shadow-sm border border-card">
-                      <Flag className="w-2 h-2 text-warning-foreground" />
+                    <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-warning flex items-center justify-center shadow-sm border border-white">
+                      <Flag className="w-2 h-2 text-white" />
                     </div>
                   )}
                 </button>
@@ -92,20 +92,20 @@ export function QuestSidebar({
             })}
           </div>
           
-          <div className="mt-8 pt-6 border-t border-border flex flex-col gap-3 text-xs">
+          <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col gap-3 text-xs">
             <div className="flex items-center gap-2">
               <div className="w-4 h-4 rounded bg-primary/10 border border-primary/20"></div>
-              <span className="text-muted-foreground">{t('quests.answered') || 'Answered'}</span>
+              <span className="text-slate-500">{t('quests.answered') || 'Answered'}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-card border border-border"></div>
-              <span className="text-muted-foreground">{t('quests.unanswered') || 'Unanswered'}</span>
+              <div className="w-4 h-4 rounded bg-white border border-slate-200"></div>
+              <span className="text-slate-500">{t('quests.unanswered') || 'Unanswered'}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-4 h-4 rounded-full bg-warning flex items-center justify-center">
-                <Flag className="w-2.5 h-2.5 text-warning-foreground" />
+                <Flag className="w-2.5 h-2.5 text-white" />
               </div>
-              <span className="text-muted-foreground">{t('quests.flagged') || 'Flagged for review'}</span>
+              <span className="text-slate-500">{t('quests.flagged') || 'Flagged for review'}</span>
             </div>
           </div>
         </div>
