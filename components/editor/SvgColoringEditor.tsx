@@ -142,11 +142,11 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
         {/* Banner */}
         <div className="bg-primary/5 border border-primary/20 p-4 rounded-2xl flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-          <div className="text-xs text-foreground space-y-1">
-            <p className="font-bold text-sm text-foreground">
+          <div className="text-xs text-ink space-y-1">
+            <p className="font-bold text-sm text-ink">
               Interactive Click-to-Place Coloring Authoring
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-slate-500">
               Click anywhere on the image below to place a <strong>Seed Point</strong> for a coloring section.
               Select the <strong>Correct Color</strong> for each zone from the palette. During the quest, learners will click on these regions to flood-fill and match your expected colors.
             </p>
@@ -154,15 +154,15 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
         </div>
 
         {/* Global Palette Bar */}
-        <div className="p-4 bg-card border border-border rounded-2xl shadow-sm space-y-2.5">
+        <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Paintbrush className="w-4 h-4 text-primary" />
-              <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <span className="text-xs font-bold text-ink uppercase tracking-wider">
                 Default Placement Color
               </span>
             </div>
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-xs font-medium text-slate-500">
               Active: {PALETTE_COLORS.find(c => c.hex.toLowerCase() === activeColor.toLowerCase())?.name || activeColor}
             </span>
           </div>
@@ -179,7 +179,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
                   className={`group relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-200 ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20 shadow-xs'
-                      : 'border-border bg-muted/40 hover:bg-muted text-foreground'
+                      : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-ink'
                   }`}
                 >
                   <span
@@ -196,7 +196,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
         {/* Interactive Seed Point Canvas on Image */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-primary" />
               Click Image to Place Seed Points ({zones.length} placed)
             </label>
@@ -204,7 +204,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
               <button
                 type="button"
                 onClick={handleClearAllZones}
-                className="text-xs font-semibold text-destructive hover:text-destructive/90 flex items-center gap-1 hover:underline transition-colors"
+                className="text-xs font-semibold text-danger hover:text-danger/90 flex items-center gap-1 hover:underline transition-colors"
               >
                 <Trash2 className="w-3 h-3" /> Clear All Zones
               </button>
@@ -288,20 +288,20 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
         {/* Placed Zones List & Color Pickers */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-primary" />
               Placed Zones & Correct Colors ({zones.length})
             </h4>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[11px] text-slate-500">
               Each zone must be colored with its designated correct color to receive credit.
             </span>
           </div>
 
           {zones.length === 0 ? (
-            <div className="p-8 text-center bg-muted/40 border-2 border-dashed border-border rounded-2xl space-y-2">
-              <MapPin className="w-8 h-8 text-muted-foreground mx-auto" />
-              <p className="text-sm font-semibold text-foreground">No seed points placed yet</p>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto">
+            <div className="p-8 text-center bg-slate-50/60 border-2 border-dashed border-slate-200 rounded-2xl space-y-2">
+              <MapPin className="w-8 h-8 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-ink">No seed points placed yet</p>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
                 Click on the worksheet image above to define coloring regions. A seed point marks the connected area that will be flood-filled when learners tap it.
               </p>
             </div>
@@ -315,10 +315,10 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
                   <div
                     key={zone.id}
                     onClick={() => setSelectedZoneId(zone.id)}
-                    className={`flex items-center justify-between p-3 rounded-2xl border bg-card shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer ${
+                    className={`flex items-center justify-between p-3 rounded-2xl border bg-white shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? 'border-primary ring-2 ring-primary/20 bg-primary/5 shadow-md'
-                        : 'border-border'
+                        : 'border-slate-200'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
@@ -337,18 +337,18 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
                             value={zone.label}
                             onChange={(e) => handleUpdateZone(zone.id, { label: e.target.value })}
                             placeholder={`Zone ${idx + 1}`}
-                            className="bg-muted/50 focus:bg-background text-foreground px-3 py-2 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium w-full"
+                            className="bg-slate-50/70 focus:bg-white text-ink px-3 py-2 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium w-full"
                           />
                         </div>
 
-                        <span className="text-[11px] font-mono text-muted-foreground shrink-0 bg-muted px-2.5 py-1.5 rounded-lg border border-border">
+                        <span className="text-[11px] font-mono text-slate-500 shrink-0 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
                           ({zone.seedX ?? zone.x}%, {zone.seedY ?? zone.y}%)
                         </span>
                       </div>
 
                       {/* Right: Color Picker from Palette & Delete button */}
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="flex items-center gap-1 bg-muted/60 p-1.5 rounded-xl border border-border">
+                        <div className="flex items-center gap-1 bg-slate-100/70 p-1.5 rounded-xl border border-slate-200">
                           {PALETTE_COLORS.map(swatch => {
                             const isZoneColor = zoneColor.toLowerCase() === swatch.hex.toLowerCase();
                             return (
@@ -375,7 +375,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
                           type="button"
                           onClick={(e) => handleRemoveZone(zone.id, e)}
                           title="Delete Zone"
-                          className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200"
+                          className="p-2 text-slate-500 hover:text-danger hover:bg-danger/10 rounded-xl transition-all duration-200"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -396,11 +396,11 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
     <div className="space-y-6">
       <div className="bg-primary/5 border border-primary/20 p-4 rounded-2xl flex items-start gap-3">
         <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-        <div className="text-xs text-foreground space-y-1">
-          <p className="font-bold text-sm text-foreground">
+        <div className="text-xs text-ink space-y-1">
+          <p className="font-bold text-sm text-ink">
             Interactive Vector Coloring & Target Identification
           </p>
-          <p className="text-muted-foreground">
+          <p className="text-slate-500">
             No Image URL is currently provided, so learners are presented with the default vector illustration.
             To use click-to-place seed points on your own worksheet image, provide an Image URL in the question metadata.
           </p>
@@ -416,21 +416,21 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Paintbrush className="w-4 h-4 text-primary" />
-            <span className="text-xs font-bold text-foreground uppercase tracking-wide">
+            <span className="text-xs font-bold text-ink uppercase tracking-wide">
               Live Vector Preview & Test Swatches
             </span>
           </div>
           <button
             type="button"
             onClick={() => setPreviewFills({})}
-            className="flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground bg-muted hover:bg-muted/80 px-2.5 py-1.5 rounded-xl border border-border transition-all duration-200"
+            className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-ink bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200 transition-all duration-200"
           >
             <RotateCcw className="w-3 h-3" />
             Reset Sandbox
           </button>
         </div>
 
-        <div className="flex items-center gap-2 p-2 bg-card rounded-2xl border border-border shadow-sm flex-wrap">
+        <div className="flex items-center gap-2 p-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex-wrap">
           {PALETTE_COLORS.map(swatch => (
             <button
               key={swatch.hex}
@@ -445,7 +445,7 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
               title={swatch.name}
             />
           ))}
-          <span className="text-xs text-muted-foreground font-medium ml-2">Click any path below to test coloring</span>
+          <span className="text-xs text-slate-500 font-medium ml-2">Click any path below to test coloring</span>
         </div>
 
         <SvgColoringIllustration
