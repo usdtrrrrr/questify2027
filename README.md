@@ -17,6 +17,9 @@ A Next.js, TypeScript, and Tailwind CSS application for running structured quest
 - Repository interface `getQuestions()`, `getQuestionsByLevel()`, `getQuestionsByCategory()`.
 - Discriminated union types capturing exact shapes required by the provided data structure.
 
+## Documentation & Guidelines
+- **UI/UX Design System Specification**: See [`SYSTEM_DESIGN_STYLE.md`](./SYSTEM_DESIGN_STYLE.md) for the Bento & Modern Elevated style rules, color tokens, card patterns, progress bar guidelines, and component contracts.
+
 ## Scripts
 - **CSV Normalization**: We include a utility to safely parse and validate new quest payloads.
   1. Drop your raw CSV file into `/data/raw/level1_gm_1.csv`
