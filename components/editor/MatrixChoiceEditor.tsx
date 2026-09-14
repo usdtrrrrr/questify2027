@@ -59,9 +59,9 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
                 onChange({ options: newOpts });
               }}
               placeholder="Option 1 (e.g. Đúng)"
-              className="bg-card px-2.5 py-1 border border-border rounded-lg text-xs font-bold text-primary focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
+              className="bg-white px-2.5 py-1 border border-slate-200/90 rounded-lg text-xs font-bold text-primary focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
             />
-            <span className="text-muted-foreground text-xs font-bold">/</span>
+            <span className="text-slate-500 text-xs font-bold">/</span>
             <input
               type="text"
               value={data.options?.[1] || 'Sai'}
@@ -70,25 +70,25 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
                 onChange({ options: newOpts });
               }}
               placeholder="Option 2 (e.g. Sai)"
-              className="bg-card px-2.5 py-1 border border-border rounded-lg text-xs font-bold text-destructive focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
+              className="bg-white px-2.5 py-1 border border-slate-200/90 rounded-lg text-xs font-bold text-danger focus:ring-2 focus:ring-primary outline-none w-28 transition-all duration-200"
             />
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-bold text-foreground">Statements & Answers</span>
+        <span className="text-sm font-bold text-ink">Statements & Answers</span>
         <button 
           type="button"
           onClick={handleAddStatement}
-          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200 cursor-pointer"
         >
           + Add Statement
         </button>
       </div>
 
       {data.statements.length === 0 && (
-        <p className="text-sm text-muted-foreground italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
+        <p className="text-sm text-slate-500 italic">No statements added yet. Click &quot;+ Add Statement&quot; to add one.</p>
       )}
 
       {data.statements.map((stmt, i) => {
@@ -100,23 +100,23 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
           (opt1 === 'Đúng' && (currentAnswer === 'Đúng' || currentAnswer.toLowerCase() === 'true'));
 
         return (
-          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-card p-2 sm:p-3 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
-            <span className="font-bold text-xs text-muted-foreground w-6 shrink-0">{i + 1}.</span>
+          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white p-2 sm:p-3 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
+            <span className="font-bold text-xs text-slate-500 w-6 shrink-0">{i + 1}.</span>
             <input
               type="text"
               value={stmt}
               onChange={(e) => handleStatementChange(i, e.target.value)}
-              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
+              className="flex-1 bg-slate-50/50 focus:bg-white text-ink px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder={`Statement ${i + 1}`}
             />
             <div className="flex items-center gap-1.5 shrink-0 justify-end">
               <button
                 type="button"
                 onClick={() => handleStatementTruthToggle(i, true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 cursor-pointer ${
                   isOpt1Selected 
-                    ? 'bg-success text-success-foreground shadow-sm' 
-                    : 'bg-card text-muted-foreground border border-border hover:bg-muted'
+                    ? 'bg-success text-white shadow-sm' 
+                    : 'bg-white text-slate-500 border border-slate-200/90 hover:bg-slate-50'
                 }`}
               >
                 {opt1.toUpperCase()}
@@ -124,10 +124,10 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
               <button
                 type="button"
                 onClick={() => handleStatementTruthToggle(i, false)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 cursor-pointer ${
                   !isOpt1Selected 
-                    ? 'bg-destructive text-destructive-foreground shadow-sm' 
-                    : 'bg-card text-muted-foreground border border-border hover:bg-muted'
+                    ? 'bg-danger text-white shadow-sm' 
+                    : 'bg-white text-slate-500 border border-slate-200/90 hover:bg-slate-50'
                 }`}
               >
                 {opt2.toUpperCase()}
@@ -135,7 +135,7 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
               <button 
                 type="button"
                 onClick={() => handleRemoveStatement(i)}
-                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 ml-1"
+                className="p-2 text-slate-500 hover:text-danger hover:bg-danger/10 rounded-xl transition-all duration-200 ml-1 cursor-pointer"
                 title="Remove statement"
               >
                 <Trash2 className="w-4 h-4" />

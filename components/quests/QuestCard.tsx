@@ -81,7 +81,7 @@ export function QuestCard({
         </div>
       </div>
       
-      <h2 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+      <h2 className="text-xl font-bold text-ink mb-2 group-hover:text-primary transition-colors">
         {level.name}
       </h2>
       
@@ -139,7 +139,7 @@ export function QuestCard({
           id={`start-quest-btn-${level.id}`}
           disabled={isStarting}
           onClick={() => onStart(level)}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 text-primary-foreground text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-4 py-2 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer ${
             isStarting
               ? 'bg-primary/50 cursor-not-allowed'
               : 'bg-primary hover:bg-primary/90'

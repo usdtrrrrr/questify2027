@@ -40,35 +40,35 @@ export function MatchingEditor({ data, onChange }: MatchingEditorProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <span className="text-sm font-bold text-foreground block">Matching Pairs (Side A ↔ Side B)</span>
-          <p className="text-xs text-muted-foreground">Each pair defined here will be the correct match.</p>
+          <span className="text-sm font-bold text-ink block">Matching Pairs (Side A ↔ Side B)</span>
+          <p className="text-xs text-slate-500">Each pair defined here will be the correct match.</p>
         </div>
         <button 
           type="button"
           onClick={handleAddPair}
-          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200 cursor-pointer"
         >
           + Add Pair
         </button>
       </div>
       {data.matching_pairs.length === 0 && (
-        <p className="text-sm text-muted-foreground italic">No matching pairs added yet. Click &quot;+ Add Pair&quot; to add one.</p>
+        <p className="text-sm text-slate-500 italic">No matching pairs added yet. Click &quot;+ Add Pair&quot; to add one.</p>
       )}
       <div className="space-y-3">
         {data.matching_pairs.map((pair, i) => (
-          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-card p-2 sm:p-3 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
-            <span className="font-bold text-xs text-muted-foreground w-6 shrink-0">{i + 1}.</span>
+          <div key={i} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white p-2 sm:p-3 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200">
+            <span className="font-bold text-xs text-slate-500 w-6 shrink-0">{i + 1}.</span>
             <input
               type="text"
               value={pair.sideA}
               onChange={(e) => handlePairChange(i, 'sideA', e.target.value)}
-              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
+              className="flex-1 bg-slate-50/50 focus:bg-white text-ink px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder="Side A (e.g. Concept)"
             />
             <button
               type="button"
               onClick={() => handleSwapPair(i)}
-              className="p-2 self-center text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent"
+              className="p-2 self-center text-slate-500 hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
               title="Swap Side A and Side B"
             >
               <ArrowLeftRight className="w-4 h-4" />
@@ -77,13 +77,13 @@ export function MatchingEditor({ data, onChange }: MatchingEditorProps) {
               type="text"
               value={pair.sideB}
               onChange={(e) => handlePairChange(i, 'sideB', e.target.value)}
-              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
+              className="flex-1 bg-slate-50/50 focus:bg-white text-ink px-3 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder="Side B (e.g. Definition)"
             />
             <button 
               type="button"
               onClick={() => handleRemovePair(i)}
-              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 self-center sm:self-auto"
+              className="p-2 text-slate-500 hover:text-danger hover:bg-danger/10 rounded-xl transition-all duration-200 self-center sm:self-auto cursor-pointer"
               title="Remove pair"
             >
               <Trash2 className="w-4 h-4" />

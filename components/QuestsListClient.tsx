@@ -103,7 +103,7 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
                 type="button"
                 id="create-test-from-empty-btn"
                 onClick={() => router.push('/educator/tests/new')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
               >
                 {t('educator.createTestBtn')}
               </button>

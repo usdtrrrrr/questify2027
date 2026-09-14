@@ -51,18 +51,18 @@ export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-bold text-foreground">Options</span>
+        <span className="text-sm font-bold text-ink">Options</span>
         <button 
           type="button"
           onClick={handleAddOption}
-          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200 ease-in-out"
+          className="text-sm font-bold text-primary hover:text-primary/90 transition-all duration-200 ease-in-out cursor-pointer"
         >
           + Add Option
         </button>
       </div>
 
       {data.options.length === 0 && (
-        <p className="text-sm text-muted-foreground italic">No options added yet. Click &quot;+ Add Option&quot; to add one.</p>
+        <p className="text-sm text-slate-500 italic">No options added yet. Click &quot;+ Add Option&quot; to add one.</p>
       )}
 
       {data.options.map((opt, i) => {
@@ -71,27 +71,27 @@ export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
         return (
           <div 
             key={i} 
-            className="flex items-center gap-3 bg-card p-2 rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200"
+            className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200"
           >
             <input
               type={isRadio ? 'radio' : 'checkbox'}
               name="correct_answer_choice"
               checked={isCorrect}
               onChange={() => handleToggleCorrectOption(opt)}
-              className="w-5 h-5 text-primary focus:ring-primary rounded border-border cursor-pointer ml-1 transition-all duration-200"
+              className="w-5 h-5 text-primary focus:ring-primary rounded border-slate-300 cursor-pointer ml-1 transition-all duration-200"
               title="Mark as correct answer"
             />
             <input
               type="text"
               value={opt}
               onChange={(e) => handleOptionChange(i, e.target.value)}
-              className="flex-1 bg-muted/50 focus:bg-background text-foreground px-4 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
+              className="flex-1 bg-slate-50/50 focus:bg-white text-ink px-4 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder={`Option ${i + 1}`}
             />
             <button 
               type="button"
               onClick={() => handleRemoveOption(i)}
-              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200"
+              className="p-2 text-slate-500 hover:text-danger hover:bg-danger/10 rounded-xl transition-all duration-200 cursor-pointer"
               title="Remove option"
             >
               <Trash2 className="w-4 h-4" />

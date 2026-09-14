@@ -66,32 +66,32 @@ export default async function QuestsPage() {
 
         {/* Informational Guidance */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-2">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col gap-2">
             <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-1">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-card-foreground text-base">Account-Based Access</h3>
-            <p className="text-muted-foreground text-xs leading-relaxed">
+            <h3 className="font-bold text-ink text-base">Account-Based Access</h3>
+            <p className="text-slate-500 text-xs leading-relaxed">
               Curriculum tests are assigned directly to your user ID or @username by your instructor or institution.
             </p>
           </div>
 
-          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-2">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col gap-2">
             <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-1">
               <Sparkles className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-card-foreground text-base">Train &amp; Test Modes</h3>
-            <p className="text-muted-foreground text-xs leading-relaxed">
+            <h3 className="font-bold text-ink text-base">Train &amp; Test Modes</h3>
+            <p className="text-slate-500 text-xs leading-relaxed">
               Engage with questions in practice training with instant explanations, or take official timed assessment evaluations.
             </p>
           </div>
 
-          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-2">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col gap-2">
             <div className="w-10 h-10 rounded-xl bg-success/10 text-success flex items-center justify-center mb-1">
               <CheckCircle2 className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-card-foreground text-base">Performance Analytics</h3>
-            <p className="text-muted-foreground text-xs leading-relaxed">
+            <h3 className="font-bold text-ink text-base">Performance Analytics</h3>
+            <p className="text-slate-500 text-xs leading-relaxed">
               Real-time scoring, competency radar tracking, and educator-reviewed submissions are saved to your profile.
             </p>
           </div>

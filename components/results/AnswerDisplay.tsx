@@ -11,12 +11,12 @@ export function AnswerDisplay({ question, answerData }: AnswerDisplayProps) {
   const { t } = useLanguage();
 
   if (answerData === undefined || answerData === null) {
-    return <span className="italic text-muted-foreground">{t('results.unansweredLabel')}</span>;
+    return <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>;
   }
 
   const arr = Array.isArray(answerData) ? answerData : [answerData];
   if (arr.length === 0) {
-    return <span className="italic text-muted-foreground">{t('results.unansweredLabel')}</span>;
+    return <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>;
   }
 
   if (question.questionType === 'ordering') {
@@ -56,15 +56,15 @@ export function AnswerDisplay({ question, answerData }: AnswerDisplayProps) {
       return (
         <div className="space-y-1.5 text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className={`px-2 py-0.5 rounded ${robotCount > 0 ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>
+            <span className={`px-2 py-0.5 rounded ${robotCount > 0 ? 'bg-success/10 text-success' : 'bg-slate-50 text-slate-500'}`}>
               {t('results.robotLabel')}: {t('results.sectionsPainted', { count: robotCount, plural: robotCount === 1 ? '' : 's' })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`px-2 py-0.5 rounded ${girlCount > 0 ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}>
+            <span className={`px-2 py-0.5 rounded ${girlCount > 0 ? 'bg-danger/10 text-danger' : 'bg-slate-50 text-slate-500'}`}>
               {t('results.girlLabel')}: {t('results.sectionsPainted', { count: girlCount, plural: girlCount === 1 ? '' : 's' })}
             </span>
-            <span className={`px-2 py-0.5 rounded ${dogCount > 0 ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}>
+            <span className={`px-2 py-0.5 rounded ${dogCount > 0 ? 'bg-danger/10 text-danger' : 'bg-slate-50 text-slate-500'}`}>
               {t('results.puppyLabel')}: {t('results.sectionsPainted', { count: dogCount, plural: dogCount === 1 ? '' : 's' })}
             </span>
           </div>
@@ -91,8 +91,8 @@ export function AnswerDisplay({ question, answerData }: AnswerDisplayProps) {
           return (
             <li key={i}>
               <span className="font-bold">{term}</span>{' '}
-              <span className="text-muted-foreground mx-1">→</span>{' '}
-              <span className="text-muted-foreground">{defParts.join('|')}</span>
+              <span className="text-slate-500 mx-1">→</span>{' '}
+              <span className="text-slate-500">{defParts.join('|')}</span>
             </li>
           );
         }
