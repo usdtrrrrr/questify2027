@@ -60,18 +60,18 @@ export function MultipleTrueFalseInput({
           <div 
             key={idx} 
             id={`matrix-row-${question.id}-${idx}`}
-            className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-4 transition-all gap-4 ${
+            className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-2 transition-all gap-4 ${
               isEvaluated 
                 ? isStatementCorrect 
-                  ? 'bg-success/10 border-success/30' 
-                  : 'bg-danger/10 border-danger/30'
-                : 'bg-white border-primary/10'
+                  ? 'bg-emerald-50/70 border-emerald-300 shadow-2xs' 
+                  : 'bg-rose-50/70 border-rose-300 shadow-2xs'
+                : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-2xs'
             }`}
           >
             <span className={`font-medium flex-1 text-sm sm:text-base leading-relaxed ${
               isEvaluated 
-                ? isStatementCorrect ? 'text-success font-semibold' : 'text-danger font-semibold' 
-                : 'text-ink'
+                ? isStatementCorrect ? 'text-emerald-900 font-bold' : 'text-rose-900 font-bold' 
+                : 'text-slate-800'
             }`}>
               {stmt}
             </span>

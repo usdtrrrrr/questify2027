@@ -76,7 +76,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
 
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
-        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-primary/10" id="access-restricted-card">
+        <div className="p-8 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs" id="access-restricted-card">
           <div className="w-16 h-16 bg-danger/10 text-danger rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
             <Lock className="w-8 h-8 text-danger" />
           </div>
@@ -113,7 +113,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   if (questions.length === 0) {
     return (
       <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
-        <div className="p-8 text-center bg-white rounded-[2rem] border-4 border-primary/10">
+        <div className="p-8 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs">
           <p className="text-slate-600 font-medium">{t('quests.noTestsFound')}</p>
         </div>
         <Link href="/quests" className="mt-8 self-center px-6 py-3 bg-primary/10 text-primary font-bold rounded-xl hover:bg-primary/20 transition-colors">
@@ -209,7 +209,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       </header>
 
       <main className="flex-1 flex flex-col">
-        <div className="bg-white p-8 md:p-10 rounded-[2rem] border-4 border-primary/10 flex flex-col shadow-sm">
+        <div className="bg-white p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 flex flex-col shadow-xs">
           <div className="flex items-start justify-between gap-4 mb-8">
             <h3 className="text-2xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
               {currentQ.question_text}

@@ -28,9 +28,9 @@ export function QuestSubmitModal({
   const answeredCount = totalQuestions - unansweredIndices.length;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm" id="test-submit-modal">
-      <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl border-4 border-primary/15 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        <div className="p-8 pb-6 text-center border-b border-primary/10 bg-paper">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs" id="test-submit-modal">
+      <div className="bg-white rounded-3xl w-full max-w-lg shadow-xl border border-slate-200/90 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="p-6 sm:p-8 pb-6 text-center border-b border-slate-100 bg-slate-50/50">
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary">
             <Flag className="w-8 h-8" />
           </div>

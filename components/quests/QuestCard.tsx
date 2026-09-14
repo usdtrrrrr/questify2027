@@ -40,7 +40,7 @@ export function QuestCard({
   return (
     <div
       id={`quest-card-${level.id}`}
-      className="bg-white rounded-3xl border-2 border-border p-7 flex flex-col hover:border-primary/50 hover:shadow-lg transition-all duration-200 relative overflow-hidden group"
+      className="bg-white rounded-3xl border border-slate-200/90 p-7 flex flex-col hover:border-indigo-300 hover:shadow-md transition-all duration-200 relative overflow-hidden group shadow-xs"
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-warning/10 rounded-bl-[100px] pointer-events-none transition-transform group-hover:scale-110"></div>
       
