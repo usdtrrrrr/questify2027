@@ -1,7 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
+import { 
+  ChevronDown, 
+  ChevronUp, 
+  Maximize2, 
+  Minimize2, 
+  CheckCircle2, 
+  XCircle, 
+  Filter,
+  Check,
+  X
+} from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AnswerDisplay } from './AnswerDisplay';
 
@@ -10,11 +20,22 @@ interface QuestionReviewSectionProps {
 }
 
 export function QuestionReviewSection({ questionResults }: QuestionReviewSectionProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
   const [isAllExpanded, setIsAllExpanded] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'incorrect' | 'correct'>('all');
 
   if (!questionResults || questionResults.length === 0) return null;
+
+  const totalCount = questionResults.length;
+  const correctCount = questionResults.filter(q => q.correct).length;
+  const incorrectCount = totalCount - correctCount;
+
+  const filteredQuestions = questionResults.filter(q => {
+    if (filter === 'correct') return q.correct;
+    if (filter === 'incorrect') return !q.correct;
+    return true;
+  });
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
@@ -32,119 +53,213 @@ export function QuestionReviewSection({ questionResults }: QuestionReviewSection
   };
 
   return (
-    <div className="flex flex-col gap-6" id="question-review-section">
-      <div className="flex items-center justify-between mt-4">
-        <h3 className="text-xl font-black text-foreground uppercase tracking-wider" id="question-review-heading">
-          {t('results.detailedReview')}
-        </h3>
-        <button 
-          id="toggle-all-questions-btn"
-          onClick={toggleAll}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-        >
-          {isAllExpanded ? (
-            <><Minimize2 className="w-4 h-4" /> Collapse All</>
-          ) : (
-            <><Maximize2 className="w-4 h-4" /> Expand All</>
-          )}
-        </button>
-      </div>
-      
-      <div className="flex flex-col gap-6" id="questions-list">
-        {questionResults.map((q, idx) => {
-          const isCorrect = q.correct;
-          const qId = q.id || String(idx);
-          const isExpanded = expandedQuestions[qId];
-          
-          return (
-            <div 
-              key={qId} 
-              id={`question-result-card-${idx}`}
-              className={`rounded-[2rem] border-4 flex flex-col overflow-hidden transition-all duration-200 ${
-                isCorrect 
-                  ? 'bg-success/5 border-success/30' 
-                  : 'bg-destructive/5 border-destructive/30'
+    <div className="flex flex-col gap-5" id="question-review-section">
+      {/* Review Section Header & Filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+        <div>
+          <h3 className="text-xl font-black text-slate-900 tracking-tight" id="question-review-heading">
+            {t('results.detailedReview')}
+          </h3>
+          <p className="text-xs font-semibold text-slate-500">
+            {locale === 'vi' ? 'Xem lại từng câu hỏi, bài làm và đáp án chuẩn' : 'Detailed breakdown of every question and answer'}
+          </p>
+        </div>
+
+        {/* Action Controls: Filter Chips + Expand/Collapse */}
+        <div className="flex flex-wrap items-center gap-2" id="review-controls">
+          {/* Filter Chips */}
+          <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-bold" id="review-filter-chips">
+            <button
+              type="button"
+              id="filter-all-questions-btn"
+              onClick={() => setFilter('all')}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                filter === 'all' 
+                  ? 'bg-white text-slate-900 shadow-2xs' 
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <button 
-                id={`toggle-question-btn-${idx}`}
-                onClick={() => toggleQuestion(qId)}
-                className="w-full text-left p-6 md:p-8 flex flex-col gap-4 focus:outline-none focus:bg-foreground/5 transition-colors cursor-pointer"
+              {locale === 'vi' ? 'Tất cả' : 'All'} ({totalCount})
+            </button>
+            <button
+              type="button"
+              id="filter-incorrect-questions-btn"
+              onClick={() => setFilter('incorrect')}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                filter === 'incorrect' 
+                  ? 'bg-white text-rose-600 shadow-2xs font-black' 
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {locale === 'vi' ? 'Sai' : 'Incorrect'} ({incorrectCount})
+            </button>
+            <button
+              type="button"
+              id="filter-correct-questions-btn"
+              onClick={() => setFilter('correct')}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                filter === 'correct' 
+                  ? 'bg-white text-emerald-600 shadow-2xs font-black' 
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {locale === 'vi' ? 'Đúng' : 'Correct'} ({correctCount})
+            </button>
+          </div>
+
+          {/* Expand / Collapse All */}
+          <button 
+            type="button"
+            id="toggle-all-questions-btn"
+            onClick={toggleAll}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer ml-auto sm:ml-0"
+          >
+            {isAllExpanded ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5 text-slate-500" />
+                <span>{locale === 'vi' ? 'Thu gọn' : 'Collapse All'}</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
+                <span>{locale === 'vi' ? 'Mở rộng' : 'Expand All'}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      
+      {/* Questions Accordion List */}
+      <div className="flex flex-col gap-3" id="questions-list">
+        {filteredQuestions.length === 0 ? (
+          <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/80 text-sm font-semibold text-slate-400">
+            {locale === 'vi' ? 'Không có câu hỏi nào phù hợp với bộ lọc này.' : 'No questions match the current filter.'}
+          </div>
+        ) : (
+          filteredQuestions.map((q, filteredIdx) => {
+            const isCorrect = q.correct;
+            const originalIndex = questionResults.findIndex(item => (item.id || item.questionText) === (q.id || q.questionText));
+            const displayIndex = originalIndex >= 0 ? originalIndex + 1 : filteredIdx + 1;
+            const qId = q.id || String(displayIndex);
+            const isExpanded = expandedQuestions[qId];
+            
+            return (
+              <div 
+                key={qId} 
+                id={`question-result-card-${displayIndex}`}
+                className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
+                  isCorrect 
+                    ? 'border-slate-200/90 hover:border-emerald-300' 
+                    : 'border-slate-200/90 hover:border-rose-300'
+                }`}
               >
-                <div className="flex justify-between items-start gap-4 w-full">
-                  <div className="flex items-center gap-3">
-                    <span className={`flex items-center justify-center w-8 h-8 rounded-full font-black text-sm ${
-                      isCorrect ? 'bg-success text-success-foreground' : 'bg-destructive text-destructive-foreground'
-                    }`}>
-                      {idx + 1}
-                    </span>
-                    <span className={`font-black uppercase tracking-wider text-sm ${
-                      isCorrect ? 'text-success' : 'text-destructive'
-                    }`}>
-                      {isCorrect ? t('results.correctLabel') : t('results.incorrectLabel')}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`font-bold text-sm ${
-                      isCorrect ? 'text-success' : 'text-destructive'
-                    }`}>
-                      {q.pointsAwarded} / {q.maxPoints} pts
-                    </span>
-                    {isExpanded ? (
-                      <ChevronUp className={`w-5 h-5 ${isCorrect ? 'text-success' : 'text-destructive'}`} />
-                    ) : (
-                      <ChevronDown className={`w-5 h-5 ${isCorrect ? 'text-success' : 'text-destructive'}`} />
-                    )}
-                  </div>
-                </div>
-
-                <h4 className="text-lg font-bold text-foreground mt-2 whitespace-pre-wrap pr-8" id={`question-text-${idx}`}>
-                  {q.questionText}
-                </h4>
-              </button>
-
-              {isExpanded && (
-                <div 
-                  id={`question-details-${idx}`}
-                  className="px-6 pb-6 md:px-8 md:pb-8 animate-in slide-in-from-top-4 fade-in duration-200"
+                {/* Accordion Row Trigger */}
+                <button 
+                  type="button"
+                  id={`toggle-question-btn-${displayIndex}`}
+                  onClick={() => toggleQuestion(qId)}
+                  className="w-full text-left p-5 sm:p-6 flex flex-col gap-3 hover:bg-slate-50/60 transition-colors cursor-pointer"
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                    <div className="p-4 rounded-xl border-2 bg-card border-border">
-                      <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-muted-foreground">
-                        {t('results.yourAnswer')}
-                      </div>
-                      <div className="font-medium text-sm text-foreground">
-                        <AnswerDisplay question={q} answerData={q.submittedAnswer} />
+                  <div className="flex justify-between items-center gap-3 w-full">
+                    {/* Left: Question Badge & Result Pill */}
+                    <div className="flex items-center gap-2.5">
+                      <span className={`flex items-center justify-center w-7 h-7 rounded-lg font-black text-xs ${
+                        isCorrect 
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                          : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      }`}>
+                        {displayIndex}
+                      </span>
+                      
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black tracking-wide uppercase border ${
+                        isCorrect
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200'
+                      }`}>
+                        {isCorrect ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-600" />
+                            <span>{t('results.correctLabel')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <X className="w-3 h-3 text-rose-600" />
+                            <span>{t('results.incorrectLabel')}</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    {/* Right: Points awarded & Chevron */}
+                    <div className="flex items-center gap-3">
+                      <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
+                        isCorrect ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        {q.pointsAwarded} / {q.maxPoints} pts
+                      </span>
+                      <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
                       </div>
                     </div>
-                    
-                    {!isCorrect && (
-                      <div className="p-4 rounded-xl border-2 bg-card border-border">
-                        <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-muted-foreground">
-                          {t('results.correctAnswer')}
+                  </div>
+
+                  {/* Question Stem Text */}
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug whitespace-pre-wrap" id={`question-text-${displayIndex}`}>
+                    {q.questionText}
+                  </h4>
+                </button>
+
+                {/* Expanded Answer Comparison & Explanation */}
+                {isExpanded && (
+                  <div 
+                    id={`question-details-${displayIndex}`}
+                    className="px-5 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-slate-100 animate-in fade-in duration-200 bg-slate-50/40"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                      {/* Student Answer */}
+                      <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                        <div className="text-[11px] font-bold uppercase tracking-wider mb-2 text-slate-400">
+                          {t('results.yourAnswer')}
                         </div>
-                        <div className="font-medium text-sm text-foreground">
-                          <AnswerDisplay question={q} answerData={q.correctAnswer} />
+                        <div className="font-medium text-sm text-slate-800">
+                          <AnswerDisplay question={q} answerData={q.submittedAnswer} />
                         </div>
+                      </div>
+                      
+                      {/* Correct Answer (shown if incorrect) */}
+                      {!isCorrect && (
+                        <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 shadow-2xs">
+                          <div className="text-[11px] font-bold uppercase tracking-wider mb-2 text-emerald-700">
+                            {t('results.correctAnswer')}
+                          </div>
+                          <div className="font-medium text-sm text-slate-800">
+                            <AnswerDisplay question={q} answerData={q.correctAnswer} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Explanation */}
+                    {q.explanation && (
+                      <div className="mt-3 p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs" id={`question-explanation-${displayIndex}`}>
+                        <div className="text-[11px] font-bold uppercase tracking-wider mb-1.5 text-indigo-600">
+                          💡 {t('results.explanation')}
+                        </div>
+                        <p className="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed whitespace-pre-wrap">
+                          {q.explanation}
+                        </p>
                       </div>
                     )}
                   </div>
-
-                  {q.explanation && (
-                    <div className="mt-4 p-4 bg-card/60 rounded-xl border border-border" id={`question-explanation-${idx}`}>
-                      <div className="text-[10px] font-bold uppercase tracking-wider mb-2 text-muted-foreground">
-                        {t('results.explanation')}
-                      </div>
-                      <p className="text-sm font-medium text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                        {q.explanation}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );

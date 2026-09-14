@@ -74,10 +74,12 @@ function ResultsContent() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-10" id="results-page-container">
+    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-8 py-6 px-4 sm:px-6" id="results-page-container">
       <ResultsHeader 
         totalScore={result.totalScore} 
         maxPossibleScore={result.maxPossibleScore} 
+        levelId={result.levelId}
+        questionResults={result.questionResults}
       />
 
       <CategoryBreakdownSection 
@@ -88,7 +90,7 @@ function ResultsContent() {
         questionResults={result.questionResults} 
       />
 
-      <ResultsActionButtons />
+      <ResultsActionButtons levelId={result.levelId} />
     </div>
   );
 }

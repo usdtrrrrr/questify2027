@@ -1,29 +1,48 @@
 'use client';
 
 import Link from 'next/link';
+import { Compass, RotateCcw, Home, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
-export function ResultsActionButtons() {
-  const { t } = useLanguage();
+interface ResultsActionButtonsProps {
+  levelId?: string;
+}
+
+export function ResultsActionButtons({ levelId }: ResultsActionButtonsProps) {
+  const { t, locale } = useLanguage();
 
   return (
-    <div className="flex flex-wrap justify-center gap-4 mt-8 mb-12" id="results-action-buttons">
-      <Link 
-        href="/quests"
-        id="explore-more-quests-btn"
-        className="px-8 py-4 bg-primary text-primary-foreground font-black rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 flex items-center gap-2 cursor-pointer"
-      >
-        <span>{t('results.exploreMore')}</span> 
-        <span className="text-xl">⚡</span>
-      </Link>
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 pb-12 border-t border-slate-200/80" id="results-action-buttons">
       <Link 
         href="/"
         id="return-home-btn"
-        className="px-8 py-4 bg-card text-primary border-2 border-border font-black rounded-2xl hover:bg-muted transition-colors flex items-center gap-2 cursor-pointer"
+        className="w-full sm:w-auto px-5 py-3 bg-white text-slate-700 border border-slate-200/90 font-bold text-xs rounded-2xl hover:bg-slate-50 transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
       >
-        <span>{t('results.returnHome')}</span> 
-        <span className="text-xl">🏠</span>
+        <Home className="w-4 h-4 text-slate-500" />
+        <span>{t('results.returnHome')}</span>
       </Link>
+
+      <div className="flex items-center gap-3 w-full sm:w-auto">
+        {levelId && (
+          <Link
+            href={`/quest/${levelId}`}
+            id="retake-quest-bottom-btn"
+            className="flex-1 sm:flex-none px-5 py-3 bg-white text-indigo-600 border border-indigo-200 font-bold text-xs rounded-2xl hover:bg-indigo-50 transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>{locale === 'vi' ? 'Làm lại bài này' : 'Retake Quest'}</span>
+          </Link>
+        )}
+
+        <Link 
+          href="/quests"
+          id="explore-more-quests-btn"
+          className="flex-1 sm:flex-none px-6 py-3 bg-indigo-600 text-white font-bold text-xs rounded-2xl hover:bg-indigo-700 transition-all shadow-sm shadow-indigo-500/20 flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>{t('results.exploreMore')}</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
     </div>
   );
 }
