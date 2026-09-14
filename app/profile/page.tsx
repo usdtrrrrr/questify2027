@@ -79,7 +79,7 @@ export default function ProfilePage() {
   const previewInitials = computeAvatarInitials(displayName, email);
 
   return (
-    <div className="min-h-screen bg-background pb-20 pt-8" id="profile-page">
+    <div className="min-h-screen bg-paper pb-20 pt-8" id="profile-page">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header Hero Banner */}
         <ProfileHeroCard
@@ -140,7 +140,7 @@ export default function ProfilePage() {
                     id="profile-discard-btn"
                     onClick={handleReset}
                     disabled={saving}
-                    className="px-4 py-2.5 bg-card hover:bg-muted text-foreground text-xs font-bold rounded-xl border border-border shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2.5 bg-white hover:bg-slate-50 text-ink text-xs font-bold rounded-xl border border-slate-200/90 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{t('profile.discardChanges')}</span>
@@ -155,8 +155,8 @@ export default function ProfilePage() {
                   disabled={saving || !hasChanges}
                   className={`flex-1 sm:flex-none px-6 py-2.5 text-xs font-black rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 ${
                     hasChanges
-                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer hover:shadow-md'
-                      : 'bg-muted text-muted-foreground cursor-not-allowed'
+                      ? 'bg-primary hover:bg-primary/90 text-white cursor-pointer hover:shadow-md'
+                      : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                   }`}
                 >
                   {saving ? (

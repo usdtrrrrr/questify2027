@@ -14,7 +14,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
   const { locale } = useLanguage();
 
   return (
-    <div className="flex border-b border-border mb-6 overflow-x-auto no-scrollbar gap-2 sm:gap-6" id="profile-tabs-nav">
+    <div className="flex border-b border-slate-200/90 mb-6 overflow-x-auto no-scrollbar gap-2 sm:gap-6" id="profile-tabs-nav">
       <button
         type="button"
         id="profile-tab-overview"
@@ -22,7 +22,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         className={`pb-3 px-3 text-sm transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
           activeTab === 'overview'
             ? 'border-b-2 border-primary text-primary font-bold'
-            : 'text-muted-foreground hover:text-foreground font-medium'
+            : 'text-slate-500 hover:text-ink font-medium'
         }`}
       >
         <Sparkles className="w-4 h-4" />
@@ -36,7 +36,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         className={`pb-3 px-3 text-sm transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
           activeTab === 'settings'
             ? 'border-b-2 border-primary text-primary font-bold'
-            : 'text-muted-foreground hover:text-foreground font-medium'
+            : 'text-slate-500 hover:text-ink font-medium'
         }`}
       >
         <User className="w-4 h-4" />
@@ -50,7 +50,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         className={`pb-3 px-3 text-sm transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
           activeTab === 'security'
             ? 'border-b-2 border-primary text-primary font-bold'
-            : 'text-muted-foreground hover:text-foreground font-medium'
+            : 'text-slate-500 hover:text-ink font-medium'
         }`}
       >
         <Shield className="w-4 h-4" />

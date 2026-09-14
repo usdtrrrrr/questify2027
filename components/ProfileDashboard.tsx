@@ -94,7 +94,7 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
           <div className="relative group">
             <div
               id="profile-avatar-circle"
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md ring-4 ring-primary/15"
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary text-white flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md ring-4 ring-primary/15"
             >
               {previewInitials}
             </div>
@@ -376,7 +376,7 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
             <Link
               href="/results/history"
               id="profile-overview-history-link"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
             >
               <span>{t('history.title')}</span>
               <ArrowRight className="w-4 h-4" />
