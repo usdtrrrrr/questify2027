@@ -244,7 +244,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
               value={answers[currentQ.id]} 
               onChange={handleAnswerChange} 
               evaluation={activeMode === 'train' ? currentEval : null}
-              disabled={activeMode === 'train' && Boolean(currentEval)}
+              disabled={(activeMode === 'train' && Boolean(currentEval)) || submitting}
             />
           </div>
 
@@ -383,6 +383,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
         onSelect={(idx) => setCurrentIndex(idx)}
         t={t}
       />
+
+      {submitting && (
+        <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-4 bg-ink/60 backdrop-blur-sm" id="quest-submitting-overlay">
+          <div className="w-12 h-12 rounded-full border-4 border-white/30 border-t-white animate-spin" />
+          <p className="text-white font-bold text-sm">{t('questRunner.submittingBtn')}</p>
+        </div>
+      )}
     </div>
   );
 }

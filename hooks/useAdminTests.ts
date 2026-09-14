@@ -20,6 +20,10 @@ export function useAdminTests() {
 
   // Delete Modal state
   const [testToDelete, setTestToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Toast feedback state
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Manage Access Modal state
   const [accessModalTest, setAccessModalTest] = useState<{ id: string; _id: string; title: string } | null>(null);
@@ -60,6 +64,13 @@ export function useAdminTests() {
       ignore = true;
     };
   }, []);
+
+  // Auto-dismiss toast after 4s
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const handleTogglePublish = useCallback(
     async (id: string, currentStatus: boolean) => {
@@ -128,21 +139,35 @@ export function useAdminTests() {
 
   const handleDelete = useCallback(async () => {
     if (!testToDelete) return;
+    setIsDeleting(true);
 
     try {
       const res = await fetch(`/api/admin/tests/${testToDelete.id}`, {
         method: 'DELETE'
       });
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
-        setTests((prev) => prev.filter((t) => t._id !== testToDelete.id));
+        setTests((prev) => prev.filter((t) => t._id !== testToDelete.id && t.id !== testToDelete.id));
+        setToast({
+          type: 'success',
+          message: `Test "${testToDelete.title}" deleted successfully.`
+        });
+        setTestToDelete(null);
       } else {
-        alert('Failed to delete test');
+        setToast({
+          type: 'error',
+          message: data.error || 'Failed to delete test.'
+        });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      setToast({
+        type: 'error',
+        message: err.message || 'Network error deleting test.'
+      });
     } finally {
-      setTestToDelete(null);
+      setIsDeleting(false);
     }
   }, [testToDelete]);
 
@@ -180,6 +205,9 @@ export function useAdminTests() {
     filteredTests,
     testToDelete,
     setTestToDelete,
+    isDeleting,
+    toast,
+    setToast,
     accessModalTest,
     setAccessModalTest,
     fetchTests,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Trash2, Shield } from 'lucide-react';
+import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -14,6 +14,9 @@ export default function AdminTestsPage() {
     filteredTests,
     testToDelete,
     setTestToDelete,
+    isDeleting,
+    toast,
+    setToast,
     accessModalTest,
     setAccessModalTest,
     handleTogglePublish,
@@ -182,6 +185,30 @@ export default function AdminTestsPage() {
         />
       )}
 
+      {/* Toast Feedback Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl text-sm font-semibold flex items-center gap-3 border shadow-lg transition-all animate-in slide-in-from-bottom-5 duration-200 ${
+            toast.type === 'success'
+              ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+              : 'bg-rose-50 text-rose-900 border-rose-200'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          ) : (
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          )}
+          <span>{toast.message}</span>
+          <button
+            onClick={() => setToast(null)}
+            className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-black/5 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Delete Confirmation Modal */}
       {testToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -192,15 +219,20 @@ export default function AdminTestsPage() {
             </p>
             <div className="flex gap-3 justify-end">
               <button 
+                type="button"
                 onClick={() => setTestToDelete(null)}
-                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm cursor-pointer"
+                disabled={isDeleting}
+                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm cursor-pointer disabled:opacity-50"
               >
                 {t('common.cancel')}
               </button>
               <button 
+                type="button"
                 onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors text-sm cursor-pointer"
+                disabled={isDeleting}
+                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors text-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
               >
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
                 {t('educator.deleteTest')}
               </button>
             </div>
