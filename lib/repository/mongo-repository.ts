@@ -32,6 +32,7 @@ export class MongoQuestionRepository implements QuestionRepository {
   private userRepo = new MongoUserRepository();
   private testRepo = new MongoTestRepository();
   private questionRepo = new MongoQuestionBankRepository();
+  private resultsRepo = new MongoResultsRepository();
   private statsRepo = new MongoStatsRepository();
   private settingsRepo = new MongoSettingsRepository();
 
@@ -45,7 +46,7 @@ export class MongoQuestionRepository implements QuestionRepository {
   }
 
   getQuestionsForTest(levelId: string): Promise<any[]> {
-    return this.questionBankRepo.getQuestionsForTest(levelId);
+    return this.questionRepo.getQuestionsForTest(levelId);
   }
 
   getQuestionsByCategory(category: string): Promise<Question[]> {
@@ -53,11 +54,11 @@ export class MongoQuestionRepository implements QuestionRepository {
   }
 
   getResultsByUser(userId: string, email?: string): Promise<any[]> {
-    return this.questionRepo.getResultsByUser(userId, email);
+    return this.resultsRepo.getResultsByUser(userId, email);
   }
 
   getResultById(id: string): Promise<any | null> {
-    return this.questionRepo.getResultById(id);
+    return this.resultsRepo.getResultById(id);
   }
 
   listQuestionsAdmin(

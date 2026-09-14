@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { HistoryItem } from '@/app/api/results/history/route';
 
+export type { HistoryItem };
 export type SubmissionHistoryStatusFilter = 'all' | 'passed' | 'failed';
 export type SubmissionHistorySortOption = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
 
