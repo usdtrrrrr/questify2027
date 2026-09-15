@@ -221,6 +221,7 @@ export {
 };
 export type { SiteSettings };
 export type {
+  AttemptRecord,
   AdminResultSummary,
   AdminResultsFilter,
   AdminResultsStats,

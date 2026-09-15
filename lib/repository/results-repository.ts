@@ -7,7 +7,11 @@ export interface AttemptRecord {
   userId: string;
   levelId: string;
   mode: 'train' | 'test';
+  status?: 'in_progress' | 'completed' | 'abandoned';
+  answers?: Record<string, any>;
+  testTitle?: string;
   startedAt: Date | string;
+  updatedAt?: Date | string;
   [key: string]: any;
 }
 
@@ -98,6 +102,8 @@ export class MongoResultsRepository {
       userId: data.userId || 'anonymous',
       levelId: data.levelId,
       mode: data.mode,
+      status: 'in_progress' as const,
+      answers: {},
       startedAt: data.startedAt || new Date()
     };
 
@@ -141,6 +147,110 @@ export class MongoResultsRepository {
       ...doc,
       _id: doc._id.toString()
     } as AttemptRecord;
+  }
+
+  /**
+   * Update saved intermediate answers for an active attempt
+   */
+  async updateAttemptAnswers(attemptId: string, answers: Record<string, any>): Promise<boolean> {
+    if (!attemptId || !attemptId.trim()) return false;
+    const { db } = await connectToDatabase();
+    const query = buildIdQuery(attemptId);
+    const res = await db.collection('attempts').updateOne(query, {
+      $set: {
+        answers: answers || {},
+        updatedAt: new Date()
+      }
+    });
+    return res.matchedCount > 0;
+  }
+
+  /**
+   * Mark an attempt as completed once final assessment is submitted
+   */
+  async markAttemptCompleted(attemptId: string): Promise<boolean> {
+    if (!attemptId || !attemptId.trim()) return false;
+    const { db } = await connectToDatabase();
+    const query = buildIdQuery(attemptId);
+    const now = new Date();
+    const res = await db.collection('attempts').updateOne(query, {
+      $set: {
+        status: 'completed',
+        completedAt: now,
+        updatedAt: now
+      }
+    });
+    return res.matchedCount > 0;
+  }
+
+  /**
+   * Retrieve in-progress attempts for a user with resolved test title
+   */
+  async getActiveAttemptsByUser(userId: string, email?: string): Promise<AttemptRecord[]> {
+    if (!userId && !email) return [];
+    const { db } = await connectToDatabase();
+
+    const userClauses: any[] = [];
+    if (userId) userClauses.push({ userId });
+    if (email && email !== userId) userClauses.push({ userId: email });
+
+    const userQuery = userClauses.length > 1 ? { $or: userClauses } : userClauses[0];
+
+    // Fetch attempts that are in progress (or legacy documents without status that haven't been completed)
+    const [rawAttempts, completedResults] = await Promise.all([
+      db.collection('attempts')
+        .find({
+          ...userQuery,
+          status: { $in: ['in_progress', null] }
+        })
+        .sort({ startedAt: -1 })
+        .toArray(),
+      db.collection('results')
+        .find(
+          { ...userQuery, attemptId: { $exists: true, $ne: null } },
+          { projection: { attemptId: 1 } }
+        )
+        .toArray()
+    ]);
+
+    const completedAttemptIds = new Set(
+      completedResults.map(r => String(r.attemptId)).filter(Boolean)
+    );
+
+    // Filter out attempts that already have a finished result in results collection
+    const activeDocs = rawAttempts.filter(doc => {
+      const idStr = doc._id.toString();
+      return !completedAttemptIds.has(idStr);
+    });
+
+    if (activeDocs.length === 0) return [];
+
+    // Lookup test titles from tests collection matching id or _id
+    const levelIds = [...new Set(activeDocs.map(a => a.levelId).filter(Boolean))];
+    const objectIds = levelIds
+      .filter(id => /^[0-9a-fA-F]{24}$/.test(id))
+      .map(id => new ObjectId(id));
+
+    const tests = await db.collection('tests').find({
+      $or: [
+        { id: { $in: levelIds } },
+        { _id: { $in: objectIds } }
+      ]
+    }, { projection: { id: 1, _id: 1, title: 1, name: 1 } }).toArray();
+
+    const titleMap = new Map<string, string>();
+    for (const t of tests) {
+      const title = t.title || t.name || '';
+      if (t.id) titleMap.set(String(t.id), title);
+      if (t._id) titleMap.set(t._id.toString(), title);
+    }
+
+    return activeDocs.map(doc => ({
+      ...doc,
+      _id: doc._id.toString(),
+      status: doc.status || 'in_progress',
+      testTitle: titleMap.get(doc.levelId) || doc.levelId
+    })) as AttemptRecord[];
   }
 
   /**
