@@ -5,7 +5,7 @@
  * standardize semantic design tokens.
  */
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, Hash } from 'lucide-react';
 import { getCategoryTheme } from '@/lib/utils/category-theme';
 import { LevelSummary } from '@/lib/repository';
 
@@ -77,6 +77,20 @@ export function QuestCard({
       <h2 className="text-xl font-bold text-ink mb-2 group-hover:text-primary transition-colors">
         {level.name}
       </h2>
+
+      {Array.isArray(level.tags) && level.tags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+          {level.tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-2 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-1"
+            >
+              <Hash className="w-3 h-3" />
+              <span>{tag}</span>
+            </span>
+          ))}
+        </div>
+      )}
       
       <div className="flex flex-wrap items-center gap-2 mb-4">
         {level.category && (
