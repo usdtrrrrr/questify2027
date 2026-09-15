@@ -12,21 +12,23 @@ import {
   BarChart,
   Shield,
   Activity,
-  Library
+  Library,
+  Settings
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
+import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm';
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { loading, test, questions, stats, error, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
+  const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'stats' | 'questions'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'questions' | 'settings'>('stats');
 
   if (loading) {
     return (
@@ -124,7 +126,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         <button
           type="button"
           onClick={() => setActiveTab('stats')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer ${
             activeTab === 'stats'
               ? 'bg-white text-ink shadow-xs'
               : 'text-slate-500 hover:text-ink'
@@ -142,22 +144,37 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         <button
           type="button"
           onClick={() => setActiveTab('questions')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer ${
             activeTab === 'questions'
               ? 'bg-white text-ink shadow-xs'
               : 'text-slate-500 hover:text-ink'
           }`}
         >
           <Layers className="w-4 h-4 text-primary" />
-          <span>Question Bank & Settings</span>
+          <span>Question Bank</span>
           <span className="px-2 py-0.5 rounded-full bg-slate-100 text-ink text-[10px] font-black">
             {questions.length}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('settings')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer ${
+            activeTab === 'settings'
+              ? 'bg-white text-ink shadow-xs'
+              : 'text-slate-500 hover:text-ink'
+          }`}
+        >
+          <Settings className="w-4 h-4 text-primary" />
+          <span>Test Settings</span>
         </button>
       </div>
 
       {activeTab === 'stats' ? (
         <TestStatisticsView test={test} questions={questions} stats={stats} />
+      ) : activeTab === 'settings' ? (
+        <EditTestSettingsForm test={test} onUpdated={refresh} />
       ) : (
         <div className="space-y-8">
           {/* Test Overview Metadata Cards */}
