@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2 } from 'lucide-react';
+import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -80,11 +80,13 @@ export default function AdminTestsPage() {
 
                 return (
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 min-w-[250px] whitespace-normal">
-                      <p className="font-bold text-[#1E1B4B]">{test.title || 'Untitled'}</p>
-                      <span className="max-w-[200px] sm:max-w-[300px] truncate block text-xs text-gray-500" title={test.id}>
-                        {test.id}
-                      </span>
+                    <td className="px-6 py-4 align-top">
+                      <div className="w-48 sm:w-64 md:w-80">
+                        <p className="font-bold text-[#1E1B4B] whitespace-normal">{test.title || 'Untitled'}</p>
+                        <p className="text-xs text-gray-500 overflow-hidden text-ellipsis whitespace-nowrap w-full inline-block mt-1" title={test.id}>
+                          {test.id}
+                        </p>
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
@@ -95,27 +97,31 @@ export default function AdminTestsPage() {
                       {test.questionCount}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex flex-row flex-wrap items-center gap-4" id={`allowed-modes-group-${test._id}`}>
-                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
-                          <input
-                            type="checkbox"
-                            id={`train-mode-${test._id}`}
-                            checked={currentModes.includes('train')}
-                            onChange={() => handleToggleMode(test._id, 'train', currentModes)}
-                            className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
-                          />
-                          <span>{t('admin.trainMode')}</span>
-                        </label>
-                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
-                          <input
-                            type="checkbox"
-                            id={`test-mode-${test._id}`}
-                            checked={currentModes.includes('test')}
-                            onChange={() => handleToggleMode(test._id, 'test', currentModes)}
-                            className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-gray-300 cursor-pointer accent-[#4F46E5]"
-                          />
-                          <span>{t('admin.testMode')}</span>
-                        </label>
+                      <div className="flex flex-row items-center gap-2" id={`allowed-modes-group-${test._id}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMode(test._id, 'train', currentModes)}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            currentModes.includes('train')
+                              ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
+                              : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
+                          }`}
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>Train</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMode(test._id, 'test', currentModes)}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            currentModes.includes('test')
+                              ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
+                              : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
+                          }`}
+                        >
+                          <Award className="w-3.5 h-3.5" />
+                          <span>Test</span>
+                        </button>
                       </div>
                     </td>
                     <td className="px-6 py-4">
