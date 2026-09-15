@@ -193,14 +193,13 @@ export default function AdminTestsPage() {
                       </label>
                     </td>
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
                         <button
                           onClick={() => openAccessModal(test)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#4F46E5] bg-[#EEF2FF] hover:bg-[#E0E7FF] rounded-lg transition-colors border border-indigo-100 shadow-sm cursor-pointer"
-                          title="Manage test access"
+                          className="p-2 text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                          title="Manage student access"
                         >
-                          <Shield className="w-3.5 h-3.5" />
-                          {t('educator.manageStudentAccess')}
+                          <Shield className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setTestToDelete({ id: test._id, title: test.title || test.id || 'Test' })}
