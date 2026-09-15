@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass, Clock } from 'lucide-react';
+import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
@@ -31,6 +31,59 @@ export function QuestsListClient({
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
   const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
+
+  // Access Code Joining States
+  const [joinCode, setJoinCode] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
+
+  const handleJoinByCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanCode = joinCode.trim();
+    if (!cleanCode) {
+      setJoinError('Vui lòng nhập mã truy cập.');
+      return;
+    }
+
+    try {
+      setIsJoining(true);
+      setJoinError(null);
+
+      const res = await fetch('/api/quest/join-by-code', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ code: cleanCode })
+      });
+
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
+        throw new Error(cleanMsg);
+      }
+
+      if (!res.ok || !data.success || !data.levelId) {
+        throw new Error(data.error || 'Mã truy cập không hợp lệ hoặc đã hết hạn.');
+      }
+
+      router.push(`/quest/${encodeURIComponent(data.levelId)}?code=${encodeURIComponent(cleanCode)}`);
+    } catch (err: any) {
+      console.error('Error joining quest by code:', err);
+      setJoinError(err.message || 'Mã truy cập không tồn tại hoặc đã hết hạn.');
+    } finally {
+      setIsJoining(false);
+    }
+  };
 
   const handleStartQuest = async (level: LevelSummary) => {
     const rawModes = level.allowedModes;
@@ -120,6 +173,76 @@ export function QuestsListClient({
         </section>
       )}
 
+      {/* Banner Nhập Mã Bài Thi (Access Code) */}
+      <section
+        id="join-by-code-banner"
+        className="mb-8 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-all"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              <KeyRound className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-black text-ink dark:text-slate-100 flex items-center gap-2">
+                Bạn có mã bài thi?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Nhập mã bài thi được cấp để vào phòng thi và bắt đầu làm bài ngay.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleJoinByCode}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto"
+          >
+            <div className="relative flex-1 sm:w-64">
+              <input
+                type="text"
+                id="join-code-input"
+                value={joinCode}
+                onChange={(e) => {
+                  setJoinCode(e.target.value);
+                  if (joinError) setJoinError(null);
+                }}
+                placeholder="Ví dụ: MATH-101"
+                disabled={isJoining}
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-ink dark:text-slate-100 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all disabled:opacity-60"
+              />
+            </div>
+            <button
+              type="submit"
+              id="join-code-submit-btn"
+              disabled={isJoining || !joinCode.trim()}
+              className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+            >
+              {isJoining ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Đang kiểm tra...</span>
+                </>
+              ) : (
+                <>
+                  <span>Vào thi</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {joinError && (
+          <div
+            id="join-code-error-msg"
+            className="mt-3.5 pt-3 border-t border-danger/10 text-xs sm:text-sm font-semibold text-danger flex items-center gap-2 animate-in fade-in"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{joinError}</span>
+          </div>
+        )}
+      </section>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="quests-grid">
         {levels.map((level, index) => (
           <QuestCard
@@ -135,12 +258,12 @@ export function QuestsListClient({
         ))}
 
         {levels.length === 0 && (
-          <div className="col-span-1 md:col-span-2 text-center py-16 px-6 bg-white rounded-3xl border-2 border-slate-100 shadow-sm" id="empty-quests-state">
+          <div className="col-span-1 md:col-span-2 text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-100 dark:border-slate-800 shadow-sm" id="empty-quests-state">
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Compass className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-black text-ink mb-2">{t('quests.noTestsFound')}</h3>
-            <p className="text-sm text-slate-600 max-w-md mx-auto mb-6 leading-relaxed">
+            <h3 className="text-xl font-black text-ink dark:text-slate-100 mb-2">{t('quests.noTestsFound')}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
               {t('quests.unauthSubtitle')}
             </p>
             {(userRole === 'educator' || userRole === 'admin') && (
@@ -169,3 +292,4 @@ export function QuestsListClient({
     </>
   );
 }
+
