@@ -6,7 +6,7 @@ import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
-    const { levelId, mode } = await req.json();
+    const { levelId, mode, code } = await req.json();
 
     if (!levelId || !mode) {
       return NextResponse.json(
@@ -23,17 +23,10 @@ export async function POST(req: Request) {
     }
 
     const session = await getServerSession(authOptions);
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'Please sign in to start this quest.' },
-        { status: 401 }
-      );
-    }
-
-    const userId = (session.user as any)?.id || null;
-    const userEmail = session.user?.email || null;
-    const username = (session.user as any)?.username || null;
-    const userRole = (session.user as any)?.role;
+    const userId = (session?.user as any)?.id || null;
+    const userEmail = session?.user?.email || null;
+    const username = (session?.user as any)?.username || null;
+    const userRole = (session?.user as any)?.role;
 
     // Check if test exists
     const test = await testRepo.getTestById(levelId);
@@ -44,9 +37,15 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check access restrictions if configured
-    const isAllowed = testRepo.checkTestAccess(test, { userId, userEmail, username, userRole });
+    // Check access restrictions if configured (including public visibility and access codes)
+    const isAllowed = testRepo.checkTestAccess(test, { userId, userEmail, username, userRole }, code || undefined);
     if (!isAllowed) {
+      if (!session?.user) {
+        return NextResponse.json(
+          { success: false, error: 'Please sign in to start this quest.' },
+          { status: 401 }
+        );
+      }
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },
         { status: 403 }

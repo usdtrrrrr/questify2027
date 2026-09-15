@@ -27,7 +27,11 @@ export async function getLevelQuestions(levelId: string): Promise<Question[]> {
   return data.questions;
 }
 
-export async function getQuestData(levelId: string, attemptId?: string | null): Promise<QuestDataResult> {
+export async function getQuestData(
+  levelId: string,
+  attemptId?: string | null,
+  providedCode?: string | null
+): Promise<QuestDataResult> {
   const test = await testRepo.getTestById(levelId);
   let session: any = null;
   try {
@@ -41,11 +45,12 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
   const username = (session?.user as any)?.username || null;
   const userRole = (session?.user as any)?.role;
 
-  if (!session?.user) {
-    throw new Error('Please sign in to access this quest.');
-  }
+  const hasAccess = test ? testRepo.checkTestAccess(test, { userId, userEmail, username, userRole }, providedCode || undefined) : false;
 
-  if (test && !testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
+  if (!hasAccess) {
+    if (!session?.user) {
+      throw new Error('Please sign in to access this quest.');
+    }
     throw new Error('Access Restricted: You do not have permission to access this test.');
   }
 

@@ -23,7 +23,11 @@ export function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
+export function useQuizEngine(
+  levelId: string,
+  queryAttemptId: string | null,
+  providedCode: string | null = null
+) {
   const router = useRouter();
   
   const rawQuestionsRef = useRef<Question[]>([]);
@@ -61,7 +65,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       try {
         if (queryAttemptId) {
           // Attempt ID is present in URL: fetch server-recorded attempt
-          const data = await getQuestData(levelId, queryAttemptId);
+          const data = await getQuestData(levelId, queryAttemptId, providedCode);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
@@ -81,7 +85,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
           setLoading(false);
         } else {
           // No attempt ID in URL: fetch metadata
-          const data = await getQuestData(levelId);
+          const data = await getQuestData(levelId, null, providedCode);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
@@ -100,7 +104,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
               },
-              body: JSON.stringify({ levelId, mode: targetMode })
+              body: JSON.stringify({ levelId, mode: targetMode, code: providedCode })
             });
             let startData: any = {};
             const contentType = res.headers.get('content-type') || '';
@@ -129,7 +133,8 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
             } else {
               setQuestions(shuffleArray(data.questions));
             }
-            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}`);
+            const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}${codeParam}`);
             setLoading(false);
           } else {
             // Dual-mode test: show mode picker
@@ -150,7 +155,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
     return () => {
       isMounted = false;
     };
-  }, [levelId, queryAttemptId, router]);
+  }, [levelId, queryAttemptId, providedCode, router]);
 
   const handleSelectMode = async (mode: 'train' | 'test') => {
     try {
@@ -161,7 +166,7 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ levelId, mode })
+        body: JSON.stringify({ levelId, mode, code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -190,7 +195,8 @@ export function useQuizEngine(levelId: string, queryAttemptId: string | null) {
       } else {
         setQuestions([...sourceQuestions]);
       }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}${codeParam}`);
       setLoading(false);
     } catch (err: any) {
       console.error('Error selecting mode:', err);

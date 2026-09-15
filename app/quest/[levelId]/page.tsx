@@ -28,6 +28,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
   const { levelId } = use(params);
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
+  const code = searchParams.get('code');
   const { t } = useLanguage();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -62,7 +63,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
     handleStartGradedTestFromTrain,
     flagged,
     toggleFlag
-  } = useQuizEngine(levelId, queryAttemptId);
+  } = useQuizEngine(levelId, queryAttemptId, code);
 
   const currentQId = questions[currentIndex]?.id;
 
@@ -98,7 +99,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
           <div className="flex flex-wrap items-center justify-center gap-4">
             {isLoginError && (
               <Link
-                href={`/signin?callbackUrl=/quest/${encodeURIComponent(levelId)}`}
+                href={`/signin?callbackUrl=${encodeURIComponent(`/quest/${levelId}${code ? `?code=${code}` : ''}`)}`}
                 id="access-restricted-signin-btn"
                 className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors shadow-md"
               >
