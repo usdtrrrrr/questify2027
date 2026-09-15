@@ -463,7 +463,7 @@ export class MongoTestRepository {
       return false;
     }
 
-    // 1. Resolve test document
+    // 1. Tìm đề thi (theo _id hoặc id slug)
     let testDoc: any = null;
     if (/^[0-9a-fA-F]{24}$/.test(testId)) {
       try {
@@ -473,22 +473,9 @@ export class MongoTestRepository {
     if (!testDoc) {
       testDoc = await db.collection('tests').findOne({ id: testId });
     }
+    if (!testDoc) return false;
 
-    if (!testDoc) {
-      return false;
-    }
-
-    // Ensure testDoc has a valid id field in DB
-    const targetLevelId = testDoc.id || `custom_test_${testDoc._id.toString()}`;
-    if (!testDoc.id) {
-      await db.collection('tests').updateOne(
-        { _id: testDoc._id },
-        { $set: { id: targetLevelId } }
-      );
-      testDoc.id = targetLevelId;
-    }
-
-    // 2. Find source questions from questions collection
+    // 2. Lấy câu hỏi nguồn từ ngân hàng câu hỏi để xác thực chúng tồn tại
     const objectIds = questionIds
       .filter(qid => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
       .map(qid => new ObjectId(qid));
@@ -498,82 +485,18 @@ export class MongoTestRepository {
         { id: { $in: questionIds } },
         { _id: { $in: objectIds } }
       ]
-    }).toArray();
+    }).project({ id: 1, _id: 1 }).toArray();
 
-    // 3. Find existing questions already belonging to this test
-    const existingInTest = await db.collection('questions').find({
-      $or: [
-        { levelId: targetLevelId },
-        { levelId: testDoc._id.toString() }
-      ]
-    }).toArray();
+    if (sourceQuestions.length === 0) return false;
 
-    const existingSourceIds = new Set<string>();
-    const existingTexts = new Set<string>();
-    for (const eq of existingInTest) {
-      if (eq.sourceQuestionId) existingSourceIds.add(String(eq.sourceQuestionId));
-      if (eq.id) existingSourceIds.add(String(eq.id));
-      if (eq.question_text) existingTexts.add(String(eq.question_text).trim().toLowerCase());
-    }
+    // 3. Lọc ra danh sách ID hợp lệ để gắn (Ưu tiên dùng field `id` string định danh)
+    const validQuestionIdsToAdd = sourceQuestions.map(q => q.id || q._id.toString());
 
-    const newClonedQuestions: any[] = [];
-    const newQuestionIdsToAdd: string[] = [...questionIds];
-
-    for (const srcQ of sourceQuestions) {
-      const srcId = String(srcQ.id || srcQ._id.toString());
-      const srcText = String(srcQ.question_text || srcQ.text || '').trim().toLowerCase();
-
-      // Check if already in test
-      if (existingSourceIds.has(srcId) || (srcText && existingTexts.has(srcText))) {
-        continue;
-      }
-
-      const cleanSlug = srcId.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 15);
-      const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      const newQuestionId = `${targetLevelId}_bank_${cleanSlug}_${uniqueSuffix}`;
-
-      const cloned = {
-        question_text: srcQ.question_text || srcQ.text || 'Untitled Question',
-        text: srcQ.text || srcQ.question_text || 'Untitled Question',
-        question_type: srcQ.question_type || srcQ.type || 'single_choice',
-        type: srcQ.type || srcQ.question_type || 'single_choice',
-        category: srcQ.category || testDoc.category || 'General',
-        points: typeof srcQ.points === 'number' ? srcQ.points : 1,
-        explanation: srcQ.explanation || '',
-        image_url: srcQ.image_url || '',
-        required: !!srcQ.required,
-        levelId: targetLevelId,
-        id: newQuestionId,
-        sourceQuestionId: srcId,
-        options: Array.isArray(srcQ.options) ? [...srcQ.options] : [],
-        correct_answer: Array.isArray(srcQ.correct_answer)
-          ? [...srcQ.correct_answer]
-          : (srcQ.correct_answer !== undefined ? [srcQ.correct_answer] : []),
-        statements: Array.isArray(srcQ.statements) ? [...srcQ.statements] : [],
-        zones: Array.isArray(srcQ.zones) ? [...srcQ.zones] : [],
-        classification_zones: Array.isArray(srcQ.classification_zones) ? [...srcQ.classification_zones] : [],
-        classification_items: Array.isArray(srcQ.classification_items) ? [...srcQ.classification_items] : [],
-        tags: Array.isArray(srcQ.tags) ? [...srcQ.tags] : [],
-        createdBy: testDoc.createdBy || srcQ.createdBy,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-
-      newClonedQuestions.push(cloned);
-      newQuestionIdsToAdd.push(newQuestionId);
-      existingSourceIds.add(srcId);
-      if (srcText) existingTexts.add(srcText);
-    }
-
-    if (newClonedQuestions.length > 0) {
-      await db.collection('questions').insertMany(newClonedQuestions);
-    }
-
-    // 4. Update the test's questionIds array
+    // 4. Reference: Cập nhật trực tiếp mảng questionIds của đề thi
     await db.collection('tests').updateOne(
       { _id: testDoc._id },
       {
-        $addToSet: { questionIds: { $each: newQuestionIdsToAdd } },
+        $addToSet: { questionIds: { $each: validQuestionIdsToAdd } },
         $set: { updatedAt: new Date() }
       }
     );

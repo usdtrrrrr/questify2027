@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { HotspotQuestion } from '@/lib/types';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -12,6 +12,13 @@ interface HotspotInputProps {
 
 export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
   const { t } = useLanguage();
+  const [imgLoaded, setImgLoaded] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setImgLoaded(false);
+  }, [question?.id]);
+
   const selectedZones = Array.isArray(value) ? (value as string[]) : [];
 
   const handleZoneClick = (zoneId: string) => {
@@ -28,12 +35,18 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
         {t('questions.hotspotHelp')}
       </div>
       
-      <div className="relative w-full overflow-hidden rounded-2xl border-2 border-slate-200 shadow-sm select-none">
+      <div className="relative w-full min-h-[200px] overflow-hidden rounded-2xl border-2 border-slate-200 shadow-sm select-none">
+        {!imgLoaded && (
+          <div className="absolute inset-0 bg-slate-100 animate-pulse rounded-xl" />
+        )}
         {question.image_url && (
           <img 
             src={question.image_url} 
             alt="Hotspot image"
-            className="w-full h-auto block bg-slate-50 pointer-events-none select-none"
+            onLoad={() => setImgLoaded(true)}
+            className={`w-full h-auto block bg-slate-50 pointer-events-none select-none transition-opacity duration-300 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
             draggable={false}
           />
         )}
