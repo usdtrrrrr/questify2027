@@ -5,13 +5,15 @@ import { BookOpen, Award, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestModePickerProps {
-  levelId: string;
+  testId?: string;
+  levelId?: string;
   testTitle?: string;
   allowedModes: string[];
   onSelectMode: (mode: 'train' | 'test') => void;
 }
 
 export function QuestModePicker({
+  testId,
   levelId,
   testTitle,
   allowedModes,

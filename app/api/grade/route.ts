@@ -7,11 +7,12 @@ import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
-    const { levelId, answers, attemptId } = await req.json();
+    const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId } = await req.json();
+    const testId = inputTestId || legacyLevelId;
     
-    if (!levelId || !answers) {
+    if (!testId || !answers) {
       return NextResponse.json(
-        { success: false, error: 'Missing levelId or answers payload' },
+        { success: false, error: 'Missing testId or answers payload' },
         { status: 400 }
       );
     }
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
 
     // Check per-test access control
-    const test = await testRepo.getTestById(levelId);
+    const test = await testRepo.getTestById(testId);
     if (test && !testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
@@ -50,9 +51,10 @@ export async function POST(req: Request) {
         );
       }
 
-      if (attemptRecord.levelId !== levelId) {
+      const matchesTest = (attemptRecord.testId || attemptRecord.levelId) === testId;
+      if (!matchesTest) {
         return NextResponse.json(
-          { success: false, error: 'Attempt does not match this level' },
+          { success: false, error: 'Attempt does not match this test' },
           { status: 400 }
         );
       }
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
       }
     }
     
-    const result = await gradeAnswers(levelId, answers);
+    const result = await gradeAnswers(testId, answers);
 
     let resultId: string | null = null;
 
@@ -80,8 +82,8 @@ export async function POST(req: Request) {
         attemptId: attemptId || null,
         mode: attemptRecord?.mode || 'test',
         userId: userId || userEmail || 'anonymous',
-        testId: levelId,
-        levelId,
+        testId,
+        levelId: testId,
         totalScore: result.totalScore,
         maxPossibleScore: result.maxPossibleScore,
         categoryScores: result.categoryScores,
@@ -91,7 +93,7 @@ export async function POST(req: Request) {
       
       resultId = await resultsRepo.createResult(resultDoc);
 
-      // NEW: Mark the attempt as completed to close the session and remove it from Dashboard
+      // Mark the attempt as completed to close the session and remove it from Dashboard
       if (attemptId) {
         await resultsRepo.markAttemptCompleted(attemptId);
       }
@@ -103,13 +105,19 @@ export async function POST(req: Request) {
       success: true,
       _id: resultId,
       resultId,
+      testId,
+      levelId: testId,
       mode: attemptRecord?.mode || 'test',
       ...result
     });
   } catch (err: any) {
     console.error('Grading error:', err);
     
-    if (err instanceof Error && err.message.startsWith('No questions found for level')) {
+    if (
+      err instanceof Error &&
+      (err.message.startsWith('No questions found for test') ||
+        err.message.startsWith('No questions found for level'))
+    ) {
       return NextResponse.json(
         { success: false, error: err.message },
         { status: 404 }

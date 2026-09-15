@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
-import { getQuestData } from '@/app/quest/[levelId]/actions';
+import { getQuestData } from '@/app/quest/[testId]/actions';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -104,7 +104,7 @@ export function useQuizEngine(
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
               },
-              body: JSON.stringify({ levelId, mode: targetMode, code: providedCode })
+              body: JSON.stringify({ testId: levelId, levelId, mode: targetMode, code: providedCode })
             });
             let startData: any = {};
             const contentType = res.headers.get('content-type') || '';
@@ -166,7 +166,7 @@ export function useQuizEngine(
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ levelId, mode, code: providedCode })
+        body: JSON.stringify({ testId: levelId, levelId, mode, code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -299,6 +299,7 @@ export function useQuizEngine(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          testId: levelId,
           levelId,
           answers,
           attemptId: currentAttemptId
@@ -343,7 +344,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode: 'train' })
+        body: JSON.stringify({ testId: levelId, levelId, mode: 'train' })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -383,7 +384,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId, mode: 'test' })
+        body: JSON.stringify({ testId: levelId, levelId, mode: 'test' })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';

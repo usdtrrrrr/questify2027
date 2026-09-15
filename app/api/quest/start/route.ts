@@ -6,7 +6,7 @@ import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
-    const { levelId, testId: inputTestId, mode, code } = await req.json();
+    const { testId: inputTestId, levelId, mode, code } = await req.json();
     const testId = inputTestId || levelId;
 
     if (!testId || !mode) {

@@ -3,7 +3,7 @@ import { statsRepo, testRepo, questionBankRepo, resultsRepo, userRepo, connectTo
 import { GET as educatorGetTest, PUT as educatorPutTest, DELETE as educatorDeleteTest } from '../app/api/educator/tests/[id]/route';
 import { POST as duplicateTestHandler } from '../app/api/educator/tests/[id]/duplicate/route';
 import { POST as gradeHandler } from '../app/api/grade/route';
-import { getQuestData, getLevelQuestions } from '../app/quest/[levelId]/actions';
+import { getQuestData, getLevelQuestions } from '../app/quest/[testId]/actions';
 import { NextRequest } from 'next/server';
 
 async function runTests() {
@@ -214,7 +214,8 @@ async function runTests() {
     createdBy: educator1Id,
     questionIds: [],
     modeConfig: { allowTrain: true, allowTest: true },
-    isPublished: true
+    isPublished: true,
+    visibility: 'public'
   });
   const customSlugLevelId = customSlugTest.id;
   const customAttemptObj = await resultsRepo.createAttempt({
@@ -237,7 +238,7 @@ async function runTests() {
   try {
     await getQuestData('level2_gm_1', seededAttemptId);
   } catch (err: any) {
-    mismatchCaught = err.message.includes('Quest attempt does not match this level');
+    mismatchCaught = err.message.includes('Quest attempt does not match this');
   }
   console.log(`4c. Strict Mismatch Rejection (attempt "${seededAttemptId}" tested against "level2_gm_1"): Throws Error = ${mismatchCaught}`);
 

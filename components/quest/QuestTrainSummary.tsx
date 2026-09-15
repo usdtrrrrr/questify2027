@@ -7,7 +7,8 @@ import { SingleQuestionEvaluation } from '@/hooks/useQuizEngine';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestTrainSummaryProps {
-  levelId: string;
+  testId?: string;
+  levelId?: string;
   testTitle?: string;
   questions: Question[];
   evaluations: Record<string, SingleQuestionEvaluation>;
@@ -16,6 +17,7 @@ interface QuestTrainSummaryProps {
 }
 
 export function QuestTrainSummary({
+  testId,
   levelId,
   testTitle,
   questions,
