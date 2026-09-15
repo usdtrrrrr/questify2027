@@ -5,6 +5,7 @@ import { connectToDatabase } from './db';
 export interface AttemptRecord {
   _id: string;
   userId: string;
+  testId: string;
   levelId: string;
   mode: 'train' | 'test';
   status?: 'in_progress' | 'completed' | 'abandoned';
@@ -19,7 +20,8 @@ export interface ResultRecord {
   attemptId?: string | null;
   mode?: 'train' | 'test' | string;
   userId: string;
-  levelId: string;
+  testId?: string;
+  levelId?: string;
   totalScore: number;
   maxPossibleScore: number;
   categoryScores?: any;
@@ -36,6 +38,7 @@ export interface AdminResultSummary {
   userEmail?: string;
   userName?: string;
   userRole?: string;
+  testId: string;
   levelId: string;
   testTitle?: string;
   mode: 'train' | 'test' | string;
@@ -53,6 +56,7 @@ export interface AdminResultSummary {
 
 export interface AdminResultsFilter {
   search?: string;
+  testId?: string;
   levelId?: string;
   mode?: string;
   status?: 'passed' | 'failed' | 'all';
@@ -93,14 +97,17 @@ export class MongoResultsRepository {
    */
   async createAttempt(data: {
     userId?: string | null;
-    levelId: string;
+    testId?: string;
+    levelId?: string;
     mode: 'train' | 'test';
     startedAt?: Date;
-  }): Promise<{ attemptId: string; levelId: string; mode: string }> {
+  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string }> {
     const { db } = await connectToDatabase();
+    const effectiveTestId = (data.testId || data.levelId || '').trim();
     const attemptDoc = {
       userId: data.userId || 'anonymous',
-      levelId: data.levelId,
+      testId: effectiveTestId,
+      levelId: effectiveTestId,
       mode: data.mode,
       status: 'in_progress' as const,
       answers: {},
@@ -110,7 +117,8 @@ export class MongoResultsRepository {
     const insertResult = await db.collection('attempts').insertOne(attemptDoc);
     return {
       attemptId: insertResult.insertedId.toString(),
-      levelId: data.levelId,
+      testId: effectiveTestId,
+      levelId: effectiveTestId,
       mode: data.mode
     };
   }
@@ -143,9 +151,13 @@ export class MongoResultsRepository {
     const doc = await db.collection('attempts').findOne(query);
     if (!doc) return null;
 
+    const resolvedTestId = doc.testId || doc.levelId || '';
+
     return {
       ...doc,
-      _id: doc._id.toString()
+      _id: doc._id.toString(),
+      testId: resolvedTestId,
+      levelId: resolvedTestId
     } as AttemptRecord;
   }
 
@@ -226,14 +238,14 @@ export class MongoResultsRepository {
     if (activeDocs.length === 0) return [];
 
     // Lookup test titles from tests collection matching id or _id
-    const levelIds = [...new Set(activeDocs.map(a => a.levelId).filter(Boolean))];
-    const objectIds = levelIds
+    const testIds = [...new Set(activeDocs.map(a => a.testId || a.levelId).filter(Boolean))];
+    const objectIds = testIds
       .filter(id => /^[0-9a-fA-F]{24}$/.test(id))
       .map(id => new ObjectId(id));
 
     const tests = await db.collection('tests').find({
       $or: [
-        { id: { $in: levelIds } },
+        { id: { $in: testIds } },
         { _id: { $in: objectIds } }
       ]
     }, { projection: { id: 1, _id: 1, title: 1, name: 1 } }).toArray();
@@ -245,12 +257,17 @@ export class MongoResultsRepository {
       if (t._id) titleMap.set(t._id.toString(), title);
     }
 
-    return activeDocs.map(doc => ({
-      ...doc,
-      _id: doc._id.toString(),
-      status: doc.status || 'in_progress',
-      testTitle: titleMap.get(doc.levelId) || doc.levelId
-    })) as AttemptRecord[];
+    return activeDocs.map(doc => {
+      const resolvedTestId = doc.testId || doc.levelId || '';
+      return {
+        ...doc,
+        _id: doc._id.toString(),
+        testId: resolvedTestId,
+        levelId: resolvedTestId,
+        status: doc.status || 'in_progress',
+        testTitle: titleMap.get(resolvedTestId) || resolvedTestId
+      };
+    }) as AttemptRecord[];
   }
 
   /**
@@ -259,8 +276,11 @@ export class MongoResultsRepository {
   async createResult(data: ResultRecord): Promise<string | null> {
     const { db } = await connectToDatabase();
     const { _id, ...rest } = data;
+    const resolvedTestId = (rest.testId || rest.levelId || '').trim();
     const resultDoc: any = {
       ...rest,
+      testId: resolvedTestId,
+      levelId: resolvedTestId,
       submittedAt: rest.submittedAt || new Date()
     };
 
@@ -281,7 +301,15 @@ export class MongoResultsRepository {
       query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }] };
     }
 
-    return await db.collection('results').findOne(query);
+    const doc = await db.collection('results').findOne(query);
+    if (!doc) return null;
+
+    const resolvedTestId = doc.testId || doc.levelId || '';
+    return {
+      ...doc,
+      testId: resolvedTestId,
+      levelId: resolvedTestId
+    };
   }
 
   /**
@@ -294,10 +322,19 @@ export class MongoResultsRepository {
       orClauses.push({ userId: email });
     }
 
-    return await db.collection('results')
+    const results = await db.collection('results')
       .find(orClauses.length > 1 ? { $or: orClauses } : { userId })
       .sort({ submittedAt: -1 })
       .toArray();
+
+    return results.map(doc => {
+      const resolvedTestId = doc.testId || doc.levelId || '';
+      return {
+        ...doc,
+        testId: resolvedTestId,
+        levelId: resolvedTestId
+      };
+    });
   }
 
   /**
@@ -348,8 +385,12 @@ export class MongoResultsRepository {
     // 3. Query all results with base filters
     const resultsQuery: any = {};
 
-    if (filter?.levelId && filter.levelId !== 'all') {
-      resultsQuery.levelId = filter.levelId;
+    const targetFilterTestId = filter?.testId || filter?.levelId;
+    if (targetFilterTestId && targetFilterTestId !== 'all') {
+      resultsQuery.$or = [
+        { testId: targetFilterTestId },
+        { levelId: targetFilterTestId }
+      ];
     }
 
     if (filter?.mode && filter.mode !== 'all') {
@@ -373,8 +414,8 @@ export class MongoResultsRepository {
       const userName = userInfo.name || (userId.includes('@') ? userId.split('@')[0] : userId);
       const userRole = userInfo.role || 'user';
 
-      const levelId = doc.levelId || 'unknown';
-      const testInfo = testMap[levelId] || { title: levelId, passingThreshold: 70 };
+      const resolvedTestId = doc.testId || doc.levelId || 'unknown';
+      const testInfo = testMap[resolvedTestId] || { title: resolvedTestId, passingThreshold: 70 };
       const testTitle = testInfo.title;
       const passingThreshold = testInfo.passingThreshold;
 
@@ -392,7 +433,8 @@ export class MongoResultsRepository {
         userEmail,
         userName,
         userRole,
-        levelId,
+        testId: resolvedTestId,
+        levelId: resolvedTestId,
         testTitle,
         mode: doc.mode || 'test',
         totalScore,
@@ -437,7 +479,8 @@ export class MongoResultsRepository {
           r.userId.toLowerCase().includes(searchLower) ||
           (r.userEmail && r.userEmail.toLowerCase().includes(searchLower)) ||
           (r.userName && r.userName.toLowerCase().includes(searchLower)) ||
-          r.levelId.toLowerCase().includes(searchLower) ||
+          r.testId.toLowerCase().includes(searchLower) ||
+          (r.levelId && r.levelId.toLowerCase().includes(searchLower)) ||
           (r.testTitle && r.testTitle.toLowerCase().includes(searchLower)) ||
           (r.notes && r.notes.toLowerCase().includes(searchLower))
         );
@@ -498,11 +541,12 @@ export class MongoResultsRepository {
     const doc = await db.collection('results').findOne(query);
     if (!doc) return null;
 
+    const targetTestId = doc.testId || doc.levelId || '';
     const [testDoc, userDoc] = await Promise.all([
       db.collection('tests').findOne({
         $or: [
-          { id: doc.levelId },
-          ...(ObjectId.isValid(doc.levelId) ? [{ _id: new ObjectId(doc.levelId) }] : [{ _id: doc.levelId }])
+          { id: targetTestId },
+          ...(ObjectId.isValid(targetTestId) ? [{ _id: new ObjectId(targetTestId) }] : [{ _id: targetTestId }])
         ]
       }),
       db.collection('users').findOne({
@@ -526,7 +570,9 @@ export class MongoResultsRepository {
     return {
       ...doc,
       _id: doc._id.toString(),
-      testTitle: testDoc?.title || doc.levelId,
+      testId: targetTestId,
+      levelId: targetTestId,
+      testTitle: testDoc?.title || targetTestId,
       passingThreshold,
       percentage,
       isPassed,
@@ -541,7 +587,8 @@ export class MongoResultsRepository {
    */
   async createResultAdmin(data: {
     userId: string;
-    levelId: string;
+    testId?: string;
+    levelId?: string;
     mode?: string;
     totalScore: number;
     maxPossibleScore: number;
@@ -552,9 +599,11 @@ export class MongoResultsRepository {
     questionResults?: any[];
   }): Promise<string> {
     const { db } = await connectToDatabase();
+    const effectiveTestId = (data.testId || data.levelId || '').trim();
     const resultDoc = {
       userId: data.userId.trim(),
-      levelId: data.levelId.trim(),
+      testId: effectiveTestId,
+      levelId: effectiveTestId,
       mode: data.mode || 'test',
       totalScore: Number(data.totalScore) || 0,
       maxPossibleScore: Number(data.maxPossibleScore) || 100,
@@ -579,6 +628,7 @@ export class MongoResultsRepository {
       maxPossibleScore?: number;
       mode?: string;
       userId?: string;
+      testId?: string;
       levelId?: string;
       notes?: string;
       isPassedOverride?: boolean;
@@ -596,7 +646,11 @@ export class MongoResultsRepository {
     if (data.maxPossibleScore !== undefined) updateDoc.maxPossibleScore = Number(data.maxPossibleScore);
     if (data.mode !== undefined) updateDoc.mode = data.mode;
     if (data.userId !== undefined) updateDoc.userId = data.userId.trim();
-    if (data.levelId !== undefined) updateDoc.levelId = data.levelId.trim();
+    const effectiveTestId = data.testId || data.levelId;
+    if (effectiveTestId !== undefined) {
+      updateDoc.testId = effectiveTestId.trim();
+      updateDoc.levelId = effectiveTestId.trim();
+    }
     if (data.notes !== undefined) updateDoc.notes = data.notes;
     if (data.isPassedOverride !== undefined) updateDoc.isPassedOverride = data.isPassedOverride;
     if (data.submittedAt !== undefined) updateDoc.submittedAt = new Date(data.submittedAt);

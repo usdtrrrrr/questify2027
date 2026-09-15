@@ -6,36 +6,55 @@ import { AdminQuestionListResult } from './index';
 
 export class MongoQuestionBankRepository {
   async getQuestions(): Promise<Question[]> {
-    return this.getQuestionsByLevel('level1_gm_1');
+    return this.getQuestionsForTest('level1_gm_1');
   }
 
-  async getQuestionsByLevel(levelId: string): Promise<Question[]> {
+  async getQuestionsByLevel(testId: string): Promise<Question[]> {
+    return this.getQuestionsByTest(testId);
+  }
+
+  async getQuestionsByTest(testId: string): Promise<Question[]> {
     const { db } = await connectToDatabase();
     let questions = await db.collection('questions')
-      .find({ levelId })
+      .find({
+        $or: [
+          { testId },
+          { levelId: testId }
+        ]
+      })
       .toArray();
 
-    if (questions.length === 0 && (levelId === 'level1' || levelId === 'level2')) {
+    if (questions.length === 0 && (testId === 'level1' || testId === 'level2')) {
       questions = await db.collection('questions')
-        .find({ levelId: `${levelId}_gm_1` })
+        .find({
+          $or: [
+            { testId: `${testId}_gm_1` },
+            { levelId: `${testId}_gm_1` }
+          ]
+        })
         .toArray();
     }
 
     if (questions.length === 0) {
       let testDoc: any = null;
-      if (/^[0-9a-fA-F]{24}$/.test(levelId)) {
+      if (/^[0-9a-fA-F]{24}$/.test(testId)) {
         try {
-          testDoc = await db.collection('tests').findOne({ _id: new ObjectId(levelId) });
+          testDoc = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
         } catch (e) {}
       }
       if (!testDoc) {
-        testDoc = await db.collection('tests').findOne({ id: levelId });
+        testDoc = await db.collection('tests').findOne({ id: testId });
       }
 
       if (testDoc) {
         const altId = testDoc.id || testDoc._id.toString();
-        if (altId && altId !== levelId) {
-          questions = await db.collection('questions').find({ levelId: altId }).toArray();
+        if (altId && altId !== testId) {
+          questions = await db.collection('questions').find({
+            $or: [
+              { testId: altId },
+              { levelId: altId }
+            ]
+          }).toArray();
         }
 
         if (questions.length === 0 && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
@@ -53,34 +72,46 @@ export class MongoQuestionBankRepository {
       }
     }
       
-    return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
+    return questions.map(({ _id, levelId, testId: qTestId, ...q }) => {
+      const resolvedTestId = qTestId || levelId;
+      return {
+        ...q,
+        testId: resolvedTestId,
+        levelId: resolvedTestId
+      } as unknown as Question;
+    });
   }
 
-  async getQuestionsForTest(levelId: string): Promise<any[]> {
+  async getQuestionsForTest(testId: string): Promise<any[]> {
     const { db } = await connectToDatabase();
 
     let testDoc: any = null;
-    if (/^[0-9a-fA-F]{24}$/.test(levelId)) {
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
       try {
-        testDoc = await db.collection('tests').findOne({ _id: new ObjectId(levelId) });
+        testDoc = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
       } catch (e) {}
     }
     if (!testDoc) {
-      testDoc = await db.collection('tests').findOne({ id: levelId });
+      testDoc = await db.collection('tests').findOne({ id: testId });
     }
 
-    // 1. Gather all potential level IDs for backward compatibility
-    const targetLevelIds = [levelId];
-    if (testDoc?.id && !targetLevelIds.includes(testDoc.id)) {
-      targetLevelIds.push(testDoc.id);
+    // 1. Gather all potential test IDs for backward compatibility
+    const targetTestIds = [testId];
+    if (testDoc?.id && !targetTestIds.includes(testDoc.id)) {
+      targetTestIds.push(testDoc.id);
     }
-    if (testDoc?._id && !targetLevelIds.includes(testDoc._id.toString())) {
-      targetLevelIds.push(testDoc._id.toString());
+    if (testDoc?._id && !targetTestIds.includes(testDoc._id.toString())) {
+      targetTestIds.push(testDoc._id.toString());
     }
 
-    // 2. Fetch Legacy Questions (hard-linked via levelId)
-    let legacyQuestions = await db.collection('questions')
-      .find({ levelId: { $in: targetLevelIds } })
+    // 2. Fetch Questions (linked via testId or levelId)
+    let directQuestions = await db.collection('questions')
+      .find({
+        $or: [
+          { testId: { $in: targetTestIds } },
+          { levelId: { $in: targetTestIds } }
+        ]
+      })
       .toArray();
 
     // 3. Fetch Referenced Questions (M-N pattern via questionIds array)
@@ -100,7 +131,7 @@ export class MongoQuestionBankRepository {
 
     // 4. Merge and Deduplicate
     const questionMap = new Map();
-    [...legacyQuestions, ...referencedQuestions].forEach(q => {
+    [...directQuestions, ...referencedQuestions].forEach(q => {
       const key = q.id || q._id.toString();
       if (!questionMap.has(key)) {
         questionMap.set(key, q);
@@ -114,24 +145,28 @@ export class MongoQuestionBankRepository {
     });
 
     // 5. Safe format mapping for Client Components
-    return finalQuestions.map(q => ({
-      _id: q._id.toString(),
-      id: q.id,
-      question_text: q.question_text || q.text || 'Untitled Question',
-      question_type: q.question_type || q.type || 'single_choice',
-      category: q.category || 'General',
-      points: q.points || 1,
-      explanation: q.explanation || '',
-      image_url: q.image_url || '',
-      required: !!q.required,
-      levelId: q.levelId,
-      options: Array.isArray(q.options) ? q.options : [],
-      correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
-      statements: Array.isArray(q.statements) ? q.statements : [],
-      zones: Array.isArray(q.zones) ? q.zones : [],
-      classification_zones: Array.isArray(q.classification_zones) ? q.classification_zones : [],
-      classification_items: Array.isArray(q.classification_items) ? q.classification_items : []
-    }));
+    return finalQuestions.map(q => {
+      const resolvedTestId = q.testId || q.levelId || testId;
+      return {
+        _id: q._id.toString(),
+        id: q.id,
+        question_text: q.question_text || q.text || 'Untitled Question',
+        question_type: q.question_type || q.type || 'single_choice',
+        category: q.category || 'General',
+        points: q.points || 1,
+        explanation: q.explanation || '',
+        image_url: q.image_url || '',
+        required: !!q.required,
+        testId: resolvedTestId,
+        levelId: resolvedTestId,
+        options: Array.isArray(q.options) ? q.options : [],
+        correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
+        statements: Array.isArray(q.statements) ? q.statements : [],
+        zones: Array.isArray(q.zones) ? q.zones : [],
+        classification_zones: Array.isArray(q.classification_zones) ? q.classification_zones : [],
+        classification_items: Array.isArray(q.classification_items) ? q.classification_items : []
+      };
+    });
   }
 
   async getQuestionsByCategory(category: string): Promise<Question[]> {
@@ -140,7 +175,14 @@ export class MongoQuestionBankRepository {
       .find({ category })
       .toArray();
       
-    return questions.map(({ _id, levelId, ...q }) => q as unknown as Question);
+    return questions.map(({ _id, levelId, testId, ...q }) => {
+      const resolvedTestId = testId || levelId;
+      return {
+        ...q,
+        testId: resolvedTestId,
+        levelId: resolvedTestId
+      } as unknown as Question;
+    });
   }
 
   async getResultsByUser(userId: string, email?: string): Promise<any[]> {
@@ -153,7 +195,14 @@ export class MongoQuestionBankRepository {
       .find(orClauses.length > 1 ? { $or: orClauses } : { userId })
       .sort({ submittedAt: -1 })
       .toArray();
-    return results;
+    return results.map(r => {
+      const resolvedTestId = r.testId || r.levelId;
+      return {
+        ...r,
+        testId: resolvedTestId,
+        levelId: resolvedTestId
+      };
+    });
   }
 
   async getResultById(id: string): Promise<any | null> {
@@ -164,17 +213,24 @@ export class MongoQuestionBankRepository {
     if (ObjectId.isValid(cleanId) && cleanId.length === 24) {
       query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }] };
     }
-    return await db.collection('results').findOne(query);
+    const result = await db.collection('results').findOne(query);
+    if (!result) return null;
+    const resolvedTestId = result.testId || result.levelId;
+    return {
+      ...result,
+      testId: resolvedTestId,
+      levelId: resolvedTestId
+    };
   }
 
   async listQuestionsAdmin(
-    filter?: { search?: string; levelId?: string; type?: string },
+    filter?: { search?: string; testId?: string; levelId?: string; type?: string },
     page = 1,
     limit = 10
   ): Promise<AdminQuestionListResult> {
     const { db } = await connectToDatabase();
     const search = filter?.search || '';
-    const levelId = filter?.levelId || '';
+    const filterTestId = filter?.testId || filter?.levelId || '';
     const type = filter?.type || '';
     const skip = (page - 1) * limit;
 
@@ -189,8 +245,13 @@ export class MongoQuestionBankRepository {
         ]
       });
     }
-    if (levelId) {
-      andConditions.push({ levelId });
+    if (filterTestId) {
+      andConditions.push({
+        $or: [
+          { testId: filterTestId },
+          { levelId: filterTestId }
+        ]
+      });
     }
     if (type) {
       andConditions.push({
@@ -205,27 +266,32 @@ export class MongoQuestionBankRepository {
       query.$and = andConditions;
     }
 
-    const [questions, total, availableLevels, rawTypes1, rawTypes2] = await Promise.all([
+    const [questions, total, distinctTestIds, distinctLevelIds, rawTypes1, rawTypes2] = await Promise.all([
       db.collection('questions').find(query).sort({ _id: -1 }).skip(skip).limit(limit).toArray(),
       db.collection('questions').countDocuments(query),
+      db.collection('questions').distinct('testId'),
       db.collection('questions').distinct('levelId'),
       db.collection('questions').distinct('type'),
       db.collection('questions').distinct('question_type')
     ]);
 
-    const safeQuestions = questions.map(q => ({
-      _id: q._id.toString(),
-      id: q.id,
-      text: q.text || q.question_text || 'Untitled Question',
-      question_text: q.question_text || q.text || 'Untitled Question',
-      type: q.type || q.question_type || 'Unknown',
-      question_type: q.question_type || q.type || 'Unknown',
-      category: q.category || 'Uncategorized',
-      levelId: q.levelId || 'None',
-      points: q.points || 1
-    }));
+    const safeQuestions = questions.map(q => {
+      const resolvedTestId = q.testId || q.levelId || 'None';
+      return {
+        _id: q._id.toString(),
+        id: q.id,
+        text: q.text || q.question_text || 'Untitled Question',
+        question_text: q.question_text || q.text || 'Untitled Question',
+        type: q.type || q.question_type || 'Unknown',
+        question_type: q.question_type || q.type || 'Unknown',
+        category: q.category || 'Uncategorized',
+        testId: resolvedTestId,
+        levelId: resolvedTestId,
+        points: q.points || 1
+      };
+    });
 
-    const safeLevels = availableLevels.filter(Boolean);
+    const combinedTestIds = [...new Set([...distinctTestIds, ...distinctLevelIds])].filter(Boolean);
     const safeTypes = [...new Set([...rawTypes1, ...rawTypes2])].filter(Boolean);
     const standardTypes = ['single_choice', 'multiple_choice', 'multiple_true_false', 'matching', 'matrix_choice', 'ordering', 'hotspot', 'svg_coloring'];
     const allTypes = [...new Set([...safeTypes, ...standardTypes])];
@@ -234,7 +300,8 @@ export class MongoQuestionBankRepository {
       questions: safeQuestions,
       total,
       pages: Math.ceil(total / limit) || 1,
-      availableLevels: safeLevels,
+      availableTests: combinedTestIds,
+      availableLevels: combinedTestIds,
       availableTypes: allTypes
     };
   }
@@ -253,6 +320,8 @@ export class MongoQuestionBankRepository {
     }
     if (!question) return null;
 
+    const resolvedTestId = question.testId || question.levelId || 'None';
+
     return {
       _id: question._id.toString(),
       id: question.id,
@@ -265,7 +334,8 @@ export class MongoQuestionBankRepository {
       required: !!question.required,
       question_type: question.question_type || question.type || 'single_choice',
       type: question.type || question.question_type || 'single_choice',
-      levelId: question.levelId || 'None',
+      testId: resolvedTestId,
+      levelId: resolvedTestId,
       options: Array.isArray(question.options) ? question.options : [],
       correct_answer: Array.isArray(question.correct_answer)
         ? question.correct_answer
@@ -288,7 +358,14 @@ export class MongoQuestionBankRepository {
       query = { id };
     }
 
-    const result = await db.collection('questions').updateOne(query, { $set: data });
+    const updateData = { ...data };
+    if (updateData.testId || updateData.levelId) {
+      const resolved = updateData.testId || updateData.levelId;
+      updateData.testId = resolved;
+      updateData.levelId = resolved;
+    }
+
+    const result = await db.collection('questions').updateOne(query, { $set: updateData });
     return result.matchedCount > 0 || result.modifiedCount > 0;
   }
 
@@ -305,16 +382,30 @@ export class MongoQuestionBankRepository {
     return result.deletedCount > 0;
   }
 
-  async deleteQuestionsByLevel(levelId: string): Promise<number> {
+  async deleteQuestionsByTest(testId: string): Promise<number> {
     const { db } = await connectToDatabase();
-    const result = await db.collection('questions').deleteMany({ levelId });
+    const result = await db.collection('questions').deleteMany({
+      $or: [
+        { testId },
+        { levelId: testId }
+      ]
+    });
     return result.deletedCount;
   }
 
-  async duplicateQuestions(sourceLevelId: string, targetLevelId: string): Promise<number> {
+  async deleteQuestionsByLevel(levelId: string): Promise<number> {
+    return this.deleteQuestionsByTest(levelId);
+  }
+
+  async duplicateQuestions(sourceTestId: string, targetTestId: string): Promise<number> {
     const { db } = await connectToDatabase();
     const sourceQuestions = await db.collection('questions')
-      .find({ levelId: sourceLevelId })
+      .find({
+        $or: [
+          { testId: sourceTestId },
+          { levelId: sourceTestId }
+        ]
+      })
       .toArray();
 
     if (sourceQuestions.length === 0) return 0;
@@ -323,8 +414,9 @@ export class MongoQuestionBankRepository {
       const { _id, ...rest } = q;
       return {
         ...rest,
-        id: `${targetLevelId}_q${idx + 1}_${Date.now()}`,
-        levelId: targetLevelId,
+        id: `${targetTestId}_q${idx + 1}_${Date.now()}`,
+        testId: targetTestId,
+        levelId: targetTestId,
         createdAt: new Date()
       };
     });
@@ -351,11 +443,13 @@ export class MongoQuestionBankRepository {
     }
 
     const newQuestionId = data.id || `Q_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    const testIdentifier = test.id || test._id.toString();
 
     const newQuestion: any = {
       ...data,
       id: newQuestionId,
-      levelId: test.id,
+      testId: testIdentifier,
+      levelId: testIdentifier,
       category: data.category || test.category || 'General',
       createdAt: data.createdAt || new Date()
     };
@@ -402,19 +496,23 @@ export class MongoQuestionBankRepository {
       }
     }
     const questions = await db.collection('questions').find(query).sort({ _id: -1 }).limit(300).toArray();
-    return questions.map(q => ({
-      _id: q._id.toString(),
-      id: q.id,
-      question_text: q.question_text || q.text || 'Untitled Question',
-      question_type: q.question_type || q.type || 'single_choice',
-      category: q.category || 'General',
-      tags: Array.isArray(q.tags) ? q.tags : [],
-      points: typeof q.points === 'number' ? q.points : 1,
-      options: Array.isArray(q.options) ? q.options : [],
-      correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
-      explanation: q.explanation || '',
-      levelId: q.levelId
-    }));
+    return questions.map(q => {
+      const resolvedTestId = q.testId || q.levelId;
+      return {
+        _id: q._id.toString(),
+        id: q.id,
+        question_text: q.question_text || q.text || 'Untitled Question',
+        question_type: q.question_type || q.type || 'single_choice',
+        category: q.category || 'General',
+        tags: Array.isArray(q.tags) ? q.tags : [],
+        points: typeof q.points === 'number' ? q.points : 1,
+        options: Array.isArray(q.options) ? q.options : [],
+        correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
+        explanation: q.explanation || '',
+        testId: resolvedTestId,
+        levelId: resolvedTestId
+      };
+    });
   }
 }
 

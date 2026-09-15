@@ -80,6 +80,7 @@ export async function POST(req: Request) {
         attemptId: attemptId || null,
         mode: attemptRecord?.mode || 'test',
         userId: userId || userEmail || 'anonymous',
+        testId: levelId,
         levelId,
         totalScore: result.totalScore,
         maxPossibleScore: result.maxPossibleScore,

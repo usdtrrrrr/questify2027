@@ -6,11 +6,12 @@ import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
-    const { levelId, mode, code } = await req.json();
+    const { levelId, testId: inputTestId, mode, code } = await req.json();
+    const testId = inputTestId || levelId;
 
-    if (!levelId || !mode) {
+    if (!testId || !mode) {
       return NextResponse.json(
-        { success: false, error: 'Missing levelId or mode in request payload' },
+        { success: false, error: 'Missing testId or mode in request payload' },
         { status: 400 }
       );
     }
@@ -29,10 +30,10 @@ export async function POST(req: Request) {
     const userRole = (session?.user as any)?.role;
 
     // Check if test exists
-    const test = await testRepo.getTestById(levelId);
+    const test = await testRepo.getTestById(testId);
     if (!test) {
       return NextResponse.json(
-        { success: false, error: `Quest '${levelId}' not found` },
+        { success: false, error: `Quest '${testId}' not found` },
         { status: 404 }
       );
     }
@@ -67,13 +68,15 @@ export async function POST(req: Request) {
     // Record server-side attempt via resultsRepo
     const attempt = await resultsRepo.createAttempt({
       userId: userId || userEmail || 'anonymous',
-      levelId,
+      testId,
+      levelId: testId,
       mode
     });
 
     return NextResponse.json({
       success: true,
       attemptId: attempt.attemptId,
+      testId: attempt.testId,
       levelId: attempt.levelId,
       mode: attempt.mode
     });

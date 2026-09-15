@@ -81,7 +81,8 @@ export interface AdminQuestionSummary {
   type: string;
   question_type: string;
   category: string;
-  levelId: string;
+  testId: string;
+  levelId?: string;
   points: number;
 }
 
@@ -89,7 +90,8 @@ export interface AdminQuestionListResult {
   questions: AdminQuestionSummary[];
   total: number;
   pages: number;
-  availableLevels: string[];
+  availableTests: string[];
+  availableLevels?: string[];
   availableTypes: string[];
 }
 
@@ -189,7 +191,7 @@ export interface QuestionRepository {
 
   // Admin Question Bank
   listQuestionsAdmin(
-    filter?: { search?: string; levelId?: string; type?: string },
+    filter?: { search?: string; testId?: string; levelId?: string; type?: string },
     page?: number,
     limit?: number
   ): Promise<AdminQuestionListResult>;

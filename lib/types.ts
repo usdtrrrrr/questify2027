@@ -13,6 +13,8 @@ export type QuestionType =
 
 export interface BaseQuestion {
   id: string;
+  testId?: string;
+  levelId?: string;
   question_text: string;
   explanation?: string;
   category?: string;
