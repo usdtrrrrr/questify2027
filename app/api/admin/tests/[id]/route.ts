@@ -33,6 +33,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     updateFields.is_published = !!body.is_published;
   }
 
+  if (body.tags !== undefined) {
+    if (Array.isArray(body.tags)) {
+      updateFields.tags = body.tags
+        .filter((t: any) => typeof t === 'string' && t.trim().length > 0)
+        .map((t: string) => t.trim());
+    } else {
+      updateFields.tags = [];
+    }
+  }
+
   if (body.allowedModes !== undefined) {
     if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test')) {
       return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });

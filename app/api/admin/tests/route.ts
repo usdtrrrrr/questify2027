@@ -22,6 +22,7 @@ export async function POST(req: Request) {
       title,
       description,
       category,
+      tags,
       difficulty,
       duration,
       passing_threshold,
@@ -42,6 +43,15 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
       }
       validModes = Array.from(new Set(allowedModes));
+    }
+
+    let cleanTags: string[] = [];
+    if (tags !== undefined) {
+      if (Array.isArray(tags)) {
+        cleanTags = tags
+          .filter((t: any) => typeof t === 'string' && t.trim().length > 0)
+          .map((t: string) => t.trim());
+      }
     }
 
     // Validate visibility: default to 'private', only allow 'public', 'private', 'code'
@@ -83,6 +93,7 @@ export async function POST(req: Request) {
       title: cleanTitle,
       description: description ? description.trim() : '',
       category: category ? category.trim() : 'General',
+      tags: cleanTags,
       difficulty: difficulty || 'Medium',
       duration: duration ? duration.trim() : '40m',
       passing_threshold: Number(passing_threshold) || 75,

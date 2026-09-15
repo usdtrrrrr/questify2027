@@ -8,7 +8,8 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 interface ModeSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  levelId: string;
+  testId?: string;
+  levelId?: string;
   levelTitle: string;
   allowedModes?: string[];
 }
@@ -16,11 +17,13 @@ interface ModeSelectionModalProps {
 export function ModeSelectionModal({
   isOpen,
   onClose,
-  levelId,
+  testId: inputTestId,
+  levelId: legacyLevelId,
   levelTitle,
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
+  const testId = inputTestId || legacyLevelId || '';
   const { t } = useLanguage();
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
@@ -50,7 +53,7 @@ export function ModeSelectionModal({
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ levelId, mode: activeSelectedMode })
+        body: JSON.stringify({ testId, levelId: testId, mode: activeSelectedMode })
       });
 
       let data: any = {};
@@ -72,11 +75,11 @@ export function ModeSelectionModal({
       }
 
       handleClose();
-      router.push(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      router.push(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error starting attempt:', err);
       handleClose();
-      router.push(`/quest/${encodeURIComponent(levelId)}`);
+      router.push(`/quest/${encodeURIComponent(testId)}`);
     }
   };
 

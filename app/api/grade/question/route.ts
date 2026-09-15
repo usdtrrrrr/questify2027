@@ -16,11 +16,12 @@ import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
  */
 export async function POST(req: Request) {
   try {
-    const { attemptId, levelId, questionId, answer } = await req.json();
+    const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer } = await req.json();
+    const testId = inputTestId || legacyLevelId;
 
-    if (!attemptId || !levelId || !questionId) {
+    if (!attemptId || !testId || !questionId) {
       return NextResponse.json(
-        { success: false, error: 'Missing attemptId, levelId, or questionId payload' },
+        { success: false, error: 'Missing attemptId, testId, or questionId payload' },
         { status: 400 }
       );
     }
@@ -34,9 +35,10 @@ export async function POST(req: Request) {
       );
     }
 
-    if (attempt.levelId !== levelId) {
+    const matchesTest = (attempt.testId || attempt.levelId) === testId;
+    if (!matchesTest) {
       return NextResponse.json(
-        { success: false, error: 'Quest attempt does not match the requested level' },
+        { success: false, error: 'Quest attempt does not match the requested test' },
         { status: 400 }
       );
     }
@@ -78,10 +80,10 @@ export async function POST(req: Request) {
     }
 
     // Retrieve the test metadata to verify permissions and allowedModes
-    const test = await testRepo.getTestById(levelId);
+    const test = await testRepo.getTestById(testId);
     if (!test) {
       return NextResponse.json(
-        { success: false, error: `Quest '${levelId}' not found` },
+        { success: false, error: `Quest '${testId}' not found` },
         { status: 404 }
       );
     }
@@ -106,13 +108,13 @@ export async function POST(req: Request) {
       );
     }
 
-    // Retrieve questions for the level to access raw answer key server-side
-    const questions = await questionBankRepo.getQuestionsByLevel(levelId);
+    // Retrieve questions for the test to access raw answer key server-side
+    const questions = await questionBankRepo.getQuestionsByTest(testId);
     const question = questions.find((q: any) => q.id === questionId || q._id?.toString() === questionId);
 
     if (!question) {
       return NextResponse.json(
-        { success: false, error: `Question with id '${questionId}' not found for level '${levelId}'` },
+        { success: false, error: `Question with id '${questionId}' not found for test '${testId}'` },
         { status: 404 }
       );
     }

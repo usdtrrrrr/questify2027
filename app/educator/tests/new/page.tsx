@@ -3,18 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus } from 'lucide-react';
-
-const CATEGORIES = [
-  'General',
-  'Collaboration',
-  'Communication',
-  'Content Creation',
-  'Digital Citizenship',
-  'Information Management',
-  'Safety and Security',
-  'Technology Basics'
-];
+import { ArrowLeft, Plus, X } from 'lucide-react';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -24,14 +13,36 @@ export default function NewEducatorTestPage() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: 'Technology Basics',
+    tags: [] as string[],
     difficulty: 'Medium',
     duration: '40m',
     passing_threshold: 75
   });
 
+  const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const cleanTag = tagInput.trim().replace(/^,+|,+$/g, '');
+      if (cleanTag.length > 0 && !formData.tags.includes(cleanTag)) {
+        setFormData(prev => ({
+          ...prev,
+          tags: [...prev.tags, cleanTag]
+        }));
+        setTagInput('');
+      }
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setFormData(prev => ({
+      ...prev,
+      tags: prev.tags.filter(t => t !== tagToRemove)
+    }));
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -52,11 +63,20 @@ export default function NewEducatorTestPage() {
 
     setSaving(true);
 
+    const finalTags = [...formData.tags];
+    const pendingTag = tagInput.trim().replace(/^,+|,+$/g, '');
+    if (pendingTag.length > 0 && !finalTags.includes(pendingTag)) {
+      finalTags.push(pendingTag);
+    }
+
     try {
       const res = await fetch('/api/educator/tests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          tags: finalTags
+        })
       });
 
       const data = await res.json();
@@ -128,18 +148,34 @@ export default function NewEducatorTestPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-bold text-ink mb-2">
-              Category
+              Tags / Phân loại
             </label>
-            <select
-              name="category"
-              value={formData.category}
-              onChange={handleChange}
-              className="w-full px-4 py-3 border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium bg-white text-ink"
-            >
-              {CATEGORIES.map(cat => (
-                <option key={cat} value={cat} className="bg-white text-ink">{cat}</option>
+            <div className="min-h-[46px] w-full px-3 py-2 bg-white border border-slate-200/90 rounded-xl focus-within:ring-2 focus-within:ring-primary focus-within:border-primary focus-within:shadow-md transition-all duration-200 ease-in-out flex flex-wrap items-center gap-1.5">
+              {formData.tags.map(tag => (
+                <span
+                  key={tag}
+                  className="bg-primary/10 text-primary px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"
+                >
+                  <span>{tag}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeTag(tag)}
+                    className="hover:bg-primary/20 rounded p-0.5 transition-colors cursor-pointer text-primary"
+                    aria-label={`Xóa tag ${tag}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
               ))}
-            </select>
+              <input
+                type="text"
+                value={tagInput}
+                onChange={e => setTagInput(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+                placeholder={formData.tags.length === 0 ? 'Gõ tag và Enter...' : ''}
+                className="flex-1 min-w-[120px] outline-none bg-transparent text-sm font-medium text-ink placeholder:text-slate-400 py-0.5"
+              />
+            </div>
           </div>
 
           <div>

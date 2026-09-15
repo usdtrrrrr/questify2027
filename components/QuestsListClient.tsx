@@ -72,11 +72,12 @@ export function QuestsListClient({
         throw new Error(cleanMsg);
       }
 
-      if (!res.ok || !data.success || !data.levelId) {
+      if (!res.ok || !data.success || (!data.testId && !data.levelId)) {
         throw new Error(data.error || 'Mã truy cập không hợp lệ hoặc đã hết hạn.');
       }
 
-      router.push(`/quest/${encodeURIComponent(data.levelId)}?code=${encodeURIComponent(cleanCode)}`);
+      const targetTestId = data.testId || data.levelId;
+      router.push(`/quest/${encodeURIComponent(targetTestId)}?code=${encodeURIComponent(cleanCode)}`);
     } catch (err: any) {
       console.error('Error joining quest by code:', err);
       setJoinError(err.message || 'Mã truy cập không tồn tại hoặc đã hết hạn.');
@@ -91,19 +92,21 @@ export function QuestsListClient({
       ? rawModes
       : ['test', 'train'];
 
+    const testId = level.id;
+
     if (modes.length > 1) {
       setSelectedLevel(level);
     } else {
       const targetMode = modes[0] || 'test';
       try {
-        setStartingLevelId(level.id);
+        setStartingLevelId(testId);
         const res = await fetch('/api/quest/start', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify({ levelId: level.id, mode: targetMode })
+          body: JSON.stringify({ testId, levelId: testId, mode: targetMode })
         });
 
         let data: any = {};
@@ -124,10 +127,10 @@ export function QuestsListClient({
           throw new Error(data.error || `Server returned status ${res.status}`);
         }
 
-        router.push(`/quest/${encodeURIComponent(level.id)}?attemptId=${data.attemptId}`);
+        router.push(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
       } catch (err: any) {
         console.error('Error starting single-mode quest:', err);
-        router.push(`/quest/${encodeURIComponent(level.id)}`);
+        router.push(`/quest/${encodeURIComponent(testId)}`);
         setStartingLevelId(null);
       }
     }
@@ -284,6 +287,7 @@ export function QuestsListClient({
         <ModeSelectionModal
           isOpen={!!selectedLevel}
           onClose={() => setSelectedLevel(null)}
+          testId={selectedLevel.id}
           levelId={selectedLevel.id}
           levelTitle={selectedLevel.name}
           allowedModes={(selectedLevel.allowedModes && selectedLevel.allowedModes.length > 0) ? selectedLevel.allowedModes : ['test', 'train']}

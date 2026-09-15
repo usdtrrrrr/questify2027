@@ -51,7 +51,8 @@ function formatStartedAt(startedAt?: Date | string): string {
 export function InProgressQuestCard({ attempt }: InProgressQuestCardProps) {
   const answeredCount = Object.keys(attempt.answers || {}).length;
   const isTrainMode = attempt.mode === 'train';
-  const testTitle = attempt.testTitle || attempt.levelId || 'Bài thi chưa đặt tên';
+  const targetTestId = attempt.testId || attempt.levelId;
+  const testTitle = attempt.testTitle || targetTestId || 'Bài thi chưa đặt tên';
   const timeDisplay = formatStartedAt(attempt.startedAt);
 
   return (
@@ -117,7 +118,7 @@ export function InProgressQuestCard({ attempt }: InProgressQuestCardProps) {
         </span>
 
         <Link
-          href={`/quest/${encodeURIComponent(attempt.levelId)}?attemptId=${attempt._id}`}
+          href={`/quest/${encodeURIComponent(targetTestId)}?attemptId=${attempt._id}`}
           id={`resume-attempt-btn-${attempt._id}`}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-bold text-xs rounded-xl shadow-md hover:shadow-amber-500/20 transition-all cursor-pointer ml-auto"
         >

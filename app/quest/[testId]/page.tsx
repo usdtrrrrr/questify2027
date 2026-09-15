@@ -24,9 +24,8 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
-export default function QuestLevelPage({ params }: { params: Promise<{ testId?: string; levelId?: string }> }) {
-  const resolvedParams = use(params);
-  const testId = resolvedParams.testId || resolvedParams.levelId || '';
+export default function QuestLevelPage({ params }: { params: Promise<{ testId: string }> }) {
+  const { testId } = use(params);
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
   const code = searchParams.get('code');

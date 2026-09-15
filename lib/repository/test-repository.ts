@@ -69,6 +69,7 @@ export class MongoTestRepository {
           : [],
         visibility: testDoc?.visibility || 'private',
         accessCodes: Array.isArray(testDoc?.accessCodes) ? testDoc.accessCodes : [],
+        tags: Array.isArray(testDoc?.tags) ? testDoc.tags : [],
         isPublished: testDoc ? testDoc.is_published !== false : true,
         createdBy: testDoc?.createdBy,
         creatorEmail: testDoc?.creatorEmail
@@ -141,6 +142,7 @@ export class MongoTestRepository {
         is_published: !!t.is_published,
         visibility: t.visibility || 'private',
         accessCodes: Array.isArray(t.accessCodes) ? t.accessCodes : [],
+        tags: Array.isArray(t.tags) ? t.tags : [],
         allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
         allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
         questionCount: qCount,
@@ -218,6 +220,7 @@ export class MongoTestRepository {
       is_published: !!test.is_published,
       visibility: test.visibility || 'private',
       accessCodes: Array.isArray(test.accessCodes) ? test.accessCodes : [],
+      tags: Array.isArray(test.tags) ? test.tags : [],
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
@@ -267,6 +270,13 @@ export class MongoTestRepository {
       })).filter((ac: any) => ac.code);
     }
 
+    let validTags: string[] = [];
+    if (Array.isArray(rest.tags)) {
+      validTags = rest.tags
+        .filter((t: any) => typeof t === 'string' && t.trim().length > 0)
+        .map((t: string) => t.trim());
+    }
+
     const cleanTitle = (rest.title || 'test').trim();
     const baseSlug = slugify(cleanTitle)
       .replace(/_\d{10,}$/, '')
@@ -279,6 +289,7 @@ export class MongoTestRepository {
       id: testId,
       visibility: validVisibility,
       accessCodes: validAccessCodes,
+      tags: validTags,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
       allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
@@ -331,6 +342,16 @@ export class MongoTestRepository {
         updateData.allowedModes = filtered.length > 0 ? Array.from(new Set(filtered)) : ['test'];
       } else {
         updateData.allowedModes = ['test'];
+      }
+    }
+
+    if ('tags' in data) {
+      if (Array.isArray(data.tags)) {
+        updateData.tags = data.tags
+          .filter((t: any) => typeof t === 'string' && t.trim().length > 0)
+          .map((t: string) => t.trim());
+      } else {
+        updateData.tags = [];
       }
     }
 
@@ -397,6 +418,7 @@ export class MongoTestRepository {
       is_published: false, // default new copy to draft
       visibility: sourceTest.visibility || 'private',
       accessCodes: Array.isArray(sourceTest.accessCodes) ? sourceTest.accessCodes : [],
+      tags: Array.isArray(sourceTest.tags) ? sourceTest.tags : [],
       allowedUsers: Array.isArray(sourceTest.allowedUsers) ? sourceTest.allowedUsers : [],
       allowedModes: Array.isArray(sourceTest.allowedModes) ? sourceTest.allowedModes : ['test'],
       createdBy: creator,

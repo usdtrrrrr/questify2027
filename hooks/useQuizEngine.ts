@@ -24,7 +24,7 @@ export function shuffleArray<T>(array: T[]): T[] {
 }
 
 export function useQuizEngine(
-  levelId: string,
+  testId: string,
   queryAttemptId: string | null,
   providedCode: string | null = null
 ) {
@@ -65,7 +65,7 @@ export function useQuizEngine(
       try {
         if (queryAttemptId) {
           // Attempt ID is present in URL: fetch server-recorded attempt
-          const data = await getQuestData(levelId, queryAttemptId, providedCode);
+          const data = await getQuestData(testId, queryAttemptId, providedCode);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
@@ -85,7 +85,7 @@ export function useQuizEngine(
           setLoading(false);
         } else {
           // No attempt ID in URL: fetch metadata
-          const data = await getQuestData(levelId, null, providedCode);
+          const data = await getQuestData(testId, null, providedCode);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
@@ -104,7 +104,7 @@ export function useQuizEngine(
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
               },
-              body: JSON.stringify({ testId: levelId, levelId, mode: targetMode, code: providedCode })
+              body: JSON.stringify({ testId, levelId: testId, mode: targetMode, code: providedCode })
             });
             let startData: any = {};
             const contentType = res.headers.get('content-type') || '';
@@ -134,7 +134,7 @@ export function useQuizEngine(
               setQuestions(shuffleArray(data.questions));
             }
             const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
-            router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${startData.attemptId}${codeParam}`);
+            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}${codeParam}`);
             setLoading(false);
           } else {
             // Dual-mode test: show mode picker
@@ -155,7 +155,7 @@ export function useQuizEngine(
     return () => {
       isMounted = false;
     };
-  }, [levelId, queryAttemptId, providedCode, router]);
+  }, [testId, queryAttemptId, providedCode, router]);
 
   const handleSelectMode = async (mode: 'train' | 'test') => {
     try {
@@ -166,7 +166,7 @@ export function useQuizEngine(
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ testId: levelId, levelId, mode, code: providedCode })
+        body: JSON.stringify({ testId, levelId: testId, mode, code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -196,7 +196,7 @@ export function useQuizEngine(
         setQuestions([...sourceQuestions]);
       }
       const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}${codeParam}`);
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}`);
       setLoading(false);
     } catch (err: any) {
       console.error('Error selecting mode:', err);
@@ -231,7 +231,8 @@ export function useQuizEngine(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           attemptId: currentAttemptId,
-          levelId,
+          testId,
+          levelId: testId,
           questionId: currentQ.id,
           answer: answers[currentQ.id]
         })
@@ -264,7 +265,7 @@ export function useQuizEngine(
     } finally {
       setIsCheckingSingle(false);
     }
-  }, [currentIndex, isCheckingSingle, questions, levelId, answers, currentAttemptId]);
+  }, [currentIndex, isCheckingSingle, questions, testId, answers, currentAttemptId]);
 
   const handleNext = useCallback(() => {
     if (activeMode === 'train') {
@@ -299,8 +300,8 @@ export function useQuizEngine(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          testId: levelId,
-          levelId,
+          testId,
+          levelId: testId,
           answers,
           attemptId: currentAttemptId
         })
@@ -332,7 +333,7 @@ export function useQuizEngine(
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  }, [levelId, answers, currentAttemptId, router]);
+  }, [testId, answers, currentAttemptId, router]);
 
   const requestSubmit = useCallback(() => {
     setShowModal(true);
@@ -344,7 +345,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId: levelId, levelId, mode: 'train' })
+        body: JSON.stringify({ testId, levelId: testId, mode: 'train' })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -369,7 +370,7 @@ export function useQuizEngine(
       if (rawQuestionsRef.current.length > 0) {
         setQuestions([...rawQuestionsRef.current]);
       }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error restarting practice:', err);
       setAccessError(err.message || 'Could not restart practice.');
@@ -384,7 +385,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId: levelId, levelId, mode: 'test' })
+        body: JSON.stringify({ testId, levelId: testId, mode: 'test' })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -409,7 +410,7 @@ export function useQuizEngine(
       if (rawQuestionsRef.current.length > 0) {
         setQuestions(shuffleArray(rawQuestionsRef.current));
       }
-      router.replace(`/quest/${encodeURIComponent(levelId)}?attemptId=${data.attemptId}`);
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
     } catch (err: any) {
       console.error('Error starting graded test:', err);
       setAccessError(err.message || 'Could not start graded test.');

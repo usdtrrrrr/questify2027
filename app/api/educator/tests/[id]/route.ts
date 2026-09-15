@@ -44,6 +44,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         duration: test.duration || '40m',
         passing_threshold: passingThreshold,
         is_published: !!test.is_published,
+        tags: Array.isArray(test.tags) ? test.tags : [],
         allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
         allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
         createdBy: test.createdBy,
@@ -88,6 +89,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.duration !== undefined) updateFields.duration = body.duration;
     if (body.passing_threshold !== undefined) updateFields.passing_threshold = Number(body.passing_threshold);
     if (body.is_published !== undefined) updateFields.is_published = !!body.is_published;
+
+    if (body.tags !== undefined) {
+      if (Array.isArray(body.tags)) {
+        updateFields.tags = body.tags
+          .filter((t: any) => typeof t === 'string' && t.trim().length > 0)
+          .map((t: string) => t.trim());
+      } else {
+        updateFields.tags = [];
+      }
+    }
 
     if (body.allowedModes !== undefined) {
       if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test')) {
