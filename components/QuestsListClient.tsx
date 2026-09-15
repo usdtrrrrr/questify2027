@@ -7,19 +7,26 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LevelSummary } from '@/lib/repository';
+import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass } from 'lucide-react';
+import { Compass, Clock } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
+import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
 
 interface QuestsListClientProps {
   levels: LevelSummary[];
+  inProgressAttempts?: AttemptRecord[];
   userRole?: string;
   userId?: string | null;
 }
 
-export function QuestsListClient({ levels, userRole, userId }: QuestsListClientProps) {
+export function QuestsListClient({
+  levels,
+  inProgressAttempts = [],
+  userRole,
+  userId
+}: QuestsListClientProps) {
   const router = useRouter();
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
@@ -75,6 +82,44 @@ export function QuestsListClient({ levels, userRole, userId }: QuestsListClientP
 
   return (
     <>
+      {inProgressAttempts && inProgressAttempts.length > 0 && (
+        <section className="mb-10" id="in-progress-quests-section">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-xs">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-black text-ink dark:text-slate-100 flex items-center gap-2.5">
+                  <span>Bài thi đang thực hiện</span>
+                  <span className="px-2.5 py-0.5 bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-bold rounded-full">
+                    {inProgressAttempts.length}
+                  </span>
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  Bạn có bài thi chưa hoàn tất. Chọn tiếp tục để hoàn thành bài làm với các câu đã lưu.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="in-progress-grid">
+            {inProgressAttempts.map((attempt) => (
+              <InProgressQuestCard key={attempt._id} attempt={attempt} />
+            ))}
+          </div>
+
+          <div className="pt-6 border-t border-slate-200/90 dark:border-slate-800 flex items-center justify-between">
+            <h3 className="text-lg font-black text-ink dark:text-slate-200">
+              Tất cả bài thi được giao
+            </h3>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">
+              {levels.length} {levels.length === 1 ? 'đề thi' : 'đề thi'}
+            </span>
+          </div>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="quests-grid">
         {levels.map((level, index) => (
           <QuestCard

@@ -6,7 +6,7 @@
  */
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { repository, testRepo } from '@/lib/repository';
+import { repository, testRepo, resultsRepo } from '@/lib/repository';
 import { Compass, Lock, LogIn, UserPlus, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { QuestsListClient } from '@/components/QuestsListClient';
@@ -107,7 +107,10 @@ export default async function QuestsPage() {
   const userRole = (session.user as any).role || 'user';
   const displayName = session.user.name || (session.user as any).displayName || username || userEmail;
 
-  const allLevels = await repository.listLevels();
+  const [allLevels, inProgressAttempts] = await Promise.all([
+    repository.listLevels(),
+    resultsRepo.getActiveAttemptsByUser(userId || '', userEmail || undefined)
+  ]);
 
   const accessibleLevels = allLevels.filter((level) => {
     // Admins have universal access to all tests
@@ -173,6 +176,7 @@ export default async function QuestsPage() {
       {/* Quests List Client */}
       <QuestsListClient
         levels={accessibleLevels}
+        inProgressAttempts={inProgressAttempts}
         userRole={userRole}
         userId={userId}
       />
