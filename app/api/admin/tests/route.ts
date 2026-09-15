@@ -18,7 +18,19 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, category, difficulty, duration, passing_threshold, is_published, allowedUsers, allowedModes } = body;
+    const {
+      title,
+      description,
+      category,
+      difficulty,
+      duration,
+      passing_threshold,
+      is_published,
+      visibility,
+      accessCodes,
+      allowedUsers,
+      allowedModes
+    } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
@@ -30,6 +42,33 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
       }
       validModes = Array.from(new Set(allowedModes));
+    }
+
+    // Validate visibility: default to 'private', only allow 'public', 'private', 'code'
+    let cleanVisibility: 'public' | 'private' | 'code' = 'private';
+    if (visibility === 'public' || visibility === 'private' || visibility === 'code') {
+      cleanVisibility = visibility;
+    }
+
+    // Validate and normalize accessCodes array
+    let cleanAccessCodes: Array<{ code: string; name: string; expiresAt?: Date | null }> = [];
+    if (Array.isArray(accessCodes)) {
+      cleanAccessCodes = accessCodes
+        .map((item: any) => {
+          let expiresAtDate: Date | null = null;
+          if (item.expiresAt) {
+            const parsed = new Date(item.expiresAt);
+            if (!isNaN(parsed.getTime())) {
+              expiresAtDate = parsed;
+            }
+          }
+          return {
+            code: String(item.code || '').trim(),
+            name: String(item.name || '').trim(),
+            expiresAt: expiresAtDate
+          };
+        })
+        .filter((item: any) => item.code.length > 0);
     }
 
     const cleanTitle = title.trim();
@@ -48,6 +87,8 @@ export async function POST(req: Request) {
       duration: duration ? duration.trim() : '40m',
       passing_threshold: Number(passing_threshold) || 75,
       is_published: !!is_published,
+      visibility: cleanVisibility,
+      accessCodes: cleanAccessCodes,
       allowedUsers: Array.isArray(allowedUsers) ? allowedUsers : [],
       allowedModes: validModes,
       createdBy: auth.user.id

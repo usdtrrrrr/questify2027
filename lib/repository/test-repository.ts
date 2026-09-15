@@ -67,6 +67,8 @@ export class MongoTestRepository {
         allowedUsers: (testDoc && Array.isArray(testDoc.allowedUsers))
           ? testDoc.allowedUsers
           : [],
+        visibility: testDoc?.visibility || 'private',
+        accessCodes: Array.isArray(testDoc?.accessCodes) ? testDoc.accessCodes : [],
         isPublished: testDoc ? testDoc.is_published !== false : true,
         createdBy: testDoc?.createdBy,
         creatorEmail: testDoc?.creatorEmail
@@ -137,6 +139,8 @@ export class MongoTestRepository {
         duration: t.duration || '40m',
         passing_threshold: t.passing_threshold ?? 75,
         is_published: !!t.is_published,
+        visibility: t.visibility || 'private',
+        accessCodes: Array.isArray(t.accessCodes) ? t.accessCodes : [],
         allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
         allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
         questionCount: qCount,
@@ -182,6 +186,8 @@ export class MongoTestRepository {
           duration: '40m',
           passing_threshold: 75,
           is_published: true,
+          visibility: 'public',
+          accessCodes: [],
           allowedUsers: [],
           allowedModes: ['test', 'train'],
           questionCount: qCount,
@@ -210,6 +216,8 @@ export class MongoTestRepository {
       duration: test.duration || '40m',
       passing_threshold: test.passing_threshold ?? 75,
       is_published: !!test.is_published,
+      visibility: test.visibility || 'private',
+      accessCodes: Array.isArray(test.accessCodes) ? test.accessCodes : [],
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
@@ -245,6 +253,20 @@ export class MongoTestRepository {
       }
     }
 
+    let validVisibility: 'public' | 'private' | 'code' = 'private';
+    if (rest.visibility === 'public' || rest.visibility === 'private' || rest.visibility === 'code') {
+      validVisibility = rest.visibility;
+    }
+
+    let validAccessCodes: any[] = [];
+    if (Array.isArray(rest.accessCodes)) {
+      validAccessCodes = rest.accessCodes.map((ac: any) => ({
+        code: String(ac.code || '').trim(),
+        name: String(ac.name || '').trim(),
+        expiresAt: ac.expiresAt ? new Date(ac.expiresAt) : null
+      })).filter((ac: any) => ac.code);
+    }
+
     const cleanTitle = (rest.title || 'test').trim();
     const baseSlug = slugify(cleanTitle)
       .replace(/_\d{10,}$/, '')
@@ -255,6 +277,8 @@ export class MongoTestRepository {
     const newTest: any = {
       ...rest,
       id: testId,
+      visibility: validVisibility,
+      accessCodes: validAccessCodes,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
       allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
@@ -279,6 +303,26 @@ export class MongoTestRepository {
     const updateData: any = { ...data };
     if ('allowedUsers' in data && !Array.isArray(data.allowedUsers)) {
       updateData.allowedUsers = [];
+    }
+
+    if ('visibility' in data) {
+      if (data.visibility === 'public' || data.visibility === 'private' || data.visibility === 'code') {
+        updateData.visibility = data.visibility;
+      } else {
+        updateData.visibility = 'private';
+      }
+    }
+
+    if ('accessCodes' in data) {
+      if (Array.isArray(data.accessCodes)) {
+        updateData.accessCodes = data.accessCodes.map((ac: any) => ({
+          code: String(ac.code || '').trim(),
+          name: String(ac.name || '').trim(),
+          expiresAt: ac.expiresAt ? new Date(ac.expiresAt) : null
+        })).filter((ac: any) => ac.code);
+      } else {
+        updateData.accessCodes = [];
+      }
     }
 
     if ('allowedModes' in data) {
@@ -351,6 +395,8 @@ export class MongoTestRepository {
       image_url: sourceTest.image_url || '',
       certificate_enabled: sourceTest.certificate_enabled ?? true,
       is_published: false, // default new copy to draft
+      visibility: sourceTest.visibility || 'private',
+      accessCodes: Array.isArray(sourceTest.accessCodes) ? sourceTest.accessCodes : [],
       allowedUsers: Array.isArray(sourceTest.allowedUsers) ? sourceTest.allowedUsers : [],
       allowedModes: Array.isArray(sourceTest.allowedModes) ? sourceTest.allowedModes : ['test'],
       createdBy: creator,
@@ -389,17 +435,41 @@ export class MongoTestRepository {
   }
 
   /**
-   * Check if a user has access to a test based on allowedUsers and ownership
+   * Check if a user has access to a test based on visibility, accessCodes, allowedUsers, and ownership
    */
   checkTestAccess(
     test: any,
-    user: { userId?: string | null; userEmail?: string | null; username?: string | null; userRole?: string | null }
+    user: { userId?: string | null; userEmail?: string | null; username?: string | null; userRole?: string | null },
+    providedCode?: string
   ): boolean {
     if (!test) return false;
 
+    // 1. If visibility is public, immediately allow access (including guests/unauthenticated)
+    if (test.visibility === 'public') {
+      return true;
+    }
+
+    // 2. If test visibility is 'code' (or providedCode is supplied), check access codes
+    if (providedCode && Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
+      const cleanProvidedCode = String(providedCode).trim().toLowerCase();
+      const matchedCode = test.accessCodes.find((ac: any) =>
+        ac && ac.code && String(ac.code).trim().toLowerCase() === cleanProvidedCode
+      );
+
+      if (matchedCode) {
+        if (!matchedCode.expiresAt) {
+          return true;
+        }
+        const expiryDate = new Date(matchedCode.expiresAt);
+        if (isNaN(expiryDate.getTime()) || expiryDate.getTime() > Date.now()) {
+          return true;
+        }
+      }
+    }
+
     const { userId, userEmail, username, userRole } = user;
 
-    // Must be an authenticated user
+    // Must be an authenticated user for private / user-based access
     if (!userId && !userEmail && !username) {
       return false;
     }

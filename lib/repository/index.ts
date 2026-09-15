@@ -12,6 +12,12 @@ export interface LevelSummary {
   passingThreshold?: number;
   allowedModes?: string[];
   allowedUsers?: string[];
+  visibility?: 'public' | 'private' | 'code';
+  accessCodes?: Array<{
+    code: string;
+    name: string;
+    expiresAt?: Date | string | null;
+  }>;
   isPublished?: boolean;
   createdBy?: string;
   creatorEmail?: string;
@@ -52,6 +58,12 @@ export interface TestSummary {
   duration?: string;
   passing_threshold?: number;
   is_published?: boolean;
+  visibility?: 'public' | 'private' | 'code';
+  accessCodes?: Array<{
+    code: string;
+    name: string;
+    expiresAt?: Date | string | null;
+  }>;
   allowedUsers?: string[];
   allowedModes?: string[];
   questionCount?: number;
