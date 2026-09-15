@@ -13,6 +13,7 @@ import { AttemptRecord } from '@/lib/repository/results-repository';
 
 interface InProgressQuestCardProps {
   attempt: AttemptRecord;
+  onDiscardSuccess?: (attemptId: string) => void;
 }
 
 /**
@@ -48,9 +49,10 @@ function formatStartedAt(startedAt?: Date | string): string {
   }
 }
 
-export function InProgressQuestCard({ attempt }: InProgressQuestCardProps) {
+export function InProgressQuestCard({ attempt, onDiscardSuccess }: InProgressQuestCardProps) {
   const [isDiscarding, setIsDiscarding] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [isDiscarded, setIsDiscarded] = useState(false);
 
   const answeredCount = Object.keys(attempt.answers || {}).length;
   const isTrainMode = attempt.mode === 'train';
@@ -71,12 +73,21 @@ export function InProgressQuestCard({ attempt }: InProgressQuestCardProps) {
       }
 
       setShowConfirmModal(false);
-      window.location.reload();
+      setIsDiscarding(false);
+      setIsDiscarded(true);
+
+      if (onDiscardSuccess) {
+        onDiscardSuccess(attempt._id);
+      }
     } catch (err) {
       console.error('Failed to discard attempt:', err);
       setIsDiscarding(false);
     }
   };
+
+  if (isDiscarded) {
+    return null;
+  }
 
   return (
     <>

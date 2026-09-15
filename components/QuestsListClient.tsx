@@ -5,11 +5,11 @@
  */
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
+import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
@@ -32,6 +32,27 @@ export function QuestsListClient({
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
   const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  // Track deleted attempt IDs to optimistically remove them without page reload
+  const [deletedAttemptIds, setDeletedAttemptIds] = useState<string[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const attempts = useMemo(() => {
+    return inProgressAttempts.filter((item) => !deletedAttemptIds.includes(item._id));
+  }, [inProgressAttempts, deletedAttemptIds]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => {
+      setToastMessage(null);
+    }, 3500);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
+
+  const handleAttemptDiscarded = (attemptId: string) => {
+    setDeletedAttemptIds((prev) => [...prev, attemptId]);
+    setToastMessage('Đã hủy bài làm dở');
+  };
 
   // Calculate unique available tags across all levels
   const availableTags = useMemo(() => {
@@ -162,7 +183,7 @@ export function QuestsListClient({
 
   return (
     <>
-      {inProgressAttempts && inProgressAttempts.length > 0 && (
+      {attempts && attempts.length > 0 && (
         <section className="mb-10" id="in-progress-quests-section">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -173,7 +194,7 @@ export function QuestsListClient({
                 <h2 className="text-xl sm:text-2xl font-black text-ink dark:text-slate-100 flex items-center gap-2.5">
                   <span>Bài thi đang thực hiện</span>
                   <span className="px-2.5 py-0.5 bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-bold rounded-full">
-                    {inProgressAttempts.length}
+                    {attempts.length}
                   </span>
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
@@ -184,8 +205,12 @@ export function QuestsListClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="in-progress-grid">
-            {inProgressAttempts.map((attempt) => (
-              <InProgressQuestCard key={attempt._id} attempt={attempt} />
+            {attempts.map((attempt) => (
+              <InProgressQuestCard
+                key={attempt._id}
+                attempt={attempt}
+                onDiscardSuccess={handleAttemptDiscarded}
+              />
             ))}
           </div>
 
@@ -347,6 +372,24 @@ export function QuestsListClient({
           levelTitle={selectedLevel.name}
           allowedModes={(selectedLevel.allowedModes && selectedLevel.allowedModes.length > 0) ? selectedLevel.allowedModes : ['test', 'train']}
         />
+      )}
+
+      {/* Toast Feedback Notification */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl text-sm font-semibold flex items-center gap-3 bg-emerald-50 text-emerald-900 border border-emerald-200 dark:bg-emerald-950/90 dark:text-emerald-200 dark:border-emerald-800 shadow-xl transition-all animate-in slide-in-from-bottom-5 duration-200"
+        >
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="p-1 text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 dark:hover:text-emerald-100 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer ml-1"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       )}
     </>
   );
