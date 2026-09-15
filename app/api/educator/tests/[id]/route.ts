@@ -45,6 +45,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         passing_threshold: passingThreshold,
         is_published: !!test.is_published,
         tags: Array.isArray(test.tags) ? test.tags : [],
+        accessCode: test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes[0]?.code) || '',
+        accessCodes: Array.isArray(test.accessCodes) ? test.accessCodes : [],
+        visibility: test.visibility || (test.accessCode ? 'code' : 'public'),
         allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
         allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
         createdBy: test.createdBy,
@@ -89,6 +92,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.duration !== undefined) updateFields.duration = body.duration;
     if (body.passing_threshold !== undefined) updateFields.passing_threshold = Number(body.passing_threshold);
     if (body.is_published !== undefined) updateFields.is_published = !!body.is_published;
+
+    if (body.accessCode !== undefined) {
+      const cleanAccessCode = typeof body.accessCode === 'string' ? body.accessCode.trim().toUpperCase() : '';
+      updateFields.accessCode = cleanAccessCode;
+      if (cleanAccessCode) {
+        updateFields.accessCodes = [{ code: cleanAccessCode, name: 'Default Access Code', createdAt: new Date() }];
+        updateFields.visibility = 'code';
+        updateFields.accessControl = 'restricted';
+        updateFields.isPublic = false;
+      } else {
+        updateFields.accessCodes = [];
+        updateFields.visibility = 'public';
+        updateFields.accessControl = 'public';
+        updateFields.isPublic = true;
+      }
+    }
 
     if (body.tags !== undefined) {
       if (Array.isArray(body.tags)) {

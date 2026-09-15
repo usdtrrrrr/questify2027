@@ -20,8 +20,12 @@ export async function POST(req: Request) {
     const testsCollection = db.collection('tests');
 
     // Find test that contains the matching access code
+    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const test = await testsCollection.findOne({
-      'accessCodes.code': { $regex: new RegExp(`^${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+      $or: [
+        { 'accessCodes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { accessCode: { $regex: new RegExp(`^${escaped}$`, 'i') } }
+      ]
     });
 
     if (!test) {
@@ -31,12 +35,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // Find the specific matching access code item in the array
-    const matchedCode = Array.isArray(test.accessCodes)
+    // Find matching access code from array or direct field
+    let matchedCode: any = Array.isArray(test.accessCodes)
       ? test.accessCodes.find(
           (c: any) => c?.code && String(c.code).trim().toLowerCase() === code.toLowerCase()
         )
       : null;
+
+    if (!matchedCode && test.accessCode && String(test.accessCode).trim().toLowerCase() === code.toLowerCase()) {
+      matchedCode = { code: test.accessCode, name: test.title || 'Mã truy cập' };
+    }
 
     if (!matchedCode) {
       return NextResponse.json(

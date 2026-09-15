@@ -13,11 +13,16 @@ export interface LevelSummary {
   passingThreshold?: number;
   allowedModes?: string[];
   allowedUsers?: string[];
+  allowedGroups?: string[];
+  accessControl?: 'public' | 'restricted' | string;
+  isPublic?: boolean;
+  accessCode?: string;
   visibility?: 'public' | 'private' | 'code';
   accessCodes?: Array<{
     code: string;
     name: string;
     expiresAt?: Date | string | null;
+    createdAt?: Date | string | null;
   }>;
   isPublished?: boolean;
   createdBy?: string;
@@ -61,12 +66,17 @@ export interface TestSummary {
   passing_threshold?: number;
   is_published?: boolean;
   visibility?: 'public' | 'private' | 'code';
+  accessControl?: 'public' | 'restricted' | string;
+  isPublic?: boolean;
+  accessCode?: string;
   accessCodes?: Array<{
     code: string;
     name: string;
     expiresAt?: Date | string | null;
+    createdAt?: Date | string | null;
   }>;
   allowedUsers?: string[];
+  allowedGroups?: string[];
   allowedModes?: string[];
   questionCount?: number;
   submissionCount?: number;

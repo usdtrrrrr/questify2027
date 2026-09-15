@@ -141,7 +141,10 @@ export default async function QuestsPage() {
       userId,
       userEmail,
       username,
-      userRole
+      userRole,
+      gradeLevel: (session.user as any).gradeLevel,
+      schoolName: (session.user as any).schoolName,
+      groups: (session.user as any).groups
     });
   });
 
@@ -184,9 +187,6 @@ export default async function QuestsPage() {
           </div>
         </div>
       </div>
-
-      {/* Access Code Input for Authenticated Users */}
-      <AccessCodeInput className="mb-8" />
 
       {/* Quests List Client */}
       <QuestsListClient

@@ -19,7 +19,8 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
     tags: (Array.isArray(test?.tags) ? test.tags : []) as string[],
     difficulty: test?.difficulty || 'Medium',
     duration: test?.duration || '40m',
-    passing_threshold: test?.passing_threshold ?? test?.passingThreshold ?? 75
+    passing_threshold: test?.passing_threshold ?? test?.passingThreshold ?? 75,
+    accessCode: test?.accessCode || (Array.isArray(test?.accessCodes) && test.accessCodes[0]?.code) || ''
   });
 
   const [tagInput, setTagInput] = useState('');
@@ -76,6 +77,7 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
 
     const payload = {
       ...formData,
+      accessCode: formData.accessCode.trim().toUpperCase(),
       tags: finalTags
     };
 
@@ -234,6 +236,23 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
             className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-bold text-ink mb-2">
+          Access Code / Mã truy cập bài thi
+        </label>
+        <input
+          type="text"
+          name="accessCode"
+          value={formData.accessCode}
+          onChange={handleChange}
+          placeholder="Để trống nếu là bài thi công khai (Public không cần mã)"
+          className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"
+        />
+        <p className="mt-1.5 text-xs text-slate-500 font-medium">
+          Để trống nếu muốn bài thi hiển thị công khai (Public) cho tất cả học sinh. Nếu nhập mã, học sinh sẽ cần nhập mã này để làm bài.
+        </p>
       </div>
 
       <div className="pt-4 border-t border-slate-200/90 flex items-center justify-end">

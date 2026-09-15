@@ -55,6 +55,14 @@ export class MongoTestRepository {
         return { name: cat, count };
       }).filter(s => s.count > 0);
 
+      const isPublic = testDoc
+        ? (testDoc.visibility === 'public' || testDoc.accessControl === 'public' || testDoc.isPublic === true || (!testDoc.visibility && !testDoc.accessControl && (!testDoc.allowedUsers || testDoc.allowedUsers.length === 0) && (!testDoc.accessCodes || testDoc.accessCodes.length === 0) && !testDoc.accessCode))
+        : true;
+
+      const visibilityVal: 'public' | 'private' | 'code' = isPublic
+        ? 'public'
+        : (testDoc?.visibility === 'code' || testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes.length > 0) ? 'code' : (testDoc?.visibility || 'private'));
+
       const summary: LevelSummary = {
         id: levelId,
         name,
@@ -66,7 +74,13 @@ export class MongoTestRepository {
         allowedUsers: (testDoc && Array.isArray(testDoc.allowedUsers))
           ? testDoc.allowedUsers
           : [],
-        visibility: testDoc?.visibility || 'private',
+        allowedGroups: (testDoc && Array.isArray(testDoc.allowedGroups))
+          ? testDoc.allowedGroups
+          : (testDoc && Array.isArray(testDoc.groups) ? testDoc.groups : []),
+        accessControl: isPublic ? 'public' : (testDoc?.accessControl || 'restricted'),
+        isPublic,
+        accessCode: testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes[0]?.code) || '',
+        visibility: visibilityVal,
         accessCodes: Array.isArray(testDoc?.accessCodes) ? testDoc.accessCodes : [],
         tags: Array.isArray(testDoc?.tags) ? testDoc.tags : [],
         isPublished: testDoc ? testDoc.is_published !== false : true,
@@ -255,11 +269,6 @@ export class MongoTestRepository {
       }
     }
 
-    let validVisibility: 'public' | 'private' | 'code' = 'private';
-    if (rest.visibility === 'public' || rest.visibility === 'private' || rest.visibility === 'code') {
-      validVisibility = rest.visibility;
-    }
-
     let validAccessCodes: any[] = [];
     if (Array.isArray(rest.accessCodes)) {
       validAccessCodes = rest.accessCodes.map((ac: any) => ({
@@ -267,6 +276,16 @@ export class MongoTestRepository {
         name: String(ac.name || '').trim(),
         expiresAt: ac.expiresAt ? new Date(ac.expiresAt) : null
       })).filter((ac: any) => ac.code);
+    }
+
+    let cleanAccessCode = typeof rest.accessCode === 'string' ? rest.accessCode.trim().toUpperCase() : '';
+    if (cleanAccessCode && !validAccessCodes.some(ac => ac.code.toUpperCase() === cleanAccessCode)) {
+      validAccessCodes.push({ code: cleanAccessCode, name: 'Default Access Code', createdAt: new Date() });
+    }
+
+    let validVisibility: 'public' | 'private' | 'code' = cleanAccessCode ? 'code' : 'public';
+    if (rest.visibility === 'public' || rest.visibility === 'private' || rest.visibility === 'code') {
+      validVisibility = rest.visibility;
     }
 
     let validTags: string[] = [];
@@ -281,10 +300,14 @@ export class MongoTestRepository {
     const newTest: any = {
       ...rest,
       id: testId,
+      accessCode: cleanAccessCode,
       visibility: validVisibility,
+      accessControl: validVisibility === 'public' ? 'public' : 'restricted',
+      isPublic: validVisibility === 'public',
       accessCodes: validAccessCodes,
       tags: validTags,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
+      allowedGroups: Array.isArray(rest.allowedGroups) ? rest.allowedGroups : (Array.isArray(rest.groups) ? rest.groups : []),
       allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
     };
@@ -310,9 +333,34 @@ export class MongoTestRepository {
       updateData.allowedUsers = [];
     }
 
+    if ('allowedGroups' in data && !Array.isArray(data.allowedGroups)) {
+      updateData.allowedGroups = [];
+    }
+
+    if ('accessCode' in data) {
+      const codeStr = typeof data.accessCode === 'string' ? data.accessCode.trim().toUpperCase() : '';
+      updateData.accessCode = codeStr;
+      if (codeStr) {
+        if (!updateData.accessCodes || !Array.isArray(updateData.accessCodes) || updateData.accessCodes.length === 0) {
+          updateData.accessCodes = [{ code: codeStr, name: 'Default Access Code', createdAt: new Date() }];
+        }
+        if (!('visibility' in data)) {
+          updateData.visibility = 'code';
+          updateData.accessControl = 'restricted';
+          updateData.isPublic = false;
+        }
+      } else if (!('visibility' in data) && (!updateData.accessCodes || updateData.accessCodes.length === 0)) {
+        updateData.visibility = 'public';
+        updateData.accessControl = 'public';
+        updateData.isPublic = true;
+      }
+    }
+
     if ('visibility' in data) {
       if (data.visibility === 'public' || data.visibility === 'private' || data.visibility === 'code') {
         updateData.visibility = data.visibility;
+        updateData.isPublic = data.visibility === 'public';
+        updateData.accessControl = data.visibility === 'public' ? 'public' : 'restricted';
       } else {
         updateData.visibility = 'private';
       }
@@ -447,41 +495,72 @@ export class MongoTestRepository {
   }
 
   /**
-   * Check if a user has access to a test based on visibility, accessCodes, allowedUsers, and ownership
+   * Check if a user has access to a test based on visibility, accessCodes, allowedUsers, allowedGroups, and ownership
    */
   checkTestAccess(
     test: any,
-    user: { userId?: string | null; userEmail?: string | null; username?: string | null; userRole?: string | null },
+    user: {
+      userId?: string | null;
+      userEmail?: string | null;
+      username?: string | null;
+      userRole?: string | null;
+      gradeLevel?: string | null;
+      schoolName?: string | null;
+      groups?: string[] | null;
+      group?: string | null;
+    },
     providedCode?: string
   ): boolean {
     if (!test) return false;
 
-    // 1. If visibility is public, immediately allow access (including guests/unauthenticated)
-    if (test.visibility === 'public') {
+    // 1. If visibility is public, accessControl is public, or isPublic is true, immediately allow access
+    const isPublic =
+      test.visibility === 'public' ||
+      test.accessControl === 'public' ||
+      test.isPublic === true;
+
+    // Also check if test is a built-in curriculum test (like level1_gm_1 etc.) or has no restricted access config
+    const isBuiltInOrUnrestricted =
+      !test.visibility &&
+      !test.accessControl &&
+      (!test.allowedUsers || test.allowedUsers.length === 0) &&
+      (!test.accessCodes || test.accessCodes.length === 0) &&
+      !test.accessCode;
+
+    if (isPublic || isBuiltInOrUnrestricted) {
       return true;
     }
 
-    // 2. If test visibility is 'code' (or providedCode is supplied), check access codes
-    if (providedCode && Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
+    // 2. Check providedCode against accessCode / accessCodes
+    if (providedCode) {
       const cleanProvidedCode = String(providedCode).trim().toLowerCase();
-      const matchedCode = test.accessCodes.find((ac: any) =>
-        ac && ac.code && String(ac.code).trim().toLowerCase() === cleanProvidedCode
-      );
 
-      if (matchedCode) {
-        if (!matchedCode.expiresAt) {
-          return true;
-        }
-        const expiryDate = new Date(matchedCode.expiresAt);
-        if (isNaN(expiryDate.getTime()) || expiryDate.getTime() > Date.now()) {
-          return true;
+      // Check single accessCode
+      if (test.accessCode && String(test.accessCode).trim().toLowerCase() === cleanProvidedCode) {
+        return true;
+      }
+
+      // Check accessCodes array
+      if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
+        const matchedCode = test.accessCodes.find((ac: any) =>
+          ac && ac.code && String(ac.code).trim().toLowerCase() === cleanProvidedCode
+        );
+
+        if (matchedCode) {
+          if (!matchedCode.expiresAt) {
+            return true;
+          }
+          const expiryDate = new Date(matchedCode.expiresAt);
+          if (isNaN(expiryDate.getTime()) || expiryDate.getTime() > Date.now()) {
+            return true;
+          }
         }
       }
     }
 
-    const { userId, userEmail, username, userRole } = user;
+    const { userId, userEmail, username, userRole, gradeLevel, schoolName, groups, group } = user;
 
-    // Must be an authenticated user for private / user-based access
+    // Must be an authenticated user for private / user / group-based access
     if (!userId && !userEmail && !username) {
       return false;
     }
@@ -497,7 +576,7 @@ export class MongoTestRepository {
       return true;
     }
 
-    // Otherwise, the account must be explicitly granted access in allowedUsers (by ID, email, or username)
+    // Otherwise, check if user was explicitly granted access in allowedUsers (by ID, email, or username)
     if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
       if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
         return true;
@@ -510,6 +589,24 @@ export class MongoTestRepository {
         if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
           return true;
         }
+      }
+    }
+
+    // Check group / class-based access
+    const testGroups = Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.groups) ? test.groups : []);
+    if (testGroups.length > 0) {
+      const userGroupCandidates: string[] = [
+        ...(Array.isArray(groups) ? groups : []),
+        group || '',
+        gradeLevel || '',
+        schoolName || ''
+      ].filter(Boolean).map(g => String(g).trim().toLowerCase());
+
+      const hasGroupMatch = testGroups.some((tg: any) =>
+        userGroupCandidates.includes(String(tg).trim().toLowerCase())
+      );
+      if (hasGroupMatch) {
+        return true;
       }
     }
 

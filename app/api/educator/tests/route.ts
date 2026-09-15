@@ -31,11 +31,13 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, category, tags, difficulty, duration, passing_threshold, allowedUsers, allowedModes } = body;
+    const { title, description, category, tags, difficulty, duration, passing_threshold, allowedUsers, allowedModes, accessCode } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
     }
+
+    const cleanAccessCode = typeof accessCode === 'string' ? accessCode.trim().toUpperCase() : '';
 
     let validModes: string[] = ['test'];
     if (allowedModes !== undefined) {
@@ -69,6 +71,10 @@ export async function POST(req: Request) {
       image_url: '',
       certificate_enabled: true,
       is_published: false,
+      accessCode: cleanAccessCode,
+      accessCodes: cleanAccessCode ? [{ code: cleanAccessCode, name: 'Default Access Code', createdAt: new Date() }] : [],
+      visibility: cleanAccessCode ? 'code' : 'public',
+      isPublic: !cleanAccessCode,
       allowedUsers: Array.isArray(allowedUsers) ? allowedUsers : [],
       allowedModes: validModes,
       createdBy: userId
