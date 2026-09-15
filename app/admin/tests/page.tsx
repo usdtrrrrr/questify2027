@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award } from 'lucide-react';
+import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award, KeyRound, Copy, Check } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -30,6 +30,21 @@ export default function AdminTestsPage() {
   } = useAdminTests();
 
   const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
+  const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
+
+  const handleCopyCode = async (code: string, testId: string) => {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCodeKey(testId);
+      setToast({ type: 'success', message: `Đã sao chép mã truy cập: ${code}` });
+      setTimeout(() => {
+        setCopiedCodeKey((prev) => (prev === testId ? null : prev));
+      }, 2000);
+    } catch (err) {
+      console.error('Failed to copy code:', err);
+    }
+  };
 
   const handleToggleMode = async (testId: string, mode: 'train' | 'test', currentModes: string[]) => {
     setTogglingModeKey(`${testId}-${mode}`);
@@ -87,7 +102,10 @@ export default function AdminTestsPage() {
             ) : (
               filteredTests.map((test) => {
                 const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
-                const isRestricted = userCount > 0;
+                const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
+                const cleanCode = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+                const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
+                const isPublic = isExplicitPublic || (!cleanCode && userCount === 0);
                 const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
                   ? test.allowedModes
                   : ['test'];
@@ -160,16 +178,45 @@ export default function AdminTestsPage() {
                       })()}
                     </td>
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      {isRestricted ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-                          <Shield className="w-3 h-3 text-amber-600" />
-                          {t('admin.restrictedBadge')} ({userCount})
+                      {isPublic ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                          <span className="text-xs leading-none">🟢</span>
+                          <span>Public</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          {t('admin.publicBadge')}
-                        </span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 shadow-2xs">
+                            {cleanCode ? (
+                              <>
+                                <span className="text-amber-700 font-semibold">🔒 Code:</span>
+                                <span className="font-mono font-black tracking-wider text-amber-950">{cleanCode}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Shield className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                <span>🔒 Restricted {userCount > 0 ? `(${userCount})` : ''}</span>
+                              </>
+                            )}
+                          </span>
+                          {cleanCode && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCopyCode(cleanCode, test._id);
+                              }}
+                              className="p-1 text-amber-700 hover:text-amber-950 hover:bg-amber-100 rounded-lg transition-colors border border-amber-200 cursor-pointer flex items-center justify-center"
+                              title={`Copy mã: ${cleanCode}`}
+                              aria-label={`Copy access code: ${cleanCode}`}
+                            >
+                              {copiedCodeKey === test._id ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
+                        </div>
                       )}
                     </td>
                     <td className="px-3.5 py-3.5">

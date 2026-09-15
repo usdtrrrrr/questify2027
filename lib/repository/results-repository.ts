@@ -104,14 +104,16 @@ export class MongoResultsRepository {
   }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string }> {
     const { db } = await connectToDatabase();
     const effectiveTestId = (data.testId || data.levelId || '').trim();
+    const now = data.startedAt || new Date();
     const attemptDoc = {
       userId: data.userId || 'anonymous',
       testId: effectiveTestId,
       levelId: effectiveTestId,
       mode: data.mode,
-      status: 'in_progress' as const,
+      status: 'in-progress' as const,
       answers: {},
-      startedAt: data.startedAt || new Date()
+      startedAt: now,
+      updatedAt: now
     };
 
     const insertResult = await db.collection('attempts').insertOne(attemptDoc);
@@ -207,15 +209,30 @@ export class MongoResultsRepository {
   }
 
   /**
-   * Retrieve in-progress attempts for a user with resolved test title
+   * Retrieve in-progress attempts for the currently authenticated user
+   * CORE SECURITY REQUIREMENT:
+   * Must strictly filter by current user's ID/email. If currentUserId is missing or unauthenticated,
+   * MUST return an empty array [] immediately so other users' data is never exposed.
+   * Query format: db.attempts.find({ userId: currentUserId, status: { $in: ['in-progress', 'in_progress', null] }, updatedAt: { $gte: sevenDaysAgo } })
    */
   async getActiveAttemptsByUser(userId: string, email?: string): Promise<AttemptRecord[]> {
-    if (!userId && !email) return [];
+    const currentUserId = (userId || '').trim();
+    const currentUserEmail = (email || '').trim();
+
+    // Strict security check: unauthenticated/anonymous users must never get in-progress attempts
+    if ((!currentUserId || currentUserId === 'anonymous') && !currentUserEmail) {
+      return [];
+    }
+
     const { db } = await connectToDatabase();
 
     const userClauses: any[] = [];
-    if (userId) userClauses.push({ userId });
-    if (email && email !== userId) userClauses.push({ userId: email });
+    if (currentUserId && currentUserId !== 'anonymous') userClauses.push({ userId: currentUserId });
+    if (currentUserEmail && currentUserEmail !== currentUserId) userClauses.push({ userId: currentUserEmail });
+
+    if (userClauses.length === 0) {
+      return [];
+    }
 
     const userQuery = userClauses.length > 1 ? { $or: userClauses } : userClauses[0];
 
@@ -226,7 +243,7 @@ export class MongoResultsRepository {
     // Non-blocking asynchronous cleanup of expired in-progress attempts (> 7 days)
     db.collection('attempts')
       .deleteMany({
-        status: { $in: ['in_progress', null] },
+        status: { $in: ['in-progress', 'in_progress', null] },
         $and: [
           {
             $or: [
@@ -273,15 +290,15 @@ export class MongoResultsRepository {
       ]
     };
 
-    // Fetch attempts that are in progress (or legacy documents without status that haven't been completed)
+    // Fetch attempts that are strictly in progress for this specific user
     const [rawAttempts, completedResults] = await Promise.all([
       db.collection('attempts')
         .find({
           ...userQuery,
-          status: { $in: ['in_progress', null] },
+          status: { $in: ['in-progress', 'in_progress', null] },
           ...recentDateFilter
         })
-        .sort({ startedAt: -1 })
+        .sort({ updatedAt: -1, startedAt: -1 })
         .toArray(),
       db.collection('results')
         .find(

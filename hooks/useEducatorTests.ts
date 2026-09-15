@@ -11,6 +11,11 @@ export interface TestItem {
   duration?: string;
   passing_threshold?: number;
   is_published?: boolean;
+  accessCode?: string;
+  accessCodes?: Array<{ code: string; name: string; expiresAt?: any }>;
+  accessControl?: 'public' | 'restricted' | string;
+  isPublic?: boolean;
+  visibility?: 'public' | 'private' | 'code';
   allowedUsers?: string[];
   allowedModes?: string[];
   questionCount?: number;

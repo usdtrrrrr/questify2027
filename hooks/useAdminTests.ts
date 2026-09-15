@@ -8,6 +8,11 @@ export interface AdminTestItem {
   questionCount?: number;
   allowedModes?: string[];
   allowedUsers?: string[];
+  accessCode?: string;
+  accessCodes?: Array<{ code: string; name: string; expiresAt?: any }>;
+  accessControl?: 'public' | 'restricted' | string;
+  isPublic?: boolean;
+  visibility?: 'public' | 'private' | 'code';
   creatorEmail?: string;
   is_published?: boolean;
   [key: string]: any;

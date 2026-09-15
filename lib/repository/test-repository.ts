@@ -143,6 +143,11 @@ export class MongoTestRepository {
     return tests.map(t => {
       const testId = t.id || t._id.toString();
       const qCount = qCountMap[testId] || (t.id ? qCountMap[t.id] : 0) || (t._id ? qCountMap[t._id.toString()] : 0) || (Array.isArray(t.questionIds) ? t.questionIds.length : 0);
+      const isExplicitPublic = t.visibility === 'public' || t.accessControl === 'public' || t.isPublic === true;
+      const cleanAccessCode = t.accessCode || (Array.isArray(t.accessCodes) && t.accessCodes.length > 0 ? t.accessCodes[0]?.code : '');
+      const hasRestrictions = !!cleanAccessCode || (Array.isArray(t.allowedUsers) && t.allowedUsers.length > 0) || (Array.isArray(t.allowedGroups) && t.allowedGroups.length > 0);
+      const isPublic = isExplicitPublic || !hasRestrictions;
+
       return {
         _id: t._id.toString(),
         id: testId,
@@ -153,10 +158,14 @@ export class MongoTestRepository {
         duration: t.duration || '40m',
         passing_threshold: t.passing_threshold ?? 75,
         is_published: !!t.is_published,
-        visibility: t.visibility || 'private',
-        accessCodes: Array.isArray(t.accessCodes) ? t.accessCodes : [],
+        accessControl: isPublic ? 'public' : 'restricted',
+        isPublic,
+        accessCode: cleanAccessCode,
+        visibility: isPublic ? 'public' : (t.visibility || (cleanAccessCode ? 'code' : 'private')),
+        accessCodes: Array.isArray(t.accessCodes) ? t.accessCodes : (cleanAccessCode ? [{ code: cleanAccessCode, name: 'Default Access Code' }] : []),
         tags: Array.isArray(t.tags) ? t.tags : [],
         allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
+        allowedGroups: Array.isArray(t.allowedGroups) ? t.allowedGroups : (Array.isArray(t.groups) ? t.groups : []),
         allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
         questionCount: qCount,
         submissionCount: sCountMap[testId] || (t.id ? sCountMap[t.id] : 0) || 0,
@@ -221,6 +230,11 @@ export class MongoTestRepository {
       ]
     });
 
+    const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
+    const cleanAccessCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
+    const hasRestrictions = !!cleanAccessCode || (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0);
+    const isPublic = isExplicitPublic || !hasRestrictions;
+
     return {
       _id: test._id.toString(),
       id: testId,
@@ -231,10 +245,14 @@ export class MongoTestRepository {
       duration: test.duration || '40m',
       passing_threshold: test.passing_threshold ?? 75,
       is_published: !!test.is_published,
-      visibility: test.visibility || 'private',
-      accessCodes: Array.isArray(test.accessCodes) ? test.accessCodes : [],
+      accessControl: isPublic ? 'public' : 'restricted',
+      isPublic,
+      accessCode: cleanAccessCode,
+      visibility: isPublic ? 'public' : (test.visibility || (cleanAccessCode ? 'code' : 'private')),
+      accessCodes: Array.isArray(test.accessCodes) ? test.accessCodes : (cleanAccessCode ? [{ code: cleanAccessCode, name: 'Default Access Code' }] : []),
       tags: Array.isArray(test.tags) ? test.tags : [],
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
+      allowedGroups: Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.groups) ? test.groups : []),
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
       createdBy: test.createdBy,

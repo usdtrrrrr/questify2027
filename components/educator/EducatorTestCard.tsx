@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   MoreVertical,
   Edit3,
   Trash2,
   Copy,
+  Check,
   Share2,
   Eye,
   Shield,
@@ -49,6 +51,26 @@ export function EducatorTestCard({
   const { t } = useLanguage();
   const theme = getCategoryTheme(test.category);
   const Icon = theme.icon;
+
+  const [copiedCode, setCopiedCode] = useState(false);
+  const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
+  const cleanCode = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+  const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
+  const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
+  const isPublic = isExplicitPublic || (!cleanCode && userCount === 0);
+
+  const handleCopyCode = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!cleanCode) return;
+    try {
+      await navigator.clipboard.writeText(cleanCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy code:', err);
+    }
+  };
 
   return (
     <div className="bg-white rounded-3xl border border-gray-200 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all duration-200 flex flex-col overflow-hidden group relative">
@@ -178,23 +200,63 @@ export function EducatorTestCard({
       {/* Card Content Body */}
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          {/* Status Badge & Difficulty */}
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <button
-              onClick={onTogglePublish}
-              disabled={isBusy}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide uppercase transition-all cursor-pointer ${
-                test.is_published
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-              }`}
-              title="Click to toggle publish status"
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${test.is_published ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}
-              ></span>
-              {test.is_published ? t('educator.publishedFilter') : t('educator.draftFilter')}
-            </button>
+          {/* Status Badge, Access Control & Difficulty */}
+          <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                onClick={onTogglePublish}
+                disabled={isBusy}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide uppercase transition-all cursor-pointer ${
+                  test.is_published
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                }`}
+                title="Click to toggle publish status"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${test.is_published ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}
+                ></span>
+                {test.is_published ? t('educator.publishedFilter') : t('educator.draftFilter')}
+              </button>
+
+              {isPublic ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-[10px] leading-none">🟢</span>
+                  <span>Public</span>
+                </span>
+              ) : (
+                <div className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
+                    {cleanCode ? (
+                      <>
+                        <span className="text-amber-700 font-semibold">🔒 Code:</span>
+                        <span className="font-mono font-black tracking-wider text-amber-950">{cleanCode}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Shield className="w-3 h-3 text-amber-600 shrink-0" />
+                        <span>🔒 Restricted</span>
+                      </>
+                    )}
+                  </span>
+                  {cleanCode && (
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      className="p-1 text-amber-700 hover:text-amber-950 hover:bg-amber-100 rounded-md transition-colors border border-amber-200 cursor-pointer flex items-center justify-center"
+                      title={`Sao chép mã ${cleanCode}`}
+                      aria-label={`Copy access code ${cleanCode}`}
+                    >
+                      {copiedCode ? (
+                        <Check className="w-3 h-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
             <span className="text-[11px] font-bold text-gray-400 capitalize">
               {test.difficulty || 'Medium'}
