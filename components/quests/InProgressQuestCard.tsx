@@ -49,6 +49,28 @@ function formatStartedAt(startedAt?: Date | string): string {
   }
 }
 
+/**
+ * Calculate remaining days until automatic disposal (7 days from startedAt / updatedAt)
+ */
+function getRemainingExpiryText(startedAt?: Date | string, updatedAt?: Date | string): string {
+  try {
+    const baseTime = updatedAt || startedAt;
+    if (!baseTime) return 'Tự động xóa sau 7 ngày nếu không hoàn tất';
+    const date = typeof baseTime === 'string' ? new Date(baseTime) : baseTime;
+    if (isNaN(date.getTime())) return 'Tự động xóa sau 7 ngày nếu không hoàn tất';
+
+    const expiryTime = date.getTime() + 7 * 24 * 60 * 60 * 1000;
+    const diffMs = expiryTime - Date.now();
+    const remainingDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+    if (remainingDays <= 0) return 'Tự động xóa trong hôm nay nếu không hoàn tất';
+    if (remainingDays === 1) return 'Tự động xóa sau 1 ngày nếu không hoàn tất';
+    return `Tự động xóa sau ${remainingDays} ngày nếu không hoàn tất`;
+  } catch {
+    return 'Tự động xóa sau 7 ngày nếu không hoàn tất';
+  }
+}
+
 export function InProgressQuestCard({ attempt, onDiscardSuccess }: InProgressQuestCardProps) {
   const [isDiscarding, setIsDiscarding] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -59,6 +81,7 @@ export function InProgressQuestCard({ attempt, onDiscardSuccess }: InProgressQue
   const targetTestId = attempt.testId || attempt.levelId;
   const testTitle = attempt.testTitle || targetTestId || 'Bài thi chưa đặt tên';
   const timeDisplay = formatStartedAt(attempt.startedAt);
+  const expiryDisplay = getRemainingExpiryText(attempt.startedAt, attempt.updatedAt);
 
   const handleDiscard = async () => {
     setIsDiscarding(true);
@@ -153,6 +176,13 @@ export function InProgressQuestCard({ attempt, onDiscardSuccess }: InProgressQue
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 px-3 py-1.5 rounded-xl">
             <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-400" />
             {timeDisplay}
+          </span>
+
+          <span
+            className="inline-flex items-center gap-1 text-xs font-medium text-amber-800/90 dark:text-amber-300/90 bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-700/40 px-3 py-1.5 rounded-xl"
+            title="Hệ thống sẽ tự động xóa bài làm dở sau 7 ngày nếu không hoàn tất"
+          >
+            <span>⏳ {expiryDisplay}</span>
           </span>
         </div>
 

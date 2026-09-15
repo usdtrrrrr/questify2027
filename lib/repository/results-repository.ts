@@ -219,12 +219,67 @@ export class MongoResultsRepository {
 
     const userQuery = userClauses.length > 1 ? { $or: userClauses } : userClauses[0];
 
+    // Determine cutoff threshold: strictly 7 days ago
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const sevenDaysAgoIso = sevenDaysAgo.toISOString();
+
+    // Non-blocking asynchronous cleanup of expired in-progress attempts (> 7 days)
+    db.collection('attempts')
+      .deleteMany({
+        status: { $in: ['in_progress', null] },
+        $and: [
+          {
+            $or: [
+              { updatedAt: { $lt: sevenDaysAgo } },
+              { updatedAt: { $lt: sevenDaysAgoIso } },
+              { updatedAt: { $exists: false } },
+              { updatedAt: null }
+            ]
+          },
+          {
+            $or: [
+              { startedAt: { $lt: sevenDaysAgo } },
+              { startedAt: { $lt: sevenDaysAgoIso } },
+              { createdAt: { $lt: sevenDaysAgo } },
+              { createdAt: { $lt: sevenDaysAgoIso } },
+              { startedAt: { $exists: false } },
+              { startedAt: null }
+            ]
+          }
+        ]
+      })
+      .catch((err) => {
+        console.error('Failed to cleanup expired in-progress attempts:', err);
+      });
+
+    // Query filter ensuring only in-progress attempts updated or started within the last 7 days are retrieved
+    const recentDateFilter = {
+      $or: [
+        { updatedAt: { $gte: sevenDaysAgo } },
+        { updatedAt: { $gte: sevenDaysAgoIso } },
+        {
+          $and: [
+            { $or: [{ updatedAt: { $exists: false } }, { updatedAt: null }] },
+            {
+              $or: [
+                { startedAt: { $gte: sevenDaysAgo } },
+                { startedAt: { $gte: sevenDaysAgoIso } },
+                { createdAt: { $gte: sevenDaysAgo } },
+                { createdAt: { $gte: sevenDaysAgoIso } }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
     // Fetch attempts that are in progress (or legacy documents without status that haven't been completed)
     const [rawAttempts, completedResults] = await Promise.all([
       db.collection('attempts')
         .find({
           ...userQuery,
-          status: { $in: ['in_progress', null] }
+          status: { $in: ['in_progress', null] },
+          ...recentDateFilter
         })
         .sort({ startedAt: -1 })
         .toArray(),
@@ -240,10 +295,20 @@ export class MongoResultsRepository {
       completedResults.map(r => String(r.attemptId)).filter(Boolean)
     );
 
-    // Filter out attempts that already have a finished result in results collection
+    // Filter out attempts that already have a finished result in results collection and verify 7-day freshness
     const activeDocs = rawAttempts.filter(doc => {
       const idStr = doc._id.toString();
-      return !completedAttemptIds.has(idStr);
+      if (completedAttemptIds.has(idStr)) return false;
+
+      const lastActiveTime = doc.updatedAt || doc.startedAt || doc.createdAt;
+      if (lastActiveTime) {
+        const time = new Date(lastActiveTime).getTime();
+        if (!isNaN(time) && time < sevenDaysAgo.getTime()) {
+          return false;
+        }
+      }
+
+      return true;
     });
 
     if (activeDocs.length === 0) return [];
