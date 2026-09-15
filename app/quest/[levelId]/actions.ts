@@ -9,6 +9,8 @@ import { authOptions } from '@/lib/auth';
 export interface QuestAttemptData {
   id: string;
   mode: 'train' | 'test';
+  status?: 'in_progress' | 'completed' | 'abandoned';
+  answers?: Record<string, any>;
   startedAt: string;
   levelId: string;
 }
@@ -61,6 +63,10 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
       throw new Error('Quest attempt does not match this level.');
     }
 
+    if (attempt.status === 'completed') {
+      throw new Error('ATTEMPT_ALREADY_COMPLETED');
+    }
+
     if (attempt.userId && attempt.userId !== 'anonymous') {
       const isOwner =
         userRole === 'admin' ||
@@ -74,6 +80,8 @@ export async function getQuestData(levelId: string, attemptId?: string | null): 
     attemptData = {
       id: attempt._id.toString(),
       mode: attempt.mode,
+      status: (attempt.status as 'in_progress' | 'completed' | 'abandoned') || 'in_progress',
+      answers: attempt.answers || {},
       startedAt: attempt.startedAt ? new Date(attempt.startedAt).toISOString() : new Date().toISOString(),
       levelId: attempt.levelId
     };
