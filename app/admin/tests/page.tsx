@@ -47,7 +47,7 @@ export default function AdminTestsPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto w-full pb-4">
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 border-b border-gray-200 text-gray-500">
             <tr>
@@ -80,7 +80,7 @@ export default function AdminTestsPage() {
 
                 return (
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 min-w-[250px] whitespace-normal">
                       <p className="font-bold text-[#1E1B4B]">{test.title || 'Untitled'}</p>
                       <p className="text-xs text-gray-500">{test.id}</p>
                     </td>
@@ -93,7 +93,7 @@ export default function AdminTestsPage() {
                       {test.questionCount}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1.5" id={`allowed-modes-group-${test._id}`}>
+                      <div className="flex flex-row flex-wrap items-center gap-4" id={`allowed-modes-group-${test._id}`}>
                         <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700 select-none">
                           <input
                             type="checkbox"
@@ -133,7 +133,9 @@ export default function AdminTestsPage() {
                       {test.creatorEmail === 'System' ? (
                         <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">{t('admin.systemCreator')}</span>
                       ) : (
-                        <span className="text-gray-700">{test.creatorEmail}</span>
+                        <div className="max-w-[150px] truncate text-gray-700" title={test.creatorEmail}>
+                          {test.creatorEmail}
+                        </div>
                       )}
                     </td>
                     <td className="px-6 py-4">
