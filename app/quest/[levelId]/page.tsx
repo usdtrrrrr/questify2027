@@ -10,6 +10,7 @@ import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { QuestSidebar } from '@/components/quest/QuestSidebar';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   BookOpen, 
   Award, 
@@ -209,69 +210,79 @@ export default function QuestLevelPage({ params }: { params: Promise<{ levelId: 
       </header>
 
       <main className="flex-1 flex flex-col">
-        <div className="bg-white p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 flex flex-col shadow-xs">
-          <div className="flex items-start justify-between gap-4 mb-8">
-            <h3 className="text-2xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
-              {currentQ.question_text}
-            </h3>
-            <button
-              onClick={() => toggleFlag(currentQ.id)}
-              className={`p-2 rounded-xl border flex-shrink-0 transition-colors ${
-                flagged[currentQ.id] 
-                  ? 'bg-warning/20 border-warning text-warning-foreground' 
-                  : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-warning/10 hover:border-warning/30 hover:text-warning-foreground'
-              }`}
-              title={t('quests.flagForReview') || 'Flag for review'}
-            >
-              <Flag className={`w-5 h-5 ${flagged[currentQ.id] ? 'fill-current' : ''}`} />
-            </button>
-          </div>
-          
-          {currentQ.image_url && 
-           !['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type) && (
-            <div className="mb-8 rounded-xl overflow-hidden border-2 border-primary/10 bg-slate-50 flex justify-center p-2">
-              <img 
-                src={currentQ.image_url} 
-                alt="Question visual reference" 
-                className="max-h-64 object-contain rounded-lg"
-              />
-            </div>
-          )}
-
-          <div>
-            <AnswerInput 
-              question={currentQ} 
-              value={answers[currentQ.id]} 
-              onChange={handleAnswerChange} 
-              evaluation={activeMode === 'train' ? currentEval : null}
-              disabled={(activeMode === 'train' && Boolean(currentEval)) || submitting}
-            />
-          </div>
-
-          {/* Compact Train Mode Explanation Strip */}
-          {activeMode === 'train' && currentEval && (
-            <div 
-              id={`train-explanation-strip-${currentQ.id}`}
-              className="mt-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1"
-            >
-              <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
-                <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
-                <span className="leading-relaxed whitespace-pre-line text-slate-700">
-                  {currentEval.explanation || (currentEval.correct ? t('questRunner.correctFeedback') : t('questRunner.incorrectFeedback'))}
-                </span>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQ.id}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          >
+            <div className="bg-white p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 flex flex-col shadow-xs">
+              <div className="flex items-start justify-between gap-4 mb-8">
+                <h3 className="text-2xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
+                  {currentQ.question_text}
+                </h3>
+                <button
+                  onClick={() => toggleFlag(currentQ.id)}
+                  className={`p-2 rounded-xl border flex-shrink-0 transition-colors ${
+                    flagged[currentQ.id] 
+                      ? 'bg-warning/20 border-warning text-warning-foreground' 
+                      : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-warning/10 hover:border-warning/30 hover:text-warning-foreground'
+                  }`}
+                  title={t('quests.flagForReview') || 'Flag for review'}
+                >
+                  <Flag className={`w-5 h-5 ${flagged[currentQ.id] ? 'fill-current' : ''}`} />
+                </button>
               </div>
-              <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
-                <span className={`px-2.5 py-1 text-[11px] font-black rounded-lg ${
-                  currentEval.correct 
-                    ? 'bg-success/10 text-success border border-success/30' 
-                    : 'bg-slate-200 text-slate-700'
-                }`}>
-                  {currentEval.correct ? `+${currentQ.points || 10} pts` : '0 pts'}
-                </span>
+              
+              {currentQ.image_url && 
+               !['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type) && (
+                <div className="mb-8 rounded-xl overflow-hidden border-2 border-primary/10 bg-slate-50 flex justify-center p-2">
+                  <img 
+                    src={currentQ.image_url} 
+                    alt="Question visual reference" 
+                    className="max-h-64 object-contain rounded-lg"
+                  />
+                </div>
+              )}
+
+              <div>
+                <AnswerInput 
+                  question={currentQ} 
+                  value={answers[currentQ.id]} 
+                  onChange={handleAnswerChange} 
+                  evaluation={activeMode === 'train' ? currentEval : null}
+                  disabled={(activeMode === 'train' && Boolean(currentEval)) || submitting}
+                />
               </div>
+
+              {/* Compact Train Mode Explanation Strip */}
+              {activeMode === 'train' && currentEval && (
+                <div 
+                  id={`train-explanation-strip-${currentQ.id}`}
+                  className="mt-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1"
+                >
+                  <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
+                    <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+                    <span className="leading-relaxed whitespace-pre-line text-slate-700">
+                      {currentEval.explanation || (currentEval.correct ? t('questRunner.correctFeedback') : t('questRunner.incorrectFeedback'))}
+                    </span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+                    <span className={`px-2.5 py-1 text-[11px] font-black rounded-lg ${
+                      currentEval.correct 
+                        ? 'bg-success/10 text-success border border-success/30' 
+                        : 'bg-slate-200 text-slate-700'
+                    }`}>
+                      {currentEval.correct ? `+${currentQ.points || 10} pts` : '0 pts'}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Spacer so content doesn't get hidden under the fixed bar */}
