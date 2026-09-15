@@ -89,8 +89,13 @@ export async function POST(req: Request) {
       };
       
       resultId = await resultsRepo.createResult(resultDoc);
+
+      // NEW: Mark the attempt as completed to close the session and remove it from Dashboard
+      if (attemptId) {
+        await resultsRepo.markAttemptCompleted(attemptId);
+      }
     } catch (dbErr) {
-      console.error('Failed to persist result to MongoDB:', dbErr);
+      console.error('Failed to persist result or update attempt in MongoDB:', dbErr);
     }
 
     return NextResponse.json({
