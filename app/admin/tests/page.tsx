@@ -5,6 +5,8 @@ import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
+const formatTestId = (id?: string) => (id?.startsWith('custom_') ? id.replace('custom_', '') : (id || ''));
+
 export default function AdminTestsPage() {
   const { t } = useLanguage();
   const {
@@ -48,27 +50,27 @@ export default function AdminTestsPage() {
       </div>
 
       <div className="overflow-x-auto w-full pb-4">
-        <table className="w-full text-left text-sm whitespace-nowrap">
+        <table className="w-full text-left text-sm">
           <thead className="bg-gray-50 border-b border-gray-200 text-gray-500">
             <tr>
-              <th className="px-6 py-4 font-bold">{t('admin.tableTitleLevel')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableDifficulty')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableQuestions')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableAllowedModes')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableAccessControl')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableCreatedBy')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tablePublished')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.tableActions')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableTitleLevel')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableDifficulty')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableQuestions')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableAllowedModes')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableAccessControl')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableCreatedBy')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tablePublished')}</th>
+              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableActions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr>
-                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">{t('admin.loadingTests')}</td>
+                <td colSpan={8} className="px-3.5 py-8 text-center text-gray-400">{t('admin.loadingTests')}</td>
               </tr>
             ) : filteredTests.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">{t('admin.noTestsMatch')}</td>
+                <td colSpan={8} className="px-3.5 py-8 text-center text-gray-400">{t('admin.noTestsMatch')}</td>
               </tr>
             ) : (
               filteredTests.map((test) => {
@@ -80,23 +82,23 @@ export default function AdminTestsPage() {
 
                 return (
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 align-top">
-                      <div className="w-48 sm:w-64 md:w-80">
-                        <p className="font-bold text-[#1E1B4B] whitespace-normal">{test.title || 'Untitled'}</p>
-                        <p className="text-xs text-gray-500 overflow-hidden text-ellipsis whitespace-nowrap w-full inline-block mt-1" title={test.id}>
-                          {test.id}
+                    <td className="px-3.5 py-3.5 align-top">
+                      <div className="max-w-[220px] sm:max-w-[280px]">
+                        <p className="font-bold text-[#1E1B4B] whitespace-normal leading-snug">{test.title || 'Untitled'}</p>
+                        <p className="text-xs text-gray-500 truncate block mt-1" title={test.id}>
+                          {formatTestId(test.id)}
                         </p>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
                         {test.difficulty || 'N/A'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-black text-[#4F46E5]">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap font-black text-[#4F46E5]">
                       {test.questionCount}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <div className="flex flex-row items-center gap-2" id={`allowed-modes-group-${test._id}`}>
                         <button
                           type="button"
@@ -124,7 +126,7 @@ export default function AdminTestsPage() {
                         </button>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap">
                       {isRestricted ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
                           <Shield className="w-3 h-3 text-amber-600" />
@@ -137,7 +139,7 @@ export default function AdminTestsPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5">
                       {test.creatorEmail === 'System' ? (
                         <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">{t('admin.systemCreator')}</span>
                       ) : (
@@ -146,7 +148,7 @@ export default function AdminTestsPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <label className="relative inline-flex items-center cursor-pointer">
                         <input 
                           type="checkbox" 
@@ -157,7 +159,7 @@ export default function AdminTestsPage() {
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#10B981]"></div>
                       </label>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openAccessModal(test)}
