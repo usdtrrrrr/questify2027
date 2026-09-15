@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
@@ -22,11 +23,22 @@ export default function AdminTestsPage() {
     accessModalTest,
     setAccessModalTest,
     handleTogglePublish,
-    handleToggleMode,
+    handleToggleMode: baseHandleToggleMode,
     handleDelete,
     openAccessModal,
     handleAllowedUsersUpdated
   } = useAdminTests();
+
+  const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
+
+  const handleToggleMode = async (testId: string, mode: 'train' | 'test', currentModes: string[]) => {
+    setTogglingModeKey(`${testId}-${mode}`);
+    try {
+      await baseHandleToggleMode(testId, mode, currentModes);
+    } finally {
+      setTogglingModeKey(null);
+    }
+  };
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative">
@@ -99,32 +111,53 @@ export default function AdminTestsPage() {
                       {test.questionCount}
                     </td>
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      <div className="flex flex-row items-center gap-2" id={`allowed-modes-group-${test._id}`}>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleMode(test._id, 'train', currentModes)}
-                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                            currentModes.includes('train')
-                              ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
-                              : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
-                          }`}
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>Train</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleMode(test._id, 'test', currentModes)}
-                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                            currentModes.includes('test')
-                              ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
-                              : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
-                          }`}
-                        >
-                          <Award className="w-3.5 h-3.5" />
-                          <span>Test</span>
-                        </button>
-                      </div>
+                      {(() => {
+                        const isTrainLoading = togglingModeKey === `${test._id}-train`;
+                        const isTestLoading = togglingModeKey === `${test._id}-test`;
+
+                        return (
+                          <div className="flex flex-row items-center gap-2" id={`allowed-modes-group-${test._id}`}>
+                            <button
+                              type="button"
+                              disabled={isTrainLoading}
+                              onClick={() => handleToggleMode(test._id, 'train', currentModes)}
+                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                                isTrainLoading ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
+                              } ${
+                                currentModes.includes('train')
+                                  ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
+                                  : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
+                              }`}
+                            >
+                              {isTrainLoading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" />
+                              ) : (
+                                <BookOpen className="w-3.5 h-3.5" />
+                              )}
+                              <span>Train</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isTestLoading}
+                              onClick={() => handleToggleMode(test._id, 'test', currentModes)}
+                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                                isTestLoading ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
+                              } ${
+                                currentModes.includes('test')
+                                  ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
+                                  : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
+                              }`}
+                            >
+                              {isTestLoading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" />
+                              ) : (
+                                <Award className="w-3.5 h-3.5" />
+                              )}
+                              <span>Test</span>
+                            </button>
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
                       {isRestricted ? (
