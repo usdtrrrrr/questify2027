@@ -69,6 +69,7 @@ export class MongoQuestionBankRepository {
       testDoc = await db.collection('tests').findOne({ id: levelId });
     }
 
+    // 1. Gather all potential level IDs for backward compatibility
     const targetLevelIds = [levelId];
     if (testDoc?.id && !targetLevelIds.includes(testDoc.id)) {
       targetLevelIds.push(testDoc.id);
@@ -77,74 +78,43 @@ export class MongoQuestionBankRepository {
       targetLevelIds.push(testDoc._id.toString());
     }
 
-    let questions = await db.collection('questions')
+    // 2. Fetch Legacy Questions (hard-linked via levelId)
+    let legacyQuestions = await db.collection('questions')
       .find({ levelId: { $in: targetLevelIds } })
-      .sort({ _id: 1 })
       .toArray();
 
-    // If test has questionIds, ensure any questions not yet cloned or matched are included
+    // 3. Fetch Referenced Questions (M-N pattern via questionIds array)
+    let referencedQuestions: any[] = [];
     if (testDoc && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
-      const existingIds = new Set<string>();
-      const existingTexts = new Set<string>();
-      for (const q of questions) {
-        if (q.id) existingIds.add(String(q.id));
-        if (q._id) existingIds.add(String(q._id.toString()));
-        if (q.sourceQuestionId) existingIds.add(String(q.sourceQuestionId));
-        if (q.question_text) existingTexts.add(String(q.question_text).trim().toLowerCase());
-      }
+      const objectIds = testDoc.questionIds
+        .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
+        .map((qid: string) => new ObjectId(qid));
 
-      const missingQIds = testDoc.questionIds.filter((qid: string) => !existingIds.has(qid));
-      if (missingQIds.length > 0) {
-        const objectIds = missingQIds
-          .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
-          .map((qid: string) => new ObjectId(qid));
-
-        const bankQuestions = await db.collection('questions').find({
-          $or: [
-            { id: { $in: missingQIds } },
-            { _id: { $in: objectIds } }
-          ]
-        }).toArray();
-
-        const toClone: any[] = [];
-        const canonicalLevelId = testDoc.id || testDoc._id.toString();
-
-        for (const bq of bankQuestions) {
-          const bqId = String(bq.id || bq._id.toString());
-          const bqText = String(bq.question_text || bq.text || '').trim().toLowerCase();
-
-          if (!existingIds.has(bqId) && !(bqText && existingTexts.has(bqText))) {
-            existingIds.add(bqId);
-            if (bqText) existingTexts.add(bqText);
-
-            // Auto-clone to guarantee direct levelId association in questions collection
-            const cleanSlug = bqId.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 15);
-            const clonedId = `${canonicalLevelId}_bank_${cleanSlug}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-            const clonedDoc = {
-              ...bq,
-              _id: new ObjectId(),
-              id: clonedId,
-              levelId: canonicalLevelId,
-              sourceQuestionId: bqId,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            };
-            toClone.push(clonedDoc);
-            questions.push(clonedDoc);
-          }
-        }
-
-        if (toClone.length > 0) {
-          try {
-            await db.collection('questions').insertMany(toClone);
-          } catch (e) {
-            console.error('Error auto-syncing questions into test:', e);
-          }
-        }
-      }
+      referencedQuestions = await db.collection('questions').find({
+        $or: [
+          { id: { $in: testDoc.questionIds } },
+          { _id: { $in: objectIds } }
+        ]
+      }).toArray();
     }
 
-    return questions.map(q => ({
+    // 4. Merge and Deduplicate
+    const questionMap = new Map();
+    [...legacyQuestions, ...referencedQuestions].forEach(q => {
+      const key = q.id || q._id.toString();
+      if (!questionMap.has(key)) {
+        questionMap.set(key, q);
+      }
+    });
+    
+    // Ensure stable sorting (fallback to object _id creation time)
+    const finalQuestions = Array.from(questionMap.values()).sort((a, b) => {
+      if (a._id && b._id) return a._id.toString().localeCompare(b._id.toString());
+      return 0;
+    });
+
+    // 5. Safe format mapping for Client Components
+    return finalQuestions.map(q => ({
       _id: q._id.toString(),
       id: q.id,
       question_text: q.question_text || q.text || 'Untitled Question',
