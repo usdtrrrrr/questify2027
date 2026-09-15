@@ -5,7 +5,7 @@
  */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
@@ -31,6 +31,30 @@ export function QuestsListClient({
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
   const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  // Calculate unique available tags across all levels
+  const availableTags = useMemo(() => {
+    const tagsSet = new Set<string>();
+    levels.forEach((level) => {
+      if (Array.isArray(level.tags)) {
+        level.tags.forEach((tag) => {
+          if (typeof tag === 'string' && tag.trim().length > 0) {
+            tagsSet.add(tag.trim());
+          }
+        });
+      }
+    });
+    return Array.from(tagsSet);
+  }, [levels]);
+
+  // Filter levels based on selectedTag
+  const filteredLevels = useMemo(() => {
+    if (!selectedTag) return levels;
+    return levels.filter(
+      (level) => Array.isArray(level.tags) && level.tags.includes(selectedTag)
+    );
+  }, [levels, selectedTag]);
 
   // Access Code Joining States
   const [joinCode, setJoinCode] = useState('');
@@ -246,8 +270,39 @@ export function QuestsListClient({
         )}
       </section>
 
+      {/* Filter Bar */}
+      {availableTags.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2" id="quest-tags-filter-bar">
+          <button
+            type="button"
+            onClick={() => setSelectedTag(null)}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              selectedTag === null
+                ? 'bg-primary text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Tất cả
+          </button>
+          {availableTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                selectedTag === tag
+                  ? 'bg-primary text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="quests-grid">
-        {levels.map((level, index) => (
+        {filteredLevels.map((level, index) => (
           <QuestCard
             key={level.id || index}
             level={level}
@@ -260,7 +315,7 @@ export function QuestsListClient({
           />
         ))}
 
-        {levels.length === 0 && (
+        {filteredLevels.length === 0 && (
           <div className="col-span-1 md:col-span-2 text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-100 dark:border-slate-800 shadow-sm" id="empty-quests-state">
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Compass className="w-8 h-8" />
