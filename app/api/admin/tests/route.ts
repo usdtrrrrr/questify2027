@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
 import { repository } from '@/lib/repository';
-import { slugify } from '@/lib/slugify';
 
 export async function GET(req: Request) {
   const auth = await requireAuth(['admin']);
@@ -82,14 +81,10 @@ export async function POST(req: Request) {
     }
 
     const cleanTitle = title.trim();
-    const baseSlug = slugify(cleanTitle)
-      .replace(/_\d{10,}$/, '')
-      .slice(0, 30)
-      .replace(/_+$/, '') || 'test';
-    const levelId = `custom_${baseSlug}_${Date.now()}`;
+    const testId = 'test_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
 
     const newTest = await repository.createTest({
-      id: levelId,
+      id: testId,
       title: cleanTitle,
       description: description ? description.trim() : '',
       category: category ? category.trim() : 'General',

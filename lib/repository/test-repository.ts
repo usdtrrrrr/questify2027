@@ -2,7 +2,6 @@
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { TestSummary, LevelSummary } from './index';
-import { slugify } from '../slugify';
 
 export class MongoTestRepository {
   async listLevels(): Promise<LevelSummary[]> {
@@ -277,12 +276,7 @@ export class MongoTestRepository {
         .map((t: string) => t.trim());
     }
 
-    const cleanTitle = (rest.title || 'test').trim();
-    const baseSlug = slugify(cleanTitle)
-      .replace(/_\d{10,}$/, '')
-      .slice(0, 30)
-      .replace(/_+$/, '') || 'test';
-    const testId = rest.id || `custom_${baseSlug}_${Date.now()}`;
+    const testId = rest.id || ('test_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5));
 
     const newTest: any = {
       ...rest,
@@ -398,11 +392,7 @@ export class MongoTestRepository {
     }
 
     const newTitle = `${sourceTest.title || 'Test'} (Copy)`;
-    const baseSlug = slugify(newTitle)
-      .replace(/_\d{10,}$/, '')
-      .slice(0, 30)
-      .replace(/_+$/, '') || 'test_copy';
-    const newLevelId = `custom_${baseSlug}_${Date.now()}`;
+    const newLevelId = 'test_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
 
     const creator = userId || sourceTest.createdBy || '';
     const newTestDoc = {
