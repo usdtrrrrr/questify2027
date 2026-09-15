@@ -196,6 +196,17 @@ export class MongoResultsRepository {
   }
 
   /**
+   * Delete / discard an attempt by ID
+   */
+  async deleteAttempt(attemptId: string): Promise<boolean> {
+    if (!attemptId || !attemptId.trim()) return false;
+    const { db } = await connectToDatabase();
+    const query = buildIdQuery(attemptId);
+    const res = await db.collection('attempts').deleteOne(query);
+    return res.deletedCount > 0;
+  }
+
+  /**
    * Retrieve in-progress attempts for a user with resolved test title
    */
   async getActiveAttemptsByUser(userId: string, email?: string): Promise<AttemptRecord[]> {
