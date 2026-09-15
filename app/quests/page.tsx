@@ -10,6 +10,7 @@ import { repository, testRepo, resultsRepo } from '@/lib/repository';
 import { Compass, Lock, LogIn, UserPlus, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { QuestsListClient } from '@/components/QuestsListClient';
+import { AccessCodeInput } from '@/components/quests/AccessCodeInput';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +62,17 @@ export default async function QuestsPage() {
                 Create Free Account
               </Link>
             </div>
+
+            {/* Access Code Entry Divider & Form for Guests */}
+            <div className="w-full max-w-md my-6 flex items-center gap-3">
+              <div className="h-px flex-1 bg-white/20" />
+              <span className="text-xs uppercase tracking-wider text-white/70 font-bold whitespace-nowrap">
+                Hoặc vào thẳng bài thi
+              </span>
+              <div className="h-px flex-1 bg-white/20" />
+            </div>
+
+            <AccessCodeInput className="max-w-md mx-auto w-full" />
           </div>
         </div>
 
@@ -172,6 +184,9 @@ export default async function QuestsPage() {
           </div>
         </div>
       </div>
+
+      {/* Access Code Input for Authenticated Users */}
+      <AccessCodeInput className="mb-8" />
 
       {/* Quests List Client */}
       <QuestsListClient
