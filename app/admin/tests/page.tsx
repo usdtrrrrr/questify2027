@@ -82,7 +82,9 @@ export default function AdminTestsPage() {
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 min-w-[250px] whitespace-normal">
                       <p className="font-bold text-[#1E1B4B]">{test.title || 'Untitled'}</p>
-                      <p className="text-xs text-gray-500">{test.id}</p>
+                      <span className="max-w-[200px] sm:max-w-[300px] truncate block text-xs text-gray-500" title={test.id}>
+                        {test.id}
+                      </span>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
