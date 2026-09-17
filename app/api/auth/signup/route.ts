@@ -14,9 +14,28 @@ export async function POST(req: Request) {
       }, { status: 403 });
     }
 
-    const { email, password, username, displayName } = await req.json();
+    const { email, password, confirmPassword, username, displayName } = await req.json();
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return NextResponse.json({ error: 'Passwords do not match / Mật khẩu xác nhận không khớp' }, { status: 400 });
+    }
+
+    // Safe password validation: at least 8 chars, must contain letters and numbers
+    if (typeof password !== 'string' || password.length < 8) {
+      return NextResponse.json({
+        error: 'Password must be at least 8 characters long / Mật khẩu phải có ít nhất 8 ký tự'
+      }, { status: 400 });
+    }
+
+    const hasLetter = /[A-Za-z]/.test(password);
+    const hasDigit = /[0-9]/.test(password);
+    if (!hasLetter || !hasDigit) {
+      return NextResponse.json({
+        error: 'Password must contain both letters and numbers for security / Mật khẩu phải bao gồm cả chữ cái và số để bảo mật'
+      }, { status: 400 });
     }
 
     const cleanEmail = email.trim().toLowerCase();
