@@ -16,6 +16,7 @@ export interface TestItem {
   accessControl?: 'public' | 'restricted' | string;
   isPublic?: boolean;
   visibility?: 'public' | 'private' | 'code';
+  tags?: string[];
   allowedUsers?: string[];
   allowedModes?: string[];
   questionCount?: number;

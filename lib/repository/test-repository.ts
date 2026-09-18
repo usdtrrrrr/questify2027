@@ -1,4 +1,7 @@
 // lib/repository/test-repository.ts — Tests, assessments, and curriculum management repository
+import fs from 'fs';
+import path from 'path';
+import { parse } from 'csv-parse/sync';
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { TestSummary, LevelSummary } from './index';
@@ -44,11 +47,7 @@ export class MongoTestRepository {
       const levelId = (result._id as string) || 'unknown';
       const testDoc = result.testInfo?.[0];
       
-      const match = levelId.match(/level(\d+)_gm_(\d+)/);
-      let name = testDoc?.title || levelId;
-      if (!testDoc?.title && match) {
-        name = `Level ${match[1]}: GM ${match[2]}`;
-      }
+      const name = testDoc?.title || testDoc?.name || levelId;
 
       const stats = categories.map(cat => {
         const count = result.questions.filter((q: any) => q.category === cat).length;
@@ -62,6 +61,22 @@ export class MongoTestRepository {
       const visibilityVal: 'public' | 'private' | 'code' = isPublic
         ? 'public'
         : (testDoc?.visibility === 'code' || testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes.length > 0) ? 'code' : (testDoc?.visibility || 'private'));
+
+      const tagsSet = new Set<string>();
+      if (Array.isArray(testDoc?.tags)) {
+        testDoc.tags.forEach((t: any) => { if (typeof t === 'string' && t.trim()) tagsSet.add(t.trim()); });
+      }
+      if (testDoc?.level && typeof testDoc.level === 'string' && testDoc.level.trim()) {
+        tagsSet.add(testDoc.level.trim());
+      }
+      if (testDoc?.category && /^(LV\d+|dev)/i.test(testDoc.category.trim())) {
+        tagsSet.add(testDoc.category.trim());
+      }
+      if (testDoc?.grade_level && typeof testDoc.grade_level === 'string' && testDoc.grade_level.trim()) {
+        tagsSet.add(testDoc.grade_level.trim());
+      }
+      if (/level1/i.test(levelId)) tagsSet.add('LV1');
+      if (/level2/i.test(levelId)) tagsSet.add('LV2');
 
       const summary: LevelSummary = {
         id: levelId,
@@ -85,7 +100,7 @@ export class MongoTestRepository {
         accessCode: testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes[0]?.code) || '',
         visibility: visibilityVal,
         accessCodes: Array.isArray(testDoc?.accessCodes) ? testDoc.accessCodes : [],
-        tags: Array.isArray(testDoc?.tags) ? testDoc.tags : [],
+        tags: Array.from(tagsSet),
         isPublished: testDoc ? testDoc.is_published !== false : true,
         createdBy: testDoc?.createdBy,
         creatorEmail: testDoc?.creatorEmail
@@ -104,87 +119,101 @@ export class MongoTestRepository {
   }
 
   async ensureStandardAndActiveTests(db: any): Promise<void> {
-    const standardTests = [
-      {
-        id: 'level1_gm_1',
-        title: 'Level 1: GM 1',
-        description: 'IC3 GS6 Digital Literacy - Level 1 GMetrix Practice Test 1',
-        category: 'Technology Basics',
-        difficulty: 'Easy',
-        duration: '30m',
-        passing_threshold: 75,
-        is_published: true,
-        visibility: 'public',
-        allowedModes: ['train', 'test']
-      },
-      {
-        id: 'level1_gm_2',
-        title: 'Level 1: GM 2',
-        description: 'IC3 GS6 Digital Literacy - Level 1 GMetrix Practice Test 2',
-        category: 'Technology Basics',
-        difficulty: 'Medium',
-        duration: '30m',
-        passing_threshold: 75,
-        is_published: true,
-        visibility: 'public',
-        allowedModes: ['train', 'test']
-      },
-      {
-        id: 'level2_gm_1',
-        title: 'Level 2: GM 1',
-        description: 'IC3 GS6 Digital Literacy - Level 2 GMetrix Practice Test 1',
-        category: 'Technology Basics',
-        difficulty: 'Medium',
-        duration: '40m',
-        passing_threshold: 75,
-        is_published: true,
-        visibility: 'public',
-        allowedModes: ['train', 'test']
-      },
-      {
-        id: 'level2_gm_2',
-        title: 'Level 2: GM 2',
-        description: 'IC3 GS6 Digital Literacy - Level 2 GMetrix Practice Test 2',
-        category: 'Technology Basics',
-        difficulty: 'Medium',
-        duration: '40m',
-        passing_threshold: 75,
-        is_published: true,
-        visibility: 'public',
-        allowedModes: ['train', 'test']
-      }
-    ];
+    const csvPath = path.join(process.cwd(), 'data/raw/QUESTIFY_DATABASE_-_Tests.csv');
+    if (fs.existsSync(csvPath)) {
+      try {
+        const fileContent = fs.readFileSync(csvPath, 'utf8');
+        const records = parse(fileContent, { columns: true, skip_empty_lines: true }) as any[];
+        for (const r of records) {
+          const testId = r.id;
+          if (!testId) continue;
 
-    for (const st of standardTests) {
-      const existing = await db.collection('tests').findOne({ id: st.id });
-      if (!existing) {
-        const qs = await db.collection('questions').find({ levelId: st.id }).toArray();
-        await db.collection('tests').insertOne({
-          ...st,
-          allowedUsers: [],
-          accessCodes: [],
-          questionIds: qs.map((q: any) => q.id || q._id.toString()),
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
+          const tagsSet = new Set<string>();
+          if (r.tags) {
+            r.tags.split(',').forEach((t: string) => { if (t.trim()) tagsSet.add(t.trim()); });
+          }
+          if (r.category && r.category.trim()) {
+            tagsSet.add(r.category.trim());
+          }
+          if (r.grade_level && r.grade_level.trim()) {
+            tagsSet.add(r.grade_level.trim());
+          }
+
+          const tags = Array.from(tagsSet);
+          const category = r.subject || (r.category && !/^(LV\d+|dev)/i.test(r.category) ? r.category : 'Technology Basics');
+          const qs = await db.collection('questions').find({ levelId: testId }).toArray();
+          const qIds = qs.map((q: any) => q.id || q._id.toString());
+
+          const existing = await db.collection('tests').findOne({ $or: [{ id: testId }, { _id: testId }] });
+          const isTargetGmTest = ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(testId);
+          const adminUser = isTargetGmTest ? await db.collection('users').findOne({ role: 'admin' }) : null;
+
+          if (!existing) {
+            await db.collection('tests').insertOne({
+              id: testId,
+              title: r.title ? r.title.trim() : testId,
+              description: r.description || `Assessment ${r.title || testId}`,
+              category: category,
+              tags: tags,
+              difficulty: r.difficulty || 'Medium',
+              duration: r.duration || '40m',
+              passing_threshold: r.passing_threshold ? parseInt(r.passing_threshold, 10) : 75,
+              is_published: true,
+              visibility: 'public',
+              allowedModes: ['train', 'test'],
+              allowedUsers: [],
+              accessCodes: [],
+              questionIds: qIds,
+              createdBy: isTargetGmTest && adminUser ? adminUser._id.toString() : undefined,
+              creatorEmail: isTargetGmTest && adminUser ? adminUser.email : undefined,
+              createdByName: isTargetGmTest ? 'Admin' : undefined,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+          } else {
+            const updates: any = {};
+            if (!Array.isArray(existing.tags) || existing.tags.length === 0) {
+              updates.tags = tags;
+            }
+            if (isTargetGmTest && (!existing.createdBy || !existing.creatorEmail)) {
+              if (adminUser) {
+                updates.createdBy = adminUser._id.toString();
+                updates.creatorEmail = adminUser.email;
+                updates.createdByName = 'Admin';
+              }
+            }
+            if (Object.keys(updates).length > 0) {
+              await db.collection('tests').updateOne(
+                { _id: existing._id },
+                { $set: updates }
+              );
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Failed to sync CSV tests:', err);
       }
     }
 
-    // Auto-sync any levels that have questions in the questions collection
+    // Auto-sync any tests that have questions in the questions collection
     const levelsInQuestions = await db.collection('questions').distinct('levelId');
     for (const lid of levelsInQuestions) {
       if (!lid) continue;
       const exists = await db.collection('tests').findOne({ $or: [{ id: lid }, { _id: lid }] });
       if (!exists) {
         const qs = await db.collection('questions').find({ levelId: lid }).toArray();
-        const match = lid.match(/level(\d+)_gm_(\d+)/);
-        const title = match ? `Level ${match[1]}: GM ${match[2]}` : (lid.startsWith('custom_test_') ? `Custom Test (${lid.slice(12, 20)})` : lid);
+        const cleanTitle = lid.startsWith('custom_test_') ? `Custom Test (${lid.slice(12, 20)})` : lid;
         const qSample = qs[0];
+        const tags: string[] = [];
+        if (/level1/i.test(lid)) tags.push('LV1');
+        if (/level2/i.test(lid)) tags.push('LV2');
+
         await db.collection('tests').insertOne({
           id: lid,
-          title,
-          description: `Assessment for ${title}`,
+          title: cleanTitle,
+          description: `Assessment for ${cleanTitle}`,
           category: qSample?.category || 'Technology Basics',
+          tags,
           difficulty: 'Medium',
           duration: '40m',
           passing_threshold: 75,
@@ -207,7 +236,33 @@ export class MongoTestRepository {
 
     const query: any = {};
     if (filter?.createdBy) {
-      query.createdBy = filter.createdBy;
+      let isFilterAdmin = false;
+      let adminIds: string[] = [];
+
+      try {
+        const caller = await db.collection('users').findOne({
+          $or: [
+            ...(ObjectId.isValid(filter.createdBy) ? [{ _id: new ObjectId(filter.createdBy) }] : []),
+            { email: filter.createdBy },
+            { id: filter.createdBy }
+          ]
+        });
+        if (caller?.role === 'admin' || filter.createdBy === 'admin') {
+          isFilterAdmin = true;
+          const adminUsers = await db.collection('users').find({ role: 'admin' }).toArray();
+          adminIds = adminUsers.map((u: any) => u._id.toString());
+        }
+      } catch (e) {}
+
+      if (isFilterAdmin) {
+        query.$or = [
+          { createdBy: { $in: [...adminIds, 'admin', filter.createdBy] } },
+          { creatorEmail: { $regex: /admin|dollar|truong/i } },
+          { id: { $in: ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'] } }
+        ];
+      } else {
+        query.createdBy = filter.createdBy;
+      }
     }
 
     const tests = await db.collection('tests').find(query).sort({ _id: -1 }).toArray();
@@ -274,7 +329,7 @@ export class MongoTestRepository {
         questionCount: qCount,
         submissionCount: sCountMap[testId] || (t.id ? sCountMap[t.id] : 0) || 0,
         createdBy: t.createdBy,
-        creatorEmail: t.createdBy ? (userMap[t.createdBy] || 'Unknown User') : 'System',
+        creatorEmail: t.createdBy ? (userMap[t.createdBy] || t.creatorEmail || (t.createdBy.includes('@') ? t.createdBy : 'Admin')) : (t.creatorEmail || 'System'),
         createdAt: t.createdAt
       };
     });
@@ -302,14 +357,20 @@ export class MongoTestRepository {
       }
 
       if (qCount > 0) {
-        const match = targetLevelId.match(/level(\d+)_gm_(\d+)/);
-        const title = match ? `Level ${match[1]}: GM ${match[2]}` : targetLevelId;
+        const cleanTitle = targetLevelId.startsWith('custom_test_')
+          ? `Custom Test (${targetLevelId.slice(12, 20)})`
+          : targetLevelId;
+        const tags: string[] = [];
+        if (/level1/i.test(targetLevelId)) tags.push('LV1');
+        if (/level2/i.test(targetLevelId)) tags.push('LV2');
+
         return {
           _id: targetLevelId,
           id: targetLevelId,
-          title,
-          description: `Digital Literacy Assessment for ${title}`,
-          category: 'Digital Literacy',
+          title: cleanTitle,
+          description: `Assessment for ${cleanTitle}`,
+          category: 'Technology Basics',
+          tags,
           difficulty: targetLevelId.includes('level2') ? 'Intermediate' : 'Beginner',
           duration: '40m',
           passing_threshold: 75,

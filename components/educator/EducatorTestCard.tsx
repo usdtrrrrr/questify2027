@@ -258,15 +258,36 @@ export function EducatorTestCard({
               )}
             </div>
 
-            <span className="text-[11px] font-bold text-gray-400 capitalize">
-              {test.difficulty || 'Medium'}
-            </span>
+            <div className="flex items-center gap-2">
+              {test.creatorEmail && test.creatorEmail !== 'System' && (
+                <span className="px-2 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-md text-[10px] font-bold inline-flex items-center gap-1" title={test.creatorEmail}>
+                  🛡️ {test.creatorEmail.includes('admin') || test.creatorEmail.includes('dollar') || test.creatorEmail.includes('truong') ? 'Admin' : test.creatorEmail}
+                </span>
+              )}
+              <span className="text-[11px] font-bold text-gray-400 capitalize">
+                {test.difficulty || 'Medium'}
+              </span>
+            </div>
           </div>
 
           {/* Title */}
           <h3 className="text-base font-extrabold text-[#1E1B4B] leading-snug line-clamp-2 group-hover:text-[#4F46E5] transition-colors mb-1.5">
             {test.title || 'Untitled Assessment'}
           </h3>
+
+          {/* Tags */}
+          {Array.isArray(test.tags) && test.tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mb-2">
+              {test.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Description */}
           <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed font-medium mb-4">

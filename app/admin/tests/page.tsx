@@ -122,6 +122,18 @@ export default function AdminTestsPage() {
                         >
                           {test.title || 'Untitled'}
                         </Link>
+                        {Array.isArray(test.tags) && test.tags.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1 mt-1">
+                            {test.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded text-[10px] font-bold"
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <p className="text-xs text-gray-500 truncate block mt-1" title={test.id}>
                           {formatTestId(test.id)}
                         </p>
@@ -230,8 +242,10 @@ export default function AdminTestsPage() {
                       {test.creatorEmail === 'System' ? (
                         <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">{t('admin.systemCreator')}</span>
                       ) : (
-                        <div className="max-w-[150px] truncate text-gray-700" title={test.creatorEmail}>
-                          {test.creatorEmail}
+                        <div className="max-w-[170px] truncate" title={test.creatorEmail}>
+                          <span className="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold rounded-md inline-flex items-center gap-1">
+                            🛡️ {test.creatorEmail?.includes('admin') || test.creatorEmail?.includes('dollar') || test.creatorEmail?.includes('truong') ? 'Admin' : test.creatorEmail}
+                          </span>
                         </div>
                       )}
                     </td>

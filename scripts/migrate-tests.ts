@@ -25,21 +25,36 @@ async function migrate() {
     skip_empty_lines: true
   });
 
-  const docs = records.map((record: any) => ({
-    id: record.id,
-    title: record.title,
-    description: record.description,
-    category: record.category,
-    difficulty: record.difficulty,
-    duration: record.duration,
-    image_url: record.image_url,
-    certificate_enabled: record.certificate_enabled.toUpperCase() === 'TRUE',
-    passing_threshold: record.passing_threshold ? parseInt(record.passing_threshold, 10) : 0,
-    tags: record.tags,
-    subject: record.subject,
-    grade_level: record.grade_level,
-    is_published: record.is_published.toUpperCase() === 'TRUE'
-  }));
+  const docs = records.map((record: any) => {
+    const tagsSet = new Set<string>();
+    if (record.tags) {
+      record.tags.split(',').forEach((t: string) => { if (t.trim()) tagsSet.add(t.trim()); });
+    }
+    if (record.category && record.category.trim()) {
+      tagsSet.add(record.category.trim());
+    }
+    if (record.grade_level && record.grade_level.trim()) {
+      tagsSet.add(record.grade_level.trim());
+    }
+
+    return {
+      id: record.id,
+      title: record.title ? record.title.trim() : record.id,
+      description: record.description || '',
+      category: record.subject || (record.category && !/^(LV\d+|dev)/i.test(record.category) ? record.category : 'Technology Basics'),
+      difficulty: record.difficulty || 'Medium',
+      duration: record.duration || '40m',
+      image_url: record.image_url,
+      certificate_enabled: record.certificate_enabled?.toUpperCase() === 'TRUE',
+      passing_threshold: record.passing_threshold ? parseInt(record.passing_threshold, 10) : 75,
+      tags: Array.from(tagsSet),
+      subject: record.subject,
+      grade_level: record.grade_level,
+      is_published: true,
+      visibility: 'public',
+      allowedModes: ['train', 'test']
+    };
+  });
 
   console.log('Connecting to MongoDB...');
   const client = new MongoClient(uri);
@@ -47,13 +62,48 @@ async function migrate() {
   const db = client.db();
   const collection = db.collection('tests');
 
-  console.log(`Found ${docs.length} test records. Clearing existing tests collection...`);
-  await collection.deleteMany({}); // Start fresh
+  const adminUser = await db.collection('users').findOne({ role: 'admin' });
+  const adminId = adminUser ? adminUser._id.toString() : 'admin';
+  const adminEmail = adminUser?.email || 'admin@example.com';
 
-  if (docs.length > 0) {
-    const result = await collection.insertMany(docs);
-    console.log(`\nMigration complete! Total tests inserted: ${result.insertedCount}`);
+  console.log(`Upserting ${docs.length} test records...`);
+  for (const doc of docs) {
+    const isTargetGmTest = ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(doc.id);
+    const setPayload: any = {
+      id: doc.id,
+      title: doc.title,
+      description: doc.description,
+      category: doc.category,
+      tags: doc.tags,
+      difficulty: doc.difficulty,
+      duration: doc.duration,
+      passing_threshold: doc.passing_threshold,
+      is_published: doc.is_published,
+      updatedAt: new Date()
+    };
+
+    if (isTargetGmTest) {
+      setPayload.createdBy = adminId;
+      setPayload.creatorEmail = adminEmail;
+      setPayload.createdByName = 'Admin';
+    }
+
+    await collection.updateOne(
+      { $or: [{ id: doc.id }, { _id: doc.id }] },
+      {
+        $set: setPayload,
+        $setOnInsert: {
+          allowedUsers: [],
+          accessCodes: [],
+          allowedModes: ['train', 'test'],
+          visibility: 'public',
+          createdAt: new Date()
+        }
+      },
+      { upsert: true }
+    );
   }
+  console.log(`\nMigration complete! Processed ${docs.length} tests.`);
 
   await client.close();
 }

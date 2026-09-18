@@ -28,7 +28,6 @@ export function QuestCard({
   t,
   index
 }: QuestCardProps) {
-  const levelNum = String(index + 1).padStart(2, '0');
   const modes: string[] = (Array.isArray(level.allowedModes) && level.allowedModes.length > 0)
     ? level.allowedModes
     : ['test', 'train'];
@@ -68,10 +67,6 @@ export function QuestCard({
             {modes[0] === 'train' ? t('quests.trainModeOnly') : t('quests.testModeOnly')}
           </span>
         )}
-        
-        <span className="px-3 py-1 bg-warning/10 text-warning border border-warning/30 text-xs font-black rounded-full uppercase tracking-wider">
-          Level {levelNum}
-        </span>
       </div>
       
       <h2 className="text-xl font-bold text-ink mb-2 group-hover:text-primary transition-colors">
