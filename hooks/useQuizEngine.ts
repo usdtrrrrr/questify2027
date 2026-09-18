@@ -77,6 +77,10 @@ export function useQuizEngine(
           setCurrentAttemptId(data.attempt?.id || queryAttemptId);
           setShowModePicker(false);
 
+          if (data.attempt?.answers && typeof data.attempt.answers === 'object') {
+            setAnswers(data.attempt.answers);
+          }
+
           if (serverMode === 'train') {
             setQuestions([...data.questions]);
           } else {
@@ -211,6 +215,33 @@ export function useQuizEngine(
       setAnswers(prev => ({ ...prev, [currentQ.id]: val }));
     }
   };
+
+  // Debounced auto-save of intermediate answers to server-recorded attempt
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (!currentAttemptId || Object.keys(answers).length === 0) return;
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    saveTimeoutRef.current = setTimeout(() => {
+      fetch(`/api/quest/attempts/${encodeURIComponent(currentAttemptId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers })
+      }).catch(err => {
+        console.error('Failed to autosave intermediate answers:', err);
+      });
+    }, 600);
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [answers, currentAttemptId]);
 
   const isAnswered = (qId: string) => {
     const val = answers[qId];

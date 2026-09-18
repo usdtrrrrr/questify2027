@@ -68,3 +68,71 @@ export async function DELETE(
     );
   }
 }
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ attemptId: string }> }
+) {
+  try {
+    const { attemptId } = await params;
+
+    if (!attemptId) {
+      return NextResponse.json(
+        { success: false, error: 'Missing attempt ID' },
+        { status: 400 }
+      );
+    }
+
+    const body = await req.json();
+    const answers = body?.answers || {};
+
+    // Retrieve attempt to verify existence and check permissions
+    const attempt = await resultsRepo.getAttemptById(attemptId);
+    if (!attempt) {
+      return NextResponse.json(
+        { success: false, error: 'Attempt record not found' },
+        { status: 404 }
+      );
+    }
+
+    if (attempt.status === 'completed') {
+      return NextResponse.json(
+        { success: false, error: 'Cannot update a completed attempt' },
+        { status: 400 }
+      );
+    }
+
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as any)?.id || null;
+    const userEmail = session?.user?.email || null;
+    const userRole = (session?.user as any)?.role || 'user';
+
+    // Verify ownership or administrative privileges
+    const isOwner =
+      attempt.userId === 'anonymous' ||
+      (userId && attempt.userId === userId) ||
+      (userEmail && attempt.userId === userEmail);
+
+    const isPrivileged = userRole === 'admin' || userRole === 'educator';
+
+    if (!isOwner && !isPrivileged) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: You do not have permission to update this attempt.' },
+        { status: 403 }
+      );
+    }
+
+    const updated = await resultsRepo.updateAttemptAnswers(attemptId, answers);
+
+    return NextResponse.json({
+      success: updated,
+      message: updated ? 'Answers updated successfully' : 'Failed to update answers'
+    });
+  } catch (error: any) {
+    console.error('Error updating quest attempt answers:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Internal Server Error' },
+      { status: 500 }
+    );
+  }
+}

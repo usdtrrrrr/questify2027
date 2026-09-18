@@ -117,8 +117,11 @@ export class MongoResultsRepository {
     };
 
     const insertResult = await db.collection('attempts').insertOne(attemptDoc);
+    const idStr = insertResult.insertedId.toString();
     return {
-      attemptId: insertResult.insertedId.toString(),
+      _id: idStr,
+      id: idStr,
+      attemptId: idStr,
       testId: effectiveTestId,
       levelId: effectiveTestId,
       mode: data.mode
@@ -312,10 +315,24 @@ export class MongoResultsRepository {
       completedResults.map(r => String(r.attemptId)).filter(Boolean)
     );
 
-    // Filter out attempts that already have a finished result in results collection and verify 7-day freshness
+    // Filter out attempts that already have a finished result in results collection,
+    // verify 7-day freshness, and ensure only genuine in-progress work (at least 1 question answered) is displayed.
+    // New accounts or users who merely previewed/opened a test without answering anything should not see a test showing in progress.
     const activeDocs = rawAttempts.filter(doc => {
       const idStr = doc._id.toString();
       if (completedAttemptIds.has(idStr)) return false;
+
+      // Filter out empty attempts: user must have answered at least 1 question
+      const answersObj = doc.answers && typeof doc.answers === 'object' ? doc.answers : {};
+      const hasAnsweredQuestions = Object.values(answersObj).some(val => {
+        if (val === undefined || val === null || val === '') return false;
+        if (Array.isArray(val) && val.length === 0) return false;
+        return true;
+      });
+
+      if (!hasAnsweredQuestions) {
+        return false;
+      }
 
       const lastActiveTime = doc.updatedAt || doc.startedAt || doc.createdAt;
       if (lastActiveTime) {
