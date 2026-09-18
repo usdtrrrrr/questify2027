@@ -101,7 +101,7 @@ export class MongoResultsRepository {
     levelId?: string;
     mode: 'train' | 'test';
     startedAt?: Date;
-  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string }> {
+  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string }> {
     const { db } = await connectToDatabase();
     const effectiveTestId = (data.testId || data.levelId || '').trim();
     const now = data.startedAt || new Date();

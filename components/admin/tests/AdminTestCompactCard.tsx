@@ -12,7 +12,8 @@ import {
   Award,
   Loader2,
   Lock,
-  Globe
+  Globe,
+  ExternalLink
 } from 'lucide-react';
 import type { AdminTestItem } from '@/hooks/useAdminTests';
 
@@ -56,11 +57,14 @@ export function AdminTestCompactCard({
   const isTrainLoading = togglingModeKey === `${test._id}-train`;
   const isTestLoading = togglingModeKey === `${test._id}-test`;
 
+  const isCurriculumGm = test.id && ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(test.id);
   const isAdminCreator =
+    test.createdByAdmin === true ||
+    test.createdByName === 'Admin' ||
+    isCurriculumGm ||
     test.creatorEmail?.toLowerCase().includes('admin') ||
     test.creatorEmail?.toLowerCase().includes('dollar') ||
-    test.creatorEmail?.toLowerCase().includes('truong') ||
-    test.createdByName === 'Admin';
+    test.creatorEmail?.toLowerCase().includes('truong');
 
   const difficultyTheme = {
     easy: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -216,6 +220,16 @@ export function AdminTestCompactCard({
             title="Edit Assessment"
           >
             <Edit3 className="w-4 h-4" />
+          </Link>
+          <Link
+            href={`/quest/${test._id || test.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 rounded-xl transition-all cursor-pointer"
+            title="Preview Assessment in Student Mode"
+            aria-label="Preview Assessment"
+          >
+            <ExternalLink className="w-4 h-4" />
           </Link>
           <button
             type="button"
