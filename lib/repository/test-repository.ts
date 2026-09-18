@@ -146,7 +146,7 @@ export class MongoTestRepository {
 
           const existing = await db.collection('tests').findOne({ $or: [{ id: testId }, { _id: testId }] });
           const isTargetGmTest = ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(testId);
-          const adminUser = isTargetGmTest ? await db.collection('users').findOne({ role: 'admin' }) : null;
+          const adminUser = (await db.collection('users').findOne({ email: 'truongteach@gmail.com' })) || (await db.collection('users').findOne({ role: 'admin' }));
 
           if (!existing) {
             await db.collection('tests').insertOne({
@@ -164,9 +164,10 @@ export class MongoTestRepository {
               allowedUsers: [],
               accessCodes: [],
               questionIds: qIds,
-              createdBy: isTargetGmTest && adminUser ? adminUser._id.toString() : undefined,
-              creatorEmail: isTargetGmTest && adminUser ? adminUser.email : undefined,
-              createdByName: isTargetGmTest ? 'Admin' : undefined,
+              createdBy: adminUser ? adminUser._id.toString() : '6aa76181fb24f8fe2aac768c',
+              creatorEmail: adminUser ? adminUser.email : 'truongteach@gmail.com',
+              createdByName: 'Admin',
+              createdByAdmin: true,
               createdAt: new Date(),
               updatedAt: new Date()
             });
@@ -175,12 +176,11 @@ export class MongoTestRepository {
             if (!Array.isArray(existing.tags) || existing.tags.length === 0) {
               updates.tags = tags;
             }
-            if (isTargetGmTest && (!existing.createdBy || !existing.creatorEmail)) {
-              if (adminUser) {
-                updates.createdBy = adminUser._id.toString();
-                updates.creatorEmail = adminUser.email;
-                updates.createdByName = 'Admin';
-              }
+            if (!existing.createdBy || !existing.creatorEmail) {
+              updates.createdBy = adminUser ? adminUser._id.toString() : '6aa76181fb24f8fe2aac768c';
+              updates.creatorEmail = adminUser ? adminUser.email : 'truongteach@gmail.com';
+              updates.createdByName = 'Admin';
+              updates.createdByAdmin = true;
             }
             if (Object.keys(updates).length > 0) {
               await db.collection('tests').updateOne(
@@ -223,6 +223,10 @@ export class MongoTestRepository {
           allowedUsers: [],
           accessCodes: [],
           questionIds: qs.map((q: any) => q.id || q._id.toString()),
+          createdBy: '6aa76181fb24f8fe2aac768c',
+          creatorEmail: 'truongteach@gmail.com',
+          createdByName: 'Admin',
+          createdByAdmin: true,
           createdAt: new Date(),
           updatedAt: new Date()
         });
@@ -258,7 +262,8 @@ export class MongoTestRepository {
         query.$or = [
           { createdBy: { $in: [...adminIds, 'admin', filter.createdBy] } },
           { creatorEmail: { $regex: /admin|dollar|truong/i } },
-          { id: { $in: ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'] } }
+          { id: { $in: ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'] } },
+          { createdByAdmin: true }
         ];
       } else {
         query.createdBy = filter.createdBy;
