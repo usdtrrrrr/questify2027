@@ -51,7 +51,7 @@ export async function getQuestData(
   const username = (session?.user as any)?.username || null;
   const userRole = (session?.user as any)?.role;
 
-  const hasAccess = test ? testRepo.checkTestAccess(test, { userId, userEmail, username, userRole }, providedCode || undefined) : false;
+  const hasAccess = test ? await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole }, providedCode || undefined) : false;
 
   if (!hasAccess) {
     if (!session?.user) {

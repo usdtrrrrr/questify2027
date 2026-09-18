@@ -14,6 +14,7 @@ export interface LevelSummary {
   allowedModes?: string[];
   allowedUsers?: string[];
   allowedGroups?: string[];
+  allowedGroupIds?: string[];
   accessControl?: 'public' | 'restricted' | string;
   isPublic?: boolean;
   accessCode?: string;
@@ -77,6 +78,7 @@ export interface TestSummary {
   }>;
   allowedUsers?: string[];
   allowedGroups?: string[];
+  allowedGroupIds?: string[];
   allowedModes?: string[];
   questionCount?: number;
   submissionCount?: number;
@@ -228,6 +230,7 @@ import { MongoQuestionBankRepository, questionBankRepo } from './question-bank-r
 import { MongoStatsRepository, statsRepo } from './stats-repository';
 import { MongoResultsRepository, resultsRepo } from './results-repository';
 import { MongoSettingsRepository, settingsRepo, type SiteSettings } from './settings-repository';
+import { MongoGroupRepository, groupRepo, type GroupRecord, type CreateGroupInput } from './group-repository';
 
 // Export the implementation to be used by the app.
 export const repository: QuestionRepository = new MongoQuestionRepository();
@@ -238,14 +241,16 @@ export {
   statsRepo,
   resultsRepo,
   settingsRepo,
+  groupRepo,
   MongoUserRepository,
   MongoTestRepository,
   MongoQuestionBankRepository,
   MongoStatsRepository,
   MongoResultsRepository,
-  MongoSettingsRepository
+  MongoSettingsRepository,
+  MongoGroupRepository
 };
-export type { SiteSettings };
+export type { SiteSettings, GroupRecord, CreateGroupInput };
 export type {
   AttemptRecord,
   AdminResultSummary,

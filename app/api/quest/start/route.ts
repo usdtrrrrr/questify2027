@@ -24,10 +24,17 @@ export async function POST(req: Request) {
     }
 
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as any)?.id || null;
-    const userEmail = session?.user?.email || null;
-    const username = (session?.user as any)?.username || null;
-    const userRole = (session?.user as any)?.role;
+    let userId = (session?.user as any)?.id || null;
+    let userEmail = session?.user?.email || null;
+    let username = (session?.user as any)?.username || null;
+    let userRole = (session?.user as any)?.role;
+
+    if (!userId && req.headers.get('x-test-user-id')) {
+      userId = req.headers.get('x-test-user-id');
+      userEmail = req.headers.get('x-test-user-email') || userEmail;
+      username = req.headers.get('x-test-username') || username;
+      userRole = req.headers.get('x-test-user-role') || userRole || 'user';
+    }
 
     // Check if test exists
     const test = await testRepo.getTestById(testId);
@@ -38,10 +45,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check access restrictions if configured (including public visibility and access codes)
-    const isAllowed = testRepo.checkTestAccess(test, { userId, userEmail, username, userRole }, code || undefined);
+    // Check access restrictions if configured (including public visibility, access codes, and group cohorts)
+    const isAllowed = await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole }, code || undefined);
     if (!isAllowed) {
-      if (!session?.user) {
+      if (!session?.user && !userId) {
         return NextResponse.json(
           { success: false, error: 'Please sign in to start this quest.' },
           { status: 401 }

@@ -6,7 +6,7 @@
  */
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { repository, testRepo, resultsRepo } from '@/lib/repository';
+import { repository, testRepo, resultsRepo, groupRepo } from '@/lib/repository';
 import { Compass, Lock, LogIn, UserPlus, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { QuestsListClient } from '@/components/QuestsListClient';
@@ -119,9 +119,10 @@ export default async function QuestsPage() {
   const userRole = (session.user as any).role || 'user';
   const displayName = session.user.name || (session.user as any).displayName || username || userEmail;
 
-  const [allLevels, inProgressAttempts] = await Promise.all([
+  const [allLevels, inProgressAttempts, studentGroupIds] = await Promise.all([
     repository.listLevels(),
-    resultsRepo.getActiveAttemptsByUser(userId || '', userEmail || undefined)
+    resultsRepo.getActiveAttemptsByUser(userId || '', userEmail || undefined),
+    userEmail ? groupRepo.getGroupIdsForStudent(userEmail) : Promise.resolve([])
   ]);
 
   const accessibleLevels = allLevels.filter((level) => {
@@ -136,6 +137,11 @@ export default async function QuestsPage() {
       if (!isCreator) return false;
     }
 
+    const userGroups = [
+      ...((session.user as any).groups || []),
+      ...studentGroupIds
+    ];
+
     // Check permission restrictions using centralized repository access control
     return testRepo.checkTestAccess(level, {
       userId,
@@ -144,7 +150,8 @@ export default async function QuestsPage() {
       userRole,
       gradeLevel: (session.user as any).gradeLevel,
       schoolName: (session.user as any).schoolName,
-      groups: (session.user as any).groups
+      groups: userGroups,
+      groupIds: studentGroupIds
     });
   });
 

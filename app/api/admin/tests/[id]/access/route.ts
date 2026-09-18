@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import { repository } from '@/lib/repository';
+import { repository, groupRepo } from '@/lib/repository';
 
 export async function GET(
   req: Request,
@@ -18,14 +18,23 @@ export async function GET(
     }
 
     const rawAllowed = Array.isArray(test.allowedUsers) ? test.allowedUsers : [];
-    const users = await repository.getUsersByIds(rawAllowed);
+    const rawAllowedGroups = Array.isArray(test.allowedGroupIds)
+      ? test.allowedGroupIds
+      : (Array.isArray(test.allowedGroups) ? test.allowedGroups : []);
+
+    const [users, groups] = await Promise.all([
+      repository.getUsersByIds(rawAllowed),
+      groupRepo.getGroupsByIds(rawAllowedGroups)
+    ]);
 
     return NextResponse.json({
       testId: test.id,
       title: test.title,
       allowedUsers: users,
       allowedUserIds: rawAllowed,
-      isRestricted: rawAllowed.length > 0
+      allowedGroups: groups,
+      allowedGroupIds: rawAllowedGroups,
+      isRestricted: rawAllowed.length > 0 || rawAllowedGroups.length > 0
     });
   } catch (error) {
     console.error('GET Test Access Error:', error);
@@ -50,8 +59,12 @@ export async function PATCH(
 
     const body = await req.json();
     const currentAllowed: string[] = Array.isArray(test.allowedUsers) ? [...test.allowedUsers] : [];
-
     let updatedAllowed: string[] = currentAllowed;
+
+    const currentAllowedGroups: string[] = Array.isArray(test.allowedGroupIds)
+      ? [...test.allowedGroupIds]
+      : (Array.isArray(test.allowedGroups) ? [...test.allowedGroups] : []);
+    let updatedAllowedGroups: string[] = currentAllowedGroups;
 
     if (body.action === 'add') {
       const email = body.email ? String(body.email).trim() : '';
@@ -84,22 +97,50 @@ export async function PATCH(
       }
 
       updatedAllowed = updatedAllowed.filter(uid => uid !== targetUserId && uid !== targetEmail);
-    } else if (Array.isArray(body.allowedUsers)) {
-      updatedAllowed = body.allowedUsers.map((uid: any) => String(uid).trim()).filter(Boolean);
+    } else if (body.action === 'addGroup') {
+      const groupId = body.groupId ? String(body.groupId).trim() : '';
+      if (!groupId) {
+        return NextResponse.json({ error: 'Group ID is required.' }, { status: 400 });
+      }
+      if (!updatedAllowedGroups.includes(groupId)) {
+        updatedAllowedGroups.push(groupId);
+      }
+    } else if (body.action === 'removeGroup') {
+      const groupId = body.groupId ? String(body.groupId).trim() : '';
+      if (!groupId) {
+        return NextResponse.json({ error: 'Group ID is required.' }, { status: 400 });
+      }
+      updatedAllowedGroups = updatedAllowedGroups.filter(gid => gid !== groupId);
+    } else if (Array.isArray(body.allowedUsers) || Array.isArray(body.allowedGroupIds)) {
+      if (Array.isArray(body.allowedUsers)) {
+        updatedAllowed = body.allowedUsers.map((uid: any) => String(uid).trim()).filter(Boolean);
+      }
+      if (Array.isArray(body.allowedGroupIds)) {
+        updatedAllowedGroups = body.allowedGroupIds.map((gid: any) => String(gid).trim()).filter(Boolean);
+      }
     } else {
       return NextResponse.json({ error: 'Invalid access update payload.' }, { status: 400 });
     }
 
-    await repository.updateTest(id, { allowedUsers: updatedAllowed });
+    await repository.updateTest(id, {
+      allowedUsers: updatedAllowed,
+      allowedGroupIds: updatedAllowedGroups,
+      allowedGroups: updatedAllowedGroups
+    });
 
-    const updatedUserProfiles = await repository.getUsersByIds(updatedAllowed);
+    const [updatedUserProfiles, updatedGroupProfiles] = await Promise.all([
+      repository.getUsersByIds(updatedAllowed),
+      groupRepo.getGroupsByIds(updatedAllowedGroups)
+    ]);
 
     return NextResponse.json({
       success: true,
       testId: test.id,
       allowedUsers: updatedUserProfiles,
       allowedUserIds: updatedAllowed,
-      isRestricted: updatedAllowed.length > 0
+      allowedGroups: updatedGroupProfiles,
+      allowedGroupIds: updatedAllowedGroups,
+      isRestricted: updatedAllowed.length > 0 || updatedAllowedGroups.length > 0
     });
   } catch (error) {
     console.error('PATCH Test Access Error:', error);

@@ -1,7 +1,7 @@
 // app/api/educator/tests/[id]/access/route.ts — Access management API route for educator tests
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
-import { testRepo, userRepo } from '@/lib/repository';
+import { testRepo, userRepo, groupRepo } from '@/lib/repository';
 
 export async function GET(
   req: NextRequest,
@@ -28,16 +28,24 @@ export async function GET(
     }
 
     const rawAllowed: string[] = Array.isArray(test.allowedUsers) ? test.allowedUsers : [];
-    
+    const rawAllowedGroups: string[] = Array.isArray(test.allowedGroupIds)
+      ? test.allowedGroupIds
+      : (Array.isArray(test.allowedGroups) ? test.allowedGroups : []);
+
     // Fetch user details for allowed user IDs or emails
-    const users = await testRepo.getAccessProfiles(rawAllowed);
+    const [users, groups] = await Promise.all([
+      testRepo.getAccessProfiles(rawAllowed),
+      groupRepo.getGroupsByIds(rawAllowedGroups)
+    ]);
 
     return NextResponse.json({
       testId: test.id,
       title: test.title,
       allowedUsers: users,
       allowedUserIds: rawAllowed,
-      isRestricted: rawAllowed.length > 0
+      allowedGroups: groups,
+      allowedGroupIds: rawAllowedGroups,
+      isRestricted: rawAllowed.length > 0 || rawAllowedGroups.length > 0
     });
   } catch (error) {
     console.error('GET Educator Test Access Error:', error);
@@ -73,6 +81,11 @@ export async function PATCH(
     const currentAllowed: string[] = Array.isArray(test.allowedUsers) ? [...test.allowedUsers] : [];
     let updatedAllowed: string[] = currentAllowed;
 
+    const currentAllowedGroups: string[] = Array.isArray(test.allowedGroupIds)
+      ? [...test.allowedGroupIds]
+      : (Array.isArray(test.allowedGroups) ? [...test.allowedGroups] : []);
+    let updatedAllowedGroups: string[] = currentAllowedGroups;
+
     if (body.action === 'add') {
       const email = body.email ? String(body.email).trim().toLowerCase() : '';
       if (!email) {
@@ -104,23 +117,51 @@ export async function PATCH(
       }
 
       updatedAllowed = updatedAllowed.filter(uid => uid !== targetUserId && uid !== targetEmail);
-    } else if (Array.isArray(body.allowedUsers)) {
-      updatedAllowed = body.allowedUsers.map((uid: any) => String(uid).trim()).filter(Boolean);
+    } else if (body.action === 'addGroup') {
+      const groupId = body.groupId ? String(body.groupId).trim() : '';
+      if (!groupId) {
+        return NextResponse.json({ error: 'Group ID is required.' }, { status: 400 });
+      }
+      if (!updatedAllowedGroups.includes(groupId)) {
+        updatedAllowedGroups.push(groupId);
+      }
+    } else if (body.action === 'removeGroup') {
+      const groupId = body.groupId ? String(body.groupId).trim() : '';
+      if (!groupId) {
+        return NextResponse.json({ error: 'Group ID is required.' }, { status: 400 });
+      }
+      updatedAllowedGroups = updatedAllowedGroups.filter(gid => gid !== groupId);
+    } else if (Array.isArray(body.allowedUsers) || Array.isArray(body.allowedGroupIds)) {
+      if (Array.isArray(body.allowedUsers)) {
+        updatedAllowed = body.allowedUsers.map((uid: any) => String(uid).trim()).filter(Boolean);
+      }
+      if (Array.isArray(body.allowedGroupIds)) {
+        updatedAllowedGroups = body.allowedGroupIds.map((gid: any) => String(gid).trim()).filter(Boolean);
+      }
     } else {
       return NextResponse.json({ error: 'Invalid access update payload.' }, { status: 400 });
     }
 
-    await testRepo.updateTest(id, { allowedUsers: updatedAllowed });
+    await testRepo.updateTest(id, {
+      allowedUsers: updatedAllowed,
+      allowedGroupIds: updatedAllowedGroups,
+      allowedGroups: updatedAllowedGroups
+    });
 
-    // Fetch refreshed user profiles
-    const updatedUserProfiles = await testRepo.getAccessProfiles(updatedAllowed);
+    // Fetch refreshed user and group profiles
+    const [updatedUserProfiles, updatedGroupProfiles] = await Promise.all([
+      testRepo.getAccessProfiles(updatedAllowed),
+      groupRepo.getGroupsByIds(updatedAllowedGroups)
+    ]);
 
     return NextResponse.json({
       success: true,
       testId: test.id,
       allowedUsers: updatedUserProfiles,
       allowedUserIds: updatedAllowed,
-      isRestricted: updatedAllowed.length > 0
+      allowedGroups: updatedGroupProfiles,
+      allowedGroupIds: updatedAllowedGroups,
+      isRestricted: updatedAllowed.length > 0 || updatedAllowedGroups.length > 0
     });
   } catch (error) {
     console.error('PATCH Educator Test Access Error:', error);

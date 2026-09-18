@@ -77,6 +77,9 @@ export class MongoTestRepository {
         allowedGroups: (testDoc && Array.isArray(testDoc.allowedGroups))
           ? testDoc.allowedGroups
           : (testDoc && Array.isArray(testDoc.groups) ? testDoc.groups : []),
+        allowedGroupIds: (testDoc && Array.isArray(testDoc.allowedGroupIds))
+          ? testDoc.allowedGroupIds
+          : (testDoc && Array.isArray(testDoc.allowedGroups) ? testDoc.allowedGroups : (testDoc && Array.isArray(testDoc.groups) ? testDoc.groups : [])),
         accessControl: isPublic ? 'public' : (testDoc?.accessControl || 'restricted'),
         isPublic,
         accessCode: testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes[0]?.code) || '',
@@ -145,7 +148,7 @@ export class MongoTestRepository {
       const qCount = qCountMap[testId] || (t.id ? qCountMap[t.id] : 0) || (t._id ? qCountMap[t._id.toString()] : 0) || (Array.isArray(t.questionIds) ? t.questionIds.length : 0);
       const isExplicitPublic = t.visibility === 'public' || t.accessControl === 'public' || t.isPublic === true;
       const cleanAccessCode = t.accessCode || (Array.isArray(t.accessCodes) && t.accessCodes.length > 0 ? t.accessCodes[0]?.code : '');
-      const hasRestrictions = !!cleanAccessCode || (Array.isArray(t.allowedUsers) && t.allowedUsers.length > 0) || (Array.isArray(t.allowedGroups) && t.allowedGroups.length > 0);
+      const hasRestrictions = !!cleanAccessCode || (Array.isArray(t.allowedUsers) && t.allowedUsers.length > 0) || (Array.isArray(t.allowedGroups) && t.allowedGroups.length > 0) || (Array.isArray(t.allowedGroupIds) && t.allowedGroupIds.length > 0);
       const isPublic = isExplicitPublic || !hasRestrictions;
 
       return {
@@ -166,6 +169,7 @@ export class MongoTestRepository {
         tags: Array.isArray(t.tags) ? t.tags : [],
         allowedUsers: Array.isArray(t.allowedUsers) ? t.allowedUsers : [],
         allowedGroups: Array.isArray(t.allowedGroups) ? t.allowedGroups : (Array.isArray(t.groups) ? t.groups : []),
+        allowedGroupIds: Array.isArray(t.allowedGroupIds) ? t.allowedGroupIds : (Array.isArray(t.allowedGroups) ? t.allowedGroups : (Array.isArray(t.groups) ? t.groups : [])),
         allowedModes: (Array.isArray(t.allowedModes) && t.allowedModes.length > 0) ? t.allowedModes : ['test'],
         questionCount: qCount,
         submissionCount: sCountMap[testId] || (t.id ? sCountMap[t.id] : 0) || 0,
@@ -232,7 +236,7 @@ export class MongoTestRepository {
 
     const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
     const cleanAccessCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-    const hasRestrictions = !!cleanAccessCode || (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0);
+    const hasRestrictions = !!cleanAccessCode || (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0) || (Array.isArray(test.allowedGroupIds) && test.allowedGroupIds.length > 0);
     const isPublic = isExplicitPublic || !hasRestrictions;
 
     return {
@@ -253,6 +257,7 @@ export class MongoTestRepository {
       tags: Array.isArray(test.tags) ? test.tags : [],
       allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
       allowedGroups: Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.groups) ? test.groups : []),
+      allowedGroupIds: Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : (Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.groups) ? test.groups : [])),
       allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test', 'train'],
       questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
       createdBy: test.createdBy,
@@ -326,6 +331,7 @@ export class MongoTestRepository {
       tags: validTags,
       allowedUsers: Array.isArray(rest.allowedUsers) ? rest.allowedUsers : [],
       allowedGroups: Array.isArray(rest.allowedGroups) ? rest.allowedGroups : (Array.isArray(rest.groups) ? rest.groups : []),
+      allowedGroupIds: Array.isArray(rest.allowedGroupIds) ? rest.allowedGroupIds : (Array.isArray(rest.allowedGroups) ? rest.allowedGroups : (Array.isArray(rest.groups) ? rest.groups : [])),
       allowedModes: validModes,
       createdAt: rest.createdAt || new Date()
     };
@@ -353,6 +359,13 @@ export class MongoTestRepository {
 
     if ('allowedGroups' in data && !Array.isArray(data.allowedGroups)) {
       updateData.allowedGroups = [];
+    }
+
+    if ('allowedGroupIds' in data && !Array.isArray(data.allowedGroupIds)) {
+      updateData.allowedGroupIds = [];
+    }
+    if ('allowedGroupIds' in data && !('allowedGroups' in data)) {
+      updateData.allowedGroups = updateData.allowedGroupIds;
     }
 
     if ('accessCode' in data) {
@@ -525,6 +538,7 @@ export class MongoTestRepository {
       gradeLevel?: string | null;
       schoolName?: string | null;
       groups?: string[] | null;
+      groupIds?: string[] | null;
       group?: string | null;
     },
     providedCode?: string
@@ -542,6 +556,8 @@ export class MongoTestRepository {
       !test.visibility &&
       !test.accessControl &&
       (!test.allowedUsers || test.allowedUsers.length === 0) &&
+      (!test.allowedGroups || test.allowedGroups.length === 0) &&
+      (!test.allowedGroupIds || test.allowedGroupIds.length === 0) &&
       (!test.accessCodes || test.accessCodes.length === 0) &&
       !test.accessCode;
 
@@ -610,17 +626,23 @@ export class MongoTestRepository {
       }
     }
 
-    // Check group / class-based access
-    const testGroups = Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.groups) ? test.groups : []);
-    if (testGroups.length > 0) {
+    // Check group / class-based access via allowedGroupIds / allowedGroups
+    const testGroupIds = [
+      ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
+      ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
+      ...(Array.isArray(test.groups) ? test.groups : [])
+    ].map(g => String(g).trim()).filter(Boolean);
+
+    if (testGroupIds.length > 0) {
       const userGroupCandidates: string[] = [
         ...(Array.isArray(groups) ? groups : []),
+        ...((user as any).groupIds && Array.isArray((user as any).groupIds) ? (user as any).groupIds : []),
         group || '',
         gradeLevel || '',
         schoolName || ''
       ].filter(Boolean).map(g => String(g).trim().toLowerCase());
 
-      const hasGroupMatch = testGroups.some((tg: any) =>
+      const hasGroupMatch = testGroupIds.some((tg: any) =>
         userGroupCandidates.includes(String(tg).trim().toLowerCase())
       );
       if (hasGroupMatch) {
@@ -629,6 +651,51 @@ export class MongoTestRepository {
     }
 
     // Account was not granted or added to this test
+    return false;
+  }
+
+  /**
+   * Async access check: verifies test access and automatically checks
+   * group membership for student's email against allowedGroupIds if needed.
+   */
+  async checkTestAccessAsync(
+    test: any,
+    user: {
+      userId?: string | null;
+      userEmail?: string | null;
+      username?: string | null;
+      userRole?: string | null;
+      gradeLevel?: string | null;
+      schoolName?: string | null;
+      groups?: string[] | null;
+      groupIds?: string[] | null;
+      group?: string | null;
+    },
+    providedCode?: string
+  ): Promise<boolean> {
+    if (this.checkTestAccess(test, user, providedCode)) {
+      return true;
+    }
+
+    if (user.userEmail && test) {
+      const testGroupIds = [
+        ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
+        ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
+        ...(Array.isArray(test.groups) ? test.groups : [])
+      ].map(g => String(g).trim()).filter(Boolean);
+
+      if (testGroupIds.length > 0) {
+        const { groupRepo } = await import('./group-repository');
+        const studentGroupIds = await groupRepo.getGroupIdsForStudent(user.userEmail);
+        const hasMatch = testGroupIds.some(tg =>
+          studentGroupIds.some(sg => sg.toLowerCase() === tg.toLowerCase())
+        );
+        if (hasMatch) {
+          return true;
+        }
+      }
+    }
+
     return false;
   }
 
