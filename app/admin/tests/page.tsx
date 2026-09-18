@@ -1,21 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Search, Trash2, Shield, Edit3, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award, KeyRound, Copy, Check } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Loader2,
+  Plus,
+  Layers,
+  Search,
+  BookOpen
+} from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
-import { useAdminTests } from '@/hooks/useAdminTests';
+import { useAdminTests, AdminTestItem } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-
-const formatTestId = (id?: string) => (id?.startsWith('custom_') ? id.replace('custom_', '') : (id || ''));
+import { AdminTestStatsBar } from '@/components/admin/tests/AdminTestStatsBar';
+import {
+  AdminTestFilterBar,
+  ViewMode,
+  StatusFilter,
+  AccessFilter
+} from '@/components/admin/tests/AdminTestFilterBar';
+import { AdminTestCard } from '@/components/admin/tests/AdminTestCard';
+import { AdminTestCompactCard } from '@/components/admin/tests/AdminTestCompactCard';
 
 export default function AdminTestsPage() {
   const { t } = useLanguage();
   const {
+    tests,
     loading,
     searchTerm,
     setSearchTerm,
-    filteredTests,
     testToDelete,
     setTestToDelete,
     isDeleting,
@@ -32,18 +48,102 @@ export default function AdminTestsPage() {
 
   const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
   const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
+  const [copiedIdKey, setCopiedIdKey] = useState<string | null>(null);
+
+  // View Mode & Filters
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [accessFilter, setAccessFilter] = useState<AccessFilter>('all');
+  const [selectedTag, setSelectedTag] = useState<string>('');
+
+  // Extract all unique tags
+  const availableTags = useMemo(() => {
+    const tagsSet = new Set<string>();
+    tests.forEach((test) => {
+      if (Array.isArray(test.tags)) {
+        test.tags.forEach((tag) => {
+          if (tag && typeof tag === 'string' && tag.trim()) {
+            tagsSet.add(tag.trim().toUpperCase());
+          }
+        });
+      }
+    });
+    return Array.from(tagsSet).sort();
+  }, [tests]);
+
+  // Filtered tests calculation
+  const displayedTests = useMemo(() => {
+    return tests.filter((test) => {
+      // 1. Search Query
+      const query = searchTerm.toLowerCase().trim();
+      if (query) {
+        const matchesTitle = test.title?.toLowerCase().includes(query);
+        const matchesId = test.id?.toLowerCase().includes(query);
+        const matchesCreator = test.creatorEmail?.toLowerCase().includes(query);
+        const matchesTags = Array.isArray(test.tags) && test.tags.some((t) => t.toLowerCase().includes(query));
+        if (!matchesTitle && !matchesId && !matchesCreator && !matchesTags) {
+          return false;
+        }
+      }
+
+      // 2. Status Filter
+      if (statusFilter === 'published' && !test.is_published) return false;
+      if (statusFilter === 'draft' && test.is_published) return false;
+
+      // 3. Access Filter
+      const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
+      const hasCode = typeof rawCode === 'string' && rawCode.trim().length > 0;
+      const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
+      const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
+      const isPublic = isExplicitPublic || (!hasCode && userCount === 0);
+
+      if (accessFilter === 'public' && !isPublic) return false;
+      if (accessFilter === 'protected' && isPublic) return false;
+
+      // 4. Tag Filter
+      if (selectedTag) {
+        const hasMatchingTag = Array.isArray(test.tags) && test.tags.some((t) => t.toUpperCase() === selectedTag.toUpperCase());
+        if (!hasMatchingTag) return false;
+      }
+
+      return true;
+    });
+  }, [tests, searchTerm, statusFilter, accessFilter, selectedTag]);
+
+  const isFiltered = searchTerm !== '' || statusFilter !== 'all' || accessFilter !== 'all' || selectedTag !== '';
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAccessFilter('all');
+    setSelectedTag('');
+  };
 
   const handleCopyCode = async (code: string, testId: string) => {
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
       setCopiedCodeKey(testId);
-      setToast({ type: 'success', message: `Đã sao chép mã truy cập: ${code}` });
+      setToast({ type: 'success', message: `Copied access code: ${code}` });
       setTimeout(() => {
         setCopiedCodeKey((prev) => (prev === testId ? null : prev));
       }, 2000);
     } catch (err) {
       console.error('Failed to copy code:', err);
+    }
+  };
+
+  const handleCopyId = async (id: string) => {
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopiedIdKey(id);
+      setToast({ type: 'success', message: `Copied test ID: ${id}` });
+      setTimeout(() => {
+        setCopiedIdKey((prev) => (prev === id ? null : prev));
+      }, 2000);
+    } catch (err) {
+      console.error('Failed to copy ID:', err);
     }
   };
 
@@ -57,241 +157,132 @@ export default function AdminTestsPage() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative">
-      <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 pb-12" id="admin-tests-management-view">
+      {/* 1. Page Header & Key KPI Cards */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1E1B4B]">{t('admin.testManagementTitle')}</h2>
-          <p className="text-xs text-gray-500 mt-0.5">{t('admin.testManagementSubtitle')}</p>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            {t('admin.testManagementTitle', undefined, 'Assessment Management')}
+          </h1>
+          <p className="text-xs font-medium text-slate-500 mt-1">
+            {t('admin.testManagementSubtitle', undefined, 'Configure curriculum levels, custom assessments, security passcodes, allowed modes, and student access policies.')}
+          </p>
         </div>
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
+      </div>
+
+      {/* KPI Stats Overview Bar */}
+      <AdminTestStatsBar tests={tests} />
+
+      {/* 2. Interactive Search, Filter & Layout Controller Bar */}
+      <AdminTestFilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        accessFilter={accessFilter}
+        onAccessFilterChange={setAccessFilter}
+        selectedTag={selectedTag}
+        onTagChange={setSelectedTag}
+        availableTags={availableTags}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onResetFilters={handleResetFilters}
+        isFiltered={isFiltered}
+        totalFiltered={displayedTests.length}
+      />
+
+      {/* 3. Main Content: Grid Cards or Compact Stream View (NO TABLE) */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs animate-pulse space-y-4"
+            >
+              <div className="flex justify-between items-center">
+                <div className="h-5 w-20 bg-slate-200 rounded-md"></div>
+                <div className="h-5 w-16 bg-slate-200 rounded-full"></div>
+              </div>
+              <div className="space-y-2">
+                <div className="h-6 w-3/4 bg-slate-200 rounded-lg"></div>
+                <div className="h-4 w-1/2 bg-slate-100 rounded-md"></div>
+              </div>
+              <div className="h-14 bg-slate-100 rounded-xl"></div>
+              <div className="h-8 bg-slate-100 rounded-xl"></div>
+            </div>
+          ))}
+        </div>
+      ) : displayedTests.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-xs">
+          <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-indigo-100">
+            <Search className="w-7 h-7" />
           </div>
-          <input
-            type="text"
-            placeholder={t('admin.searchTestsPlaceholder')}
-            className="pl-10 pr-4 py-2 w-full sm:w-64 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all text-sm"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="overflow-x-auto w-full pb-4">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200 text-gray-500">
-            <tr>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableTitleLevel')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableDifficulty')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableQuestions')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableAllowedModes')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableAccessControl')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableCreatedBy')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tablePublished')}</th>
-              <th className="px-3.5 py-3.5 font-bold whitespace-nowrap">{t('admin.tableActions')}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading ? (
-              <tr>
-                <td colSpan={8} className="px-3.5 py-8 text-center text-gray-400">{t('admin.loadingTests')}</td>
-              </tr>
-            ) : filteredTests.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-3.5 py-8 text-center text-gray-400">{t('admin.noTestsMatch')}</td>
-              </tr>
-            ) : (
-              filteredTests.map((test) => {
-                const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
-                const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-                const cleanCode = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
-                const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-                const isPublic = isExplicitPublic || (!cleanCode && userCount === 0);
-                const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
-                  ? test.allowedModes
-                  : ['test'];
-
-                return (
-                  <tr key={test._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3.5 py-3.5 align-top">
-                      <div className="max-w-[220px] sm:max-w-[280px]">
-                        <Link
-                          href={`/educator/tests/${test._id || test.id}`}
-                          className="font-bold text-[#1E1B4B] hover:text-[#4F46E5] hover:underline whitespace-normal leading-snug transition-colors inline-block"
-                          title="Click to edit test & questions"
-                        >
-                          {test.title || 'Untitled'}
-                        </Link>
-                        {Array.isArray(test.tags) && test.tags.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1 mt-1">
-                            {test.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded text-[10px] font-bold"
-                              >
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <p className="text-xs text-gray-500 truncate block mt-1" title={test.id}>
-                          {formatTestId(test.id)}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                        {test.difficulty || 'N/A'}
-                      </span>
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap font-black text-[#4F46E5]">
-                      {test.questionCount}
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      {(() => {
-                        const isTrainLoading = togglingModeKey === `${test._id}-train`;
-                        const isTestLoading = togglingModeKey === `${test._id}-test`;
-
-                        return (
-                          <div className="flex flex-row items-center gap-2" id={`allowed-modes-group-${test._id}`}>
-                            <button
-                              type="button"
-                              disabled={isTrainLoading}
-                              onClick={() => handleToggleMode(test._id, 'train', currentModes)}
-                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                                isTrainLoading ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
-                              } ${
-                                currentModes.includes('train')
-                                  ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
-                                  : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
-                              }`}
-                            >
-                              {isTrainLoading ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" />
-                              ) : (
-                                <BookOpen className="w-3.5 h-3.5" />
-                              )}
-                              <span>Train</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isTestLoading}
-                              onClick={() => handleToggleMode(test._id, 'test', currentModes)}
-                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                                isTestLoading ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
-                              } ${
-                                currentModes.includes('test')
-                                  ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
-                                  : 'bg-slate-50 text-slate-400 border border-transparent hover:bg-slate-100 opacity-60 grayscale'
-                              }`}
-                            >
-                              {isTestLoading ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" />
-                              ) : (
-                                <Award className="w-3.5 h-3.5" />
-                              )}
-                              <span>Test</span>
-                            </button>
-                          </div>
-                        );
-                      })()}
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      {isPublic ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                          <span className="text-xs leading-none">🟢</span>
-                          <span>Public</span>
-                        </span>
-                      ) : (
-                        <div className="inline-flex items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 shadow-2xs">
-                            {cleanCode ? (
-                              <>
-                                <span className="text-amber-700 font-semibold">🔒 Code:</span>
-                                <span className="font-mono font-black tracking-wider text-amber-950">{cleanCode}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Shield className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                                <span>🔒 Restricted {userCount > 0 ? `(${userCount})` : ''}</span>
-                              </>
-                            )}
-                          </span>
-                          {cleanCode && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleCopyCode(cleanCode, test._id);
-                              }}
-                              className="p-1 text-amber-700 hover:text-amber-950 hover:bg-amber-100 rounded-lg transition-colors border border-amber-200 cursor-pointer flex items-center justify-center"
-                              title={`Copy mã: ${cleanCode}`}
-                              aria-label={`Copy access code: ${cleanCode}`}
-                            >
-                              {copiedCodeKey === test._id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-3.5">
-                      {test.creatorEmail === 'System' ? (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md">{t('admin.systemCreator')}</span>
-                      ) : (
-                        <div className="max-w-[170px] truncate" title={test.creatorEmail}>
-                          <span className="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold rounded-md inline-flex items-center gap-1">
-                            🛡️ {test.creatorEmail?.includes('admin') || test.creatorEmail?.includes('dollar') || test.creatorEmail?.includes('truong') ? 'Admin' : test.creatorEmail}
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input 
-                          type="checkbox" 
-                          className="sr-only peer" 
-                          checked={test.is_published}
-                          onChange={() => handleTogglePublish(test._id, !!test.is_published)}
-                        />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#10B981]"></div>
-                      </label>
-                    </td>
-                    <td className="px-3.5 py-3.5 whitespace-nowrap">
-                      <div className="flex items-center gap-1">
-                        <Link
-                          href={`/educator/tests/${test._id || test.id}`}
-                          className="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
-                          title="Edit test & questions"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </Link>
-                        <button
-                          onClick={() => openAccessModal(test)}
-                          className="p-2 text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                          title="Manage student access"
-                        >
-                          <Shield className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => setTestToDelete({ id: test._id, title: test.title || test.id || 'Test' })}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                          title="Delete test"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
+          <h3 className="text-base font-bold text-slate-900">
+            {t('admin.noTestsMatch', undefined, 'No assessments found')}
+          </h3>
+          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            {isFiltered
+              ? 'None of your assessments match the active filters or search keyword. Try clearing your filters or search term.'
+              : 'There are currently no assessments in your system database.'}
+          </p>
+          <div className="flex items-center justify-center gap-3 mt-5">
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+              >
+                Clear All Filters
+              </button>
             )}
-          </tbody>
-        </table>
-      </div>
+            <Link
+              href="/educator/tests/new"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create New Test</span>
+            </Link>
+          </div>
+        </div>
+      ) : viewMode === 'grid' ? (
+        /* Bento Card Grid View */
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5" id="admin-tests-grid-container">
+          {displayedTests.map((test) => (
+            <AdminTestCard
+              key={test._id}
+              test={test}
+              onTogglePublish={handleTogglePublish}
+              onToggleMode={handleToggleMode}
+              togglingModeKey={togglingModeKey}
+              onCopyCode={handleCopyCode}
+              copiedCodeKey={copiedCodeKey}
+              onCopyId={handleCopyId}
+              copiedIdKey={copiedIdKey}
+              onOpenAccessModal={openAccessModal}
+              onRequestDelete={setTestToDelete}
+            />
+          ))}
+        </div>
+      ) : (
+        /* Compact Card Stream View */
+        <div className="space-y-3" id="admin-tests-stream-container">
+          {displayedTests.map((test) => (
+            <AdminTestCompactCard
+              key={test._id}
+              test={test}
+              onTogglePublish={handleTogglePublish}
+              onToggleMode={handleToggleMode}
+              togglingModeKey={togglingModeKey}
+              onCopyCode={handleCopyCode}
+              copiedCodeKey={copiedCodeKey}
+              onCopyId={handleCopyId}
+              copiedIdKey={copiedIdKey}
+              onOpenAccessModal={openAccessModal}
+              onRequestDelete={setTestToDelete}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Manage Access Modal */}
       {accessModalTest && (
@@ -304,58 +295,61 @@ export default function AdminTestsPage() {
         />
       )}
 
+      {/* Delete Confirmation Modal */}
+      {testToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200">
+            <h3 className="text-lg font-black text-slate-900 mb-2">
+              {t('educator.deleteTestTitle', undefined, 'Delete Assessment')}
+            </h3>
+            <p className="text-slate-600 mb-6 leading-relaxed text-xs">
+              Are you sure you want to delete <strong className="text-slate-900">{testToDelete.title}</strong>? This will permanently delete the assessment configuration, question links, and student submission histories.
+            </p>
+            <div className="flex gap-2.5 justify-end">
+              <button
+                type="button"
+                onClick={() => setTestToDelete(null)}
+                disabled={isDeleting}
+                className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
+              >
+                {t('common.cancel', undefined, 'Cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
+              >
+                {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{t('educator.deleteTest', undefined, 'Delete Test')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast Feedback Notification */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl text-sm font-semibold flex items-center gap-3 border shadow-lg transition-all animate-in slide-in-from-bottom-5 duration-200 ${
+          className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl text-xs font-bold flex items-center gap-3 border shadow-xl transition-all animate-in slide-in-from-bottom-5 duration-200 ${
             toast.type === 'success'
               ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
               : 'bg-rose-50 text-rose-900 border-rose-200'
           }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           )}
           <span>{toast.message}</span>
           <button
+            type="button"
             onClick={() => setToast(null)}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-black/5 cursor-pointer"
+            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-black/5 cursor-pointer ml-1"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {testToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
-            <h3 className="text-xl font-bold text-[#1E1B4B] mb-2">{t('educator.deleteTestTitle')}</h3>
-            <p className="text-gray-600 mb-6 leading-relaxed text-sm">
-              {t('educator.deleteTestDesc')}
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button 
-                type="button"
-                onClick={() => setTestToDelete(null)}
-                disabled={isDeleting}
-                className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm cursor-pointer disabled:opacity-50"
-              >
-                {t('common.cancel')}
-              </button>
-              <button 
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="px-4 py-2 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors text-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
-              >
-                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
-                {t('educator.deleteTest')}
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>
