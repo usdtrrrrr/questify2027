@@ -11,10 +11,12 @@ export async function GET(req: Request) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const showAll = searchParams.get('all') === 'true' && userRole === 'admin';
+    const filterMine = searchParams.get('mine') === 'true';
     
-    // By default, educators see their own tests; admins can see all or their own
-    const tests = await repository.listTests(showAll ? undefined : { createdBy: userId });
+    // Admins see all tests by default (curriculum + custom), unless specifically filtering ?mine=true.
+    // Educators see tests created by themselves.
+    const shouldFilterByCreator = userRole !== 'admin' || filterMine;
+    const tests = await repository.listTests(shouldFilterByCreator ? { createdBy: userId } : undefined);
 
     return NextResponse.json({ tests });
   } catch (error) {

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Trash2, Shield, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award, KeyRound, Copy, Check } from 'lucide-react';
+import Link from 'next/link';
+import { Search, Trash2, Shield, Edit3, CheckCircle2, AlertCircle, X, Loader2, BookOpen, Award, KeyRound, Copy, Check } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -114,7 +115,13 @@ export default function AdminTestsPage() {
                   <tr key={test._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-3.5 py-3.5 align-top">
                       <div className="max-w-[220px] sm:max-w-[280px]">
-                        <p className="font-bold text-[#1E1B4B] whitespace-normal leading-snug">{test.title || 'Untitled'}</p>
+                        <Link
+                          href={`/educator/tests/${test._id || test.id}`}
+                          className="font-bold text-[#1E1B4B] hover:text-[#4F46E5] hover:underline whitespace-normal leading-snug transition-colors inline-block"
+                          title="Click to edit test & questions"
+                        >
+                          {test.title || 'Untitled'}
+                        </Link>
                         <p className="text-xs text-gray-500 truncate block mt-1" title={test.id}>
                           {formatTestId(test.id)}
                         </p>
@@ -241,6 +248,13 @@ export default function AdminTestsPage() {
                     </td>
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-1">
+                        <Link
+                          href={`/educator/tests/${test._id || test.id}`}
+                          className="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
+                          title="Edit test & questions"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </Link>
                         <button
                           onClick={() => openAccessModal(test)}
                           className="p-2 text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"

@@ -2,6 +2,8 @@
 
 import { useState, use } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { 
   ArrowLeft, 
   Plus, 
@@ -24,6 +26,9 @@ import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm
 
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as any)?.role === 'admin';
   const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -61,14 +66,28 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
       {/* Top Breadcrumb & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link
-            href="/educator"
-            className="p-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all duration-200 text-slate-500 shadow-sm"
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="p-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all duration-200 text-slate-500 shadow-sm cursor-pointer"
+            title="Go back"
           >
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </button>
           <div>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              {isAdmin && (
+                <>
+                  <Link href="/admin/tests" className="text-xs font-bold text-indigo-600 hover:underline">
+                    Admin Tests
+                  </Link>
+                  <span className="text-slate-300 text-xs">/</span>
+                </>
+              )}
+              <Link href="/educator" className="text-xs font-bold text-slate-500 hover:text-slate-800 hover:underline">
+                Educator Portal
+              </Link>
+              <span className="text-slate-300 text-xs">/</span>
               <span className="px-2.5 py-0.5 bg-primary/10 text-primary text-xs font-black uppercase tracking-wider rounded-md">
                 {test.category || 'General'}
               </span>

@@ -103,8 +103,108 @@ export class MongoTestRepository {
     return summaries.sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  async ensureStandardAndActiveTests(db: any): Promise<void> {
+    const standardTests = [
+      {
+        id: 'level1_gm_1',
+        title: 'Level 1: GM 1',
+        description: 'IC3 GS6 Digital Literacy - Level 1 GMetrix Practice Test 1',
+        category: 'Technology Basics',
+        difficulty: 'Easy',
+        duration: '30m',
+        passing_threshold: 75,
+        is_published: true,
+        visibility: 'public',
+        allowedModes: ['train', 'test']
+      },
+      {
+        id: 'level1_gm_2',
+        title: 'Level 1: GM 2',
+        description: 'IC3 GS6 Digital Literacy - Level 1 GMetrix Practice Test 2',
+        category: 'Technology Basics',
+        difficulty: 'Medium',
+        duration: '30m',
+        passing_threshold: 75,
+        is_published: true,
+        visibility: 'public',
+        allowedModes: ['train', 'test']
+      },
+      {
+        id: 'level2_gm_1',
+        title: 'Level 2: GM 1',
+        description: 'IC3 GS6 Digital Literacy - Level 2 GMetrix Practice Test 1',
+        category: 'Technology Basics',
+        difficulty: 'Medium',
+        duration: '40m',
+        passing_threshold: 75,
+        is_published: true,
+        visibility: 'public',
+        allowedModes: ['train', 'test']
+      },
+      {
+        id: 'level2_gm_2',
+        title: 'Level 2: GM 2',
+        description: 'IC3 GS6 Digital Literacy - Level 2 GMetrix Practice Test 2',
+        category: 'Technology Basics',
+        difficulty: 'Medium',
+        duration: '40m',
+        passing_threshold: 75,
+        is_published: true,
+        visibility: 'public',
+        allowedModes: ['train', 'test']
+      }
+    ];
+
+    for (const st of standardTests) {
+      const existing = await db.collection('tests').findOne({ id: st.id });
+      if (!existing) {
+        const qs = await db.collection('questions').find({ levelId: st.id }).toArray();
+        await db.collection('tests').insertOne({
+          ...st,
+          allowedUsers: [],
+          accessCodes: [],
+          questionIds: qs.map((q: any) => q.id || q._id.toString()),
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+    }
+
+    // Auto-sync any levels that have questions in the questions collection
+    const levelsInQuestions = await db.collection('questions').distinct('levelId');
+    for (const lid of levelsInQuestions) {
+      if (!lid) continue;
+      const exists = await db.collection('tests').findOne({ $or: [{ id: lid }, { _id: lid }] });
+      if (!exists) {
+        const qs = await db.collection('questions').find({ levelId: lid }).toArray();
+        const match = lid.match(/level(\d+)_gm_(\d+)/);
+        const title = match ? `Level ${match[1]}: GM ${match[2]}` : (lid.startsWith('custom_test_') ? `Custom Test (${lid.slice(12, 20)})` : lid);
+        const qSample = qs[0];
+        await db.collection('tests').insertOne({
+          id: lid,
+          title,
+          description: `Assessment for ${title}`,
+          category: qSample?.category || 'Technology Basics',
+          difficulty: 'Medium',
+          duration: '40m',
+          passing_threshold: 75,
+          is_published: true,
+          visibility: 'public',
+          allowedModes: ['train', 'test'],
+          allowedUsers: [],
+          accessCodes: [],
+          questionIds: qs.map((q: any) => q.id || q._id.toString()),
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+    }
+  }
+
   async listTests(filter?: { createdBy?: string }): Promise<TestSummary[]> {
     const { db } = await connectToDatabase();
+    await this.ensureStandardAndActiveTests(db);
+
     const query: any = {};
     if (filter?.createdBy) {
       query.createdBy = filter.createdBy;
@@ -276,6 +376,17 @@ export class MongoTestRepository {
     }
     if (!test) {
       test = await db.collection('tests').findOne({ id });
+    }
+    if (!test) {
+      await this.ensureStandardAndActiveTests(db);
+      if (/^[0-9a-fA-F]{24}$/.test(id)) {
+        try {
+          test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+        } catch (e) {}
+      }
+      if (!test) {
+        test = await db.collection('tests').findOne({ id });
+      }
     }
     return test;
   }
