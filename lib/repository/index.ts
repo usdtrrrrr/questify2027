@@ -213,6 +213,7 @@ export interface QuestionRepository {
   updateQuestionById(id: string, data: Record<string, any>): Promise<boolean>;
   deleteQuestionById(id: string): Promise<boolean>;
   createQuestionForTest(testId: string, data: Record<string, any>): Promise<any>;
+  bulkCreateQuestionsForTest(testId: string, questions: Record<string, any>[], userId?: string): Promise<{ count: number; insertedIds: string[] }>;
   listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]>;
 
   // Stats

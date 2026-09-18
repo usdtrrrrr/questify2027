@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
+import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
 
 export default function AdminQuestionsPage() {
   const [questions, setQuestions] = useState<any[]>([]);
@@ -22,6 +23,7 @@ export default function AdminQuestionsPage() {
 
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Debounce search
@@ -130,6 +132,7 @@ export default function AdminQuestionsPage() {
         availableLevels={availableLevels}
         availableTypes={availableTypes}
         onNewQuestion={() => setShowAddModal(true)}
+        onSmartUpload={() => setShowSmartUploadModal(true)}
       />
 
       <QuestionTable
@@ -149,6 +152,18 @@ export default function AdminQuestionsPage() {
         defaultLevelId={selectedLevel || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
         isAdmin={true}
         onQuestionAdded={handleQuestionAdded}
+      />
+
+      {/* Smart Question Upload Modal */}
+      <SmartQuestionUploadModal
+        isOpen={showSmartUploadModal}
+        onClose={() => setShowSmartUploadModal(false)}
+        isAdmin={true}
+        availableLevels={availableLevels}
+        targetTestId={selectedLevel || undefined}
+        onUploadSuccess={() => {
+          setRefreshTrigger((prev) => prev + 1);
+        }}
       />
     </div>
   );

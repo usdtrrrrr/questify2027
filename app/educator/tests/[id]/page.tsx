@@ -15,11 +15,13 @@ import {
   Shield,
   Activity,
   Library,
-  Settings
+  Settings,
+  Upload
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
+import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
 import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm';
@@ -32,6 +34,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions' | 'settings'>('stats');
 
@@ -122,6 +125,14 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
           </button>
 
           {/* Location 1: Top Header Action Buttons */}
+          <button
+            type="button"
+            onClick={() => setShowSmartUploadModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80 font-bold rounded-xl transition-all duration-200 text-sm shadow-xs"
+          >
+            <Upload className="w-4 h-4 text-emerald-600" /> Upload CSV
+          </button>
+
           <button
             type="button"
             onClick={() => setShowImportModal(true)}
@@ -280,6 +291,13 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setShowSmartUploadModal(true)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
+                >
+                  <Upload className="w-4 h-4 text-emerald-600" /> Upload CSV
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowImportModal(true)}
                   className="flex items-center gap-1.5 px-3.5 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
                 >
@@ -307,6 +325,13 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
 
                 {/* Location 3: Empty state action buttons */}
                 <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowSmartUploadModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold rounded-xl hover:bg-emerald-100 transition-all duration-200 text-xs shadow-sm"
+                  >
+                    <Upload className="w-4 h-4 text-emerald-600" /> Upload from CSV
+                  </button>
                   <button
                     type="button"
                     onClick={() => setShowImportModal(true)}
@@ -410,6 +435,20 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         testId={id}
         onQuestionsImported={(imported) => {
           addQuestionsToList(imported);
+          setActiveTab('questions');
+        }}
+      />
+
+      {/* Smart Question CSV Upload Modal */}
+      <SmartQuestionUploadModal
+        isOpen={showSmartUploadModal}
+        onClose={() => setShowSmartUploadModal(false)}
+        targetTestId={id}
+        testTitle={test.title}
+        testCategory={test.category}
+        isAdmin={isAdmin}
+        onUploadSuccess={() => {
+          refresh();
           setActiveTab('questions');
         }}
       />

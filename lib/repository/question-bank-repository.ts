@@ -462,6 +462,48 @@ export class MongoQuestionBankRepository {
     };
   }
 
+  async bulkCreateQuestionsForTest(
+    testId: string,
+    questions: Record<string, any>[],
+    userId?: string
+  ): Promise<{ count: number; insertedIds: string[] }> {
+    const { db } = await connectToDatabase();
+    let test: any = null;
+
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
+      } catch (e) {}
+    }
+    if (!test) {
+      test = await db.collection('tests').findOne({ id: testId });
+    }
+
+    const testIdentifier = test ? (test.id || test._id.toString()) : testId;
+    const defaultCategory = test?.category || 'General';
+
+    if (!questions || questions.length === 0) {
+      return { count: 0, insertedIds: [] };
+    }
+
+    const docs = questions.map((q, idx) => {
+      const qId = q.id || `Q_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      return {
+        ...q,
+        id: qId,
+        testId: testIdentifier,
+        levelId: testIdentifier,
+        category: q.category || defaultCategory,
+        createdBy: q.createdBy || userId,
+        createdAt: q.createdAt || new Date()
+      };
+    });
+
+    const result = await db.collection('questions').insertMany(docs);
+    const insertedIds = Object.values(result.insertedIds).map((id) => id.toString());
+    return { count: result.insertedCount, insertedIds };
+  }
+
   async listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]> {
     const { db } = await connectToDatabase();
     const query: any = {};

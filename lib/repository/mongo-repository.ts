@@ -85,6 +85,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.questionRepo.createQuestionForTest(testId, data);
   }
 
+  bulkCreateQuestionsForTest(testId: string, questions: Record<string, any>[], userId?: string): Promise<{ count: number; insertedIds: string[] }> {
+    return this.questionRepo.bulkCreateQuestionsForTest(testId, questions, userId);
+  }
+
   listQuestionBankForImport(filter: { createdBy?: string; tags?: string[]; search?: string }): Promise<any[]> {
     return this.questionRepo.listQuestionBankForImport(filter);
   }

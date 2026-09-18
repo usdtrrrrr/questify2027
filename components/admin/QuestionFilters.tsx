@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, Upload } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionFiltersProps {
@@ -13,6 +13,7 @@ interface QuestionFiltersProps {
   availableLevels: string[];
   availableTypes: string[];
   onNewQuestion?: () => void;
+  onSmartUpload?: () => void;
 }
 
 export function QuestionFilters({
@@ -25,6 +26,7 @@ export function QuestionFilters({
   availableLevels,
   availableTypes,
   onNewQuestion,
+  onSmartUpload,
 }: QuestionFiltersProps) {
   const { t } = useLanguage();
 
@@ -72,6 +74,17 @@ export function QuestionFilters({
             ))}
           </select>
         </div>
+
+        {onSmartUpload && (
+          <button
+            type="button"
+            onClick={onSmartUpload}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm rounded-xl transition-colors shadow-xs shrink-0 cursor-pointer"
+          >
+            <Upload className="w-4 h-4 text-emerald-600" />
+            <span>Upload CSV</span>
+          </button>
+        )}
 
         {onNewQuestion && (
           <button
