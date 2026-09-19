@@ -25,6 +25,8 @@ export default function HistoryPage() {
     setSearchTerm,
     statusFilter,
     setStatusFilter,
+    sortBy,
+    setSortBy,
     filteredHistory,
     stats,
     refetch,
@@ -83,6 +85,8 @@ export default function HistoryPage() {
             setSearchTerm={setSearchTerm}
             statusFilter={statusFilter}
             setStatusFilter={setStatusFilter}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
             totalCount={history.length}
             passedCount={history.filter(h => h.passed).length}
             failedCount={history.filter(h => !h.passed).length}

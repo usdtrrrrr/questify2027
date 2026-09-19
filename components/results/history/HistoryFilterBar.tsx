@@ -1,13 +1,16 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { Search, ArrowUpDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { SubmissionHistorySortOption } from '@/hooks/useSubmissionHistory';
 
 interface HistoryFilterBarProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
   statusFilter: 'all' | 'passed' | 'failed';
   setStatusFilter: (filter: 'all' | 'passed' | 'failed') => void;
+  sortBy: SubmissionHistorySortOption;
+  setSortBy: (sort: SubmissionHistorySortOption) => void;
   totalCount: number;
   passedCount: number;
   failedCount: number;
@@ -18,6 +21,8 @@ export function HistoryFilterBar({
   setSearchTerm,
   statusFilter,
   setStatusFilter,
+  sortBy,
+  setSortBy,
   totalCount,
   passedCount,
   failedCount
@@ -25,8 +30,8 @@ export function HistoryFilterBar({
   const { t } = useLanguage();
 
   return (
-    <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gray-50/50" id="history-filter-bar">
-      <div className="relative w-full sm:w-72">
+    <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-gray-50/50" id="history-filter-bar">
+      <div className="relative flex-1 sm:w-72">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <Search className="h-4 w-4 text-gray-400" />
         </div>
@@ -40,8 +45,8 @@ export function HistoryFilterBar({
         />
       </div>
 
-      <div className="flex items-center gap-2 w-full sm:w-auto" id="history-filter-buttons">
-        <span className="text-xs font-bold text-gray-500 mr-1 hidden sm:inline">{t('history.filterLabel')}:</span>
+      <div className="flex flex-wrap items-center gap-2" id="history-filter-buttons">
+        <span className="text-xs font-bold text-gray-500 mr-1 hidden lg:inline">{t('history.filterLabel')}:</span>
         <button
           type="button"
           id="filter-all-btn"
@@ -78,6 +83,21 @@ export function HistoryFilterBar({
         >
           {t('history.failedFilter')} ({failedCount})
         </button>
+
+        {/* Sort selector */}
+        <div className="flex items-center gap-1 bg-white border border-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-700">
+          <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SubmissionHistorySortOption)}
+            className="bg-transparent outline-none cursor-pointer text-xs font-bold text-gray-700"
+          >
+            <option value="date-desc">Mới nhất</option>
+            <option value="date-asc">Cũ nhất</option>
+            <option value="score-desc">Điểm cao nhất</option>
+            <option value="score-asc">Điểm thấp nhất</option>
+          </select>
+        </div>
       </div>
     </div>
   );

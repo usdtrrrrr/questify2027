@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Plus,
@@ -15,7 +16,9 @@ import {
   X,
   Loader2,
   Trash2,
-  BarChart3
+  BarChart3,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useEducatorTests } from '@/hooks/useEducatorTests';
@@ -54,6 +57,24 @@ export default function EducatorDashboardPage() {
     draftCount,
     summaryStats
   } = useEducatorTests();
+
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 6;
+
+  // Reset to page 1 whenever filters or sorting change
+  const filterKey = `${searchTerm}|${statusFilter}|${sortBy}`;
+  const [prevFilterKey, setPrevFilterKey] = useState<string>(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setPage(1);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSortedTests.length / pageSize));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const paginatedTests = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredAndSortedTests.slice(startIndex, startIndex + pageSize);
+  }, [filteredAndSortedTests, currentPage, pageSize]);
 
   if (status === 'loading') {
     return (
@@ -291,38 +312,114 @@ export default function EducatorDashboardPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAndSortedTests.map((test) => {
-            const testId = test._id || test.id;
-            return (
-              <EducatorTestCard
-                key={testId}
-                test={test}
-                isMenuOpen={activeMenuId === testId}
-                isBusy={actionInProgressId === testId}
-                onToggleMenu={(e) => {
-                  e.stopPropagation();
-                  setActiveMenuId(activeMenuId === testId ? null : testId);
-                }}
-                onCloseMenu={() => setActiveMenuId(null)}
-                onTogglePublish={(e) => handleTogglePublish(testId, !!test.is_published, e)}
-                onDuplicate={() => handleDuplicate(testId)}
-                onCopyLink={() => handleCopyLink(test.id, test.title)}
-                onOpenAccessModal={() => {
-                  setActiveMenuId(null);
-                  setAccessModalTest({
-                    id: test.id,
-                    _id: test._id,
-                    title: test.title || test.id
-                  });
-                }}
-                onRequestDelete={() => {
-                  setActiveMenuId(null);
-                  setTestToDelete({ id: testId, title: test.title || test.id });
-                }}
-              />
-            );
-          })}
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedTests.map((test) => {
+              const testId = test._id || test.id;
+              return (
+                <EducatorTestCard
+                  key={testId}
+                  test={test}
+                  isMenuOpen={activeMenuId === testId}
+                  isBusy={actionInProgressId === testId}
+                  onToggleMenu={(e) => {
+                    e.stopPropagation();
+                    setActiveMenuId(activeMenuId === testId ? null : testId);
+                  }}
+                  onCloseMenu={() => setActiveMenuId(null)}
+                  onTogglePublish={(e) => handleTogglePublish(testId, !!test.is_published, e)}
+                  onDuplicate={() => handleDuplicate(testId)}
+                  onCopyLink={() => handleCopyLink(test.id, test.title)}
+                  onOpenAccessModal={() => {
+                    setActiveMenuId(null);
+                    setAccessModalTest({
+                      id: test.id,
+                      _id: test._id,
+                      title: test.title || test.id
+                    });
+                  }}
+                  onRequestDelete={() => {
+                    setActiveMenuId(null);
+                    setTestToDelete({ id: testId, title: test.title || test.id });
+                  }}
+                />
+              );
+            })}
+          </div>
+
+          {/* Pagination Controls */}
+          {filteredAndSortedTests.length > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white border border-gray-200 rounded-2xl shadow-xs" id="educator-tests-pagination">
+              <div className="text-xs font-semibold text-gray-500">
+                {t('common.showing', undefined, 'Showing')}{' '}
+                <span className="font-bold text-[#1E1B4B]">
+                  {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedTests.length)}
+                </span>
+                {' - '}
+                <span className="font-bold text-[#1E1B4B]">
+                  {Math.min(currentPage * pageSize, filteredAndSortedTests.length)}
+                </span>{' '}
+                {t('common.of', undefined, 'of')}{' '}
+                <span className="font-bold text-[#1E1B4B]">{filteredAndSortedTests.length}</span>{' '}
+                {t('educator.totalAssessments', undefined, 'assessments')}
+                {filteredAndSortedTests.length !== totalCount && (
+                  <span className="text-gray-400 font-normal"> ({t('common.filteredFrom', undefined, 'filtered from')} {totalCount} {t('common.total', undefined, 'total')})</span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  disabled={currentPage <= 1}
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>{t('common.previous')}</span>
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => {
+                      if (totalPages <= 7) return true;
+                      if (p === 1 || p === totalPages) return true;
+                      return Math.abs(p - currentPage) <= 1;
+                    })
+                    .map((p, idx, arr) => {
+                      const showEllipsisBefore = idx > 0 && p - arr[idx - 1] > 1;
+                      return (
+                        <React.Fragment key={p}>
+                          {showEllipsisBefore && (
+                            <span className="px-1 text-gray-400 text-xs">...</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPage(p)}
+                            className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              p === currentPage
+                                ? 'bg-[#4F46E5] text-white shadow-xs'
+                                : 'text-gray-600 hover:bg-gray-100'
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage >= totalPages}
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>{t('common.next')}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

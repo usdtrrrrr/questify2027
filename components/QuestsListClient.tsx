@@ -9,7 +9,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
@@ -32,6 +32,11 @@ export function QuestsListClient({
   const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
   const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'title' | 'questions' | 'duration'>('newest');
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 6;
 
   // Track deleted attempt IDs to optimistically remove them without page reload
   const [deletedAttemptIds, setDeletedAttemptIds] = useState<string[]>([]);
@@ -49,10 +54,29 @@ export function QuestsListClient({
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
+  // Reset page to 1 on filter or search change
+  const filterKey = `${searchQuery}|${categoryFilter}|${selectedTag}|${sortBy}`;
+  const [prevFilterKey, setPrevFilterKey] = useState<string>(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setPage(1);
+  }
+
   const handleAttemptDiscarded = (attemptId: string) => {
     setDeletedAttemptIds((prev) => [...prev, attemptId]);
     setToastMessage('Đã hủy bài làm dở');
   };
+
+  // Calculate unique available categories across all levels
+  const availableCategories = useMemo(() => {
+    const catsSet = new Set<string>();
+    levels.forEach((level) => {
+      if (level.category && typeof level.category === 'string' && level.category.trim()) {
+        catsSet.add(level.category.trim());
+      }
+    });
+    return Array.from(catsSet).sort();
+  }, [levels]);
 
   // Calculate unique available tags across all levels
   const availableTags = useMemo(() => {
@@ -69,13 +93,71 @@ export function QuestsListClient({
     return Array.from(tagsSet);
   }, [levels]);
 
-  // Filter levels based on selectedTag
-  const filteredLevels = useMemo(() => {
-    if (!selectedTag) return levels;
-    return levels.filter(
-      (level) => Array.isArray(level.tags) && level.tags.includes(selectedTag)
-    );
-  }, [levels, selectedTag]);
+  // Filter & Sort levels
+  const filteredAndSortedLevels = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    
+    let result = levels.filter((level) => {
+      // 1. Search Query
+      if (query) {
+        const matchesName = (level.name || '').toLowerCase().includes(query);
+        const desc = (level as any).description || '';
+        const matchesDesc = typeof desc === 'string' && desc.toLowerCase().includes(query);
+        const matchesCat = (level.category || '').toLowerCase().includes(query);
+        const matchesTags = Array.isArray(level.tags) && level.tags.some(t => t.toLowerCase().includes(query));
+        if (!matchesName && !matchesDesc && !matchesCat && !matchesTags) {
+          return false;
+        }
+      }
+
+      // 2. Category Filter
+      if (categoryFilter !== 'all' && (level.category || '') !== categoryFilter) {
+        return false;
+      }
+
+      // 3. Tag Filter
+      if (selectedTag) {
+        if (!Array.isArray(level.tags) || !level.tags.includes(selectedTag)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    // 4. Sorting
+    return result.sort((a, b) => {
+      if (sortBy === 'title') {
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'questions') {
+        return (b.questionCount || 0) - (a.questionCount || 0);
+      }
+      if (sortBy === 'duration') {
+        const durA = (a as any).timeLimitMinutes || (a.duration ? parseInt(String(a.duration), 10) : 0) || 0;
+        const durB = (b as any).timeLimitMinutes || (b.duration ? parseInt(String(b.duration), 10) : 0) || 0;
+        return durB - durA;
+      }
+      // default: newest / priority
+      return 0;
+    });
+  }, [levels, searchQuery, categoryFilter, selectedTag, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSortedLevels.length / pageSize));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const paginatedLevels = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredAndSortedLevels.slice(startIndex, startIndex + pageSize);
+  }, [filteredAndSortedLevels, currentPage, pageSize]);
+
+  const isFiltered = searchQuery !== '' || categoryFilter !== 'all' || selectedTag !== null || sortBy !== 'newest';
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setCategoryFilter('all');
+    setSelectedTag(null);
+    setSortBy('newest');
+  };
 
   // Access Code Joining States
   const [joinCode, setJoinCode] = useState('');
@@ -295,39 +377,114 @@ export function QuestsListClient({
         )}
       </section>
 
-      {/* Filter Bar */}
-      {availableTags.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-2" id="quest-tags-filter-bar">
-          <button
-            type="button"
-            onClick={() => setSelectedTag(null)}
-            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              selectedTag === null
-                ? 'bg-primary text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Tất cả
-          </button>
-          {availableTags.map((tag) => (
+      {/* Search, Filter & Sort Toolbar */}
+      <div className="mb-6 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3" id="quests-toolbar">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          {/* Search bar */}
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              id="quests-search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm kiếm bài thi theo tên, chủ đề, từ khóa..."
+              className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-ink dark:text-slate-100 placeholder:text-slate-400"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Category Filter */}
+            {availableCategories.length > 0 && (
+              <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Filter className="w-3.5 h-3.5 text-slate-400" />
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="bg-transparent outline-none cursor-pointer text-xs font-bold"
+                >
+                  <option value="all">Tất cả danh mục ({levels.length})</option>
+                  {availableCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Sort Filter */}
+            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="bg-transparent outline-none cursor-pointer text-xs font-bold"
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="title">Tên A-Z</option>
+                <option value="questions">Nhiều câu hỏi nhất</option>
+                <option value="duration">Thời gian làm bài</option>
+              </select>
+            </div>
+
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Xóa bộ lọc</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Tag Pills */}
+        {availableTags.length > 0 && (
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5" id="quest-tags-filter-bar">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Tags:</span>
             <button
-              key={tag}
               type="button"
-              onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                selectedTag === tag
-                  ? 'bg-primary text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              onClick={() => setSelectedTag(null)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                selectedTag === null
+                  ? 'bg-primary text-white shadow-2xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
               }`}
             >
-              #{tag}
+              Tất cả
             </button>
-          ))}
-        </div>
-      )}
+            {availableTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  selectedTag === tag
+                    ? 'bg-primary text-white shadow-2xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                }`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="quests-grid">
-        {filteredLevels.map((level, index) => (
+        {paginatedLevels.map((level, index) => (
           <QuestCard
             key={level.id || index}
             level={level}
@@ -340,16 +497,24 @@ export function QuestsListClient({
           />
         ))}
 
-        {filteredLevels.length === 0 && (
+        {filteredAndSortedLevels.length === 0 && (
           <div className="col-span-1 md:col-span-2 text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-100 dark:border-slate-800 shadow-sm" id="empty-quests-state">
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Compass className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-black text-ink dark:text-slate-100 mb-2">{t('quests.noTestsFound')}</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
-              {t('quests.unauthSubtitle')}
+              {isFiltered ? 'Không tìm thấy bài thi nào phù hợp với bộ lọc hiện tại.' : t('quests.unauthSubtitle')}
             </p>
-            {(userRole === 'educator' || userRole === 'admin') && (
+            {isFiltered ? (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              >
+                Xóa bộ lọc và xem tất cả
+              </button>
+            ) : (userRole === 'educator' || userRole === 'admin') && (
               <button
                 type="button"
                 id="create-test-from-empty-btn"
@@ -362,6 +527,78 @@ export function QuestsListClient({
           </div>
         )}
       </div>
+
+      {/* Pagination Controls */}
+      {filteredAndSortedLevels.length > 0 && (
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs" id="quests-pagination">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Hiển thị{' '}
+            <span className="font-bold text-ink dark:text-slate-100">
+              {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedLevels.length)}
+            </span>
+            {' - '}
+            <span className="font-bold text-ink dark:text-slate-100">
+              {Math.min(currentPage * pageSize, filteredAndSortedLevels.length)}
+            </span>{' '}
+            trên tổng số <span className="font-bold text-ink dark:text-slate-100">{filteredAndSortedLevels.length}</span> bài thi
+            {filteredAndSortedLevels.length !== levels.length && (
+              <span className="text-slate-400 font-normal"> (lọc từ {levels.length} bài thi)</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+              disabled={currentPage <= 1}
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Trước</span>
+            </button>
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((p) => {
+                  if (totalPages <= 7) return true;
+                  if (p === 1 || p === totalPages) return true;
+                  return Math.abs(p - currentPage) <= 1;
+                })
+                .map((p, idx, arr) => {
+                  const showEllipsisBefore = idx > 0 && p - arr[idx - 1] > 1;
+                  return (
+                    <React.Fragment key={p}>
+                      {showEllipsisBefore && (
+                        <span className="px-1 text-slate-400 text-xs">...</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPage(p)}
+                        className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          p === currentPage
+                            ? 'bg-primary text-white shadow-2xs'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+              disabled={currentPage >= totalPages}
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Sau</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {selectedLevel && (
         <ModeSelectionModal

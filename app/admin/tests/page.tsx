@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -10,7 +10,9 @@ import {
   Plus,
   Layers,
   Search,
-  BookOpen
+  BookOpen,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useAdminTests, AdminTestItem } from '@/hooks/useAdminTests';
@@ -65,6 +67,16 @@ export default function AdminTestsPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string>('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 9;
+
+  // Reset to page 1 whenever any filter changes
+  const filterKey = `${searchTerm}|${statusFilter}|${accessFilter}|${creatorFilter}|${difficultyFilter}|${categoryFilter}|${selectedTag}|${sortBy}|${viewMode}`;
+  const [prevFilterKey, setPrevFilterKey] = useState<string>(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setPage(1);
+  }
 
   // Extract all unique categories
   const availableCategories = useMemo(() => {
@@ -194,6 +206,14 @@ export default function AdminTestsPage() {
     selectedTag,
     sortBy
   ]);
+
+  // Total pages and paginated slice
+  const totalPages = Math.max(1, Math.ceil(displayedTests.length / pageSize));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const paginatedTests = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return displayedTests.slice(startIndex, startIndex + pageSize);
+  }, [displayedTests, currentPage, pageSize]);
 
   const isFiltered =
     searchTerm !== '' ||
@@ -362,43 +382,119 @@ export default function AdminTestsPage() {
             </Link>
           </div>
         </div>
-      ) : viewMode === 'grid' ? (
-        /* CARD GRID VIEW (Hero View requested by User) */
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5" id="admin-tests-card-grid">
-          {displayedTests.map((test) => (
-            <AdminTestCard
-              key={test._id}
-              test={test}
-              onTogglePublish={handleTogglePublish}
-              onToggleMode={handleToggleMode}
-              togglingModeKey={togglingModeKey}
-              onCopyCode={handleCopyCode}
-              copiedCodeKey={copiedCodeKey}
-              onCopyId={handleCopyId}
-              copiedIdKey={copiedIdKey}
-              onOpenAccessModal={openAccessModal}
-              onRequestDelete={setTestToDelete}
-            />
-          ))}
-        </div>
       ) : (
-        /* Compact Card Stream View */
-        <div className="space-y-3" id="admin-tests-stream-container">
-          {displayedTests.map((test) => (
-            <AdminTestCompactCard
-              key={test._id}
-              test={test}
-              onTogglePublish={handleTogglePublish}
-              onToggleMode={handleToggleMode}
-              togglingModeKey={togglingModeKey}
-              onCopyCode={handleCopyCode}
-              copiedCodeKey={copiedCodeKey}
-              onCopyId={handleCopyId}
-              copiedIdKey={copiedIdKey}
-              onOpenAccessModal={openAccessModal}
-              onRequestDelete={setTestToDelete}
-            />
-          ))}
+        <div className="space-y-6">
+          {viewMode === 'grid' ? (
+            /* CARD GRID VIEW (Hero View requested by User) */
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5" id="admin-tests-card-grid">
+              {paginatedTests.map((test) => (
+                <AdminTestCard
+                  key={test._id}
+                  test={test}
+                  onTogglePublish={handleTogglePublish}
+                  onToggleMode={handleToggleMode}
+                  togglingModeKey={togglingModeKey}
+                  onCopyCode={handleCopyCode}
+                  copiedCodeKey={copiedCodeKey}
+                  onCopyId={handleCopyId}
+                  copiedIdKey={copiedIdKey}
+                  onOpenAccessModal={openAccessModal}
+                  onRequestDelete={setTestToDelete}
+                />
+              ))}
+            </div>
+          ) : (
+            /* Compact Card Stream View */
+            <div className="space-y-3" id="admin-tests-stream-container">
+              {paginatedTests.map((test) => (
+                <AdminTestCompactCard
+                  key={test._id}
+                  test={test}
+                  onTogglePublish={handleTogglePublish}
+                  onToggleMode={handleToggleMode}
+                  togglingModeKey={togglingModeKey}
+                  onCopyCode={handleCopyCode}
+                  copiedCodeKey={copiedCodeKey}
+                  onCopyId={handleCopyId}
+                  copiedIdKey={copiedIdKey}
+                  onOpenAccessModal={openAccessModal}
+                  onRequestDelete={setTestToDelete}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Pagination Controls */}
+          {displayedTests.length > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-2xl shadow-xs" id="admin-tests-pagination">
+              <div className="text-xs font-semibold text-slate-500">
+                Showing{' '}
+                <span className="font-bold text-slate-900">
+                  {Math.min((currentPage - 1) * pageSize + 1, displayedTests.length)}
+                </span>
+                {' - '}
+                <span className="font-bold text-slate-900">
+                  {Math.min(currentPage * pageSize, displayedTests.length)}
+                </span>{' '}
+                of <span className="font-bold text-slate-900">{displayedTests.length}</span> assessments
+                {displayedTests.length !== tests.length && (
+                  <span className="text-slate-400 font-normal"> (filtered from {tests.length} total)</span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  disabled={currentPage <= 1}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => {
+                      if (totalPages <= 7) return true;
+                      if (p === 1 || p === totalPages) return true;
+                      return Math.abs(p - currentPage) <= 1;
+                    })
+                    .map((p, idx, arr) => {
+                      const showEllipsisBefore = idx > 0 && p - arr[idx - 1] > 1;
+                      return (
+                        <React.Fragment key={p}>
+                          {showEllipsisBefore && (
+                            <span className="px-1 text-slate-400 text-xs">...</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPage(p)}
+                            className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              p === currentPage
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'text-slate-600 hover:bg-slate-100'
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage >= totalPages}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
