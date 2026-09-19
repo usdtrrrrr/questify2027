@@ -24,6 +24,7 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
   });
 
   const [tagInput, setTagInput] = useState('');
+  const [showAllTags, setShowAllTags] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -163,7 +164,10 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
             Tags / Phân loại
           </label>
           <div className="min-h-[46px] w-full px-3 py-2 bg-white border border-slate-200/90 rounded-xl focus-within:ring-2 focus-within:ring-primary focus-within:border-primary focus-within:shadow-md transition-all duration-200 ease-in-out flex flex-wrap items-center gap-1.5">
-            {formData.tags.map(tag => (
+            {(formData.tags.length > 5 && !showAllTags
+              ? formData.tags.slice(0, 5)
+              : formData.tags
+            ).map(tag => (
               <span
                 key={tag}
                 className="bg-primary/10 text-primary px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"
@@ -179,6 +183,17 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
                 </button>
               </span>
             ))}
+
+            {formData.tags.length > 5 && !showAllTags && (
+              <button
+                type="button"
+                onClick={() => setShowAllTags(true)}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+              >
+                +{formData.tags.length - 5} khác
+              </button>
+            )}
+
             <input
               type="text"
               value={tagInput}

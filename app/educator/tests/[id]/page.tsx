@@ -9,14 +9,13 @@ import {
   Plus, 
   FileQuestion, 
   Layers, 
-  Clock, 
-  Award, 
-  BarChart,
   Shield,
   Activity,
   Library,
   Settings,
-  Upload
+  Upload,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
@@ -37,6 +36,15 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions' | 'settings'>('stats');
+  const [copiedId, setCopiedId] = useState(false);
+
+  const handleCopyId = () => {
+    const testIdToCopy = test?.id || test?._id || id;
+    if (!testIdToCopy) return;
+    navigator.clipboard.writeText(testIdToCopy);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
 
   if (loading) {
     return (
@@ -94,9 +102,25 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
               <span className="px-2.5 py-0.5 bg-primary/10 text-primary text-xs font-black uppercase tracking-wider rounded-md">
                 {test.category || 'General'}
               </span>
-              <span className="text-xs font-bold text-slate-500 font-mono">
-                {test.id}
+              <span className="text-xs font-bold text-slate-700 max-w-xs truncate" title={test.title}>
+                {test.title}
               </span>
+              <div className="relative inline-flex items-center">
+                <button
+                  type="button"
+                  onClick={handleCopyId}
+                  title="Copy Test ID"
+                  className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                  aria-label="Copy Test ID"
+                >
+                  {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+                {copiedId && (
+                  <span className="absolute left-full ml-1.5 px-2 py-0.5 bg-slate-900 text-white text-[11px] font-medium rounded shadow whitespace-nowrap z-10">
+                    Đã copy ID
+                  </span>
+                )}
+              </div>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight">{test.title}</h1>
           </div>
@@ -207,41 +231,6 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         <EditTestSettingsForm test={test} onUpdated={refresh} />
       ) : (
         <div className="space-y-8">
-          {/* Test Overview Metadata Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
-                <Layers className="w-4 h-4 text-primary" />
-                Questions
-              </div>
-              <p className="text-2xl font-black text-ink">{questions.length}</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
-                <BarChart className="w-4 h-4 text-primary" />
-                Difficulty
-              </div>
-              <p className="text-2xl font-black text-ink">{test.difficulty || 'Medium'}</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
-                <Clock className="w-4 h-4 text-primary" />
-                Duration
-              </div>
-              <p className="text-2xl font-black text-ink">{test.duration || '40m'}</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
-                <Award className="w-4 h-4 text-primary" />
-                Passing Threshold
-              </div>
-              <p className="text-2xl font-black text-ink">{test.passing_threshold}%</p>
-            </div>
-          </div>
-
           {/* Allowed Modes Configuration */}
           <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
