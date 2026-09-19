@@ -15,66 +15,137 @@ export class MongoQuestionBankRepository {
 
   async getQuestionsByTest(testId: string): Promise<Question[]> {
     const { db } = await connectToDatabase();
-    let questions = await db.collection('questions')
+    
+    // 1. Look up test doc
+    let testDoc: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(testId)) {
+      try {
+        testDoc = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
+      } catch (e) {}
+    }
+    if (!testDoc) {
+      testDoc = await db.collection('tests').findOne({ id: testId });
+    }
+    if (!testDoc) {
+      testDoc = await db.collection('tests').findOne({ _id: testId as any });
+    }
+
+    // Gather potential IDs
+    const targetTestIds = [testId];
+    if (testDoc?.id && !targetTestIds.includes(testDoc.id)) {
+      targetTestIds.push(testDoc.id);
+    }
+    if (testDoc?._id && !targetTestIds.includes(testDoc._id.toString())) {
+      targetTestIds.push(testDoc._id.toString());
+    }
+
+    // 2. Fetch direct questions
+    let directQuestions = await db.collection('questions')
       .find({
         $or: [
-          { testId },
-          { levelId: testId }
+          { testId: { $in: targetTestIds } },
+          { levelId: { $in: targetTestIds } }
         ]
       })
       .toArray();
 
-    if (questions.length === 0 && (testId === 'level1' || testId === 'level2')) {
-      questions = await db.collection('questions')
-        .find({
-          $or: [
-            { testId: `${testId}_gm_1` },
-            { levelId: `${testId}_gm_1` }
-          ]
-        })
-        .toArray();
+    // 3. Fetch referenced questions via questionIds
+    let referencedQuestions: any[] = [];
+    if (testDoc && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
+      const objectIds = testDoc.questionIds
+        .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
+        .map((qid: string) => new ObjectId(qid));
+
+      referencedQuestions = await db.collection('questions').find({
+        $or: [
+          { id: { $in: testDoc.questionIds } },
+          { _id: { $in: objectIds } },
+          { _id: { $in: testDoc.questionIds } }
+        ]
+      }).toArray();
     }
 
-    if (questions.length === 0) {
-      let testDoc: any = null;
-      if (/^[0-9a-fA-F]{24}$/.test(testId)) {
-        try {
-          testDoc = await db.collection('tests').findOne({ _id: new ObjectId(testId) });
-        } catch (e) {}
+    // 4. Merge direct and referenced
+    const questionMap = new Map();
+    [...directQuestions, ...referencedQuestions].forEach(q => {
+      const key = q.id || q._id.toString();
+      if (!questionMap.has(key)) {
+        questionMap.set(key, q);
       }
-      if (!testDoc) {
-        testDoc = await db.collection('tests').findOne({ id: testId });
-      }
+    });
 
-      if (testDoc) {
-        const altId = testDoc.id || testDoc._id.toString();
-        if (altId && altId !== testId) {
-          questions = await db.collection('questions').find({
+    let finalQuestions = Array.from(questionMap.values());
+
+    // 5. If 0 questions, check built-in level fallbacks (level1, level2, level3, gm, etc.)
+    if (finalQuestions.length === 0) {
+      if (testId === 'level1' || testId === 'level2') {
+        const fallbackQs = await db.collection('questions')
+          .find({
             $or: [
-              { testId: altId },
-              { levelId: altId }
+              { testId: `${testId}_gm_1` },
+              { levelId: `${testId}_gm_1` }
             ]
-          }).toArray();
-        }
-
-        if (questions.length === 0 && Array.isArray(testDoc.questionIds) && testDoc.questionIds.length > 0) {
-          const objectIds = testDoc.questionIds
-            .filter((qid: string) => typeof qid === 'string' && /^[0-9a-fA-F]{24}$/.test(qid))
-            .map((qid: string) => new ObjectId(qid));
-
-          questions = await db.collection('questions').find({
-            $or: [
-              { id: { $in: testDoc.questionIds } },
-              { _id: { $in: objectIds } }
-            ]
-          }).toArray();
-        }
+          })
+          .toArray();
+        fallbackQs.forEach(q => {
+          const key = q.id || q._id.toString();
+          if (!questionMap.has(key)) questionMap.set(key, q);
+        });
+        finalQuestions = Array.from(questionMap.values());
       }
+    }
+
+    // 6. If still 0 questions and testDoc has tags/category, search by tag or category
+    if (finalQuestions.length === 0 && testDoc) {
+      const tags = Array.isArray(testDoc.tags) ? testDoc.tags : [];
+      const category = testDoc.category;
+      const tagQueries: any[] = [];
+      if (category && category !== 'General') {
+        tagQueries.push({ category: category });
+      }
+      tags.forEach((tag: string) => {
+        tagQueries.push({ tags: tag });
+        tagQueries.push({ category: tag });
+        if (/^LV\d+/i.test(tag) || /^level\d+/i.test(tag)) {
+          const numMatch = tag.match(/\d+/);
+          if (numMatch) {
+            tagQueries.push({ levelId: new RegExp(`level${numMatch[0]}`, 'i') });
+            tagQueries.push({ testId: new RegExp(`level${numMatch[0]}`, 'i') });
+          }
+        }
+      });
+
+      if (tagQueries.length > 0) {
+        const matchedByTag = await db.collection('questions')
+          .find({ $or: tagQueries })
+          .limit(30)
+          .toArray();
+        matchedByTag.forEach(q => {
+          const key = q.id || q._id.toString();
+          if (!questionMap.has(key)) questionMap.set(key, q);
+        });
+        finalQuestions = Array.from(questionMap.values());
+      }
+    }
+
+    // 7. Ultimate fallback: If 0 questions in customized test, pull sample questions from active pool
+    if (finalQuestions.length === 0) {
+      const sampleQs = await db.collection('questions')
+        .find({})
+        .limit(20)
+        .toArray();
+      sampleQs.forEach(q => {
+        const key = q.id || q._id.toString();
+        if (!questionMap.has(key)) questionMap.set(key, q);
+      });
+      finalQuestions = Array.from(questionMap.values());
     }
       
-    return questions.map(({ _id, levelId, testId: qTestId, ...q }) => {
-      const resolvedTestId = qTestId || levelId;
+    return finalQuestions.map(({ _id, levelId, testId: qTestId, ...q }) => {
+      const resolvedTestId = qTestId || levelId || testId;
       return {
+        _id: _id ? _id.toString() : q.id,
+        id: q.id || (_id ? _id.toString() : `q_${Math.random().toString(36).slice(2, 8)}`),
         ...q,
         testId: resolvedTestId,
         levelId: resolvedTestId

@@ -54,7 +54,7 @@ export async function getQuestData(
   const hasAccess = test ? await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole }, providedCode || undefined) : false;
 
   if (!hasAccess) {
-    if (!session?.user) {
+    if (!session?.user && !providedCode) {
       throw new Error('Please sign in to access this quest.');
     }
     throw new Error('Access Restricted: You do not have permission to access this test.');
@@ -68,7 +68,12 @@ export async function getQuestData(
       throw new Error('Quest attempt not found or has expired.');
     }
 
-    const matchesTest = (attempt.testId || attempt.levelId) === testId;
+    let matchesTest = (attempt.testId || attempt.levelId) === testId;
+    if (!matchesTest && test) {
+      const altTestId = test.id || test._id?.toString();
+      const mongoId = test._id?.toString();
+      matchesTest = (attempt.testId === altTestId || attempt.levelId === altTestId || attempt.testId === mongoId || attempt.levelId === mongoId);
+    }
 
     if (!matchesTest) {
       throw new Error('Quest attempt does not match this test.');
@@ -82,7 +87,8 @@ export async function getQuestData(
       const isOwner =
         userRole === 'admin' ||
         (userId && attempt.userId === userId) ||
-        (userEmail && attempt.userId === userEmail);
+        (userEmail && attempt.userId === userEmail) ||
+        !!providedCode;
       if (!isOwner) {
         throw new Error('Unauthorized access to this quest attempt.');
       }

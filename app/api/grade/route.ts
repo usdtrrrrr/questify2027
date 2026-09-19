@@ -7,7 +7,7 @@ import { testRepo, resultsRepo } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
-    const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId } = await req.json();
+    const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code } = await req.json();
     const testId = inputTestId || legacyLevelId;
     
     if (!testId || !answers) {
@@ -33,11 +33,18 @@ export async function POST(req: Request) {
 
     // Check per-test access control
     const test = await testRepo.getTestById(testId);
-    if (test && !testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
-      return NextResponse.json(
-        { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
-        { status: 403 }
+    if (test) {
+      const hasAccess = await testRepo.checkTestAccessAsync(
+        test,
+        { userId, userEmail, username, userRole },
+        code || undefined
       );
+      if (!hasAccess && !attemptId) {
+        return NextResponse.json(
+          { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
+          { status: 403 }
+        );
+      }
     }
 
     // Verify attempt if provided
@@ -51,7 +58,13 @@ export async function POST(req: Request) {
         );
       }
 
-      const matchesTest = (attemptRecord.testId || attemptRecord.levelId) === testId;
+      let matchesTest = (attemptRecord.testId || attemptRecord.levelId) === testId;
+      if (!matchesTest && test) {
+        const altTestId = test.id || test._id?.toString();
+        const mongoId = test._id?.toString();
+        matchesTest = (attemptRecord.testId === altTestId || attemptRecord.levelId === altTestId || attemptRecord.testId === mongoId || attemptRecord.levelId === mongoId);
+      }
+
       if (!matchesTest) {
         return NextResponse.json(
           { success: false, error: 'Attempt does not match this test' },
@@ -63,7 +76,8 @@ export async function POST(req: Request) {
         const isOwner =
           userRole === 'admin' ||
           (userId && attemptRecord.userId === userId) ||
-          (userEmail && attemptRecord.userId === userEmail);
+          (userEmail && attemptRecord.userId === userEmail) ||
+          !!code;
         if (!isOwner) {
           return NextResponse.json(
             { success: false, error: 'Unauthorized: Attempt belongs to another user' },

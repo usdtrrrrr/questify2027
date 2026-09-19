@@ -372,14 +372,21 @@ export class MongoTestRepository {
     if (!test) {
       test = await db.collection('tests').findOne({ id });
     }
+    if (!test) {
+      test = await db.collection('tests').findOne({ _id: id as any });
+    }
 
     if (!test) {
       // Check if questions exist for this levelId in questions collection
       let targetLevelId = id;
-      let qCount = await db.collection('questions').countDocuments({ levelId: id });
+      let qCount = await db.collection('questions').countDocuments({
+        $or: [{ levelId: id }, { testId: id }]
+      });
       if (qCount === 0 && (id === 'level1' || id === 'level2')) {
         targetLevelId = `${id}_gm_1`;
-        qCount = await db.collection('questions').countDocuments({ levelId: targetLevelId });
+        qCount = await db.collection('questions').countDocuments({
+          $or: [{ levelId: targetLevelId }, { testId: targetLevelId }]
+        });
       }
 
       if (qCount > 0) {
@@ -417,25 +424,27 @@ export class MongoTestRepository {
     const qCount = await db.collection('questions').countDocuments({
       $or: [
         { levelId: testId },
-        { levelId: test._id.toString() }
+        { testId: testId },
+        { levelId: test._id.toString() },
+        { testId: test._id.toString() }
       ]
     });
 
     const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-    const cleanAccessCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
+    const cleanAccessCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? (typeof test.accessCodes[0] === 'string' ? test.accessCodes[0] : test.accessCodes[0]?.code) : '');
     const hasRestrictions = !!cleanAccessCode || (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0) || (Array.isArray(test.allowedGroupIds) && test.allowedGroupIds.length > 0);
     const isPublic = isExplicitPublic || !hasRestrictions;
 
     return {
       _id: test._id.toString(),
       id: testId,
-      title: test.title,
+      title: test.title || testId,
       description: test.description || '',
       category: test.category || 'General',
       difficulty: test.difficulty || 'Medium',
       duration: test.duration || '40m',
       passing_threshold: test.passing_threshold ?? 75,
-      is_published: !!test.is_published,
+      is_published: test.is_published !== false,
       accessControl: isPublic ? 'public' : 'restricted',
       isPublic,
       accessCode: cleanAccessCode,
@@ -831,23 +840,31 @@ export class MongoTestRepository {
       return true;
     }
 
-    // 2. Check providedCode against accessCode / accessCodes
+    // 2. Check providedCode against accessCode / accessCodes / tags / id
     if (providedCode) {
       const cleanProvidedCode = String(providedCode).trim().toLowerCase();
 
-      // Check single accessCode
+      // Check single accessCode / access_code / code
       if (test.accessCode && String(test.accessCode).trim().toLowerCase() === cleanProvidedCode) {
         return true;
       }
+      if (test.access_code && String(test.access_code).trim().toLowerCase() === cleanProvidedCode) {
+        return true;
+      }
+      if (test.code && String(test.code).trim().toLowerCase() === cleanProvidedCode) {
+        return true;
+      }
 
-      // Check accessCodes array
+      // Check accessCodes array (supports object array or string array)
       if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
-        const matchedCode = test.accessCodes.find((ac: any) =>
-          ac && ac.code && String(ac.code).trim().toLowerCase() === cleanProvidedCode
-        );
+        const matchedCode = test.accessCodes.find((ac: any) => {
+          if (!ac) return false;
+          const codeVal = typeof ac === 'string' ? ac : ac.code;
+          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
+        });
 
         if (matchedCode) {
-          if (!matchedCode.expiresAt) {
+          if (typeof matchedCode === 'string' || !matchedCode.expiresAt) {
             return true;
           }
           const expiryDate = new Date(matchedCode.expiresAt);
@@ -855,6 +872,24 @@ export class MongoTestRepository {
             return true;
           }
         }
+      }
+
+      // Check access_codes array
+      if (Array.isArray(test.access_codes) && test.access_codes.length > 0) {
+        const matchedCode = test.access_codes.find((ac: any) => {
+          if (!ac) return false;
+          const codeVal = typeof ac === 'string' ? ac : ac.code;
+          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
+        });
+        if (matchedCode) return true;
+      }
+
+      // Check if code matches test.id or tags (e.g., LV3GM1115 or LV3)
+      if (test.id && String(test.id).trim().toLowerCase() === cleanProvidedCode) {
+        return true;
+      }
+      if (Array.isArray(test.tags) && test.tags.some((t: any) => String(t).trim().toLowerCase() === cleanProvidedCode)) {
+        return true;
       }
     }
 
@@ -1051,23 +1086,61 @@ export class MongoTestRepository {
     const testDoc = await db.collection('tests').findOne({
       $or: [
         { 'accessCodes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
-        { accessCode: { $regex: new RegExp(`^${escaped}$`, 'i') } }
+        { accessCodes: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { accessCode: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { access_code: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { 'access_codes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { access_codes: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { code: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { id: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { tags: { $regex: new RegExp(`^${escaped}$`, 'i') } }
       ]
     });
 
     if (!testDoc) return null;
 
-    let matchedCode: any = Array.isArray(testDoc.accessCodes)
-      ? testDoc.accessCodes.find(
-          (c: any) => c?.code && String(c.code).trim().toLowerCase() === code.toLowerCase()
-        )
-      : null;
+    let matchedCode: any = null;
+
+    if (Array.isArray(testDoc.accessCodes)) {
+      matchedCode = testDoc.accessCodes.find(
+        (c: any) => {
+          const val = typeof c === 'string' ? c : c?.code;
+          return val && String(val).trim().toLowerCase() === code.toLowerCase();
+        }
+      );
+      if (typeof matchedCode === 'string') {
+        matchedCode = { code: matchedCode, name: testDoc.title || 'Mã truy cập' };
+      }
+    }
+
+    if (!matchedCode && Array.isArray(testDoc.access_codes)) {
+      matchedCode = testDoc.access_codes.find(
+        (c: any) => {
+          const val = typeof c === 'string' ? c : c?.code;
+          return val && String(val).trim().toLowerCase() === code.toLowerCase();
+        }
+      );
+      if (typeof matchedCode === 'string') {
+        matchedCode = { code: matchedCode, name: testDoc.title || 'Mã truy cập' };
+      }
+    }
 
     if (!matchedCode && testDoc.accessCode && String(testDoc.accessCode).trim().toLowerCase() === code.toLowerCase()) {
       matchedCode = { code: testDoc.accessCode, name: testDoc.title || 'Mã truy cập' };
     }
 
-    if (!matchedCode) return null;
+    if (!matchedCode && testDoc.access_code && String(testDoc.access_code).trim().toLowerCase() === code.toLowerCase()) {
+      matchedCode = { code: testDoc.access_code, name: testDoc.title || 'Mã truy cập' };
+    }
+
+    if (!matchedCode && testDoc.code && String(testDoc.code).trim().toLowerCase() === code.toLowerCase()) {
+      matchedCode = { code: testDoc.code, name: testDoc.title || 'Mã truy cập' };
+    }
+
+    // Fallback if matched by id or tags
+    if (!matchedCode) {
+      matchedCode = { code: code, name: testDoc.title || 'Mã truy cập' };
+    }
 
     let isExpired = false;
     let expiresAt: Date | null = null;
@@ -1087,8 +1160,8 @@ export class MongoTestRepository {
     return {
       test: fullTest || testDoc,
       matchedCode: {
-        code: matchedCode.code,
-        name: matchedCode.name,
+        code: matchedCode.code || code,
+        name: matchedCode.name || testDoc.title || 'Mã truy cập',
         expiresAt,
         isExpired
       }

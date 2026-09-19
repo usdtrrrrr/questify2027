@@ -52,6 +52,7 @@ export function useQuizEngine(
 
   // Table of Contents / Flagging specific state
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const currentAttemptIdRef = useRef<string | null>(null);
 
   const toggleFlag = useCallback((qId: string) => {
     setFlagged(prev => ({ ...prev, [qId]: !prev[qId] }));
@@ -61,7 +62,13 @@ export function useQuizEngine(
     let isMounted = true;
 
     async function initQuest() {
+      // If we already transitioned to this attempt ID in memory, skip redundant re-fetch
+      if (queryAttemptId && currentAttemptIdRef.current === queryAttemptId) {
+        return;
+      }
+
       setLoading(true);
+      setAccessError(null);
       try {
         if (queryAttemptId) {
           // Attempt ID is present in URL: fetch server-recorded attempt
@@ -74,7 +81,9 @@ export function useQuizEngine(
 
           const serverMode = data.attempt?.mode || 'test';
           setActiveMode(serverMode);
-          setCurrentAttemptId(data.attempt?.id || queryAttemptId);
+          const resolvedAttemptId = data.attempt?.id || queryAttemptId;
+          setCurrentAttemptId(resolvedAttemptId);
+          currentAttemptIdRef.current = resolvedAttemptId;
           setShowModePicker(false);
 
           if (data.attempt?.answers && typeof data.attempt.answers === 'object') {
@@ -131,6 +140,7 @@ export function useQuizEngine(
             if (!isMounted) return;
             setActiveMode(targetMode);
             setCurrentAttemptId(startData.attemptId);
+            currentAttemptIdRef.current = startData.attemptId;
             setShowModePicker(false);
             if (targetMode === 'train') {
               setQuestions([...data.questions]);
@@ -192,6 +202,7 @@ export function useQuizEngine(
 
       setActiveMode(mode);
       setCurrentAttemptId(data.attemptId);
+      currentAttemptIdRef.current = data.attemptId;
       setShowModePicker(false);
       const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
       if (mode === 'test') {
