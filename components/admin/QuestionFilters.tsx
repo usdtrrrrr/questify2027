@@ -12,6 +12,7 @@ interface QuestionFiltersProps {
   onTypeChange: (value: string) => void;
   availableLevels: string[];
   availableTypes: string[];
+  testOptions?: Array<{ id: string; title: string }>;
   onNewQuestion?: () => void;
   onSmartUpload?: () => void;
 }

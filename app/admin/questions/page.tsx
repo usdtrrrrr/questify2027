@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
@@ -13,13 +13,14 @@ export default function AdminQuestionsPage() {
   // Pagination & Filtering
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [selectedLevel, setSelectedLevel] = useState('');
+  const [selectedTestId, setSelectedTestId] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
   const [availableLevels, setAvailableLevels] = useState<string[]>([]);
   const [availableTypes, setAvailableTypes] = useState<string[]>([]);
+  const [testOptions, setTestOptions] = useState<Array<{ id: string; title: string }>>([]);
 
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -35,33 +36,6 @@ export default function AdminQuestionsPage() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const fetchQuestions = useCallback(() => {
-    setLoading(true);
-    const params = new URLSearchParams({
-      page: page.toString(),
-      limit: '10',
-    });
-    if (debouncedSearch) params.append('search', debouncedSearch);
-    if (selectedLevel) params.append('levelId', selectedLevel);
-    if (selectedType) params.append('type', selectedType);
-
-    fetch(`/api/admin/questions?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.questions) {
-          setQuestions(data.questions);
-          setTotalPages(data.pages || 1);
-          if (data.availableLevels) setAvailableLevels(data.availableLevels);
-          if (data.availableTypes) setAvailableTypes(data.availableTypes);
-        }
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Failed to load questions:', err);
-        setLoading(false);
-      });
-  }, [debouncedSearch, page, selectedLevel, selectedType]);
-
   // Data fetching effect
   useEffect(() => {
     let ignore = false;
@@ -71,7 +45,7 @@ export default function AdminQuestionsPage() {
       limit: '10',
     });
     if (debouncedSearch) params.append('search', debouncedSearch);
-    if (selectedLevel) params.append('levelId', selectedLevel);
+    if (selectedTestId) params.append('levelId', selectedTestId);
     if (selectedType) params.append('type', selectedType);
 
     fetch(`/api/admin/questions?${params.toString()}`)
@@ -83,6 +57,7 @@ export default function AdminQuestionsPage() {
             setTotalPages(data.pages || 1);
             if (data.availableLevels) setAvailableLevels(data.availableLevels);
             if (data.availableTypes) setAvailableTypes(data.availableTypes);
+            if (data.testOptions) setTestOptions(data.testOptions);
           }
           setLoading(false);
         }
@@ -97,10 +72,10 @@ export default function AdminQuestionsPage() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, page, selectedLevel, selectedType, refreshTrigger]);
+  }, [debouncedSearch, page, selectedTestId, selectedType, refreshTrigger]);
 
-  const handleLevelChange = (level: string) => {
-    setSelectedLevel(level);
+  const handleTestIdChange = (level: string) => {
+    setSelectedTestId(level);
     setPage(1);
   };
 
@@ -125,12 +100,13 @@ export default function AdminQuestionsPage() {
       <QuestionFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        selectedLevel={selectedLevel}
-        onLevelChange={handleLevelChange}
+        selectedLevel={selectedTestId}
+        onLevelChange={handleTestIdChange}
         selectedType={selectedType}
         onTypeChange={handleTypeChange}
         availableLevels={availableLevels}
         availableTypes={availableTypes}
+        testOptions={testOptions}
         onNewQuestion={() => setShowAddModal(true)}
         onSmartUpload={() => setShowSmartUploadModal(true)}
       />
@@ -149,7 +125,7 @@ export default function AdminQuestionsPage() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         availableLevels={availableLevels}
-        defaultLevelId={selectedLevel || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
+        defaultLevelId={selectedTestId || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
         isAdmin={true}
         onQuestionAdded={handleQuestionAdded}
       />
@@ -160,7 +136,7 @@ export default function AdminQuestionsPage() {
         onClose={() => setShowSmartUploadModal(false)}
         isAdmin={true}
         availableLevels={availableLevels}
-        targetTestId={selectedLevel || undefined}
+        targetTestId={selectedTestId || undefined}
         onUploadSuccess={() => {
           setRefreshTrigger((prev) => prev + 1);
         }}

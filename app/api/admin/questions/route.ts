@@ -16,7 +16,22 @@ export async function GET(req: Request) {
 
   try {
     const result = await repository.listQuestionsAdmin({ search, levelId, type }, page, limit);
-    return NextResponse.json(result);
+    const tests = await repository.listTests();
+    const testTitleMap = new Map<string, string>();
+    tests.forEach((t) => {
+      if (t.id && t.title) testTitleMap.set(t.id, t.title);
+      if (t._id && t.title) testTitleMap.set(t._id, t.title);
+    });
+
+    const testOptions: Array<{ id: string; title: string }> = (result.availableTests || []).map((id: string) => ({
+      id,
+      title: testTitleMap.get(id) || id
+    }));
+
+    return NextResponse.json({
+      ...result,
+      testOptions
+    });
   } catch (err) {
     console.error('Questions GET Error:', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
