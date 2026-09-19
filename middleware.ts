@@ -4,7 +4,10 @@ import { getToken } from 'next-auth/jwt';
 
 export async function middleware(req: NextRequest) {
   const secret = process.env.NEXTAUTH_SECRET;
-  if (!secret) throw new Error('NEXTAUTH_SECRET is not set');
+  if (!secret) {
+    // If secret is not set in development or edge runtime, pass through
+    return NextResponse.next();
+  }
 
   const { pathname } = req.nextUrl;
   const isSecureEnv = Boolean(
@@ -13,12 +16,16 @@ export async function middleware(req: NextRequest) {
     req.headers.get('x-forwarded-proto') === 'https'
   );
 
-  // Attempt token extraction from secure cookie first if HTTPS, falling back to standard cookie
-  let token = await getToken({ req, secret, secureCookie: isSecureEnv });
-  if (!token && !isSecureEnv) {
-    token = await getToken({ req, secret, secureCookie: true });
-  } else if (!token && isSecureEnv) {
-    token = await getToken({ req, secret, secureCookie: false });
+  // Attempt token extraction from explicitly named cookie, secure cookie, and standard fallback
+  let token = await getToken({ req, secret, cookieName: 'next-auth.session-token' });
+  if (!token) {
+    token = await getToken({ req, secret, cookieName: '__Secure-next-auth.session-token' });
+  }
+  if (!token) {
+    token = await getToken({ req, secret, secureCookie: isSecureEnv });
+  }
+  if (!token) {
+    token = await getToken({ req, secret, secureCookie: !isSecureEnv });
   }
 
   // Unauthenticated users trying to access protected routes

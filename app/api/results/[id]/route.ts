@@ -55,13 +55,16 @@ export async function GET(
       );
     }
 
+    const resolvedTestId = resultDoc.levelId || resultDoc.testId || '';
+
     return NextResponse.json({
       _id: resultDoc._id.toString(),
       totalScore: resultDoc.totalScore ?? 0,
       maxPossibleScore: resultDoc.maxPossibleScore ?? 0,
       categoryScores: resultDoc.categoryScores || [],
       questionResults: resultDoc.questionResults || [],
-      levelId: resultDoc.levelId || '',
+      levelId: resolvedTestId,
+      testId: resolvedTestId,
       submittedAt: resultDoc.submittedAt || null
     });
   } catch (error) {

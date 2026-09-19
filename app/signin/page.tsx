@@ -30,7 +30,21 @@ function SignInForm() {
       if (res?.error) {
         setError(t('auth.signInInvalid'));
       } else {
-        router.push('/');
+        const rawCallback = searchParams.get('callbackUrl');
+        let destination = '/';
+        if (rawCallback) {
+          try {
+            if (rawCallback.startsWith('http://') || rawCallback.startsWith('https://')) {
+              const parsed = new URL(rawCallback);
+              destination = parsed.pathname + parsed.search;
+            } else if (rawCallback.startsWith('/')) {
+              destination = rawCallback;
+            }
+          } catch (e) {
+            destination = '/';
+          }
+        }
+        window.location.href = destination;
       }
     } catch (err: any) {
       setError(t('auth.signInGenericError'));
