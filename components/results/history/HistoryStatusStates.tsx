@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Loader2, LogIn, RotateCcw } from 'lucide-react';
+import { Loader2, LogIn, RotateCcw, AlertTriangle, ScrollText, Zap } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export function HistoryLoadingState() {
@@ -56,8 +56,8 @@ export function HistoryErrorState({ error, onRetry }: HistoryErrorStateProps) {
 
   return (
     <div className="w-full max-w-2xl mx-auto my-12 p-8 bg-white rounded-3xl border-2 border-red-200 text-center shadow-lg" id="history-error-state">
-      <div className="w-14 h-14 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
-        ⚠️
+      <div className="w-14 h-14 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 font-bold">
+        <AlertTriangle className="w-7 h-7 text-red-500" />
       </div>
       <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">{t('history.failedToLoad')}</h2>
       <p className="text-gray-600 mb-6 text-sm">{error}</p>
@@ -78,8 +78,8 @@ export function HistoryEmptyState() {
 
   return (
     <div className="bg-white rounded-3xl border-2 border-gray-200 p-12 text-center max-w-xl mx-auto shadow-sm" id="history-empty-state">
-      <div className="w-20 h-20 bg-indigo-50 text-[#4F46E5] rounded-full flex items-center justify-center mx-auto mb-5 text-3xl">
-        📜
+      <div className="w-20 h-20 bg-indigo-50 text-[#4F46E5] rounded-full flex items-center justify-center mx-auto mb-5">
+        <ScrollText className="w-9 h-9 text-[#4F46E5]" />
       </div>
       <h2 className="text-2xl font-black text-[#1E1B4B] mb-2">{t('history.noAttemptsYet')}</h2>
       <p className="text-gray-600 mb-6 text-sm leading-relaxed">
@@ -89,7 +89,8 @@ export function HistoryEmptyState() {
         href="/quests"
         className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold rounded-xl transition-all shadow-md shadow-indigo-500/20"
       >
-        {t('history.startFirstQuest')} ⚡
+        <span>{t('history.startFirstQuest')}</span>
+        <Zap className="w-4 h-4" />
       </Link>
     </div>
   );

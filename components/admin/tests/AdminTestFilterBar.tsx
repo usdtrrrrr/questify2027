@@ -279,9 +279,9 @@ export function AdminTestFilterBar({
               className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="all">All Creators</option>
-              <option value="admin">🛡️ Created by Admin</option>
-              <option value="educator">👨‍🏫 Educators / Custom</option>
-              <option value="system">⚙️ System Defaults</option>
+              <option value="admin">Created by Admin</option>
+              <option value="educator">Educators / Custom</option>
+              <option value="system">System Defaults</option>
             </select>
           </div>
 
@@ -294,8 +294,8 @@ export function AdminTestFilterBar({
               className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="all">All Access Types</option>
-              <option value="public">🌐 Public (No Passcode)</option>
-              <option value="protected">🔒 Passcode / Restricted</option>
+              <option value="public">Public (No Passcode)</option>
+              <option value="protected">Passcode / Restricted</option>
             </select>
           </div>
 
@@ -308,9 +308,9 @@ export function AdminTestFilterBar({
               className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
               <option value="all">All Difficulties</option>
-              <option value="easy">🟢 Easy</option>
-              <option value="medium">🟡 Medium</option>
-              <option value="hard">🔴 Hard</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
             </select>
           </div>
 
@@ -409,7 +409,7 @@ export function AdminTestFilterBar({
 
           {creatorFilter !== 'all' && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200/70 font-semibold">
-              Creator: {creatorFilter === 'admin' ? '🛡️ Admin' : creatorFilter === 'educator' ? 'Educators' : 'System'}
+              Creator: {creatorFilter === 'admin' ? 'Admin' : creatorFilter === 'educator' ? 'Educators' : 'System'}
               <button
                 type="button"
                 onClick={() => onCreatorFilterChange('all')}

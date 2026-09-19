@@ -10,7 +10,8 @@ import {
   XCircle, 
   Filter,
   Check,
-  X
+  X,
+  Lightbulb
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AnswerDisplay } from './AnswerDisplay';
@@ -246,8 +247,9 @@ export function QuestionReviewSection({ questionResults }: QuestionReviewSection
                     {/* Explanation */}
                     {q.explanation && (
                       <div className="mt-3 p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs" id={`question-explanation-${displayIndex}`}>
-                        <div className="text-[11px] font-bold uppercase tracking-wider mb-1.5 text-indigo-600">
-                          💡 {t('results.explanation')}
+                        <div className="text-[11px] font-bold uppercase tracking-wider mb-1.5 text-indigo-600 flex items-center gap-1.5">
+                          <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                          <span>{t('results.explanation')}</span>
                         </div>
                         <p className="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed whitespace-pre-wrap">
                           {q.explanation}

@@ -87,7 +87,14 @@ export function AdminTestCompactCard({
                   : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
-              {isAdminCreator ? '🛡️ Admin' : test.creatorEmail?.split('@')[0]}
+              {isAdminCreator ? (
+                <>
+                  <Shield className="w-3 h-3 text-purple-600" />
+                  <span>Admin</span>
+                </>
+              ) : (
+                test.creatorEmail?.split('@')[0]
+              )}
             </span>
           )}
           <span className="text-xs text-slate-400 font-mono ml-1">

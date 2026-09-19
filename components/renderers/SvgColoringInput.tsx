@@ -4,7 +4,7 @@ import React from 'react';
 import { SvgColoringQuestion } from '@/lib/types';
 import { SvgColoringIllustration } from './SvgColoringIllustration';
 import { ImageColoringCanvas } from './ImageColoringCanvas';
-import { RotateCcw, Trash2, CheckCircle2, AlertTriangle, Sparkles, Paintbrush, Eraser } from 'lucide-react';
+import { RotateCcw, Trash2, CheckCircle2, AlertTriangle, Sparkles, Paintbrush, Eraser, Palette } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useSvgColoring, type SvgColoringValue } from '@/hooks/useSvgColoring';
 
@@ -140,12 +140,13 @@ export function SvgColoringInput({
 
         {/* Neutral Counter */}
         <div className="flex items-center gap-2 text-xs font-bold">
-          <span className={`px-2.5 py-1 rounded-lg border transition-colors ${
+          <span className={`px-2.5 py-1 rounded-lg border transition-colors flex items-center gap-1.5 ${
             totalColoredCount > 0
               ? 'bg-primary/10 text-primary border-primary/20'
               : 'bg-slate-50 text-slate-500 border-slate-200/90'
           }`}>
-            🎨 {t('questions.sectionsColored', { count: totalColoredCount })}
+            <Palette className="w-3.5 h-3.5" />
+            <span>{t('questions.sectionsColored', { count: totalColoredCount })}</span>
           </span>
         </div>
       </div>

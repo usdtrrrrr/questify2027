@@ -21,7 +21,7 @@ export const results = {
     exploreMore: 'Khám phá Thêm Bài thi',
     returnHome: 'Về Trang chủ',
     sectionsPainted: '{count} vùng đã tô',
-    robotLabel: '🤖 Robot AI',
-    girlLabel: '👧 Cô bé',
-    puppyLabel: '🐶 Chú cún'
+    robotLabel: 'Robot AI',
+    girlLabel: 'Cô bé',
+    puppyLabel: 'Chú cún'
   };

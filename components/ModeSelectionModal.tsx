@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle } from 'lucide-react';
+import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ModeSelectionModalProps {
@@ -258,8 +258,8 @@ export function ModeSelectionModal({
           >
             {isStarting ? (
               <>
+                <Loader2 className="w-4 h-4 animate-spin" />
                 <span>{t('common.loading')}</span>
-                <span className="animate-spin text-sm">⏳</span>
               </>
             ) : (
               <>

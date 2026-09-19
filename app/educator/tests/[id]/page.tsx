@@ -15,7 +15,11 @@ import {
   Settings,
   Upload,
   Copy,
-  Check
+  Check,
+  Crosshair,
+  ArrowLeftRight,
+  ListOrdered,
+  CheckSquare
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
@@ -383,20 +387,24 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                           })}
                         </div>
                       ) : q.question_type === 'hotspot' ? (
-                        <p className="text-xs text-primary font-medium">
-                          🎯 Hotspot Canvas: {q.zones?.length || 0} target zones configured
+                        <p className="text-xs text-primary font-medium flex items-center gap-1.5">
+                          <Crosshair className="w-3.5 h-3.5" />
+                          <span>Hotspot Canvas: {q.zones?.length || 0} target zones configured</span>
                         </p>
                       ) : q.question_type === 'matching' ? (
-                        <p className="text-xs text-primary font-medium">
-                          🔄 Matching: {Array.isArray(q.correct_answer) ? q.correct_answer.length : 0} item pairs
+                        <p className="text-xs text-primary font-medium flex items-center gap-1.5">
+                          <ArrowLeftRight className="w-3.5 h-3.5" />
+                          <span>Matching: {Array.isArray(q.correct_answer) ? q.correct_answer.length : 0} item pairs</span>
                         </p>
                       ) : q.question_type === 'ordering' ? (
-                        <p className="text-xs text-primary font-medium">
-                          🔢 Ordering Sequence: {q.options?.length || 0} steps
+                        <p className="text-xs text-primary font-medium flex items-center gap-1.5">
+                          <ListOrdered className="w-3.5 h-3.5" />
+                          <span>Ordering Sequence: {q.options?.length || 0} steps</span>
                         </p>
                       ) : q.question_type === 'multiple_true_false' || q.question_type === 'matrix_choice' ? (
-                        <p className="text-xs text-primary font-medium">
-                          ✓/✗ Statements: {q.statements?.length || 0} evaluations ({q.options?.[0] || 'Đúng'} / {q.options?.[1] || 'Sai'})
+                        <p className="text-xs text-primary font-medium flex items-center gap-1.5">
+                          <CheckSquare className="w-3.5 h-3.5" />
+                          <span>Statements: {q.statements?.length || 0} evaluations ({q.options?.[0] || 'Đúng'} / {q.options?.[1] || 'Sai'})</span>
                         </p>
                       ) : null}
                     </div>

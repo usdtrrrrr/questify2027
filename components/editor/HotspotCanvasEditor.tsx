@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, CheckSquare, Square, Crosshair } from 'lucide-react';
+import { Plus, Trash2, CheckSquare, Square, Crosshair, AlertTriangle } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
 
@@ -117,8 +117,9 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
       </div>
 
       {!data.zones.some(z => !!z.isCorrect) && (
-        <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-xs text-warning font-medium">
-          ⚠️ At least one zone must have <strong>isCorrect: true</strong> marked as the correct answer.
+        <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-xs text-warning font-medium flex items-center gap-1.5">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+          <span>At least one zone must have <strong>isCorrect: true</strong> marked as the correct answer.</span>
         </div>
       )}
 

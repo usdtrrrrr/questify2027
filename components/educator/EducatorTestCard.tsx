@@ -11,6 +11,9 @@ import {
   Share2,
   Eye,
   Shield,
+  ShieldCheck,
+  Lock,
+  Globe,
   Clock,
   HelpCircle,
   Users,
@@ -217,8 +220,9 @@ export function EducatorTestCard({
               </button>
 
               {isPublic ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <span className="text-[10px] leading-none">🟢</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                  <Globe className="w-3 h-3 text-emerald-600" />
                   <span>Public</span>
                 </span>
               ) : (
@@ -226,13 +230,14 @@ export function EducatorTestCard({
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
                     {cleanCode ? (
                       <>
-                        <span className="text-amber-700 font-semibold">🔒 Code:</span>
+                        <Lock className="w-3 h-3 text-amber-700" />
+                        <span className="text-amber-700 font-semibold">Code:</span>
                         <span className="font-mono font-black tracking-wider text-amber-950">{cleanCode}</span>
                       </>
                     ) : (
                       <>
-                        <Shield className="w-3 h-3 text-amber-600 shrink-0" />
-                        <span>🔒 Restricted</span>
+                        <Lock className="w-3 h-3 text-amber-600 shrink-0" />
+                        <span>Restricted</span>
                       </>
                     )}
                   </span>
@@ -258,7 +263,8 @@ export function EducatorTestCard({
             <div className="flex items-center gap-2">
               {test.creatorEmail && test.creatorEmail !== 'System' && (
                 <span className="px-2 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-md text-[10px] font-bold inline-flex items-center gap-1" title={test.creatorEmail}>
-                  🛡️ {test.creatorEmail.includes('admin') || test.creatorEmail.includes('dollar') || test.creatorEmail.includes('truong') ? 'Admin' : test.creatorEmail}
+                  <ShieldCheck className="w-3 h-3 text-purple-600" />
+                  <span>{test.creatorEmail.includes('admin') || test.creatorEmail.includes('dollar') || test.creatorEmail.includes('truong') ? 'Admin' : test.creatorEmail}</span>
                 </span>
               )}
               <span className="text-[11px] font-bold text-gray-400 capitalize">

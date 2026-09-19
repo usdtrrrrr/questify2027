@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Clock, Play, CheckCircle2, BookOpen, Award, ArrowRight, Trash2, Loader2 } from 'lucide-react';
+import { Clock, Play, CheckCircle2, BookOpen, Award, ArrowRight, Trash2, Loader2, Hourglass } from 'lucide-react';
 import { AttemptRecord } from '@/lib/repository/results-repository';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -227,10 +227,11 @@ export function InProgressQuestCard({ attempt, totalQuestions, onDiscardSuccess 
           </span>
 
           <span
-            className="inline-flex items-center gap-1 text-xs font-medium text-amber-800/90 dark:text-amber-300/90 bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-700/40 px-3 py-1.5 rounded-xl"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800/90 dark:text-amber-300/90 bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300/60 dark:border-amber-700/40 px-3 py-1.5 rounded-xl"
             title={expiryDisplay}
           >
-            <span>⏳ {expiryDisplay}</span>
+            <Hourglass className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>{expiryDisplay}</span>
           </span>
         </div>
 

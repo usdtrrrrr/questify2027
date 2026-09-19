@@ -5,7 +5,7 @@
  * standardize semantic design tokens.
  */
 import React from 'react';
-import { ArrowRight, Sparkles, Hash } from 'lucide-react';
+import { ArrowRight, Sparkles, Hash, ShieldCheck, Lock, Clock } from 'lucide-react';
 import { getCategoryTheme } from '@/lib/utils/category-theme';
 import { LevelSummary } from '@/lib/repository';
 
@@ -44,16 +44,19 @@ export function QuestCard({
       
       <div className="flex flex-wrap items-center justify-end gap-2 mb-4">
         {level.createdBy && userId && String(level.createdBy) === String(userId) ? (
-          <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
-            ✨ {t('quests.yourTest')}
+          <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-3 h-3 text-primary" />
+            <span>{t('quests.yourTest')}</span>
           </span>
         ) : userRole === 'admin' ? (
-          <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
-            🛡️ Admin
+          <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1.5">
+            <ShieldCheck className="w-3 h-3 text-primary" />
+            <span>Admin</span>
           </span>
         ) : (
-          <span className="px-2.5 py-1 bg-warning/10 text-warning border border-warning/30 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1">
-            🔒 {t('quests.assignedToYou')}
+          <span className="px-2.5 py-1 bg-warning/10 text-warning border border-warning/30 text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1.5">
+            <Lock className="w-3 h-3 text-warning" />
+            <span>{t('quests.assignedToYou')}</span>
           </span>
         )}
         
@@ -102,8 +105,9 @@ export function QuestCard({
           </span>
         )}
         {level.duration && (
-          <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-            ⏱ {level.duration}
+          <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-500" />
+            <span>{level.duration}</span>
           </span>
         )}
         {level.passingThreshold !== undefined && (

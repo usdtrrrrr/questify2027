@@ -21,7 +21,7 @@ export const results = {
     exploreMore: 'Explore More Quests',
     returnHome: 'Return Home',
     sectionsPainted: '{count} section{plural} painted',
-    robotLabel: '🤖 AI Robot',
-    girlLabel: '👧 Girl',
-    puppyLabel: '🐶 Puppy'
+    robotLabel: 'AI Robot',
+    girlLabel: 'Girl',
+    puppyLabel: 'Puppy'
   };

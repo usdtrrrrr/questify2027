@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { History } from 'lucide-react';
+import { History, Zap } from 'lucide-react';
 import { useSubmissionHistory } from '@/hooks/useSubmissionHistory';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import {
@@ -66,7 +66,8 @@ export default function HistoryPage() {
             id="history-explore-btn"
             className="px-5 py-2.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
           >
-            {t('results.exploreMore')} ⚡
+            <span>{t('results.exploreMore')}</span>
+            <Zap className="w-4 h-4" />
           </Link>
         </div>
       </div>
