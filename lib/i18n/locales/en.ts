@@ -595,6 +595,7 @@ export const en = {
     colType: 'Type',
     colCategory: 'Category',
     colLevel: 'Level',
+    colTest: 'Test',
     colPoints: 'Points',
     loadingQuestions: 'Loading questions...',
     noQuestionsFound: 'No questions found matching criteria.',

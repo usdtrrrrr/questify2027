@@ -597,6 +597,7 @@ export const vi: TranslationDictionary = {
     colType: 'Loại',
     colCategory: 'Danh mục',
     colLevel: 'Cấp độ',
+    colTest: 'Bài thi',
     colPoints: 'Điểm',
     loadingQuestions: 'Đang tải danh sách câu hỏi...',
     noQuestionsFound: 'Không tìm thấy câu hỏi nào phù hợp.',

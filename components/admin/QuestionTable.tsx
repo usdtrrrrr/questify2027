@@ -67,8 +67,7 @@ export function QuestionTable({
             <tr>
               <th className="px-4 py-3.5 font-bold w-1/3">{t('admin.colQuestion')}</th>
               <th className="px-3 py-3.5 font-bold">{t('admin.colType')}</th>
-              <th className="px-3 py-3.5 font-bold">{t('admin.colCategory')}</th>
-              <th className="px-4 py-3.5 font-bold">{t('admin.colTest') || 'Test'}</th>
+              <th className="px-4 py-3.5 font-bold">{t('admin.colTest', undefined, 'Test')}</th>
               <th className="px-3 py-3.5 font-bold text-center">{t('admin.colPoints')}</th>
               <th className="px-3 py-3.5 font-bold text-right">{t('admin.actions')}</th>
             </tr>
@@ -76,7 +75,7 @@ export function QuestionTable({
           <tbody className="divide-y divide-gray-100">
             {loading && questions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
+                <td colSpan={5} className="px-6 py-12 text-center text-gray-400">
                   <div className="flex justify-center items-center gap-2">
                     <div className="w-4 h-4 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></div>
                     {t('admin.loadingQuestions')}
@@ -85,7 +84,7 @@ export function QuestionTable({
               </tr>
             ) : questions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
+                <td colSpan={5} className="px-6 py-12 text-center text-gray-400">
                   {t('admin.noQuestionsFound')}
                 </td>
               </tr>
@@ -102,14 +101,16 @@ export function QuestionTable({
                     <p className="text-xs text-gray-400 font-mono mt-0.5">ID: {q._id}</p>
                   </td>
                   <td className="px-3 py-3.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#4F46E5] bg-indigo-50 px-2 py-1 rounded-md">
-                      {q.type.replace(/_/g, ' ')}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3.5">
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      {q.category}
-                    </span>
+                    <div className="flex flex-col items-start gap-1">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#4F46E5] bg-indigo-50 px-2 py-1 rounded-md">
+                        {q.type.replace(/_/g, ' ')}
+                      </span>
+                      {q.category && (
+                        <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded tracking-wide">
+                          {q.category}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3.5">
                     {(() => {
