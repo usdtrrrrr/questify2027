@@ -22,6 +22,8 @@ export const common = {
   next: 'Tiếp theo',
   page: 'Trang',
   of: 'trên',
+  showing: 'Hiển thị',
+  to: 'đến',
   dismiss: 'Đóng',
   close: 'Đóng',
   view: 'Xem',

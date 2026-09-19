@@ -140,7 +140,7 @@ export const admin = {
   passedCountLabel: '{count} lượt đạt',
   avgScoreMetric: 'Điểm Trung bình',
   acrossAllAssessments: 'Trên tất cả các bài thi',
-  timedExams: 'Bài thi Tính giờ',
+  timedExams: 'Chế độ Thi',
   officialEvaluations: 'Đánh giá chính thức',
   practiceRuns: 'Chế độ Luyện tập',
   instantFeedbackSessions: 'Phiên luyện tập phản hồi ngay',

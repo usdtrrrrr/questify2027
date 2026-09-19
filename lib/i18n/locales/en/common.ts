@@ -22,6 +22,8 @@ export const common = {
   next: 'Next',
   page: 'Page',
   of: 'of',
+  showing: 'Showing',
+  to: 'to',
   dismiss: 'Dismiss',
   close: 'Close',
   view: 'View',
