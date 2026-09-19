@@ -50,28 +50,39 @@ function formatStartedAt(
 }
 
 /**
- * Calculate remaining days until automatic disposal (7 days from startedAt / updatedAt)
+ * Calculate remaining days until expiration (7 days from startedAt / updatedAt)
  */
 function getRemainingExpiryText(
   startedAt: Date | string | undefined,
   updatedAt: Date | string | undefined,
-  t: (key: string, params?: Record<string, any>, fallback?: string) => string
+  t: (key: string, params?: Record<string, any>, fallback?: string) => string,
+  locale: string
 ): string {
   try {
     const baseTime = updatedAt || startedAt;
-    if (!baseTime) return t('quests.autoDeleteNotice', { days: 7 }, 'Tự động xóa sau 7 ngày nếu không hoàn tất');
-    const date = typeof baseTime === 'string' ? new Date(baseTime) : baseTime;
-    if (isNaN(date.getTime())) return t('quests.autoDeleteNotice', { days: 7 }, 'Tự động xóa sau 7 ngày nếu không hoàn tất');
+    const date = baseTime ? (typeof baseTime === 'string' ? new Date(baseTime) : baseTime) : new Date();
+    const validDate = isNaN(date.getTime()) ? new Date() : date;
 
-    const expiryTime = date.getTime() + 7 * 24 * 60 * 60 * 1000;
+    const expiryTime = validDate.getTime() + 7 * 24 * 60 * 60 * 1000;
+    const expiryDate = new Date(expiryTime);
     const diffMs = expiryTime - Date.now();
     const remainingDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-    if (remainingDays <= 0) return t('quests.autoDeleteToday', undefined, 'Tự động xóa trong hôm nay nếu không hoàn tất');
-    if (remainingDays === 1) return t('quests.autoDeleteTomorrow', undefined, 'Tự động xóa sau 1 ngày nếu không hoàn tất');
-    return t('quests.autoDeleteNotice', { days: remainingDays }, `Tự động xóa sau ${remainingDays} ngày nếu không hoàn tất`);
+    const dateStr = expiryDate.toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-US', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    if (remainingDays <= 0) {
+      return t('quests.expiresToday', { date: dateStr }, `Hết hạn hôm nay (${dateStr})`);
+    }
+    if (remainingDays === 1) {
+      return t('quests.expiresInOneDay', { date: dateStr }, `Hết hạn sau 1 ngày (${dateStr})`);
+    }
+    return t('quests.expiresInDays', { days: remainingDays, date: dateStr }, `Hết hạn sau ${remainingDays} ngày (${dateStr})`);
   } catch {
-    return t('quests.autoDeleteNotice', { days: 7 }, 'Tự động xóa sau 7 ngày nếu không hoàn tất');
+    return t('quests.expiresInDays', { days: 7, date: '' }, 'Hết hạn sau 7 ngày');
   }
 }
 
@@ -93,7 +104,7 @@ export function InProgressQuestCard({ attempt, totalQuestions, onDiscardSuccess 
   const targetTestId = attempt.testId || attempt.levelId;
   const testTitle = attempt.testTitle || targetTestId || (locale === 'vi' ? 'Bài thi chưa đặt tên' : 'Untitled Quest');
   const timeDisplay = formatStartedAt(attempt.startedAt, t, locale);
-  const expiryDisplay = getRemainingExpiryText(attempt.startedAt, attempt.updatedAt, t);
+  const expiryDisplay = getRemainingExpiryText(attempt.startedAt, attempt.updatedAt, t, locale);
 
   const handleDiscard = async () => {
     setIsDiscarding(true);
