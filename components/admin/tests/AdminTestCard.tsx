@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Edit3,
@@ -50,6 +50,7 @@ export function AdminTestCard({
   onOpenAccessModal,
   onRequestDelete
 }: AdminTestCardProps) {
+  const [isTagsExpanded, setIsTagsExpanded] = useState(false);
   const { isPublic, passcode: cleanCode, allowedCount: userCount } = getTestAccessInfo(test);
 
   const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
@@ -156,8 +157,11 @@ export function AdminTestCard({
 
             {/* Tags display */}
             {Array.isArray(test.tags) && test.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {test.tags.map((tag) => (
+              <div className="flex flex-wrap gap-1 items-center">
+                {(isTagsExpanded || test.tags.length <= 5
+                  ? test.tags
+                  : test.tags.slice(0, 5)
+                ).map((tag) => (
                   <span
                     key={tag}
                     className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-50/80 text-indigo-700 border border-indigo-100"
@@ -165,6 +169,20 @@ export function AdminTestCard({
                     #{tag}
                   </span>
                 ))}
+                {!isTagsExpanded && test.tags.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsTagsExpanded(true);
+                    }}
+                    className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 hover:text-slate-700 transition-colors cursor-pointer"
+                    title="Click to show all tags"
+                  >
+                    +{test.tags.length - 5}
+                  </button>
+                )}
               </div>
             )}
           </div>
