@@ -26,6 +26,7 @@ export function QuestionFilters({
   onTypeChange,
   availableLevels,
   availableTypes,
+  testOptions,
   onNewQuestion,
   onSmartUpload,
 }: QuestionFiltersProps) {
@@ -59,9 +60,17 @@ export function QuestionFilters({
             className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[120px]"
           >
             <option value="">{t('admin.allLevels')}</option>
-            {availableLevels.map((lvl) => (
-              <option key={lvl} value={lvl}>{lvl}</option>
-            ))}
+            {testOptions && testOptions.length > 0
+              ? testOptions.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.title}
+                  </option>
+                ))
+              : availableLevels.map((lvl) => (
+                  <option key={lvl} value={lvl}>
+                    {lvl}
+                  </option>
+                ))}
           </select>
 
           <select

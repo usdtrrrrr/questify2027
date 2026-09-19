@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Trash2, Edit2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -12,6 +12,7 @@ interface QuestionTableProps {
   totalPages: number;
   onPageChange: (newPage: number) => void;
   onDeleteQuestion: (deletedId: string) => void;
+  testOptions?: Array<{ id: string; title: string }>;
 }
 
 export function QuestionTable({
@@ -21,10 +22,21 @@ export function QuestionTable({
   totalPages,
   onPageChange,
   onDeleteQuestion,
+  testOptions,
 }: QuestionTableProps) {
   const { t } = useLanguage();
   const [questionToDelete, setQuestionToDelete] = useState<{ id: string; text: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const testTitleMap = useMemo(() => {
+    const map = new Map<string, string>();
+    (testOptions || []).forEach((opt) => {
+      if (opt.id && opt.title) {
+        map.set(opt.id, opt.title);
+      }
+    });
+    return map;
+  }, [testOptions]);
 
   const handleDelete = async () => {
     if (!questionToDelete) return;
@@ -53,12 +65,12 @@ export function QuestionTable({
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 sticky top-0">
             <tr>
-              <th className="px-6 py-4 font-bold w-1/3">{t('admin.colQuestion')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.colType')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.colCategory')}</th>
-              <th className="px-6 py-4 font-bold">{t('admin.colLevel')}</th>
-              <th className="px-6 py-4 font-bold text-center">{t('admin.colPoints')}</th>
-              <th className="px-6 py-4 font-bold text-right">{t('admin.actions')}</th>
+              <th className="px-4 py-3.5 font-bold w-1/3">{t('admin.colQuestion')}</th>
+              <th className="px-3 py-3.5 font-bold">{t('admin.colType')}</th>
+              <th className="px-3 py-3.5 font-bold">{t('admin.colCategory')}</th>
+              <th className="px-4 py-3.5 font-bold">{t('admin.colTest') || 'Test'}</th>
+              <th className="px-3 py-3.5 font-bold text-center">{t('admin.colPoints')}</th>
+              <th className="px-3 py-3.5 font-bold text-right">{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -80,42 +92,64 @@ export function QuestionTable({
             ) : (
               questions.map((q) => (
                 <tr key={q._id} className="hover:bg-gray-50 transition-colors group">
-                  <td className="px-6 py-4">
-                    <p className="font-medium text-[#1E1B4B] truncate max-w-sm" title={q.text}>
-                      {q.text}
+                  <td className="px-4 py-3.5">
+                    <p
+                      className="font-medium text-[#1E1B4B] truncate max-w-xs sm:max-w-sm cursor-help"
+                      title={q.text || q.question_text || ''}
+                    >
+                      {q.text || q.question_text || 'Untitled Question'}
                     </p>
-                    <p className="text-xs text-gray-400 font-mono mt-1">ID: {q._id}</p>
+                    <p className="text-xs text-gray-400 font-mono mt-0.5">ID: {q._id}</p>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#4F46E5] bg-indigo-50 px-2 py-1 rounded-md">
                       {q.type.replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                       {q.category}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-md">
-                      {q.levelId}
-                    </span>
+                  <td className="px-4 py-3.5">
+                    {(() => {
+                      const rawId = q.levelId || q.testId || '';
+                      const title = rawId ? testTitleMap.get(rawId) : '';
+                      return (
+                        <div className="flex flex-col max-w-[220px]">
+                          {title ? (
+                            <>
+                              <span className="font-bold text-[#4F46E5] text-xs sm:text-sm truncate" title={title}>
+                                {title}
+                              </span>
+                              <span className="text-[11px] text-gray-400 font-mono truncate mt-0.5" title={rawId}>
+                                {rawId}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="font-bold text-[#4F46E5] text-xs sm:text-sm font-mono truncate" title={rawId}>
+                              {rawId || '—'}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
-                  <td className="px-6 py-4 text-center font-bold text-gray-700">
+                  <td className="px-3 py-3.5 text-center font-bold text-gray-700">
                     {q.points}
                   </td>
-                  <td className="px-6 py-4">
-                    <div className="flex justify-end gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <td className="px-3 py-3.5">
+                    <div className="flex justify-end gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <Link
                         href={`/admin/questions/${q._id}`}
-                        className="p-2 text-gray-400 hover:text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-[#4F46E5] hover:bg-indigo-50 rounded-lg transition-colors"
                         title="Edit question"
                       >
                         <Edit2 className="w-4 h-4" />
                       </Link>
                       <button
                         onClick={() => setQuestionToDelete({ id: q._id, text: q.text })}
-                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                         title="Delete question"
                       >
                         <Trash2 className="w-4 h-4" />

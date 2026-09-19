@@ -118,6 +118,7 @@ export default function AdminQuestionsPage() {
         totalPages={totalPages}
         onPageChange={setPage}
         onDeleteQuestion={handleDeleteQuestion}
+        testOptions={testOptions}
       />
 
       {/* Add Question Modal */}

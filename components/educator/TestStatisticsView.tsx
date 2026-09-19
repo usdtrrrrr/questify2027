@@ -20,7 +20,8 @@ import {
   Percent,
   FileQuestion,
   Search,
-  Filter
+  Filter,
+  Info
 } from 'lucide-react';
 import { TestDetailedStats, TestSubmissionSummary } from '@/lib/repository';
 
@@ -172,106 +173,115 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
         <div className="absolute right-0 top-0 -mt-8 -mr-8 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
       </div>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Total Submissions */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Attempts</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Activity className="w-4 h-4" />
+      {/* KPI Cards Grid or Empty State Banner */}
+      {!hasSubmissions ? (
+        <div className="flex items-center gap-3 px-5 py-4 bg-white border border-gray-200 rounded-2xl text-slate-700 text-sm font-medium shadow-xs">
+          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <Info className="w-4 h-4" />
+          </div>
+          <span>Chưa có học sinh làm bài — chia sẻ link để bắt đầu nhận dữ liệu</span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* Total Submissions */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Attempts</span>
+              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Activity className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
+              {stats?.totalAttempts || 0}
+            </div>
+            <div className="text-xs font-semibold text-gray-500 mt-2 flex items-center gap-1.5">
+              <span className="text-indigo-600 font-bold">{stats?.modes.test || 0}</span> test mode
+              <span>•</span>
+              <span className="text-violet-600 font-bold">{stats?.modes.train || 0}</span> practice
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
-            {stats?.totalAttempts || 0}
-          </div>
-          <div className="text-xs font-semibold text-gray-500 mt-2 flex items-center gap-1.5">
-            <span className="text-indigo-600 font-bold">{stats?.modes.test || 0}</span> test mode
-            <span>•</span>
-            <span className="text-violet-600 font-bold">{stats?.modes.train || 0}</span> practice
-          </div>
-        </div>
 
-        {/* Distinct Students */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Unique Students</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Users className="w-4 h-4" />
+          {/* Distinct Students */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Unique Students</span>
+              <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
+              {stats?.distinctStudents || 0}
+            </div>
+            <div className="text-xs font-semibold text-gray-500 mt-2">
+              Learners engaged
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
-            {stats?.distinctStudents || 0}
-          </div>
-          <div className="text-xs font-semibold text-gray-500 mt-2">
-            Learners engaged
-          </div>
-        </div>
 
-        {/* Pass Rate */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Pass Rate</span>
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-              (stats?.passRate ?? 0) >= passingThreshold ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-            }`}>
-              <Percent className="w-4 h-4" />
+          {/* Pass Rate */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Pass Rate</span>
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                (stats?.passRate ?? 0) >= passingThreshold ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+              }`}>
+                <Percent className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <div className={`text-2xl sm:text-3xl font-black ${
+                hasSubmissions
+                  ? (stats?.passRate ?? 0) >= passingThreshold ? 'text-emerald-600' : 'text-amber-600'
+                  : 'text-gray-400'
+              }`}>
+                {hasSubmissions ? `${stats?.passRate}%` : '—'}
+              </div>
+            </div>
+            <div className="text-xs font-semibold text-gray-500 mt-2">
+              Target: <span className="font-bold text-gray-700">{passingThreshold}% passing</span>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <div className={`text-2xl sm:text-3xl font-black ${
-              hasSubmissions
-                ? (stats?.passRate ?? 0) >= passingThreshold ? 'text-emerald-600' : 'text-amber-600'
-                : 'text-gray-400'
-            }`}>
-              {hasSubmissions ? `${stats?.passRate}%` : '—'}
-            </div>
-          </div>
-          <div className="text-xs font-semibold text-gray-500 mt-2">
-            Target: <span className="font-bold text-gray-700">{passingThreshold}% passing</span>
-          </div>
-        </div>
 
-        {/* Average Score */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Average Score</span>
-            <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
+          {/* Average Score */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Average Score</span>
+              <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
+              {hasSubmissions ? `${stats?.averageScore}%` : '—'}
+            </div>
+            <div className="text-xs font-semibold text-gray-500 mt-2">
+              Cohort mean percentage
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#1E1B4B]">
-            {hasSubmissions ? `${stats?.averageScore}%` : '—'}
-          </div>
-          <div className="text-xs font-semibold text-gray-500 mt-2">
-            Cohort mean percentage
-          </div>
-        </div>
 
-        {/* Score Range: High / Median / Low */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Score Range</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Award className="w-4 h-4" />
+          {/* Score Range: High / Median / Low */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-indigo-200 transition-colors col-span-2 sm:col-span-1">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Score Range</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <Award className="w-4 h-4" />
+              </div>
             </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-gray-400 font-semibold">High:</span>
-              <span className="text-emerald-600 font-black">{hasSubmissions ? `${stats?.highestScore}%` : '—'}</span>
-            </div>
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-gray-400 font-semibold">Median:</span>
-              <span className="text-indigo-600 font-black">{hasSubmissions ? `${stats?.medianScore}%` : '—'}</span>
-            </div>
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-gray-400 font-semibold">Low:</span>
-              <span className="text-rose-600 font-black">{hasSubmissions ? `${stats?.lowestScore}%` : '—'}</span>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-gray-400 font-semibold">High:</span>
+                <span className="text-emerald-600 font-black">{hasSubmissions ? `${stats?.highestScore}%` : '—'}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-gray-400 font-semibold">Median:</span>
+                <span className="text-indigo-600 font-black">{hasSubmissions ? `${stats?.medianScore}%` : '—'}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-gray-400 font-semibold">Low:</span>
+                <span className="text-rose-600 font-black">{hasSubmissions ? `${stats?.lowestScore}%` : '—'}</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Cohort Score Distribution & Question Bank Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
