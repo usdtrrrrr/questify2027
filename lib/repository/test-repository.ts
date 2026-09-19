@@ -119,6 +119,14 @@ export class MongoTestRepository {
   }
 
   async ensureStandardAndActiveTests(db: any): Promise<void> {
+    const deletedDocs = await db.collection('deleted_tests').find({}).toArray();
+    const deletedSet = new Set<string>();
+    deletedDocs.forEach((d: any) => {
+      if (d.testId) deletedSet.add(d.testId);
+      if (d.testDocId) deletedSet.add(d.testDocId);
+      if (d.mongoId) deletedSet.add(d.mongoId);
+    });
+
     const csvPath = path.join(process.cwd(), 'data/raw/QUESTIFY_DATABASE_-_Tests.csv');
     if (fs.existsSync(csvPath)) {
       try {
@@ -126,7 +134,7 @@ export class MongoTestRepository {
         const records = parse(fileContent, { columns: true, skip_empty_lines: true }) as any[];
         for (const r of records) {
           const testId = r.id;
-          if (!testId) continue;
+          if (!testId || deletedSet.has(testId)) continue;
 
           const tagsSet = new Set<string>();
           if (r.tags) {
@@ -197,11 +205,24 @@ export class MongoTestRepository {
 
     // Auto-sync any tests that have questions in the questions collection
     const levelsInQuestions = await db.collection('questions').distinct('levelId');
-    for (const lid of levelsInQuestions) {
-      if (!lid) continue;
+    const testIdsInQuestions = await db.collection('questions').distinct('testId');
+    const allQuestionLevelIds = Array.from(new Set([...levelsInQuestions, ...testIdsInQuestions])).filter(Boolean);
+
+    for (const lid of allQuestionLevelIds) {
+      if (!lid || deletedSet.has(lid)) continue;
       const exists = await db.collection('tests').findOne({ $or: [{ id: lid }, { _id: lid }] });
       if (!exists) {
-        const qs = await db.collection('questions').find({ levelId: lid }).toArray();
+        let existsById = null;
+        if (/^[0-9a-fA-F]{24}$/.test(lid)) {
+          try {
+            existsById = await db.collection('tests').findOne({ _id: new ObjectId(lid) });
+          } catch (e) {}
+        }
+        if (existsById) continue;
+
+        const qs = await db.collection('questions').find({ $or: [{ levelId: lid }, { testId: lid }] }).toArray();
+        if (qs.length === 0) continue;
+
         const cleanTitle = lid.startsWith('custom_test_') ? `Custom Test (${lid.slice(12, 20)})` : lid;
         const qSample = qs[0];
         const tags: string[] = [];
@@ -514,6 +535,14 @@ export class MongoTestRepository {
     };
 
     const result = await db.collection('tests').insertOne(newTest);
+
+    // Clear any previous tombstone if recreating
+    if (testId) {
+      await db.collection('deleted_tests').deleteMany({
+        $or: [{ testId: testId }, { testDocId: testId }]
+      });
+    }
+
     return {
       _id: result.insertedId.toString(),
       ...newTest
@@ -609,35 +638,95 @@ export class MongoTestRepository {
     return result.matchedCount > 0 || result.modifiedCount > 0;
   }
 
-  async deleteTest(id: string): Promise<boolean> {
-    const { db } = await connectToDatabase();
-    let query: any;
-    if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      query = { _id: new ObjectId(id) };
-    } else {
-      query = { id };
-    }
-
-    const result = await db.collection('tests').deleteOne(query);
-    return result.deletedCount > 0;
-  }
-
   async deleteTestWithQuestions(id: string): Promise<{ testDeleted: boolean; questionsDeletedCount: number }> {
     const { db } = await connectToDatabase();
-    const test = await this.findRawById(id);
+    // Look up test without triggering recreation
+    let test: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        test = await db.collection('tests').findOne({ _id: new ObjectId(id) });
+      } catch (e) {}
+    }
     if (!test) {
-      return { testDeleted: false, questionsDeletedCount: 0 };
+      test = await db.collection('tests').findOne({ id });
     }
 
+    const testId = test?.id || id;
+    const mongoId = test?._id ? test._id.toString() : (/^[0-9a-fA-F]{24}$/.test(id) ? id : null);
+
+    // Save tombstone in deleted_tests collection to permanently block auto-resurrection
+    const identifiers = new Set<string>();
+    if (testId) identifiers.add(testId);
+    if (mongoId) identifiers.add(mongoId);
+    if (id) identifiers.add(id);
+
+    for (const ident of identifiers) {
+      await db.collection('deleted_tests').updateOne(
+        { testId: ident },
+        {
+          $set: {
+            testId: ident,
+            testDocId: testId,
+            mongoId: mongoId,
+            title: test?.title || '',
+            deletedAt: new Date()
+          }
+        },
+        { upsert: true }
+      );
+    }
+
+    // Build test document deletion criteria
+    const testDeleteQueries: any[] = [];
+    if (mongoId) {
+      try {
+        testDeleteQueries.push({ _id: new ObjectId(mongoId) });
+      } catch (e) {}
+    }
+    if (testId) {
+      testDeleteQueries.push({ id: testId });
+    }
+    if (id && id !== testId && id !== mongoId) {
+      testDeleteQueries.push({ id });
+    }
+
+    const testFilter = testDeleteQueries.length === 1 ? testDeleteQueries[0] : { $or: testDeleteQueries };
+
+    // Build questions deletion criteria:
+    // Questions can reference the test via levelId OR testId (using either the slug ID, mongo ID, or original parameter)
+    const questionConditions: any[] = [];
+    const allKnownIds = Array.from(identifiers);
+    for (const kid of allKnownIds) {
+      questionConditions.push({ levelId: kid }, { testId: kid });
+    }
+    if (test?.questionIds && Array.isArray(test.questionIds) && test.questionIds.length > 0) {
+      questionConditions.push({ id: { $in: test.questionIds } });
+    }
+
+    const questionFilter = questionConditions.length === 1 ? questionConditions[0] : { $or: questionConditions };
+
+    // Build results deletion criteria:
+    const resultsConditions: any[] = [];
+    for (const kid of allKnownIds) {
+      resultsConditions.push({ levelId: kid }, { testId: kid });
+    }
+    const resultsFilter = resultsConditions.length === 1 ? resultsConditions[0] : { $or: resultsConditions };
+
     const [testRes, qRes] = await Promise.all([
-      db.collection('tests').deleteOne({ _id: test._id }),
-      db.collection('questions').deleteMany({ levelId: test.id })
+      db.collection('tests').deleteMany(testFilter),
+      db.collection('questions').deleteMany(questionFilter),
+      db.collection('results').deleteMany(resultsFilter)
     ]);
 
     return {
       testDeleted: testRes.deletedCount > 0,
       questionsDeletedCount: qRes.deletedCount
     };
+  }
+
+  async deleteTest(id: string): Promise<boolean> {
+    const res = await this.deleteTestWithQuestions(id);
+    return res.testDeleted;
   }
 
   async duplicateTest(id: string, userId?: string): Promise<{ success: boolean; test?: any; error?: string }> {

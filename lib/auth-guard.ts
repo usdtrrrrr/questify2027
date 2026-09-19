@@ -52,11 +52,30 @@ export async function requireAuth(
   }
 
   const user = session.user as AuthenticatedUser;
-  const userRole = user.role || 'user';
+  let userRole = user.role || 'user';
+
+  if (user.email) {
+    try {
+      const { userRepo } = await import('@/lib/repository/user-repository');
+      const dbUser = await userRepo.findByEmail(user.email);
+      if (dbUser) {
+        userRole = dbUser.role || userRole;
+        user.role = userRole;
+        if (dbUser._id) user.id = dbUser._id.toString();
+        if (dbUser.status && dbUser.status !== 'active') {
+          return {
+            error: NextResponse.json({ error: 'Account suspended or inactive' }, { status: 403 })
+          };
+        }
+      }
+    } catch (err) {
+      console.error('Failed to query user from DB in requireAuth:', err);
+    }
+  }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
     return {
-      error: NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+      error: NextResponse.json({ error: 'Unauthorized: insufficient permissions' }, { status: 403 })
     };
   }
 

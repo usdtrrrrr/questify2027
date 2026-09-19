@@ -104,6 +104,20 @@ export const authOptions: NextAuthOptions = {
         if (session.avatarInitials !== undefined) token.avatarInitials = session.avatarInitials;
         if (session.status !== undefined) token.status = session.status;
       }
+      if (token?.email) {
+        try {
+          const dbUser = await userRepo.findByEmail(token.email as string);
+          if (dbUser) {
+            token.role = dbUser.role || token.role;
+            token.status = dbUser.status || token.status || 'active';
+            token.sub = dbUser._id?.toString() || token.sub;
+            if (dbUser.username) token.username = dbUser.username;
+            if (dbUser.displayName) token.displayName = dbUser.displayName;
+          }
+        } catch (err) {
+          // ignore transient errors
+        }
+      }
       return token;
     },
     async session({ session, token }) {
