@@ -202,6 +202,10 @@ export interface QuestionRepository {
   updateTest(id: string, data: Partial<TestSummary> & Record<string, any>): Promise<boolean>;
   deleteTest(id: string): Promise<boolean>;
   attachQuestionsToTest(testId: string, questionIds: string[]): Promise<boolean>;
+  findTestByAccessCode(rawCode: string): Promise<{
+    test: any;
+    matchedCode: { code: string; name?: string; expiresAt?: Date | null; isExpired?: boolean };
+  } | null>;
 
   // Admin Question Bank
   listQuestionsAdmin(

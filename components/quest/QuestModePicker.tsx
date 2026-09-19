@@ -6,7 +6,6 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestModePickerProps {
   testId?: string;
-  levelId?: string;
   testTitle?: string;
   allowedModes: string[];
   onSelectMode: (mode: 'train' | 'test') => void;
@@ -14,7 +13,6 @@ interface QuestModePickerProps {
 
 export function QuestModePicker({
   testId,
-  levelId,
   testTitle,
   allowedModes,
   onSelectMode
@@ -33,7 +31,7 @@ export function QuestModePicker({
             {t('quests.chooseModeTitle')}
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight">
-            {testTitle || levelId}
+            {testTitle || testId}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             {t('quests.chooseModeSubtitle')}

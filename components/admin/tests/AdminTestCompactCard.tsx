@@ -16,6 +16,9 @@ import {
   ExternalLink
 } from 'lucide-react';
 import type { AdminTestItem } from '@/hooks/useAdminTests';
+import { getTestAccessInfo } from '@/lib/utils/test-access';
+import { isSystemOrAdminTest } from '@/lib/utils/test-helpers';
+import { DifficultyBadge } from '@/components/shared/DifficultyBadge';
 
 interface AdminTestCompactCardProps {
   test: AdminTestItem;
@@ -44,11 +47,7 @@ export function AdminTestCompactCard({
   onOpenAccessModal,
   onRequestDelete
 }: AdminTestCompactCardProps) {
-  const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
-  const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-  const cleanCode = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
-  const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-  const isPublic = isExplicitPublic || (!cleanCode && userCount === 0);
+  const { isPublic, passcode: cleanCode, allowedCount: userCount } = getTestAccessInfo(test);
 
   const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
     ? test.allowedModes
@@ -57,20 +56,7 @@ export function AdminTestCompactCard({
   const isTrainLoading = togglingModeKey === `${test._id}-train`;
   const isTestLoading = togglingModeKey === `${test._id}-test`;
 
-  const isCurriculumGm = test.id && ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(test.id);
-  const isAdminCreator =
-    test.createdByAdmin === true ||
-    test.createdByName === 'Admin' ||
-    isCurriculumGm ||
-    test.creatorEmail?.toLowerCase().includes('admin') ||
-    test.creatorEmail?.toLowerCase().includes('dollar') ||
-    test.creatorEmail?.toLowerCase().includes('truong');
-
-  const difficultyTheme = {
-    easy: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    medium: 'bg-amber-50 text-amber-700 border-amber-200',
-    hard: 'bg-rose-50 text-rose-700 border-rose-200'
-  }[test.difficulty?.toLowerCase() || 'medium'] || 'bg-slate-50 text-slate-700 border-slate-200';
+  const isAdminCreator = isSystemOrAdminTest(test);
 
   return (
     <div
@@ -80,9 +66,7 @@ export function AdminTestCompactCard({
       {/* Left Section: Info & Identification */}
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-          <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${difficultyTheme}`}>
-            {test.difficulty || 'Medium'}
-          </span>
+          <DifficultyBadge difficulty={test.difficulty} />
           {Array.isArray(test.tags) && test.tags.map((tag) => (
             <span
               key={tag}

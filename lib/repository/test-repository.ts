@@ -944,6 +944,67 @@ export class MongoTestRepository {
 
     return true;
   }
+
+  /**
+   * Find and validate a test by its access code
+   */
+  async findTestByAccessCode(rawCode: string): Promise<{
+    test: any;
+    matchedCode: { code: string; name?: string; expiresAt?: Date | null; isExpired?: boolean };
+  } | null> {
+    if (!rawCode || typeof rawCode !== 'string' || !rawCode.trim()) {
+      return null;
+    }
+    const code = rawCode.trim();
+    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const { db } = await connectToDatabase();
+
+    const testDoc = await db.collection('tests').findOne({
+      $or: [
+        { 'accessCodes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { accessCode: { $regex: new RegExp(`^${escaped}$`, 'i') } }
+      ]
+    });
+
+    if (!testDoc) return null;
+
+    let matchedCode: any = Array.isArray(testDoc.accessCodes)
+      ? testDoc.accessCodes.find(
+          (c: any) => c?.code && String(c.code).trim().toLowerCase() === code.toLowerCase()
+        )
+      : null;
+
+    if (!matchedCode && testDoc.accessCode && String(testDoc.accessCode).trim().toLowerCase() === code.toLowerCase()) {
+      matchedCode = { code: testDoc.accessCode, name: testDoc.title || 'Mã truy cập' };
+    }
+
+    if (!matchedCode) return null;
+
+    let isExpired = false;
+    let expiresAt: Date | null = null;
+    if (matchedCode.expiresAt) {
+      const parsed = new Date(matchedCode.expiresAt);
+      if (!isNaN(parsed.getTime())) {
+        expiresAt = parsed;
+        if (parsed.getTime() <= Date.now()) {
+          isExpired = true;
+        }
+      }
+    }
+
+    const testId = testDoc.id || testDoc._id.toString();
+    const fullTest = await this.getTestById(testId);
+
+    return {
+      test: fullTest || testDoc,
+      matchedCode: {
+        code: matchedCode.code,
+        name: matchedCode.name,
+        expiresAt,
+        isExpired
+      }
+    };
+  }
 }
 
 export const testRepo = new MongoTestRepository();

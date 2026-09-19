@@ -9,7 +9,6 @@ interface ModeSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
   testId?: string;
-  levelId?: string;
   levelTitle: string;
   allowedModes?: string[];
 }
@@ -17,13 +16,11 @@ interface ModeSelectionModalProps {
 export function ModeSelectionModal({
   isOpen,
   onClose,
-  testId: inputTestId,
-  levelId: legacyLevelId,
+  testId = '',
   levelTitle,
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
-  const testId = inputTestId || legacyLevelId || '';
   const { t } = useLanguage();
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');

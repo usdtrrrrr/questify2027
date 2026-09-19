@@ -27,19 +27,9 @@ import {
 } from '@/components/admin/tests/AdminTestFilterBar';
 import { AdminTestCard } from '@/components/admin/tests/AdminTestCard';
 import { AdminTestCompactCard } from '@/components/admin/tests/AdminTestCompactCard';
-
-// Helper to identify if a test is admin-created (including user requested GM curriculum tests)
-const checkIsAdminTest = (test: AdminTestItem): boolean => {
-  const isCurriculumGm = test.id && ['level1_gm_1', 'level1_gm_2', 'level2_gm_1', 'level2_gm_2'].includes(test.id);
-  return (
-    test.createdByAdmin === true ||
-    test.createdByName === 'Admin' ||
-    Boolean(isCurriculumGm) ||
-    Boolean(test.creatorEmail?.toLowerCase().includes('admin')) ||
-    Boolean(test.creatorEmail?.toLowerCase().includes('dollar')) ||
-    Boolean(test.creatorEmail?.toLowerCase().includes('truong'))
-  );
-};
+import { getTestAccessInfo } from '@/lib/utils/test-access';
+import { isSystemOrAdminTest } from '@/lib/utils/test-helpers';
+import { Modal } from '@/components/shared/Modal';
 
 export default function AdminTestsPage() {
   const { t } = useLanguage();
@@ -114,14 +104,10 @@ export default function AdminTestsPage() {
       if (t.is_published) published++;
       else draft++;
 
-      if (checkIsAdminTest(t)) admin++;
+      if (isSystemOrAdminTest(t)) admin++;
 
-      const rawCode = t.accessCode || (Array.isArray(t.accessCodes) && t.accessCodes.length > 0 ? t.accessCodes[0]?.code : '');
-      const hasCode = typeof rawCode === 'string' && rawCode.trim().length > 0;
-      const userCount = Array.isArray(t.allowedUsers) ? t.allowedUsers.length : 0;
-      const isExplicitPublic = t.visibility === 'public' || t.accessControl === 'public' || t.isPublic === true;
-      const isPublic = isExplicitPublic || (!hasCode && userCount === 0);
-      if (!isPublic) protectedCount++;
+      const accessInfo = getTestAccessInfo(t);
+      if (!accessInfo.isPublic) protectedCount++;
     });
 
     return { total, published, draft, admin, protectedCount };
@@ -130,16 +116,18 @@ export default function AdminTestsPage() {
   // Filtered and sorted tests calculation
   const displayedTests = useMemo(() => {
     const filtered = tests.filter((test) => {
+      const accessInfo = getTestAccessInfo(test);
+      const isAdmin = isSystemOrAdminTest(test);
+
       // 1. Search Query
       const query = searchTerm.toLowerCase().trim();
       if (query) {
         const matchesTitle = test.title?.toLowerCase().includes(query);
         const matchesId = test.id?.toLowerCase().includes(query);
         const matchesCategory = test.category?.toLowerCase().includes(query);
-        const matchesCreator = test.creatorEmail?.toLowerCase().includes(query) || (checkIsAdminTest(test) && 'admin'.includes(query));
+        const matchesCreator = test.creatorEmail?.toLowerCase().includes(query) || (isAdmin && 'admin'.includes(query));
         const matchesTags = Array.isArray(test.tags) && test.tags.some((t) => t.toLowerCase().includes(query));
-        const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-        const matchesCode = typeof rawCode === 'string' && rawCode.toLowerCase().includes(query);
+        const matchesCode = accessInfo.hasPasscode && accessInfo.passcode.toLowerCase().includes(query);
 
         if (!matchesTitle && !matchesId && !matchesCategory && !matchesCreator && !matchesTags && !matchesCode) {
           return false;
@@ -151,20 +139,13 @@ export default function AdminTestsPage() {
       if (statusFilter === 'draft' && test.is_published) return false;
 
       // 3. Creator Filter
-      const isAdmin = checkIsAdminTest(test);
       if (creatorFilter === 'admin' && !isAdmin) return false;
       if (creatorFilter === 'system' && test.creatorEmail !== 'System') return false;
       if (creatorFilter === 'educator' && (isAdmin || test.creatorEmail === 'System')) return false;
 
       // 4. Access Filter
-      const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-      const hasCode = typeof rawCode === 'string' && rawCode.trim().length > 0;
-      const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
-      const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-      const isPublic = isExplicitPublic || (!hasCode && userCount === 0);
-
-      if (accessFilter === 'public' && !isPublic) return false;
-      if (accessFilter === 'protected' && isPublic) return false;
+      if (accessFilter === 'public' && !accessInfo.isPublic) return false;
+      if (accessFilter === 'protected' && accessInfo.isPublic) return false;
 
       // 5. Difficulty Filter
       if (difficultyFilter !== 'all') {
@@ -434,35 +415,35 @@ export default function AdminTestsPage() {
 
       {/* Delete Confirmation Modal */}
       {testToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200">
-            <h3 className="text-lg font-black text-slate-900 mb-2">
-              {t('educator.deleteTestTitle', undefined, 'Delete Assessment')}
-            </h3>
-            <p className="text-slate-600 mb-6 leading-relaxed text-xs">
-              Are you sure you want to delete <strong className="text-slate-900">{testToDelete.title}</strong>? This will permanently delete the assessment configuration, question links, and student submission histories.
-            </p>
-            <div className="flex gap-2.5 justify-end">
-              <button
-                type="button"
-                onClick={() => setTestToDelete(null)}
-                disabled={isDeleting}
-                className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
-              >
-                {t('common.cancel', undefined, 'Cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
-              >
-                {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{t('educator.deleteTest', undefined, 'Delete Test')}</span>
-              </button>
-            </div>
+        <Modal
+          isOpen={!!testToDelete}
+          onClose={() => setTestToDelete(null)}
+          title={t('educator.deleteTestTitle', undefined, 'Delete Assessment')}
+          maxWidth="max-w-md"
+        >
+          <p className="text-slate-600 mb-6 leading-relaxed text-xs">
+            Are you sure you want to delete <strong className="text-slate-900">{testToDelete.title}</strong>? This will permanently delete the assessment configuration, question links, and student submission histories.
+          </p>
+          <div className="flex gap-2.5 justify-end">
+            <button
+              type="button"
+              onClick={() => setTestToDelete(null)}
+              disabled={isDeleting}
+              className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
+            >
+              {t('common.cancel', undefined, 'Cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
+            >
+              {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{t('educator.deleteTest', undefined, 'Delete Test')}</span>
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Toast Feedback Notification */}

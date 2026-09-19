@@ -3,6 +3,7 @@
 import React from 'react';
 import { Layers, CheckCircle2, Lock, BookOpen, HelpCircle } from 'lucide-react';
 import type { AdminTestItem } from '@/hooks/useAdminTests';
+import { getTestAccessInfo } from '@/lib/utils/test-access';
 
 interface AdminTestStatsBarProps {
   tests: AdminTestItem[];
@@ -11,13 +12,7 @@ interface AdminTestStatsBarProps {
 export function AdminTestStatsBar({ tests }: AdminTestStatsBarProps) {
   const totalTests = tests.length;
   const publishedCount = tests.filter((t) => t.is_published).length;
-  const codeProtectedCount = tests.filter((t) => {
-    const rawCode = t.accessCode || (Array.isArray(t.accessCodes) && t.accessCodes.length > 0 ? t.accessCodes[0]?.code : '');
-    const hasCode = typeof rawCode === 'string' && rawCode.trim().length > 0;
-    const userCount = Array.isArray(t.allowedUsers) ? t.allowedUsers.length : 0;
-    const isExplicitPublic = t.visibility === 'public' || t.accessControl === 'public' || t.isPublic === true;
-    return !isExplicitPublic && (hasCode || userCount > 0);
-  }).length;
+  const codeProtectedCount = tests.filter((t) => !getTestAccessInfo(t).isPublic).length;
 
   const dualModeCount = tests.filter((t) => {
     const modes = Array.isArray(t.allowedModes) ? t.allowedModes : ['test'];

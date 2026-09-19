@@ -122,6 +122,13 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.testRepo.attachQuestionsToTest(testId, questionIds);
   }
 
+  findTestByAccessCode(rawCode: string): Promise<{
+    test: any;
+    matchedCode: { code: string; name?: string; expiresAt?: Date | null; isExpired?: boolean };
+  } | null> {
+    return this.testRepo.findTestByAccessCode(rawCode);
+  }
+
   // Users
   getUserById(id: string): Promise<UserSummary | null> {
     return this.userRepo.getUserById(id);

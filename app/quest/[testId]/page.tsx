@@ -136,7 +136,6 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     return (
       <QuestModePicker
         testId={testId}
-        levelId={testId}
         testTitle={testTitle}
         allowedModes={allowedModes}
         onSelectMode={handleSelectMode}
@@ -148,7 +147,6 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     return (
       <QuestTrainSummary
         testId={testId}
-        levelId={testId}
         testTitle={testTitle}
         questions={questions}
         evaluations={evaluations}

@@ -1,6 +1,6 @@
 // app/api/quest/join-by-code/route.ts — Join test/quest by access code
 import { NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/repository/db';
+import { repository } from '@/lib/repository';
 
 export async function POST(req: Request) {
   try {
@@ -16,52 +16,23 @@ export async function POST(req: Request) {
 
     const code = rawCode.trim();
 
-    const { db } = await connectToDatabase();
-    const testsCollection = db.collection('tests');
+    // Use repository method to encapsulate database queries
+    const result = await repository.findTestByAccessCode(code);
 
-    // Find test that contains the matching access code
-    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const test = await testsCollection.findOne({
-      $or: [
-        { 'accessCodes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
-        { accessCode: { $regex: new RegExp(`^${escaped}$`, 'i') } }
-      ]
-    });
-
-    if (!test) {
+    if (!result || !result.test) {
       return NextResponse.json(
         { success: false, error: 'Mã truy cập không tồn tại' },
         { status: 404 }
       );
     }
 
-    // Find matching access code from array or direct field
-    let matchedCode: any = Array.isArray(test.accessCodes)
-      ? test.accessCodes.find(
-          (c: any) => c?.code && String(c.code).trim().toLowerCase() === code.toLowerCase()
-        )
-      : null;
+    const { test, matchedCode } = result;
 
-    if (!matchedCode && test.accessCode && String(test.accessCode).trim().toLowerCase() === code.toLowerCase()) {
-      matchedCode = { code: test.accessCode, name: test.title || 'Mã truy cập' };
-    }
-
-    if (!matchedCode) {
+    if (matchedCode.isExpired) {
       return NextResponse.json(
-        { success: false, error: 'Mã truy cập không tồn tại' },
-        { status: 404 }
+        { success: false, error: 'Mã truy cập đã hết hạn' },
+        { status: 403 }
       );
-    }
-
-    // Check expiration date if configured
-    if (matchedCode.expiresAt) {
-      const expiryDate = new Date(matchedCode.expiresAt);
-      if (!isNaN(expiryDate.getTime()) && expiryDate.getTime() <= Date.now()) {
-        return NextResponse.json(
-          { success: false, error: 'Mã truy cập đã hết hạn' },
-          { status: 403 }
-        );
-      }
     }
 
     const levelId = test.id || test._id?.toString();
@@ -79,3 +50,4 @@ export async function POST(req: Request) {
     );
   }
 }
+

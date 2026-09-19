@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
 import { testRepo } from '@/lib/repository';
-import { connectToDatabase } from '@/lib/repository/db';
 
 export interface RouteContext {
   params: Promise<{ id: string }>;

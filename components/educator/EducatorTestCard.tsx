@@ -21,6 +21,7 @@ import {
 import type { TestItem } from '@/hooks/useEducatorTests';
 import { getCategoryTheme } from '@/lib/utils/category-theme';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { getTestAccessInfo } from '@/lib/utils/test-access';
 export { getCategoryTheme };
 
 interface EducatorTestCardProps {
@@ -53,11 +54,7 @@ export function EducatorTestCard({
   const Icon = theme.icon;
 
   const [copiedCode, setCopiedCode] = useState(false);
-  const rawCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? test.accessCodes[0]?.code : '');
-  const cleanCode = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
-  const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
-  const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-  const isPublic = isExplicitPublic || (!cleanCode && userCount === 0);
+  const { isPublic, passcode: cleanCode } = getTestAccessInfo(test);
 
   const handleCopyCode = async (e: React.MouseEvent) => {
     e.preventDefault();

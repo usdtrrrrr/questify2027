@@ -368,7 +368,6 @@ export function QuestsListClient({
           isOpen={!!selectedLevel}
           onClose={() => setSelectedLevel(null)}
           testId={selectedLevel.id}
-          levelId={selectedLevel.id}
           levelTitle={selectedLevel.name}
           allowedModes={(selectedLevel.allowedModes && selectedLevel.allowedModes.length > 0) ? selectedLevel.allowedModes : ['test', 'train']}
         />

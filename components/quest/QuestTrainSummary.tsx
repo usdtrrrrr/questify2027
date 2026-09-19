@@ -8,7 +8,6 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestTrainSummaryProps {
   testId?: string;
-  levelId?: string;
   testTitle?: string;
   questions: Question[];
   evaluations: Record<string, SingleQuestionEvaluation>;
@@ -18,7 +17,6 @@ interface QuestTrainSummaryProps {
 
 export function QuestTrainSummary({
   testId,
-  levelId,
   testTitle,
   questions,
   evaluations,
@@ -54,7 +52,7 @@ export function QuestTrainSummary({
               {t('quests.practiceTrain')}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              {testTitle || levelId} • {t('quests.modePracticeDesc')}
+              {testTitle || testId} • {t('quests.modePracticeDesc')}
             </p>
           </div>
 
