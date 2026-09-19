@@ -21,15 +21,12 @@ export function ModeSelectionModal({
   allowedModes = ['test', 'train']
 }: ModeSelectionModalProps) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
 
-  const defaultMode: 'train' | 'test' = (hasTrain && !hasTest) ? 'train' : (hasTest && !hasTrain) ? 'test' : 'train';
   const [selectedMode, setSelectedMode] = React.useState<'train' | 'test' | null>(null);
   const [isStarting, setIsStarting] = React.useState(false);
-
-  const activeSelectedMode = selectedMode || defaultMode;
 
   const handleClose = () => {
     setSelectedMode(null);
@@ -40,7 +37,7 @@ export function ModeSelectionModal({
   if (!isOpen) return null;
 
   const handleConfirmStart = async () => {
-    if (!activeSelectedMode || isStarting) return;
+    if (!selectedMode || isStarting) return;
 
     try {
       setIsStarting(true);
@@ -50,7 +47,7 @@ export function ModeSelectionModal({
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ testId, levelId: testId, mode: activeSelectedMode })
+        body: JSON.stringify({ testId, levelId: testId, mode: selectedMode })
       });
 
       let data: any = {};
@@ -82,11 +79,13 @@ export function ModeSelectionModal({
 
   const confirmButtonLabel = isStarting
     ? t('common.loading')
-    : activeSelectedMode === 'train'
+    : selectedMode === 'train'
     ? t('quests.practiceTrain')
-    : activeSelectedMode === 'test'
+    : selectedMode === 'test'
     ? t('quests.startTest')
-    : t('quests.startQuestBtn');
+    : locale === 'vi'
+    ? 'Chọn chế độ để bắt đầu'
+    : 'Select a mode to continue';
 
   return (
     <div 
@@ -133,25 +132,25 @@ export function ModeSelectionModal({
               type="button"
               onClick={() => setSelectedMode('train')}
               id="select-train-mode-card"
-              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
-                activeSelectedMode === 'train'
-                  ? 'bg-indigo-50/70 border-indigo-600 ring-2 ring-indigo-600 shadow-md'
-                  : 'bg-white hover:bg-indigo-50/30 border-slate-200 hover:border-indigo-300'
+              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer focus:outline-none transform active:scale-[0.98] ${
+                selectedMode === 'train'
+                  ? 'bg-indigo-50/80 border-indigo-600 ring-2 ring-indigo-600/30 shadow-lg scale-[1.02]'
+                  : 'bg-white hover:bg-indigo-50/30 border-slate-200 hover:border-indigo-300 hover:scale-[1.01] hover:shadow-sm'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
-                    activeSelectedMode === 'train'
-                      ? 'bg-indigo-600 text-white'
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    selectedMode === 'train'
+                      ? 'bg-indigo-600 text-white scale-105'
                       : 'bg-indigo-100 text-indigo-700 group-hover:scale-105'
                   }`}>
                     <BookOpen className="w-6 h-6" />
                   </div>
-                  {activeSelectedMode === 'train' ? (
-                    <CheckCircle2 className="w-6 h-6 text-indigo-600 animate-in zoom-in duration-150" />
+                  {selectedMode === 'train' ? (
+                    <CheckCircle2 className="w-6 h-6 text-indigo-600 animate-in zoom-in-75 duration-250" />
                   ) : (
-                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-indigo-400 transition-colors" />
+                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-indigo-400 transition-colors duration-200" />
                   )}
                 </div>
 
@@ -166,14 +165,14 @@ export function ModeSelectionModal({
                 </p>
               </div>
 
-              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                activeSelectedMode === 'train'
+              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold transition-colors duration-200 ${
+                selectedMode === 'train'
                   ? 'border-indigo-200 text-indigo-700'
                   : 'border-slate-100 text-slate-500 group-hover:text-indigo-600'
               }`}>
-                <span>{activeSelectedMode === 'train' ? t('common.status') : t('common.view')}</span>
-                <ArrowRight className={`w-4 h-4 transform transition-transform ${
-                  activeSelectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                <span>{selectedMode === 'train' ? t('common.status') : t('common.view')}</span>
+                <ArrowRight className={`w-4 h-4 transform transition-transform duration-200 ${
+                  selectedMode === 'train' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
               </div>
             </button>
@@ -185,25 +184,25 @@ export function ModeSelectionModal({
               type="button"
               onClick={() => setSelectedMode('test')}
               id="select-test-mode-card"
-              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none ${
-                activeSelectedMode === 'test'
-                  ? 'bg-amber-50/70 border-amber-600 ring-2 ring-amber-600 shadow-md'
-                  : 'bg-white hover:bg-amber-50/30 border-slate-200 hover:border-amber-300'
+              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer focus:outline-none transform active:scale-[0.98] ${
+                selectedMode === 'test'
+                  ? 'bg-amber-50/80 border-amber-600 ring-2 ring-amber-600/30 shadow-lg scale-[1.02]'
+                  : 'bg-white hover:bg-amber-50/30 border-slate-200 hover:border-amber-300 hover:scale-[1.01] hover:shadow-sm'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shadow-sm ${
-                    activeSelectedMode === 'test'
-                      ? 'bg-amber-600 text-white'
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    selectedMode === 'test'
+                      ? 'bg-amber-600 text-white scale-105'
                       : 'bg-amber-100 text-amber-800 group-hover:scale-105'
                   }`}>
                     <Award className="w-6 h-6" />
                   </div>
-                  {activeSelectedMode === 'test' ? (
-                    <CheckCircle2 className="w-6 h-6 text-amber-600 animate-in zoom-in duration-150" />
+                  {selectedMode === 'test' ? (
+                    <CheckCircle2 className="w-6 h-6 text-amber-600 animate-in zoom-in-75 duration-250" />
                   ) : (
-                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-amber-400 transition-colors" />
+                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-amber-400 transition-colors duration-200" />
                   )}
                 </div>
 
@@ -218,14 +217,14 @@ export function ModeSelectionModal({
                 </p>
               </div>
 
-              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                activeSelectedMode === 'test'
+              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold transition-colors duration-200 ${
+                selectedMode === 'test'
                   ? 'border-amber-200 text-amber-800'
                   : 'border-slate-100 text-slate-500 group-hover:text-amber-700'
               }`}>
-                <span>{activeSelectedMode === 'test' ? t('common.status') : t('common.view')}</span>
-                <ArrowRight className={`w-4 h-4 transform transition-transform ${
-                  activeSelectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                <span>{selectedMode === 'test' ? t('common.status') : t('common.view')}</span>
+                <ArrowRight className={`w-4 h-4 transform transition-transform duration-200 ${
+                  selectedMode === 'test' ? 'translate-x-1' : 'group-hover:translate-x-1'
                 }`} />
               </div>
             </button>
@@ -249,12 +248,12 @@ export function ModeSelectionModal({
             onClick={handleConfirmStart}
             disabled={!selectedMode || isStarting}
             id="confirm-start-quest-btn"
-            className={`w-full sm:w-auto px-7 py-3 rounded-xl font-black text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md cursor-pointer ${
+            className={`w-full sm:w-auto px-7 py-3 rounded-xl font-black text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-md cursor-pointer ${
               !selectedMode || isStarting
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
                 : selectedMode === 'train'
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 hover:scale-[1.02]'
-                : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/30 hover:scale-[1.02]'
+                ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 hover:scale-[1.02] active:scale-[0.98]'
+                : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/30 hover:scale-[1.02] active:scale-[0.98]'
             }`}
           >
             {isStarting ? (
@@ -265,7 +264,7 @@ export function ModeSelectionModal({
             ) : (
               <>
                 <span>{confirmButtonLabel}</span>
-                <ArrowRight className="w-4 h-4" />
+                {selectedMode && <ArrowRight className="w-4 h-4" />}
               </>
             )}
           </button>
