@@ -84,7 +84,8 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const answers = body?.answers || {};
+    const answers = body?.answers;
+    const status = body?.status;
 
     // Retrieve attempt to verify existence and check permissions
     const attempt = await resultsRepo.getAttemptById(attemptId);
@@ -95,7 +96,7 @@ export async function PATCH(
       );
     }
 
-    if (attempt.status === 'completed') {
+    if (attempt.status === 'completed' && status !== 'completed') {
       return NextResponse.json(
         { success: false, error: 'Cannot update a completed attempt' },
         { status: 400 }
@@ -122,14 +123,22 @@ export async function PATCH(
       );
     }
 
-    const updated = await resultsRepo.updateAttemptAnswers(attemptId, answers);
+    let updated = true;
+    if (answers && typeof answers === 'object') {
+      updated = await resultsRepo.updateAttemptAnswers(attemptId, answers);
+    }
+
+    if (status === 'completed') {
+      const completed = await resultsRepo.markAttemptCompleted(attemptId);
+      updated = updated && completed;
+    }
 
     return NextResponse.json({
       success: updated,
-      message: updated ? 'Answers updated successfully' : 'Failed to update answers'
+      message: updated ? 'Attempt updated successfully' : 'Failed to update attempt'
     });
   } catch (error: any) {
-    console.error('Error updating quest attempt answers:', error);
+    console.error('Error updating quest attempt:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Internal Server Error' },
       { status: 500 }

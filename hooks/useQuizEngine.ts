@@ -220,7 +220,7 @@ export function useQuizEngine(
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (!currentAttemptId || Object.keys(answers).length === 0) return;
+    if (!currentAttemptId || Object.keys(answers).length === 0 || trainFinished) return;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -241,7 +241,24 @@ export function useQuizEngine(
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [answers, currentAttemptId]);
+  }, [answers, currentAttemptId, trainFinished]);
+
+  // Mark attempt as completed on server when train mode finishes
+  useEffect(() => {
+    if (!trainFinished || !currentAttemptId || activeMode !== 'train') return;
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    fetch(`/api/quest/attempts/${encodeURIComponent(currentAttemptId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'completed', answers })
+    }).catch(err => {
+      console.error('Failed to mark train attempt as completed:', err);
+    });
+  }, [trainFinished, currentAttemptId, activeMode, answers]);
 
   const isAnswered = (qId: string) => {
     const val = answers[qId];
