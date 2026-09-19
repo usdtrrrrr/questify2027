@@ -353,18 +353,36 @@ export class MongoResultsRepository {
       .filter(id => /^[0-9a-fA-F]{24}$/.test(id))
       .map(id => new ObjectId(id));
 
-    const tests = await db.collection('tests').find({
-      $or: [
-        { id: { $in: testIds } },
-        { _id: { $in: objectIds } }
-      ]
-    }, { projection: { id: 1, _id: 1, title: 1, name: 1 } }).toArray();
+    const [tests, questionCounts] = await Promise.all([
+      db.collection('tests').find({
+        $or: [
+          { id: { $in: testIds } },
+          { _id: { $in: objectIds } }
+        ]
+      }, { projection: { id: 1, _id: 1, title: 1, name: 1, questionCount: 1, questionIds: 1 } }).toArray(),
+      db.collection('questions').aggregate([
+        { $match: { $or: [{ testId: { $in: testIds } }, { levelId: { $in: testIds } }] } },
+        { $group: { _id: { $ifNull: ['$testId', '$levelId'] }, count: { $sum: 1 } } }
+      ]).toArray()
+    ]);
 
     const titleMap = new Map<string, string>();
+    const countMap = new Map<string, number>();
+
+    for (const q of questionCounts) {
+      if (q._id) countMap.set(String(q._id), q.count);
+    }
+
     for (const t of tests) {
       const title = t.title || t.name || '';
       if (t.id) titleMap.set(String(t.id), title);
       if (t._id) titleMap.set(t._id.toString(), title);
+
+      const count = t.questionCount || (Array.isArray(t.questionIds) ? t.questionIds.length : 0);
+      if (count) {
+        if (t.id && !countMap.has(String(t.id))) countMap.set(String(t.id), count);
+        if (t._id && !countMap.has(t._id.toString())) countMap.set(t._id.toString(), count);
+      }
     }
 
     return activeDocs.map(doc => {
@@ -375,9 +393,10 @@ export class MongoResultsRepository {
         testId: resolvedTestId,
         levelId: resolvedTestId,
         status: doc.status || 'in_progress',
-        testTitle: titleMap.get(resolvedTestId) || resolvedTestId
+        testTitle: titleMap.get(resolvedTestId) || resolvedTestId,
+        totalQuestions: countMap.get(resolvedTestId) || doc.totalQuestions || 0
       };
-    }) as AttemptRecord[];
+    }) as unknown as AttemptRecord[];
   }
 
   /**

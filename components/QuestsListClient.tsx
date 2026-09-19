@@ -64,7 +64,7 @@ export function QuestsListClient({
 
   const handleAttemptDiscarded = (attemptId: string) => {
     setDeletedAttemptIds((prev) => [...prev, attemptId]);
-    setToastMessage('Đã hủy bài làm dở');
+    setToastMessage(t('quests.discardSuccessToast', undefined, 'Đã hủy bài làm dở'));
   };
 
   // Calculate unique available categories across all levels
@@ -274,34 +274,40 @@ export function QuestsListClient({
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-black text-ink dark:text-slate-100 flex items-center gap-2.5">
-                  <span>Bài thi đang thực hiện</span>
+                  <span>{t('quests.inProgressTitle', undefined, 'Bài thi đang thực hiện')}</span>
                   <span className="px-2.5 py-0.5 bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-bold rounded-full">
                     {attempts.length}
                   </span>
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  Bạn có bài thi chưa hoàn tất. Chọn tiếp tục để hoàn thành bài làm với các câu đã lưu.
+                  {t('quests.inProgressSubtitle', undefined, 'Bạn có bài thi chưa hoàn tất. Chọn tiếp tục để hoàn thành bài làm với các câu đã lưu.')}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="in-progress-grid">
-            {attempts.map((attempt) => (
-              <InProgressQuestCard
-                key={attempt._id}
-                attempt={attempt}
-                onDiscardSuccess={handleAttemptDiscarded}
-              />
-            ))}
+            {attempts.map((attempt) => {
+              const matchingLevel = levels.find((l) => l.id === (attempt.testId || attempt.levelId));
+              const totalQuestions = attempt.totalQuestions || matchingLevel?.questionCount || 0;
+
+              return (
+                <InProgressQuestCard
+                  key={attempt._id}
+                  attempt={attempt}
+                  totalQuestions={totalQuestions}
+                  onDiscardSuccess={handleAttemptDiscarded}
+                />
+              );
+            })}
           </div>
 
           <div className="pt-6 border-t border-slate-200/90 dark:border-slate-800 flex items-center justify-between">
             <h3 className="text-lg font-black text-ink dark:text-slate-200">
-              Tất cả bài thi được giao
+              {t('quests.allAssignedQuestsTitle', undefined, 'Tất cả bài thi được giao')}
             </h3>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">
-              {levels.length} {levels.length === 1 ? 'đề thi' : 'đề thi'}
+              {levels.length} {t('quests.questsCountUnit', undefined, 'đề thi')}
             </span>
           </div>
         </section>
@@ -319,10 +325,10 @@ export function QuestsListClient({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-ink dark:text-slate-100 flex items-center gap-2">
-                Bạn có mã bài thi?
+                {t('quests.haveAccessCodeTitle', undefined, 'Bạn có mã bài thi?')}
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                Nhập mã bài thi được cấp để vào phòng thi và bắt đầu làm bài ngay.
+                {t('quests.haveAccessCodeSubtitle', undefined, 'Nhập mã bài thi được cấp để vào phòng thi và bắt đầu làm bài ngay.')}
               </p>
             </div>
           </div>
