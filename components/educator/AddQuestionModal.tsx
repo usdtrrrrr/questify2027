@@ -10,6 +10,7 @@ import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
 interface AddQuestionModalProps {
   testId?: string;
   availableLevels?: string[];
+  testOptions?: Array<{ id: string; title: string }>;
   defaultLevelId?: string;
   defaultCategory?: string;
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface AddQuestionModalProps {
 export function AddQuestionModal({
   testId,
   availableLevels = [],
+  testOptions = [],
   defaultLevelId,
   defaultCategory = 'Technology Basics',
   isOpen,
@@ -31,10 +33,10 @@ export function AddQuestionModal({
   const [addingQuestion, setAddingQuestion] = useState(false);
   const [questionError, setQuestionError] = useState('');
   const [selectedLevelId, setSelectedLevelId] = useState<string>(() => {
-    return defaultLevelId || testId || (availableLevels.length > 0 ? availableLevels[0] : '');
+    return defaultLevelId || testId || (testOptions.length > 0 ? testOptions[0].id : (availableLevels.length > 0 ? availableLevels[0] : ''));
   });
 
-  const effectiveLevelId = selectedLevelId || defaultLevelId || testId || (availableLevels.length > 0 ? availableLevels[0] : '');
+  const effectiveLevelId = selectedLevelId || defaultLevelId || testId || (testOptions.length > 0 ? testOptions[0].id : (availableLevels.length > 0 ? availableLevels[0] : ''));
 
   const [form, setForm] = useState({
     question_text: '',
@@ -66,7 +68,7 @@ export function AddQuestionModal({
 
     const targetLevel = (isAdmin || !testId) ? (effectiveLevelId || selectedLevelId || testId) : testId;
     if (!targetLevel) {
-      setQuestionError('Please select or specify a Level ID.');
+      setQuestionError('Please select or specify a Target Test ID.');
       return;
     }
 
@@ -84,7 +86,7 @@ export function AddQuestionModal({
         : `/api/educator/tests/${testId}/questions`;
 
       const payload = (isAdmin || !testId)
-        ? { ...validation.payload, levelId: targetLevel }
+        ? { ...validation.payload, testId: targetLevel, levelId: targetLevel }
         : validation.payload;
 
       const res = await fetch(url, {
@@ -119,7 +121,7 @@ export function AddQuestionModal({
     }
   };
 
-  const showLevelSelector = isAdmin || availableLevels.length > 0;
+  const showLevelSelector = isAdmin || availableLevels.length > 0 || testOptions.length > 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
@@ -128,12 +130,10 @@ export function AddQuestionModal({
         <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
           <div>
             <h3 className="text-xl font-bold text-[#1E1B4B]">
-              {isAdmin || showLevelSelector ? 'Add Question to Level' : 'Add Question to Test'}
+              Add Question to Test
             </h3>
             <p className="text-xs text-gray-500 font-medium">
-              {isAdmin || showLevelSelector
-                ? 'Create a new question and assign it to any quest or assessment level.'
-                : 'Configure question parameters and answer rules.'}
+              Create a new question and assign it to an assessment test or question bank.
             </p>
           </div>
           <button
@@ -153,20 +153,34 @@ export function AddQuestionModal({
             </div>
           )}
 
-          {/* Level ID Selector (When available or Admin mode) */}
+          {/* Test ID Selector (When available or Admin mode) */}
           {showLevelSelector && (
             <div className="p-4 bg-indigo-50/60 border border-indigo-100 rounded-2xl">
               <label className="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
-                Target Level ID <span className="text-red-500">*</span>
+                Target Test / Assessment <span className="text-red-500">*</span>
               </label>
-              {availableLevels.length > 0 ? (
+              {testOptions.length > 0 ? (
                 <select
                   value={effectiveLevelId}
                   onChange={(e) => setSelectedLevelId(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
                   required
                 >
-                  <option value="" disabled>Select a Level ID...</option>
+                  <option value="" disabled>Select a Test...</option>
+                  {testOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.title}
+                    </option>
+                  ))}
+                </select>
+              ) : availableLevels.length > 0 ? (
+                <select
+                  value={effectiveLevelId}
+                  onChange={(e) => setSelectedLevelId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
+                  required
+                >
+                  <option value="" disabled>Select a Test ID...</option>
                   {availableLevels.map((lvl) => (
                     <option key={lvl} value={lvl}>
                       {lvl}
@@ -176,7 +190,7 @@ export function AddQuestionModal({
               ) : (
                 <input
                   type="text"
-                  placeholder="e.g., level1_gm_1"
+                  placeholder="e.g., test_1 or level1_gm_1"
                   value={effectiveLevelId}
                   onChange={(e) => setSelectedLevelId(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
@@ -184,7 +198,7 @@ export function AddQuestionModal({
                 />
               )}
               <p className="text-[11px] text-indigo-600 mt-1 font-medium">
-                The question will be assigned directly to this level or test.
+                The question will be assigned directly to this test.
               </p>
             </div>
           )}

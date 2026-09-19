@@ -6,11 +6,13 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 interface QuestionFiltersProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  selectedLevel: string;
-  onLevelChange: (value: string) => void;
+  selectedLevel?: string;
+  selectedTestId?: string;
+  onLevelChange?: (value: string) => void;
+  onTestChange?: (value: string) => void;
   selectedType: string;
   onTypeChange: (value: string) => void;
-  availableLevels: string[];
+  availableLevels?: string[];
   availableTypes: string[];
   testOptions?: Array<{ id: string; title: string }>;
   onNewQuestion?: () => void;
@@ -21,16 +23,23 @@ export function QuestionFilters({
   searchTerm,
   onSearchChange,
   selectedLevel,
+  selectedTestId,
   onLevelChange,
+  onTestChange,
   selectedType,
   onTypeChange,
-  availableLevels,
+  availableLevels = [],
   availableTypes,
   testOptions,
   onNewQuestion,
   onSmartUpload,
 }: QuestionFiltersProps) {
   const { t } = useLanguage();
+  const currentSelectedTest = selectedTestId ?? selectedLevel ?? '';
+  const handleTestSelect = (val: string) => {
+    if (onTestChange) onTestChange(val);
+    else if (onLevelChange) onLevelChange(val);
+  };
 
   return (
     <div className="p-6 border-b border-gray-200 flex flex-col xl:flex-row gap-4 justify-between items-start xl:items-center bg-gray-50/50">
@@ -55,11 +64,11 @@ export function QuestionFilters({
 
         <div className="flex gap-2 flex-wrap sm:flex-nowrap">
           <select
-            value={selectedLevel}
-            onChange={(e) => onLevelChange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[120px]"
+            value={currentSelectedTest}
+            onChange={(e) => handleTestSelect(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[150px] max-w-[260px] truncate"
           >
-            <option value="">{t('admin.allLevels')}</option>
+            <option value="">{t('admin.allTests', undefined, 'All Tests')}</option>
             {testOptions && testOptions.length > 0
               ? testOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>

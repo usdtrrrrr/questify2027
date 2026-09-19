@@ -9,24 +9,42 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
-  const levelId = searchParams.get('levelId') || '';
+  const testIdParam = searchParams.get('testId') || searchParams.get('levelId') || '';
   const type = searchParams.get('type') || '';
   const page = parseInt(searchParams.get('page') || '1');
   const limit = parseInt(searchParams.get('limit') || '10');
 
   try {
-    const result = await repository.listQuestionsAdmin({ search, levelId, type }, page, limit);
+    const result = await repository.listQuestionsAdmin({ search, testId: testIdParam, levelId: testIdParam, type }, page, limit);
     const tests = await repository.listTests();
     const testTitleMap = new Map<string, string>();
     tests.forEach((t) => {
       if (t.id && t.title) testTitleMap.set(t.id, t.title);
-      if (t._id && t.title) testTitleMap.set(t._id, t.title);
+      if (t._id && t.title) testTitleMap.set(t._id.toString(), t.title);
     });
 
-    const testOptions: Array<{ id: string; title: string }> = (result.availableTests || []).map((id: string) => ({
-      id,
-      title: testTitleMap.get(id) || id
-    }));
+    const testOptionsMap = new Map<string, string>();
+    tests.forEach((t) => {
+      const key = t.id || t._id?.toString();
+      if (key) {
+        const title = t.title ? `${t.title} (${key})` : key;
+        testOptionsMap.set(key, title);
+      }
+    });
+
+    (result.availableTests || []).forEach((id: string) => {
+      if (id && !testOptionsMap.has(id)) {
+        const title = testTitleMap.get(id);
+        testOptionsMap.set(id, title ? `${title} (${id})` : id);
+      }
+    });
+
+    const testOptions: Array<{ id: string; title: string }> = Array.from(testOptionsMap.entries()).map(
+      ([id, title]) => ({
+        id,
+        title
+      })
+    );
 
     return NextResponse.json({
       ...result,
@@ -46,10 +64,10 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const levelId = (body.levelId || '').trim();
+    const targetTestId = (body.testId || body.levelId || '').trim();
 
-    if (!levelId) {
-      return NextResponse.json({ error: 'Level ID is required.' }, { status: 400 });
+    if (!targetTestId) {
+      return NextResponse.json({ error: 'Test ID is required.' }, { status: 400 });
     }
 
     const validation = validateAndFormatQuestion(body);
@@ -57,8 +75,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: validation.error || 'Invalid question data.' }, { status: 400 });
     }
 
-    const createdQuestion = await repository.createQuestionForTest(levelId, {
+    const createdQuestion = await repository.createQuestionForTest(targetTestId, {
       ...validation.payload,
+      testId: targetTestId,
+      levelId: targetTestId,
       createdBy: userId
     });
 

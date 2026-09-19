@@ -61,8 +61,8 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
       )}
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
-        {/* Read-only Question Type & Level Header */}
-        <div className="p-6 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-6">
+        {/* Read-only Question Type & Test Header */}
+        <div className="p-6 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-6 items-center">
           <div>
             <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Question Type</p>
             <span className="inline-flex items-center px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-bold capitalize">
@@ -70,13 +70,13 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
             </span>
           </div>
           <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Level ID</p>
-            <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-700 rounded-lg text-sm font-bold">
-              {formData.levelId}
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Associated Test</p>
+            <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-800 rounded-lg text-sm font-bold font-mono">
+              {formData.testId || formData.levelId || 'None'}
             </span>
           </div>
-          <div className="ml-auto text-right self-center text-sm text-gray-500 italic">
-            Note: Type and Level cannot be changed here.
+          <div className="ml-auto text-right self-center text-xs text-gray-500 italic">
+            Note: Question Type and Test assignment cannot be changed here.
           </div>
         </div>
 

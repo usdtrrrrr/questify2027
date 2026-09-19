@@ -45,7 +45,7 @@ export default function AdminQuestionsPage() {
       limit: '10',
     });
     if (debouncedSearch) params.append('search', debouncedSearch);
-    if (selectedTestId) params.append('levelId', selectedTestId);
+    if (selectedTestId) params.append('testId', selectedTestId);
     if (selectedType) params.append('type', selectedType);
 
     fetch(`/api/admin/questions?${params.toString()}`)
@@ -90,8 +90,9 @@ export default function AdminQuestionsPage() {
 
   const handleQuestionAdded = (newQuestion: any) => {
     setRefreshTrigger((prev) => prev + 1);
-    if (newQuestion.levelId && !availableLevels.includes(newQuestion.levelId)) {
-      setAvailableLevels((prev) => [...prev, newQuestion.levelId].sort());
+    const qTest = newQuestion.testId || newQuestion.levelId;
+    if (qTest && !availableLevels.includes(qTest)) {
+      setAvailableLevels((prev) => [...prev, qTest].sort());
     }
   };
 
@@ -100,8 +101,8 @@ export default function AdminQuestionsPage() {
       <QuestionFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        selectedLevel={selectedTestId}
-        onLevelChange={handleTestIdChange}
+        selectedTestId={selectedTestId}
+        onTestChange={handleTestIdChange}
         selectedType={selectedType}
         onTypeChange={handleTypeChange}
         availableLevels={availableLevels}
@@ -126,7 +127,8 @@ export default function AdminQuestionsPage() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         availableLevels={availableLevels}
-        defaultLevelId={selectedTestId || (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1')}
+        testOptions={testOptions}
+        defaultLevelId={selectedTestId || (testOptions.length > 0 ? testOptions[0].id : (availableLevels.length > 0 ? availableLevels[0] : 'level1_gm_1'))}
         isAdmin={true}
         onQuestionAdded={handleQuestionAdded}
       />

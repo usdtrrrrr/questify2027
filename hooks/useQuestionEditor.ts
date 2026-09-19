@@ -13,6 +13,7 @@ export interface QuestionFormData {
   required: boolean;
   question_type: string;
   levelId: string;
+  testId?: string;
   options: string[];
   correct_answer: string[];
   statements: string[];
@@ -89,7 +90,8 @@ export function useQuestionEditor(id: string) {
           image_url: data.question.image_url || '',
           required: !!data.question.required,
           question_type: qType,
-          levelId: data.question.levelId || 'None',
+          levelId: data.question.testId || data.question.levelId || 'None',
+          testId: data.question.testId || data.question.levelId || 'None',
           options: opts,
           correct_answer: data.question.correct_answer || [],
           statements: data.question.statements || [],

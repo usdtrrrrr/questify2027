@@ -32,7 +32,8 @@ export function QuestionTable({
     const map = new Map<string, string>();
     (testOptions || []).forEach((opt) => {
       if (opt.id && opt.title) {
-        map.set(opt.id, opt.title);
+        const cleanTitle = opt.title.replace(/\s*\([^)]*\)$/, '').trim() || opt.title;
+        map.set(opt.id, cleanTitle);
       }
     });
     return map;
