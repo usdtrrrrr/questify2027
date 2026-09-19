@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { UserItem } from './types';
 
 export type TemplateType = 'student' | 'educator' | 'admin' | 'custom';
@@ -10,6 +10,10 @@ interface UseCreateUserFormOptions {
 
 export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormOptions) {
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('student');
+
+  // Groups state
+  const [groups, setGroups] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectedGroupId, setSelectedGroupId] = useState<string>('');
 
   // Form State
   const [email, setEmail] = useState('');
@@ -29,6 +33,25 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Fetch groups once on mount
+  useEffect(() => {
+    fetch('/api/groups?all=true')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.groups && Array.isArray(data.groups)) {
+          setGroups(
+            data.groups.map((g: any) => ({
+              id: g.id || g._id || '',
+              name: g.name || 'Unnamed Group'
+            }))
+          );
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load groups for user assignment:', err);
+      });
+  }, []);
 
   // Generate a random secure password
   const generatePassword = () => {
@@ -135,6 +158,20 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
         data.user,
         `Account for ${data.user.email} (${data.user.role.toUpperCase()}) created successfully!`
       );
+
+      // If a group was selected, assign the new user to that group
+      if (selectedGroupId) {
+        try {
+          await fetch(`/api/groups/${selectedGroupId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail })
+          });
+        } catch (groupErr) {
+          console.error('Failed to assign user to group:', groupErr);
+        }
+      }
+
       onClose();
     } catch (err: any) {
       setError(err.message || 'Network error while creating user account.');
@@ -147,6 +184,9 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     selectedTemplate,
     applyTemplate,
     applyCohortPreset,
+    groups,
+    selectedGroupId,
+    setSelectedGroupId,
     email,
     setEmail,
     username,

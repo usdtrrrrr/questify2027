@@ -25,6 +25,9 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
     selectedTemplate,
     applyTemplate,
     applyCohortPreset,
+    groups,
+    selectedGroupId,
+    setSelectedGroupId,
     email,
     setEmail,
     username,
@@ -235,6 +238,9 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
             setSubjectSpecialty={setSubjectSpecialty}
             customSubject={customSubject}
             setCustomSubject={setCustomSubject}
+            groups={groups}
+            selectedGroupId={selectedGroupId}
+            setSelectedGroupId={setSelectedGroupId}
           />
 
           {/* Optional Bio */}
