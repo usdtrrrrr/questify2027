@@ -3,7 +3,8 @@
 import {
   School,
   GraduationCap,
-  BookOpen
+  BookOpen,
+  Users
 } from 'lucide-react';
 import { PRESET_SCHOOLS, PRESET_CLASSES, PRESET_SUBJECTS } from './presets';
 
@@ -22,6 +23,9 @@ interface CohortFieldsSectionProps {
   setSubjectSpecialty: (val: string) => void;
   customSubject: string;
   setCustomSubject: (val: string) => void;
+  groups?: Array<{ id: string; name: string }>;
+  selectedGroupId?: string;
+  setSelectedGroupId?: (id: string) => void;
 }
 
 export function CohortFieldsSection({
@@ -38,17 +42,42 @@ export function CohortFieldsSection({
   subjectSpecialty,
   setSubjectSpecialty,
   customSubject,
-  setCustomSubject
+  setCustomSubject,
+  groups = [],
+  selectedGroupId = '',
+  setSelectedGroupId = () => {}
 }: CohortFieldsSectionProps) {
   return (
     <>
+      {/* Assign to Group (Optional) - User/Student only */}
+      {role === 'user' && (
+        <div className="pt-1">
+          <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1">
+            <Users className="w-3.5 h-3.5 text-indigo-500" />
+            Assign to Group (Optional)
+          </label>
+          <select
+            value={selectedGroupId}
+            onChange={(e) => setSelectedGroupId(e.target.value)}
+            className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm text-gray-700 focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none bg-white cursor-pointer"
+          >
+            <option value="">-- No group --</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {/* School Name & Class / Grade Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         {/* School Selector */}
         <div>
           <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1">
             <School className="w-3.5 h-3.5 text-gray-400" />
-            School / Institution
+            School/Institution (note only)
           </label>
           <select
             value={schoolName}
@@ -79,7 +108,7 @@ export function CohortFieldsSection({
         <div>
           <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1">
             <GraduationCap className="w-3.5 h-3.5 text-gray-400" />
-            Class / Grade Cohort
+            Class/Grade Cohort (note only)
           </label>
           <select
             value={gradeLevel}
