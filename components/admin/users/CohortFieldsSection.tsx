@@ -23,9 +23,9 @@ interface CohortFieldsSectionProps {
   setSubjectSpecialty: (val: string) => void;
   customSubject: string;
   setCustomSubject: (val: string) => void;
-  groups?: Array<{ id: string; name: string }>;
-  selectedGroupId?: string;
-  setSelectedGroupId?: (id: string) => void;
+  groups: Array<{ id: string; name: string }>;
+  selectedGroupId: string;
+  setSelectedGroupId: (id: string) => void;
 }
 
 export function CohortFieldsSection({
@@ -43,9 +43,9 @@ export function CohortFieldsSection({
   setSubjectSpecialty,
   customSubject,
   setCustomSubject,
-  groups = [],
-  selectedGroupId = '',
-  setSelectedGroupId = () => {}
+  groups,
+  selectedGroupId,
+  setSelectedGroupId
 }: CohortFieldsSectionProps) {
   return (
     <>
