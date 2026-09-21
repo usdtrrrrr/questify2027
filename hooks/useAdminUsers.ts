@@ -2,26 +2,38 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { UserItem } from '@/components/admin/users/types';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface AdminUsersFeedback {
   type: 'success' | 'error';
   message: string;
 }
 
+interface CachedUsersData {
+  users: UserItem[];
+  pages: number;
+  total: number;
+}
+
+const DEFAULT_USERS_CACHE_KEY = 'admin:users:search=&role=all&status=all&page=1';
+
 export function useAdminUsers() {
   const router = useRouter();
   const { data: session } = useSession();
   const currentUserId = (session?.user as any)?.id;
 
-  const [users, setUsers] = useState<UserItem[]>([]);
-  const [totalCount, setTotalCount] = useState<number>(0);
+  const cachedInitial = adminClientCache.getData<CachedUsersData>(DEFAULT_USERS_CACHE_KEY);
+
+  const [users, setUsers] = useState<UserItem[]>(() => cachedInitial?.users || []);
+  const [totalCount, setTotalCount] = useState<number>(() => cachedInitial?.total || 0);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [totalPages, setTotalPages] = useState<number>(() => cachedInitial?.pages || 1);
+  const [loading, setLoading] = useState<boolean>(() => !cachedInitial);
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   // Modal State for Creation
@@ -58,6 +70,23 @@ export function useAdminUsers() {
     const roleParam = selectedRole !== 'all' ? `&role=${encodeURIComponent(selectedRole)}` : '';
     const statusParam = selectedStatus !== 'all' ? `&status=${encodeURIComponent(selectedStatus)}` : '';
 
+    const cacheKey = `admin:users:search=${encodeURIComponent(debouncedSearch)}&role=${encodeURIComponent(selectedRole)}&status=${encodeURIComponent(selectedStatus)}&page=${page}`;
+    const cachedEntry = adminClientCache.getData<CachedUsersData>(cacheKey);
+
+    Promise.resolve().then(() => {
+      if (!ignore) {
+        if (cachedEntry) {
+          setUsers(cachedEntry.users);
+          setTotalPages(cachedEntry.pages);
+          setTotalCount(cachedEntry.total);
+          setLoading(false);
+          setIsRevalidating(true);
+        } else {
+          setLoading(true);
+        }
+      }
+    });
+
     fetch(
       `/api/admin/users?search=${encodeURIComponent(debouncedSearch)}${roleParam}${statusParam}&page=${page}&limit=10`
     )
@@ -65,6 +94,11 @@ export function useAdminUsers() {
       .then((data) => {
         if (!ignore) {
           if (data.users) {
+            adminClientCache.set(cacheKey, {
+              users: data.users,
+              pages: data.pages || 1,
+              total: data.total || 0
+            });
             setUsers(data.users);
             setTotalPages(data.pages || 1);
             setTotalCount(data.total || 0);
@@ -72,12 +106,14 @@ export function useAdminUsers() {
             setFeedback({ type: 'error', message: data.error || 'Failed to load users' });
           }
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err) => {
         if (!ignore) {
           setFeedback({ type: 'error', message: err.message || 'Error fetching users' });
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 
@@ -120,6 +156,7 @@ export function useAdminUsers() {
 
   // Handle user created callback
   const handleUserCreated = useCallback((_newUser: UserItem, message: string) => {
+    adminClientCache.invalidatePrefix('admin:users');
     setFeedback({
       type: 'success',
       message
@@ -129,6 +166,7 @@ export function useAdminUsers() {
 
   // Handle user edited callback
   const handleUserUpdated = useCallback((updatedUser: UserItem, message: string) => {
+    adminClientCache.invalidatePrefix('admin:users');
     setUsers((prev) =>
       prev.map((u) => (u._id === updatedUser._id ? { ...u, ...updatedUser } : u))
     );
@@ -143,6 +181,7 @@ export function useAdminUsers() {
   const executeRoleChange = useCallback(async (userId: string, newRole: string) => {
     setActionLoading(userId);
     setFeedback(null);
+    adminClientCache.invalidatePrefix('admin:users');
 
     // Optimistically update UI
     setUsers((prev) =>
@@ -194,6 +233,7 @@ export function useAdminUsers() {
 
     setActionLoading(userId);
     setFeedback(null);
+    adminClientCache.invalidatePrefix('admin:users');
 
     // Optimistically update UI
     setUsers((prev) =>
@@ -238,6 +278,7 @@ export function useAdminUsers() {
 
     setIsDeleting(true);
     setFeedback(null);
+    adminClientCache.invalidatePrefix('admin:users');
 
     try {
       const res = await fetch(`/api/admin/users/${userToDelete.id}`, {
@@ -273,6 +314,7 @@ export function useAdminUsers() {
     setPage,
     totalPages,
     loading,
+    isRevalidating,
     actionLoading,
     isCreateModalOpen,
     setIsCreateModalOpen,

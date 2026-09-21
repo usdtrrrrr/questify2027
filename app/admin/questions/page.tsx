@@ -5,10 +5,25 @@ import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
+
+interface CachedQuestionsData {
+  questions: any[];
+  pages: number;
+  total: number;
+  availableLevels: string[];
+  availableTypes: string[];
+  testOptions: Array<{ id: string; title: string }>;
+}
+
+const DEFAULT_CACHE_KEY = 'admin:questions:page=1&limit=10';
 
 export default function AdminQuestionsPage() {
-  const [questions, setQuestions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = adminClientCache.getData<CachedQuestionsData>(DEFAULT_CACHE_KEY);
+
+  const [questions, setQuestions] = useState<any[]>(() => cachedInitial?.questions || []);
+  const [loading, setLoading] = useState(() => !cachedInitial);
+  const [isRevalidating, setIsRevalidating] = useState(false);
 
   // Pagination & Filtering
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,12 +32,12 @@ export default function AdminQuestionsPage() {
   const [selectedType, setSelectedType] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(() => cachedInitial?.pages || 1);
+  const [totalCount, setTotalCount] = useState(() => cachedInitial?.total || 0);
 
-  const [availableLevels, setAvailableLevels] = useState<string[]>([]);
-  const [availableTypes, setAvailableTypes] = useState<string[]>([]);
-  const [testOptions, setTestOptions] = useState<Array<{ id: string; title: string }>>([]);
+  const [availableLevels, setAvailableLevels] = useState<string[]>(() => cachedInitial?.availableLevels || []);
+  const [availableTypes, setAvailableTypes] = useState<string[]>(() => cachedInitial?.availableTypes || []);
+  const [testOptions, setTestOptions] = useState<Array<{ id: string; title: string }>>(() => cachedInitial?.testOptions || []);
 
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -41,12 +56,6 @@ export default function AdminQuestionsPage() {
   // Data fetching effect
   useEffect(() => {
     let ignore = false;
-    
-    Promise.resolve().then(() => {
-      if (!ignore) {
-        setLoading(true);
-      }
-    });
 
     const params = new URLSearchParams({
       page: page.toString(),
@@ -56,11 +65,41 @@ export default function AdminQuestionsPage() {
     if (selectedTestId) params.append('testId', selectedTestId);
     if (selectedType) params.append('type', selectedType);
 
+    const cacheKey = `admin:questions:${params.toString()}`;
+    const cachedEntry = adminClientCache.getData<CachedQuestionsData>(cacheKey);
+
+    Promise.resolve().then(() => {
+      if (!ignore) {
+        if (cachedEntry) {
+          setQuestions(cachedEntry.questions);
+          setTotalPages(cachedEntry.pages);
+          setTotalCount(cachedEntry.total);
+          if (cachedEntry.availableLevels) setAvailableLevels(cachedEntry.availableLevels);
+          if (cachedEntry.availableTypes) setAvailableTypes(cachedEntry.availableTypes);
+          if (cachedEntry.testOptions) setTestOptions(cachedEntry.testOptions);
+          setLoading(false);
+          setIsRevalidating(true);
+        } else {
+          setLoading(true);
+        }
+      }
+    });
+
     fetch(`/api/admin/questions?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) {
           if (data.questions) {
+            const cachePayload: CachedQuestionsData = {
+              questions: data.questions,
+              pages: data.pages || 1,
+              total: data.total || data.questions.length,
+              availableLevels: data.availableLevels || [],
+              availableTypes: data.availableTypes || [],
+              testOptions: data.testOptions || []
+            };
+            adminClientCache.set(cacheKey, cachePayload);
+
             setQuestions(data.questions);
             setTotalPages(data.pages || 1);
             setTotalCount(data.total || data.questions.length);
@@ -69,12 +108,14 @@ export default function AdminQuestionsPage() {
             if (data.testOptions) setTestOptions(data.testOptions);
           }
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err) => {
         if (!ignore) {
           console.error('Failed to load questions:', err);
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 
@@ -107,11 +148,18 @@ export default function AdminQuestionsPage() {
   };
 
   const handleDeleteQuestion = (deletedId: string) => {
-    setQuestions((prev) => prev.filter((q) => q._id !== deletedId));
+    setQuestions((prev) => {
+      const updated = prev.filter((q) => q._id !== deletedId);
+      adminClientCache.invalidatePrefix('admin:questions');
+      adminClientCache.invalidate('admin:tests');
+      return updated;
+    });
     setTotalCount((prev) => Math.max(0, prev - 1));
   };
 
   const handleQuestionAdded = (newQuestion: any) => {
+    adminClientCache.invalidatePrefix('admin:questions');
+    adminClientCache.invalidate('admin:tests');
     setRefreshTrigger((prev) => prev + 1);
     const qTest = newQuestion.testId || newQuestion.levelId;
     if (qTest && !availableLevels.includes(qTest)) {
@@ -170,6 +218,8 @@ export default function AdminQuestionsPage() {
         availableLevels={availableLevels}
         targetTestId={selectedTestId || undefined}
         onUploadSuccess={() => {
+          adminClientCache.invalidatePrefix('admin:questions');
+          adminClientCache.invalidate('admin:tests');
           setRefreshTrigger((prev) => prev + 1);
         }}
       />

@@ -21,6 +21,7 @@ import {
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { CreateEditGroupModal } from './CreateEditGroupModal';
 import { ManageGroupMembersModal } from './ManageGroupMembersModal';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface GroupItem {
   id?: string;
@@ -44,12 +45,15 @@ interface GroupsManagerProps {
 export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
   const { t, locale } = useLanguage();
 
+  const [viewAll, setViewAll] = useState(isAdmin);
+  const cacheKey = `groups:${isAdmin ? 'admin' : 'educator'}:${viewAll}`;
+  const cachedData = adminClientCache.getData<GroupItem[]>(cacheKey);
+
   // Data & filters
-  const [groups, setGroups] = useState<GroupItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [groups, setGroups] = useState<GroupItem[]>(() => cachedData || []);
+  const [loading, setLoading] = useState(!cachedData && !adminClientCache.has(cacheKey));
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewAll, setViewAll] = useState(isAdmin);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -75,6 +79,16 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     let ignore = false;
 
     async function load() {
+      const currentCache = adminClientCache.getData<GroupItem[]>(cacheKey);
+      await Promise.resolve();
+      if (ignore) return;
+      if (currentCache) {
+        setGroups(currentCache);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+
       try {
         const url = isAdmin && viewAll ? '/api/groups?all=true' : '/api/groups';
         const res = await fetch(url);
@@ -84,7 +98,9 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
         }
         const data = await res.json();
         if (!ignore) {
-          setGroups(Array.isArray(data.groups) ? data.groups : []);
+          const loadedGroups = Array.isArray(data.groups) ? data.groups : [];
+          adminClientCache.set(cacheKey, loadedGroups);
+          setGroups(loadedGroups);
           setError(null);
         }
       } catch (err: any) {
@@ -103,7 +119,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     return () => {
       ignore = true;
     };
-  }, [isAdmin, viewAll, isVi]);
+  }, [isAdmin, viewAll, isVi, cacheKey]);
 
   // Refetch helper for action callbacks
   const fetchGroups = useCallback(async () => {
@@ -115,7 +131,9 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
         throw new Error(data.error || 'Failed to fetch groups');
       }
       const data = await res.json();
-      setGroups(Array.isArray(data.groups) ? data.groups : []);
+      const loadedGroups = Array.isArray(data.groups) ? data.groups : [];
+      adminClientCache.set(cacheKey, loadedGroups);
+      setGroups(loadedGroups);
       setError(null);
     } catch (err: any) {
       console.error('Error loading groups:', err);
@@ -123,7 +141,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, viewAll, isVi]);
+  }, [isAdmin, viewAll, isVi, cacheKey]);
 
   // 2. Filtered groups
   const filteredGroups = useMemo(() => {
@@ -166,6 +184,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
         throw new Error(data.error || 'Failed to delete group');
       }
 
+      adminClientCache.invalidatePrefix('groups:');
       showNotice('success', isVi ? 'Xóa nhóm thành công!' : 'Group deleted successfully!');
       setDeletingGroup(null);
       fetchGroups();
@@ -557,6 +576,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSuccess={(_group, msg) => {
+          adminClientCache.invalidatePrefix('groups:');
           showNotice('success', msg);
           fetchGroups();
         }}
@@ -567,6 +587,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
         existingGroup={editingGroup}
         onClose={() => setEditingGroup(null)}
         onSuccess={(_group, msg) => {
+          adminClientCache.invalidatePrefix('groups:');
           showNotice('success', msg);
           fetchGroups();
         }}
@@ -582,6 +603,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
           groupName={managingMembersGroup.name}
           onClose={() => setManagingMembersGroup(null)}
           onMembersUpdated={(_updatedEmails) => {
+            adminClientCache.invalidatePrefix('groups:');
             fetchGroups();
           }}
         />

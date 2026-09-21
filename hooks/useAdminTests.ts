@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface AdminTestItem {
   _id: string;
@@ -18,9 +19,13 @@ export interface AdminTestItem {
   [key: string]: any;
 }
 
+const CACHE_KEY = 'admin:tests';
+
 export function useAdminTests() {
-  const [tests, setTests] = useState<AdminTestItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedData = adminClientCache.getData<AdminTestItem[]>(CACHE_KEY);
+  const [tests, setTests] = useState<AdminTestItem[]>(() => cachedData || []);
+  const [loading, setLoading] = useState(!cachedData && !adminClientCache.has(CACHE_KEY));
+  const [isRevalidating, setIsRevalidating] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Delete Modal state
@@ -40,35 +45,49 @@ export function useAdminTests() {
     allowedGroups?: string[];
   } | null>(null);
 
-  const fetchTests = useCallback(async () => {
-    setLoading(true);
+  const fetchTests = useCallback(async (forceLoading = false) => {
+    if (forceLoading) setLoading(true);
+    else setIsRevalidating(true);
     try {
       const res = await fetch('/api/admin/tests');
       const data = await res.json();
       if (res.ok && data.tests) {
+        adminClientCache.set(CACHE_KEY, data.tests);
         setTests(data.tests);
       }
     } catch (err) {
       console.error('Failed to fetch admin tests:', err);
     } finally {
       setLoading(false);
+      setIsRevalidating(false);
     }
   }, []);
 
   useEffect(() => {
     let ignore = false;
+    Promise.resolve().then(() => {
+      if (!ignore) {
+        setIsRevalidating(true);
+      }
+    });
+
     fetch('/api/admin/tests')
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) {
-          if (data.tests) setTests(data.tests);
+          if (data.tests) {
+            adminClientCache.set(CACHE_KEY, data.tests);
+            setTests(data.tests);
+          }
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err) => {
         if (!ignore) {
           console.error('Failed to fetch admin tests:', err);
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 
@@ -88,8 +107,12 @@ export function useAdminTests() {
     async (id: string, currentStatus: boolean) => {
       const newStatus = !currentStatus;
 
-      // Optimistic update
-      setTests((prev) => prev.map((t) => (t._id === id ? { ...t, is_published: newStatus } : t)));
+      // Optimistic update + cache update
+      setTests((prev) => {
+        const updated = prev.map((t) => (t._id === id ? { ...t, is_published: newStatus } : t));
+        adminClientCache.set(CACHE_KEY, updated);
+        return updated;
+      });
 
       try {
         const res = await fetch(`/api/admin/tests/${id}`, {
@@ -124,10 +147,12 @@ export function useAdminTests() {
         newModes = [...currentModes, mode];
       }
 
-      // Optimistic update
-      setTests((prev) =>
-        prev.map((t) => (t._id === testId || t.id === testId ? { ...t, allowedModes: newModes } : t))
-      );
+      // Optimistic update + cache update
+      setTests((prev) => {
+        const updated = prev.map((t) => (t._id === testId || t.id === testId ? { ...t, allowedModes: newModes } : t));
+        adminClientCache.set(CACHE_KEY, updated);
+        return updated;
+      });
 
       try {
         const res = await fetch(`/api/admin/tests/${testId}`, {
@@ -160,7 +185,11 @@ export function useAdminTests() {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
-        setTests((prev) => prev.filter((t) => t._id !== testToDelete.id && t.id !== testToDelete.id));
+        setTests((prev) => {
+          const updated = prev.filter((t) => t._id !== testToDelete.id && t.id !== testToDelete.id);
+          adminClientCache.set(CACHE_KEY, updated);
+          return updated;
+        });
         setToast({
           type: 'success',
           message: `Test "${testToDelete.title}" deleted successfully.`
@@ -197,9 +226,11 @@ export function useAdminTests() {
   const handleAllowedUsersUpdated = useCallback(
     (allowedUserIds: string[]) => {
       if (!accessModalTest) return;
-      setTests((prev) =>
-        prev.map((t) => (t._id === accessModalTest._id ? { ...t, allowedUsers: allowedUserIds } : t))
-      );
+      setTests((prev) => {
+        const updated = prev.map((t) => (t._id === accessModalTest._id ? { ...t, allowedUsers: allowedUserIds } : t));
+        adminClientCache.set(CACHE_KEY, updated);
+        return updated;
+      });
     },
     [accessModalTest]
   );
@@ -207,13 +238,15 @@ export function useAdminTests() {
   const handleAllowedGroupsUpdated = useCallback(
     (allowedGroupIds: string[]) => {
       if (!accessModalTest) return;
-      setTests((prev) =>
-        prev.map((t) =>
+      setTests((prev) => {
+        const updated = prev.map((t) =>
           t._id === accessModalTest._id || t.id === accessModalTest.id
             ? { ...t, allowedGroupIds, allowedGroups: allowedGroupIds }
             : t
-        )
-      );
+        );
+        adminClientCache.set(CACHE_KEY, updated);
+        return updated;
+      });
     },
     [accessModalTest]
   );
@@ -233,6 +266,7 @@ export function useAdminTests() {
     tests,
     setTests,
     loading,
+    isRevalidating,
     searchTerm,
     setSearchTerm,
     filteredTests,

@@ -4,16 +4,29 @@ import {
   AdminResultsStats,
   AdminResultsListResponse
 } from '@/lib/repository';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface AdminResultsFeedback {
   type: 'success' | 'error';
   message: string;
 }
 
+interface CachedResultsData {
+  results: AdminResultSummary[];
+  total: number;
+  pages: number;
+  stats?: AdminResultsStats;
+  availableTests?: { id: string; title: string }[];
+}
+
+const DEFAULT_RESULTS_CACHE_KEY = 'admin:results:search=&levelId=all&mode=all&status=all&sort=date-desc&page=1&limit=10';
+
 export function useAdminResults() {
-  const [results, setResults] = useState<AdminResultSummary[]>([]);
-  const [total, setTotal] = useState<number>(0);
-  const [totalPages, setTotalPages] = useState<number>(1);
+  const cachedInitial = adminClientCache.getData<CachedResultsData>(DEFAULT_RESULTS_CACHE_KEY);
+
+  const [results, setResults] = useState<AdminResultSummary[]>(() => cachedInitial?.results || []);
+  const [total, setTotal] = useState<number>(() => cachedInitial?.total || 0);
+  const [totalPages, setTotalPages] = useState<number>(() => cachedInitial?.pages || 1);
   const [page, setPage] = useState<number>(1);
   const limit = 10;
 
@@ -24,7 +37,7 @@ export function useAdminResults() {
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('date-desc');
 
-  const [stats, setStats] = useState<AdminResultsStats>({
+  const [stats, setStats] = useState<AdminResultsStats>(() => cachedInitial?.stats || {
     totalCount: 0,
     passedCount: 0,
     failedCount: 0,
@@ -34,8 +47,9 @@ export function useAdminResults() {
     trainModeCount: 0
   });
 
-  const [availableTests, setAvailableTests] = useState<{ id: string; title: string }[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [availableTests, setAvailableTests] = useState<{ id: string; title: string }[]>(() => cachedInitial?.availableTests || []);
+  const [loading, setLoading] = useState<boolean>(!cachedInitial && !adminClientCache.has(DEFAULT_RESULTS_CACHE_KEY));
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
 
   // Selection for bulk delete
@@ -58,6 +72,7 @@ export function useAdminResults() {
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const refetch = useCallback(() => {
+    adminClientCache.invalidatePrefix('admin:results');
     setRefreshTrigger(prev => prev + 1);
   }, []);
 
@@ -84,6 +99,25 @@ export function useAdminResults() {
       limit: limit.toString()
     });
 
+    const cacheKey = `admin:results:${params.toString()}`;
+    const cachedEntry = adminClientCache.getData<CachedResultsData>(cacheKey);
+
+    Promise.resolve().then(() => {
+      if (!ignore) {
+        if (cachedEntry) {
+          setResults(cachedEntry.results);
+          setTotal(cachedEntry.total);
+          setTotalPages(cachedEntry.pages);
+          if (cachedEntry.stats) setStats(cachedEntry.stats);
+          if (cachedEntry.availableTests) setAvailableTests(cachedEntry.availableTests);
+          setLoading(false);
+          setIsRevalidating(true);
+        } else {
+          setLoading(true);
+        }
+      }
+    });
+
     fetch(`/api/admin/results?${params.toString()}`)
       .then(async (res) => {
         const data: AdminResultsListResponse = await res.json();
@@ -91,6 +125,13 @@ export function useAdminResults() {
           throw new Error((data as any).error || 'Failed to load results');
         }
         if (!ignore) {
+          adminClientCache.set(cacheKey, {
+            results: data.results || [],
+            total: data.total || 0,
+            pages: data.pages || 1,
+            stats: data.stats,
+            availableTests: data.availableTests
+          });
           setResults(data.results || []);
           setTotal(data.total || 0);
           setTotalPages(data.pages || 1);
@@ -103,6 +144,7 @@ export function useAdminResults() {
           // Clear selections that no longer exist
           setSelectedIds(prev => prev.filter(id => (data.results || []).some(r => r._id === id)));
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err: any) => {
@@ -110,6 +152,7 @@ export function useAdminResults() {
           console.error('Error fetching admin results:', err);
           setFeedback({ type: 'error', message: err.message || 'Error loading results' });
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 

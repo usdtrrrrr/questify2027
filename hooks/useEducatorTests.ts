@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface TestItem {
   _id: string;
@@ -26,10 +27,15 @@ export interface TestItem {
   createdAt?: string | Date;
 }
 
+const EDUCATOR_TESTS_CACHE_KEY = 'educator:tests';
+
 export function useEducatorTests() {
   const { data: session, status } = useSession();
-  const [tests, setTests] = useState<TestItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = adminClientCache.getData<TestItem[]>(EDUCATOR_TESTS_CACHE_KEY);
+
+  const [tests, setTests] = useState<TestItem[]>(() => cachedInitial || []);
+  const [loading, setLoading] = useState(!cachedInitial && !adminClientCache.has(EDUCATOR_TESTS_CACHE_KEY));
+  const [isRevalidating, setIsRevalidating] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'submissions' | 'questions' | 'title'>('newest');
@@ -79,12 +85,25 @@ export function useEducatorTests() {
     if (!session?.user) return;
     let isMounted = true;
 
+    const cached = adminClientCache.getData<TestItem[]>(EDUCATOR_TESTS_CACHE_KEY);
+    Promise.resolve().then(() => {
+      if (!isMounted) return;
+      if (cached) {
+        setTests(cached);
+        setLoading(false);
+        setIsRevalidating(true);
+      } else {
+        setLoading(true);
+      }
+    });
+
     const loadData = async () => {
       try {
         const res = await fetch('/api/educator/tests');
         const data = await res.json();
         if (!isMounted) return;
         if (res.ok && data.tests) {
+          adminClientCache.set(EDUCATOR_TESTS_CACHE_KEY, data.tests);
           setTests(data.tests);
         } else {
           setToast({ type: 'error', message: data.error || 'Failed to fetch tests' });
@@ -93,7 +112,10 @@ export function useEducatorTests() {
         if (!isMounted) return;
         setToast({ type: 'error', message: err.message || 'Network error fetching tests' });
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+          setIsRevalidating(false);
+        }
       }
     };
 
@@ -109,6 +131,7 @@ export function useEducatorTests() {
       const res = await fetch('/api/educator/tests');
       const data = await res.json();
       if (res.ok && data.tests) {
+        adminClientCache.set(EDUCATOR_TESTS_CACHE_KEY, data.tests);
         setTests(data.tests);
       }
     } catch (err) {
@@ -124,9 +147,11 @@ export function useEducatorTests() {
 
     const newStatus = !currentStatus;
     // Optimistic update
-    setTests((prev) =>
-      prev.map((t) => (t._id === testId || t.id === testId ? { ...t, is_published: newStatus } : t))
-    );
+    setTests((prev) => {
+      const updated = prev.map((t) => (t._id === testId || t.id === testId ? { ...t, is_published: newStatus } : t));
+      adminClientCache.set(EDUCATOR_TESTS_CACHE_KEY, updated);
+      return updated;
+    });
 
     try {
       const res = await fetch(`/api/educator/tests/${testId}`, {
@@ -186,7 +211,11 @@ export function useEducatorTests() {
       });
       const data = await res.json();
       if (res.ok) {
-        setTests((prev) => prev.filter((t) => t._id !== testToDelete.id && t.id !== testToDelete.id));
+        setTests((prev) => {
+          const updated = prev.filter((t) => t._id !== testToDelete.id && t.id !== testToDelete.id);
+          adminClientCache.set(EDUCATOR_TESTS_CACHE_KEY, updated);
+          return updated;
+        });
         setToast({ type: 'success', message: `Test "${testToDelete.title}" deleted successfully.` });
         setTestToDelete(null);
       } else {
