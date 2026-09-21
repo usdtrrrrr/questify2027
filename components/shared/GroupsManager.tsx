@@ -16,15 +16,12 @@ import {
   X,
   Loader2,
   AlertCircle,
-  FolderPlus,
   LayoutGrid,
   Table as TableIcon,
   Shield,
-  Clock,
-  Sparkles,
-  ArrowUpDown
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { CreateEditGroupModal } from './CreateEditGroupModal';
 
 export interface GroupItem {
   id?: string;
@@ -62,16 +59,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
   const [editingGroup, setEditingGroup] = useState<GroupItem | null>(null);
   const [deletingGroup, setDeletingGroup] = useState<GroupItem | null>(null);
   const [managingMembersGroup, setManagingMembersGroup] = useState<GroupItem | null>(null);
-
-  // Form states
-  const [formData, setFormData] = useState({
-    name: '',
-    schoolName: '',
-    gradeLevel: '',
-    description: '',
-    studentEmailsText: ''
-  });
-  const [submitting, setSubmitting] = useState(false);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
   // Member management states
   const [newMemberEmail, setNewMemberEmail] = useState('');
@@ -159,108 +147,20 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
   // Helper for ID
   const getGroupId = (g: GroupItem) => String(g.id || g._id || '');
 
-  // 3. Handlers for Create
+  // 3. Handlers for Create / Edit
   const handleOpenCreate = () => {
-    setFormData({
-      name: '',
-      schoolName: '',
-      gradeLevel: '',
-      description: '',
-      studentEmailsText: ''
-    });
     setIsCreateOpen(true);
   };
 
-  const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim()) return;
-
-    setSubmitting(true);
-    try {
-      const emails = formData.studentEmailsText
-        .split(/[\n,;]+/)
-        .map((em) => em.trim().toLowerCase())
-        .filter((em) => em.length > 0);
-
-      const res = await fetch('/api/groups', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          schoolName: formData.schoolName.trim(),
-          gradeLevel: formData.gradeLevel.trim(),
-          description: formData.description.trim(),
-          studentEmails: emails
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to create group');
-      }
-
-      showNotice('success', isVi ? 'Tạo nhóm thành công!' : 'Group created successfully!');
-      setIsCreateOpen(false);
-      fetchGroups();
-    } catch (err: any) {
-      console.error('Error creating group:', err);
-      showNotice('error', err?.message || (isVi ? 'Lỗi khi tạo nhóm' : 'Error creating group'));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // 4. Handlers for Edit
   const handleOpenEdit = (group: GroupItem) => {
     setEditingGroup(group);
-    setFormData({
-      name: group.name || '',
-      schoolName: group.schoolName || '',
-      gradeLevel: group.gradeLevel || '',
-      description: group.description || '',
-      studentEmailsText: ''
-    });
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingGroup || !formData.name.trim()) return;
-
-    const groupId = getGroupId(editingGroup);
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/groups/${groupId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          schoolName: formData.schoolName.trim(),
-          gradeLevel: formData.gradeLevel.trim(),
-          description: formData.description.trim()
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to update group');
-      }
-
-      showNotice('success', isVi ? 'Cập nhật nhóm thành công!' : 'Group updated successfully!');
-      setEditingGroup(null);
-      fetchGroups();
-    } catch (err: any) {
-      console.error('Error updating group:', err);
-      showNotice('error', err?.message || (isVi ? 'Lỗi khi cập nhật nhóm' : 'Error updating group'));
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   // 5. Handlers for Delete
   const handleDeleteConfirm = async () => {
     if (!deletingGroup) return;
     const groupId = getGroupId(deletingGroup);
-    setSubmitting(true);
+    setDeleteSubmitting(true);
     try {
       const res = await fetch(`/api/groups/${groupId}`, {
         method: 'DELETE'
@@ -278,7 +178,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
       console.error('Error deleting group:', err);
       showNotice('error', err?.message || (isVi ? 'Lỗi khi xóa nhóm' : 'Error deleting group'));
     } finally {
-      setSubmitting(false);
+      setDeleteSubmitting(false);
     }
   };
 
@@ -749,220 +649,26 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL 1: CREATE GROUP */}
+      {/* MODAL 1 & 2: CREATE / EDIT GROUP */}
       {/* ========================================================================= */}
-      {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center">
-                  <FolderPlus className="w-4 h-4" />
-                </div>
-                <h2 className="text-base font-bold text-slate-900">
-                  {isVi ? 'Tạo Nhóm / Lớp Học Mới' : 'Create New Group / Cohort'}
-                </h2>
-              </div>
-              <button
-                onClick={() => !submitting && setIsCreateOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <CreateEditGroupModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        onSuccess={(_group, msg) => {
+          showNotice('success', msg);
+          fetchGroups();
+        }}
+      />
 
-            <form onSubmit={handleCreateSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isVi ? 'Tên Nhóm / Lớp *' : 'Group Name *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder={isVi ? 'Ví dụ: Lớp 10A1, Ôn thi HSG Tin học...' : 'e.g., Grade 10-A, Physics Olympiad...'}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isVi ? 'Trường / Đơn vị' : 'School / Institution'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.schoolName}
-                    onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
-                    placeholder={isVi ? 'Ví dụ: THPT Chuyên...' : 'e.g., Oakridge Academy'}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isVi ? 'Khối / Lớp' : 'Class / Grade'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.gradeLevel}
-                    onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
-                    placeholder={isVi ? 'Ví dụ: 10, 11, K24...' : 'e.g., 10th Grade, Cohort 2026'}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isVi ? 'Mô tả (Tùy chọn)' : 'Description (Optional)'}
-                </label>
-                <textarea
-                  rows={2}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder={isVi ? 'Ghi chú mục đích của nhóm hoặc lịch học...' : 'Notes about this cohort...'}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800 resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isVi ? 'Email Học sinh Ban đầu (Tùy chọn)' : 'Initial Student Emails (Optional)'}
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.studentEmailsText}
-                  onChange={(e) => setFormData({ ...formData, studentEmailsText: e.target.value })}
-                  placeholder={isVi ? 'Nhập danh sách email (cách nhau bởi dấu phẩy, dấu chấm phẩy hoặc xuống dòng)...' : 'Enter student emails separated by comma or newlines...'}
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800 resize-none"
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  {isVi
-                    ? 'Bạn cũng có thể thêm/bớt học sinh bất cứ lúc nào qua nút "Thành viên".'
-                    : 'You can also add or remove members later via the Manage Members tool.'}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setIsCreateOpen(false)}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-                >
-                  {isVi ? 'Hủy' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors inline-flex items-center gap-2 disabled:opacity-50"
-                >
-                  {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>{isVi ? 'Tạo nhóm' : 'Create Group'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 2: EDIT GROUP */}
-      {/* ========================================================================= */}
-      {editingGroup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center">
-                  <Edit2 className="w-4 h-4" />
-                </div>
-                <h2 className="text-base font-bold text-slate-900">
-                  {isVi ? 'Sửa Thông Tin Nhóm' : 'Edit Group Details'}
-                </h2>
-              </div>
-              <button
-                onClick={() => !submitting && setEditingGroup(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleEditSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isVi ? 'Tên Nhóm / Lớp *' : 'Group Name *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isVi ? 'Trường / Đơn vị' : 'School / Institution'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.schoolName}
-                    onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isVi ? 'Khối / Lớp' : 'Class / Grade'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.gradeLevel}
-                    onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isVi ? 'Mô tả' : 'Description'}
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800 resize-none"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setEditingGroup(null)}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-                >
-                  {isVi ? 'Hủy' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition-colors inline-flex items-center gap-2 disabled:opacity-50"
-                >
-                  {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>{isVi ? 'Lưu thay đổi' : 'Save Changes'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <CreateEditGroupModal
+        isOpen={Boolean(editingGroup)}
+        existingGroup={editingGroup}
+        onClose={() => setEditingGroup(null)}
+        onSuccess={(_group, msg) => {
+          showNotice('success', msg);
+          fetchGroups();
+        }}
+      />
 
       {/* ========================================================================= */}
       {/* MODAL 3: MANAGE MEMBERS */}
@@ -1151,7 +857,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
             <div className="pt-2 flex items-center justify-end gap-2.5">
               <button
                 type="button"
-                disabled={submitting}
+                disabled={deleteSubmitting}
                 onClick={() => setDeletingGroup(null)}
                 className="flex-1 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
               >
@@ -1159,11 +865,11 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
               </button>
               <button
                 type="button"
-                disabled={submitting}
+                disabled={deleteSubmitting}
                 onClick={handleDeleteConfirm}
                 className="flex-1 px-4 py-2 text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {deleteSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>{isVi ? 'Xác nhận xóa' : 'Confirm Delete'}</span>
               </button>
             </div>
