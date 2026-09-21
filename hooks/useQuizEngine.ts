@@ -152,6 +152,7 @@ export function useQuizEngine(
             setLoading(false);
           } else {
             // Dual-mode test: show mode picker
+            setQuestions([...data.questions]);
             setShowModePicker(true);
             setLoading(false);
           }
