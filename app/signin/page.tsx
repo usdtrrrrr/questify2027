@@ -28,7 +28,13 @@ function SignInForm() {
         password,
       });
       if (res?.error) {
-        setError(t('auth.signInInvalid'));
+        if (res.error.startsWith('AccountSuspended:')) {
+          setError(t('auth.signInSuspended'));
+        } else if (res.error.startsWith('AccountInactive:')) {
+          setError(t('auth.signInInactive'));
+        } else {
+          setError(t('auth.signInInvalid'));
+        }
       } else {
         const rawCallback = searchParams.get('callbackUrl');
         let destination = '/';

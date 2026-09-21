@@ -36,6 +36,8 @@ export const auth = {
   signInSuccess: 'Đăng nhập thành công!',
   signUpSuccess: 'Đăng ký tài khoản thành công! Vui lòng đăng nhập bằng tài khoản của bạn.',
   signInInvalid: 'Email/Tên người dùng hoặc mật khẩu không chính xác',
+  signInSuspended: 'Tài khoản của bạn đã bị tạm khoá. Vui lòng liên hệ quản trị viên.',
+  signInInactive: 'Tài khoản của bạn hiện không hoạt động. Vui lòng liên hệ quản trị viên.',
   signInGenericError: 'Đã xảy ra lỗi trong quá trình đăng nhập',
   signUpGenericError: 'Đã xảy ra lỗi trong quá trình đăng ký tài khoản'
 };

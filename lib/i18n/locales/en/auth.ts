@@ -36,6 +36,8 @@ export const auth = {
   signInSuccess: 'Signed in successfully!',
   signUpSuccess: 'Account created successfully! Please sign in with your credentials.',
   signInInvalid: 'Invalid email/username or password',
+  signInSuspended: 'Your account has been suspended. Please contact an administrator.',
+  signInInactive: 'Your account is currently inactive. Please contact an administrator.',
   signInGenericError: 'An error occurred while signing in',
   signUpGenericError: 'An error occurred during registration'
 };
