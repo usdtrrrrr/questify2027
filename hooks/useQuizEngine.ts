@@ -439,7 +439,8 @@ export function useQuizEngine(
       if (rawQuestionsRef.current.length > 0) {
         setQuestions([...rawQuestionsRef.current]);
       }
-      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
+      const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}`);
     } catch (err: any) {
       console.error('Error restarting practice:', err);
       setAccessError(err.message || 'Could not restart practice.');
@@ -479,7 +480,8 @@ export function useQuizEngine(
       if (rawQuestionsRef.current.length > 0) {
         setQuestions(shuffleArray(rawQuestionsRef.current));
       }
-      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
+      const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}`);
     } catch (err: any) {
       console.error('Error starting graded test:', err);
       setAccessError(err.message || 'Could not start graded test.');
