@@ -1,13 +1,15 @@
 'use client';
 
+import React from 'react';
 import {
   X,
   UserPlus,
-  ShieldAlert,
   KeyRound,
   Eye,
   EyeOff,
-  RefreshCw
+  RefreshCw,
+  ShieldAlert,
+  Loader2
 } from 'lucide-react';
 import { UserItem } from './types';
 import { useCreateUserForm } from './useCreateUserForm';
@@ -24,10 +26,9 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
   const {
     selectedTemplate,
     applyTemplate,
-    applyCohortPreset,
     groups,
     selectedGroupId,
-    setSelectedGroupId,
+    handleSelectGroup,
     email,
     setEmail,
     username,
@@ -44,13 +45,7 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
     displayName,
     setDisplayName,
     schoolName,
-    setSchoolName,
-    customSchool,
-    setCustomSchool,
     gradeLevel,
-    setGradeLevel,
-    customGrade,
-    setCustomGrade,
     subjectSpecialty,
     setSubjectSpecialty,
     customSubject,
@@ -73,8 +68,9 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
         {/* Header */}
         <div className="bg-gradient-to-r from-[#1E1B4B] to-[#312E81] text-white p-6 relative">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 text-gray-300 hover:text-white p-1 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute top-5 right-5 text-indigo-200 hover:text-white transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-white/10"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,7 +81,7 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
             <div>
               <h3 className="text-lg font-bold">Create New User Account</h3>
               <p className="text-xs text-indigo-200 mt-0.5">
-                Quickly provision accounts manually or use standardized school & class templates.
+                Quickly provision accounts with automatic group & cohort linking.
               </p>
             </div>
           </div>
@@ -95,7 +91,9 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
         <TemplateSelectorBar
           selectedTemplate={selectedTemplate}
           onSelectTemplate={applyTemplate}
-          onApplyCohortPreset={applyCohortPreset}
+          groups={groups}
+          selectedGroupId={selectedGroupId}
+          onSelectGroup={handleSelectGroup}
         />
 
         {/* Form Body */}
@@ -222,26 +220,22 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
             </div>
           </div>
 
-          {/* School, Class, and Subject Specialty selectors */}
-          <CohortFieldsSection
-            role={role}
-            isEducatorTemplate={selectedTemplate === 'educator'}
-            schoolName={schoolName}
-            setSchoolName={setSchoolName}
-            customSchool={customSchool}
-            setCustomSchool={setCustomSchool}
-            gradeLevel={gradeLevel}
-            setGradeLevel={setGradeLevel}
-            customGrade={customGrade}
-            setCustomGrade={setCustomGrade}
-            subjectSpecialty={subjectSpecialty}
-            setSubjectSpecialty={setSubjectSpecialty}
-            customSubject={customSubject}
-            setCustomSubject={setCustomSubject}
-            groups={groups}
-            selectedGroupId={selectedGroupId}
-            setSelectedGroupId={setSelectedGroupId}
-          />
+          {/* Group & Cohort Auto-linking section */}
+          <div className="border-t border-gray-100 pt-3">
+            <CohortFieldsSection
+              role={role}
+              isEducatorTemplate={selectedTemplate === 'educator'}
+              groups={groups}
+              selectedGroupId={selectedGroupId}
+              onSelectGroup={handleSelectGroup}
+              linkedSchoolName={schoolName}
+              linkedGradeLevel={gradeLevel}
+              subjectSpecialty={subjectSpecialty}
+              setSubjectSpecialty={setSubjectSpecialty}
+              customSubject={customSubject}
+              setCustomSubject={setCustomSubject}
+            />
+          </div>
 
           {/* Optional Bio */}
           <div>
@@ -258,30 +252,26 @@ export function CreateUserModal({ isOpen, onClose, onUserCreated }: CreateUserMo
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-gray-200 flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
             <button
               type="button"
-              disabled={loading}
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 text-xs font-bold bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-xl shadow-xs transition-colors disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-xl text-sm font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   Creating Account...
                 </>
               ) : (
-                <>
-                  <UserPlus className="w-3.5 h-3.5" />
-                  Create User
-                </>
+                'Create User Account'
               )}
             </button>
           </div>

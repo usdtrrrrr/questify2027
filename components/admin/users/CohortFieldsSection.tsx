@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useEffect, useCallback } from 'react';
+import React from 'react';
 import {
+  Users,
   School,
   GraduationCap,
   BookOpen,
-  Users,
   ChevronDown,
-  Lock
+  Link2,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
-import { PRESET_SCHOOLS, PRESET_CLASSES, PRESET_SUBJECTS } from './presets';
+import { PRESET_SUBJECTS } from './presets';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export interface GroupOption {
@@ -17,280 +19,159 @@ export interface GroupOption {
   name: string;
   schoolName?: string;
   gradeLevel?: string;
+  studentEmails?: string[];
+  description?: string;
 }
 
 interface CohortFieldsSectionProps {
   role: 'user' | 'educator' | 'admin';
-  isEducatorTemplate: boolean;
-  schoolName: string;
-  setSchoolName: (val: string) => void;
-  customSchool: string;
-  setCustomSchool: (val: string) => void;
-  gradeLevel: string;
-  setGradeLevel: (val: string) => void;
-  customGrade: string;
-  setCustomGrade: (val: string) => void;
-  subjectSpecialty: string;
-  setSubjectSpecialty: (val: string) => void;
-  customSubject: string;
-  setCustomSubject: (val: string) => void;
+  isEducatorTemplate?: boolean;
   groups: GroupOption[];
   selectedGroupId: string;
-  setSelectedGroupId: (id: string) => void;
+  onSelectGroup: (groupId: string) => void;
+  linkedSchoolName?: string;
+  linkedGradeLevel?: string;
+  subjectSpecialty?: string;
+  setSubjectSpecialty?: (val: string) => void;
+  customSubject?: string;
+  setCustomSubject?: (val: string) => void;
 }
 
 export function CohortFieldsSection({
   role,
-  isEducatorTemplate,
-  schoolName,
-  setSchoolName,
-  customSchool,
-  setCustomSchool,
-  gradeLevel,
-  setGradeLevel,
-  customGrade,
-  setCustomGrade,
-  subjectSpecialty,
-  setSubjectSpecialty,
-  customSubject,
-  setCustomSubject,
+  isEducatorTemplate = false,
   groups,
   selectedGroupId,
-  setSelectedGroupId
+  onSelectGroup,
+  linkedSchoolName = '',
+  linkedGradeLevel = '',
+  subjectSpecialty = '',
+  setSubjectSpecialty,
+  customSubject = '',
+  setCustomSubject
 }: CohortFieldsSectionProps) {
   const { locale } = useLanguage();
   const isVi = locale === 'vi';
 
   // Find currently selected group
-  const selectedGroup = role === 'user' && selectedGroupId
-    ? groups.find((g) => g.id === selectedGroupId)
-    : null;
-
-  const isSchoolLocked = Boolean(selectedGroup && selectedGroup.schoolName && selectedGroup.schoolName.trim().length > 0);
-  const isGradeLocked = Boolean(selectedGroup && selectedGroup.gradeLevel && selectedGroup.gradeLevel.trim().length > 0);
-
-  // Sync school and grade when selectedGroupId changes and matches a group
-  const applyGroupDefaults = useCallback((group: GroupOption) => {
-    if (group.schoolName && group.schoolName.trim().length > 0) {
-      const trimmedSchool = group.schoolName.trim();
-      if (PRESET_SCHOOLS.includes(trimmedSchool)) {
-        setSchoolName(trimmedSchool);
-        setCustomSchool('');
-      } else {
-        setSchoolName('__custom__');
-        setCustomSchool(trimmedSchool);
-      }
-    }
-
-    if (group.gradeLevel && group.gradeLevel.trim().length > 0) {
-      const trimmedGrade = group.gradeLevel.trim();
-      if (PRESET_CLASSES.includes(trimmedGrade)) {
-        setGradeLevel(trimmedGrade);
-        setCustomGrade('');
-      } else {
-        setGradeLevel('__custom__');
-        setCustomGrade(trimmedGrade);
-      }
-    }
-  }, [setSchoolName, setCustomSchool, setGradeLevel, setCustomGrade]);
-
-  // Handle group change directly
-  const handleGroupChange = (newGroupId: string) => {
-    setSelectedGroupId(newGroupId);
-    if (!newGroupId) return;
-
-    const matched = groups.find((g) => g.id === newGroupId);
-    if (matched) {
-      applyGroupDefaults(matched);
-    }
-  };
-
-  // Sync on initial mount or when selectedGroupId/groups change externally
-  useEffect(() => {
-    if (!selectedGroupId || role !== 'user') return;
-    const matched = groups.find((g) => g.id === selectedGroupId);
-    if (matched) {
-      applyGroupDefaults(matched);
-    }
-  }, [selectedGroupId, groups, role, applyGroupDefaults]);
+  const selectedGroup = selectedGroupId ? groups.find((g) => g.id === selectedGroupId) : null;
 
   return (
-    <>
-      {/* Assign to Group (Optional) - User/Student only */}
-      {role === 'user' && (
-        <div className="pt-1">
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="cohort-select-group"
-              className="text-xs font-bold text-slate-700 flex items-center gap-1.5"
-            >
-              <Users className="w-3.5 h-3.5 text-[#4F46E5]" />
-              <span>{isVi ? 'Gán vào Nhóm / Lớp học (Tùy chọn)' : 'Assign to Group / Cohort (Optional)'}</span>
-            </label>
-            {selectedGroup && (
-              <span className="text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md flex items-center gap-1">
-                <span>{isVi ? 'Đã chọn nhóm:' : 'Active group:'}</span>
-                <strong className="font-semibold">{selectedGroup.name}</strong>
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <select
-              id="cohort-select-group"
-              value={selectedGroupId}
-              onChange={(e) => handleGroupChange(e.target.value)}
-              className="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-all shadow-2xs cursor-pointer hover:border-slate-400"
-            >
-              <option value="">{isVi ? '-- Không gán nhóm --' : '-- No group --'}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                  {g.schoolName || g.gradeLevel
-                    ? ` (${[g.schoolName, g.gradeLevel].filter(Boolean).join(' - ')})`
-                    : ''}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-              <ChevronDown className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* School Name & Class / Grade Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-        {/* School Selector */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="cohort-select-school"
-              className="text-xs font-bold text-slate-700 flex items-center gap-1.5"
-            >
-              <School className="w-3.5 h-3.5 text-slate-500" />
-              <span>{isVi ? 'Trường học / Đơn vị' : 'School / Institution'}</span>
-            </label>
-            {isSchoolLocked && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
-                <Lock className="w-3 h-3 text-indigo-600" />
-                <span>{isVi ? 'Khóa theo nhóm' : 'Locked by group'}</span>
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <select
-              id="cohort-select-school"
-              value={schoolName}
-              disabled={isSchoolLocked}
-              onChange={(e) => setSchoolName(e.target.value)}
-              className={`w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl text-sm font-medium transition-all shadow-2xs ${
-                isSchoolLocked
-                  ? 'bg-slate-100 text-slate-600 border border-slate-200 cursor-not-allowed select-none'
-                  : 'bg-white border border-slate-300 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] cursor-pointer hover:border-slate-400'
-              }`}
-            >
-              <option value="">{isVi ? '-- Chọn Trường học --' : '-- Select School --'}</option>
-              {PRESET_SCHOOLS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-              <option value="__custom__">
-                {isVi ? '+ Nhập tên trường khác...' : '+ Enter Custom School...'}
-              </option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-              {isSchoolLocked ? <Lock className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-4 h-4" />}
-            </div>
-          </div>
-
-          {schoolName === '__custom__' && (
-            <input
-              id="cohort-input-custom-school"
-              type="text"
-              placeholder={isVi ? 'Nhập tên trường học...' : 'Type custom school name...'}
-              value={customSchool}
-              readOnly={isSchoolLocked}
-              disabled={isSchoolLocked}
-              onChange={(e) => setCustomSchool(e.target.value)}
-              className={`mt-2 w-full px-3.5 py-2 rounded-xl text-sm font-medium transition-all shadow-2xs ${
-                isSchoolLocked
-                  ? 'bg-slate-100 text-slate-600 border border-slate-200 cursor-not-allowed'
-                  : 'bg-white border border-slate-300 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]'
-              }`}
-            />
+    <div className="space-y-3.5">
+      {/* Group / Cohort Selector */}
+      <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label
+            htmlFor="cohort-select-group"
+            className="text-xs font-bold text-slate-700 flex items-center gap-1.5"
+          >
+            <Users className="w-3.5 h-3.5 text-[#4F46E5]" />
+            <span>{isVi ? 'Nhóm / Lớp học (Group / Cohort)' : 'Group / Cohort Class'}</span>
+          </label>
+          {selectedGroup && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+              <span>{isVi ? 'Đã liên kết' : 'Linked'}</span>
+            </span>
           )}
         </div>
 
-        {/* Class / Grade Selector */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="cohort-select-class"
-              className="text-xs font-bold text-slate-700 flex items-center gap-1.5"
-            >
-              <GraduationCap className="w-3.5 h-3.5 text-slate-500" />
-              <span>{isVi ? 'Khối lớp / Niên khóa' : 'Class / Grade Cohort'}</span>
-            </label>
-            {isGradeLocked && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
-                <Lock className="w-3 h-3 text-indigo-600" />
-                <span>{isVi ? 'Khóa theo nhóm' : 'Locked by group'}</span>
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <select
-              id="cohort-select-class"
-              value={gradeLevel}
-              disabled={isGradeLocked}
-              onChange={(e) => setGradeLevel(e.target.value)}
-              className={`w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl text-sm font-medium transition-all shadow-2xs ${
-                isGradeLocked
-                  ? 'bg-slate-100 text-slate-600 border border-slate-200 cursor-not-allowed select-none'
-                  : 'bg-white border border-slate-300 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] cursor-pointer hover:border-slate-400'
-              }`}
-            >
-              <option value="">{isVi ? '-- Chọn Khối / Lớp --' : '-- Select Class / Grade --'}</option>
-              {PRESET_CLASSES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-              <option value="__custom__">
-                {isVi ? '+ Nhập tên lớp khác...' : '+ Enter Custom Class...'}
+        <div className="relative">
+          <select
+            id="cohort-select-group"
+            value={selectedGroupId}
+            onChange={(e) => onSelectGroup(e.target.value)}
+            className="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-all shadow-2xs cursor-pointer hover:border-slate-400"
+          >
+            <option value="">{isVi ? '-- Không gán nhóm (Không liên kết trường/lớp) --' : '-- No Group (Unlinked) --'}</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+                {g.schoolName || g.gradeLevel
+                  ? ` (${[g.schoolName, g.gradeLevel].filter(Boolean).join(' • ')})`
+                  : ''}
               </option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-              {isGradeLocked ? <Lock className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-4 h-4" />}
-            </div>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
+            <ChevronDown className="w-4 h-4" />
           </div>
-
-          {gradeLevel === '__custom__' && (
-            <input
-              id="cohort-input-custom-class"
-              type="text"
-              placeholder={isVi ? 'Nhập tên lớp e.g. 10A1, 8-C...' : 'Type custom class e.g. Class 8-C...'}
-              value={customGrade}
-              readOnly={isGradeLocked}
-              disabled={isGradeLocked}
-              onChange={(e) => setCustomGrade(e.target.value)}
-              className={`mt-2 w-full px-3.5 py-2 rounded-xl text-sm font-medium transition-all shadow-2xs ${
-                isGradeLocked
-                  ? 'bg-slate-100 text-slate-600 border border-slate-200 cursor-not-allowed'
-                  : 'bg-white border border-slate-300 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]'
-              }`}
-            />
-          )}
         </div>
       </div>
 
+      {/* Auto-Linked Information Preview */}
+      {selectedGroup ? (
+        <div className="p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl space-y-2.5 transition-all">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-indigo-600" />
+              <span>{isVi ? 'Thông tin tự động liên kết từ nhóm' : 'Auto-Linked Group Information'}</span>
+            </span>
+            <span className="text-[10px] font-medium text-indigo-600 bg-white border border-indigo-200/60 px-2 py-0.5 rounded-full">
+              {selectedGroup.studentEmails?.length ?? 0} {isVi ? 'học viên' : 'students'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            {/* School Box */}
+            <div className="bg-white/90 border border-indigo-100/80 rounded-lg p-2.5 flex items-start gap-2.5 shadow-2xs">
+              <div className="p-1.5 rounded-md bg-indigo-50 text-indigo-600 shrink-0 mt-0.5">
+                <School className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                  {isVi ? 'Trường học' : 'School'}
+                </div>
+                <div className="font-semibold text-slate-800 truncate text-xs mt-0.5">
+                  {linkedSchoolName || selectedGroup.schoolName || (
+                    <span className="text-slate-400 italic">
+                      {isVi ? 'Chưa thiết lập trong nhóm' : 'Not set in group'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Grade / Class Box */}
+            <div className="bg-white/90 border border-indigo-100/80 rounded-lg p-2.5 flex items-start gap-2.5 shadow-2xs">
+              <div className="p-1.5 rounded-md bg-indigo-50 text-indigo-600 shrink-0 mt-0.5">
+                <GraduationCap className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                  {isVi ? 'Khối lớp / Niên khóa' : 'Class / Grade Cohort'}
+                </div>
+                <div className="font-semibold text-slate-800 truncate text-xs mt-0.5">
+                  {linkedGradeLevel || selectedGroup.gradeLevel || (
+                    <span className="text-slate-400 italic">
+                      {isVi ? 'Chưa thiết lập trong nhóm' : 'Not set in group'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-indigo-700/80 leading-relaxed">
+            {isVi
+              ? 'Tài khoản sẽ được tự động thêm vào nhóm và đồng bộ trường học & khối lớp.'
+              : 'User will be automatically enrolled in this group with school and grade synced.'}
+          </p>
+        </div>
+      ) : (
+        <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center gap-2.5 text-xs text-slate-500">
+          <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
+          <span>
+            {isVi
+              ? 'Chưa chọn nhóm. Chọn một nhóm bên trên để tự động liên kết trường học và khối lớp.'
+              : 'No group selected. Pick a group above to automatically link school and class cohort.'}
+          </span>
+        </div>
+      )}
+
       {/* Subject Specialty (Educators / Faculty) */}
-      {(role === 'educator' || isEducatorTemplate) && (
-        <div>
+      {(role === 'educator' || isEducatorTemplate) && setSubjectSpecialty && (
+        <div className="pt-2 border-t border-slate-100">
           <label
             htmlFor="cohort-select-subject"
             className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5"
@@ -321,7 +202,7 @@ export function CohortFieldsSection({
             </div>
           </div>
 
-          {subjectSpecialty === '__custom__' && (
+          {subjectSpecialty === '__custom__' && setCustomSubject && (
             <input
               id="cohort-input-custom-subject"
               type="text"
@@ -333,6 +214,6 @@ export function CohortFieldsSection({
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

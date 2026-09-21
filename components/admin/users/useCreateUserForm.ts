@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { UserItem } from './types';
+import type { GroupOption } from './CohortFieldsSection';
 
 export type TemplateType = 'student' | 'educator' | 'admin' | 'custom';
 
@@ -12,7 +13,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('student');
 
   // Groups state
-  const [groups, setGroups] = useState<Array<{ id: string; name: string; schoolName?: string; gradeLevel?: string }>>([]);
+  const [groups, setGroups] = useState<GroupOption[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
 
   // Form State
@@ -23,10 +24,12 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   const [role, setRole] = useState<'user' | 'educator' | 'admin'>('user');
   const [status, setStatus] = useState<'active' | 'suspended' | 'inactive'>('active');
   const [displayName, setDisplayName] = useState('');
-  const [schoolName, setSchoolName] = useState('Lincoln High School');
-  const [customSchool, setCustomSchool] = useState('');
-  const [gradeLevel, setGradeLevel] = useState('Grade 10 - Class A');
-  const [customGrade, setCustomGrade] = useState('');
+
+  // Auto-linked School & Grade (derived from selected group)
+  const [schoolName, setSchoolName] = useState('');
+  const [gradeLevel, setGradeLevel] = useState('');
+
+  // Subject specialty for educators
   const [subjectSpecialty, setSubjectSpecialty] = useState('');
   const [customSubject, setCustomSubject] = useState('');
   const [bio, setBio] = useState('');
@@ -40,20 +43,36 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
       .then((res) => res.json())
       .then((data) => {
         if (data?.groups && Array.isArray(data.groups)) {
-          setGroups(
-            data.groups.map((g: any) => ({
-              id: g.id || g._id || '',
-              name: g.name || 'Unnamed Group',
-              schoolName: g.schoolName || '',
-              gradeLevel: g.gradeLevel || ''
-            }))
-          );
+          const mappedGroups: GroupOption[] = data.groups.map((g: any) => ({
+            id: g.id || g._id || '',
+            name: g.name || 'Unnamed Group',
+            schoolName: g.schoolName || '',
+            gradeLevel: g.gradeLevel || '',
+            studentEmails: Array.isArray(g.studentEmails) ? g.studentEmails : [],
+            description: g.description || ''
+          }));
+          setGroups(mappedGroups);
         }
       })
       .catch((err) => {
         console.error('Failed to load groups for user assignment:', err);
       });
   }, []);
+
+  // Handle group selection and auto-linking of school and grade
+  const handleSelectGroup = (groupId: string) => {
+    setSelectedGroupId(groupId);
+    if (!groupId) {
+      setSchoolName('');
+      setGradeLevel('');
+      return;
+    }
+    const matched = groups.find((g) => g.id === groupId);
+    if (matched) {
+      setSchoolName(matched.schoolName || '');
+      setGradeLevel(matched.gradeLevel || '');
+    }
+  };
 
   // Generate a random secure password
   const generatePassword = () => {
@@ -73,20 +92,17 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     if (tpl === 'student') {
       setRole('user');
       setPassword('Student2026!');
-      setSchoolName('Lincoln High School');
-      setGradeLevel('Grade 10 - Class A');
       setSubjectSpecialty('');
       setBio('Enrolled in standard academic track.');
     } else if (tpl === 'educator') {
       setRole('educator');
       setPassword('Educator2026!');
-      setSchoolName('Lincoln High School');
-      setGradeLevel('');
       setSubjectSpecialty('Information Management');
       setBio('Faculty educator and curriculum coordinator.');
     } else if (tpl === 'admin') {
       setRole('admin');
       setPassword('AdminPass2026!');
+      setSelectedGroupId('');
       setSchoolName('');
       setGradeLevel('');
       setSubjectSpecialty('');
@@ -94,19 +110,12 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     } else {
       // custom
       setPassword('');
+      setSelectedGroupId('');
       setSchoolName('');
       setGradeLevel('');
       setSubjectSpecialty('');
       setBio('');
     }
-  };
-
-  // Preset quick cohort chips
-  const applyCohortPreset = (school: string, grade: string) => {
-    setSchoolName(school);
-    setGradeLevel(grade);
-    setCustomSchool('');
-    setCustomGrade('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -124,8 +133,10 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
       return;
     }
 
-    const effectiveSchool = schoolName === '__custom__' ? customSchool.trim() : schoolName.trim();
-    const effectiveGrade = gradeLevel === '__custom__' ? customGrade.trim() : gradeLevel.trim();
+    // Auto-linked from group
+    const matchedGroup = selectedGroupId ? groups.find((g) => g.id === selectedGroupId) : null;
+    const effectiveSchool = matchedGroup ? (matchedGroup.schoolName || '').trim() : schoolName.trim();
+    const effectiveGrade = matchedGroup ? (matchedGroup.gradeLevel || '').trim() : gradeLevel.trim();
     const effectiveSubject = subjectSpecialty === '__custom__' ? customSubject.trim() : subjectSpecialty.trim();
 
     setLoading(true);
@@ -185,10 +196,9 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   return {
     selectedTemplate,
     applyTemplate,
-    applyCohortPreset,
     groups,
     selectedGroupId,
-    setSelectedGroupId,
+    handleSelectGroup,
     email,
     setEmail,
     username,
@@ -205,13 +215,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     displayName,
     setDisplayName,
     schoolName,
-    setSchoolName,
-    customSchool,
-    setCustomSchool,
     gradeLevel,
-    setGradeLevel,
-    customGrade,
-    setCustomGrade,
     subjectSpecialty,
     setSubjectSpecialty,
     customSubject,

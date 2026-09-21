@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { UserItem, UserStatus } from './types';
-import { PRESET_SCHOOLS, PRESET_CLASSES, PRESET_SUBJECTS } from './presets';
+import type { GroupOption } from './CohortFieldsSection';
 
 interface UseEditUserFormOptions {
   user: UserItem;
@@ -9,9 +9,10 @@ interface UseEditUserFormOptions {
 }
 
 export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFormOptions) {
-  // Groups state for cohort assignment if needed
-  const [groups, setGroups] = useState<Array<{ id: string; name: string; schoolName?: string; gradeLevel?: string }>>([]);
+  // Groups state for cohort assignment
+  const [groups, setGroups] = useState<GroupOption[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
+  const [initialGroupId, setInitialGroupId] = useState<string>('');
 
   // Form State initialized directly from user
   const [email, setEmail] = useState(user.email || '');
@@ -23,54 +24,61 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
   const [displayName, setDisplayName] = useState(user.displayName || '');
   const [bio, setBio] = useState(user.bio || '');
 
-  // School initial state
-  const [schoolName, setSchoolName] = useState(() => {
-    if (!user.schoolName) return '';
-    return PRESET_SCHOOLS.includes(user.schoolName) ? user.schoolName : '__custom__';
-  });
-  const [customSchool, setCustomSchool] = useState(() => {
-    if (!user.schoolName) return '';
-    return PRESET_SCHOOLS.includes(user.schoolName) ? '' : user.schoolName;
-  });
+  // Auto-linked School & Grade
+  const [schoolName, setSchoolName] = useState(user.schoolName || '');
+  const [gradeLevel, setGradeLevel] = useState(user.gradeLevel || '');
 
-  // Grade initial state
-  const [gradeLevel, setGradeLevel] = useState(() => {
-    if (!user.gradeLevel) return '';
-    return PRESET_CLASSES.includes(user.gradeLevel) ? user.gradeLevel : '__custom__';
-  });
-  const [customGrade, setCustomGrade] = useState(() => {
-    if (!user.gradeLevel) return '';
-    return PRESET_CLASSES.includes(user.gradeLevel) ? '' : user.gradeLevel;
-  });
-
-  // Subject specialty initial state
-  const [subjectSpecialty, setSubjectSpecialty] = useState(() => {
-    if (!user.subjectSpecialty) return '';
-    return PRESET_SUBJECTS.includes(user.subjectSpecialty) ? user.subjectSpecialty : '__custom__';
-  });
-  const [customSubject, setCustomSubject] = useState(() => {
-    if (!user.subjectSpecialty) return '';
-    return PRESET_SUBJECTS.includes(user.subjectSpecialty) ? '' : user.subjectSpecialty;
-  });
+  // Subject specialty for educators
+  const [subjectSpecialty, setSubjectSpecialty] = useState(user.subjectSpecialty || '');
+  const [customSubject, setCustomSubject] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch groups once on mount for cohort picker
+  // Fetch groups once on mount for cohort picker and detect existing group
   useEffect(() => {
     let ignore = false;
     fetch('/api/groups?all=true')
       .then((res) => res.json())
       .then((data) => {
         if (!ignore && data?.groups && Array.isArray(data.groups)) {
-          setGroups(
-            data.groups.map((g: any) => ({
-              id: g.id || g._id || '',
-              name: g.name || 'Unnamed Group',
-              schoolName: g.schoolName || '',
-              gradeLevel: g.gradeLevel || ''
-            }))
+          const mappedGroups: GroupOption[] = data.groups.map((g: any) => ({
+            id: g.id || g._id || '',
+            name: g.name || 'Unnamed Group',
+            schoolName: g.schoolName || '',
+            gradeLevel: g.gradeLevel || '',
+            studentEmails: Array.isArray(g.studentEmails)
+              ? g.studentEmails.map((e: any) => String(e).toLowerCase().trim())
+              : [],
+            description: g.description || ''
+          }));
+          setGroups(mappedGroups);
+
+          // Find if user is in any group by email
+          const userCleanEmail = (user.email || '').toLowerCase().trim();
+          const existingGroup = mappedGroups.find(
+            (g) => g.studentEmails && g.studentEmails.includes(userCleanEmail)
           );
+
+          if (existingGroup) {
+            setSelectedGroupId(existingGroup.id);
+            setInitialGroupId(existingGroup.id);
+            setSchoolName(existingGroup.schoolName || '');
+            setGradeLevel(existingGroup.gradeLevel || '');
+          } else if (user.schoolName || user.gradeLevel) {
+            // Fallback: match by exact school and grade if possible
+            const fallbackGroup = mappedGroups.find(
+              (g) =>
+                g.schoolName &&
+                user.schoolName &&
+                g.schoolName.toLowerCase() === user.schoolName.toLowerCase() &&
+                (!user.gradeLevel || (g.gradeLevel && g.gradeLevel.toLowerCase() === user.gradeLevel.toLowerCase()))
+            );
+            if (fallbackGroup) {
+              setSelectedGroupId(fallbackGroup.id);
+              setInitialGroupId(fallbackGroup.id);
+            }
+          }
         }
       })
       .catch((err) => {
@@ -79,7 +87,22 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [user.email, user.schoolName, user.gradeLevel]);
+
+  // Handle selecting a group and auto-linking school & grade
+  const handleSelectGroup = (groupId: string) => {
+    setSelectedGroupId(groupId);
+    if (!groupId) {
+      setSchoolName('');
+      setGradeLevel('');
+      return;
+    }
+    const matched = groups.find((g) => g.id === groupId);
+    if (matched) {
+      setSchoolName(matched.schoolName || '');
+      setGradeLevel(matched.gradeLevel || '');
+    }
+  };
 
   // Generate a random secure password for reset
   const generatePassword = () => {
@@ -94,7 +117,6 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setError(null);
 
     const cleanEmail = email.trim().toLowerCase();
@@ -108,8 +130,10 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
       return;
     }
 
-    const effectiveSchool = schoolName === '__custom__' ? customSchool.trim() : schoolName.trim();
-    const effectiveGrade = gradeLevel === '__custom__' ? customGrade.trim() : gradeLevel.trim();
+    // Auto-link school and grade from chosen group
+    const matchedGroup = selectedGroupId ? groups.find((g) => g.id === selectedGroupId) : null;
+    const effectiveSchool = matchedGroup ? (matchedGroup.schoolName || '').trim() : schoolName.trim();
+    const effectiveGrade = matchedGroup ? (matchedGroup.gradeLevel || '').trim() : gradeLevel.trim();
     const effectiveSubject = subjectSpecialty === '__custom__' ? customSubject.trim() : subjectSpecialty.trim();
 
     setLoading(true);
@@ -143,6 +167,38 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
         setError(data.error || 'Failed to update user profile.');
         setLoading(false);
         return;
+      }
+
+      // Sync Group Membership
+      const oldEmail = (user.email || '').trim().toLowerCase();
+      try {
+        if (initialGroupId && initialGroupId !== selectedGroupId) {
+          // Remove from old group
+          await fetch(`/api/groups/${initialGroupId}/members?email=${encodeURIComponent(oldEmail)}`, {
+            method: 'DELETE'
+          });
+        }
+
+        if (selectedGroupId && selectedGroupId !== initialGroupId) {
+          // Add to new group
+          await fetch(`/api/groups/${selectedGroupId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail })
+          });
+        } else if (selectedGroupId && selectedGroupId === initialGroupId && oldEmail !== cleanEmail) {
+          // If email changed in same group, update membership
+          await fetch(`/api/groups/${selectedGroupId}/members?email=${encodeURIComponent(oldEmail)}`, {
+            method: 'DELETE'
+          });
+          await fetch(`/api/groups/${selectedGroupId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail })
+          });
+        }
+      } catch (grpErr) {
+        console.error('Failed to sync group membership on user update:', grpErr);
       }
 
       const updatedUser: UserItem = data.user || {
@@ -179,13 +235,7 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
     displayName,
     setDisplayName,
     schoolName,
-    setSchoolName,
-    customSchool,
-    setCustomSchool,
     gradeLevel,
-    setGradeLevel,
-    customGrade,
-    setCustomGrade,
     subjectSpecialty,
     setSubjectSpecialty,
     customSubject,
@@ -194,7 +244,7 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
     setBio,
     groups,
     selectedGroupId,
-    setSelectedGroupId,
+    handleSelectGroup,
     loading,
     error,
     handleSubmit

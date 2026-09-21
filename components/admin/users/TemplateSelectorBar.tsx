@@ -1,25 +1,34 @@
 'use client';
 
-import { Sparkles, GraduationCap, Briefcase, ShieldAlert, Building2 } from 'lucide-react';
+import { Sparkles, GraduationCap, Briefcase, ShieldAlert, Building2, Users } from 'lucide-react';
 import type { TemplateType } from './useCreateUserForm';
+import type { GroupOption } from './CohortFieldsSection';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface TemplateSelectorBarProps {
   selectedTemplate: TemplateType;
   onSelectTemplate: (tpl: TemplateType) => void;
-  onApplyCohortPreset: (school: string, grade: string) => void;
+  groups?: GroupOption[];
+  selectedGroupId?: string;
+  onSelectGroup?: (groupId: string) => void;
 }
 
 export function TemplateSelectorBar({
   selectedTemplate,
   onSelectTemplate,
-  onApplyCohortPreset
+  groups = [],
+  selectedGroupId = '',
+  onSelectGroup
 }: TemplateSelectorBarProps) {
+  const { locale } = useLanguage();
+  const isVi = locale === 'vi';
+
   return (
     <div className="p-6 bg-slate-50 border-b border-gray-200">
       <div className="flex items-center justify-between mb-2.5">
         <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[#4F46E5]" />
-          Select Provisioning Template
+          {isVi ? 'Mẫu khởi tạo tài khoản nhanh' : 'Select Provisioning Template'}
         </span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -35,10 +44,10 @@ export function TemplateSelectorBar({
         >
           <div className="flex items-center gap-1.5 font-bold text-xs text-[#1E1B4B]">
             <GraduationCap className="w-4 h-4 text-indigo-600" />
-            Student / Class
+            {isVi ? 'Học sinh / Lớp' : 'Student / Class'}
           </div>
           <p className="text-[11px] text-gray-400 mt-1 leading-tight">
-            School & class presets for test takers.
+            {isVi ? 'Gán nhóm & làm bài thi.' : 'Assign group & take tests.'}
           </p>
         </button>
 
@@ -54,10 +63,10 @@ export function TemplateSelectorBar({
         >
           <div className="flex items-center gap-1.5 font-bold text-xs text-[#1E1B4B]">
             <Briefcase className="w-4 h-4 text-amber-600" />
-            Educator Faculty
+            {isVi ? 'Giáo viên bộ môn' : 'Educator Faculty'}
           </div>
           <p className="text-[11px] text-gray-400 mt-1 leading-tight">
-            Subject specialty & test authoring access.
+            {isVi ? 'Ra đề & quản lý lớp học.' : 'Test authoring & classes.'}
           </p>
         </button>
 
@@ -73,10 +82,10 @@ export function TemplateSelectorBar({
         >
           <div className="flex items-center gap-1.5 font-bold text-xs text-[#1E1B4B]">
             <ShieldAlert className="w-4 h-4 text-purple-600" />
-            Administrator
+            {isVi ? 'Quản trị viên' : 'Administrator'}
           </div>
           <p className="text-[11px] text-gray-400 mt-1 leading-tight">
-            Full platform control & user management.
+            {isVi ? 'Toàn quyền quản trị hệ thống.' : 'Full system governance.'}
           </p>
         </button>
 
@@ -92,39 +101,38 @@ export function TemplateSelectorBar({
         >
           <div className="flex items-center gap-1.5 font-bold text-xs text-[#1E1B4B]">
             <Building2 className="w-4 h-4 text-slate-600" />
-            Custom Blank
+            {isVi ? 'Tùy chỉnh trống' : 'Custom Blank'}
           </div>
           <p className="text-[11px] text-gray-400 mt-1 leading-tight">
-            Custom fields and manual configurations.
+            {isVi ? 'Điền thông tin thủ công.' : 'Manual configurations.'}
           </p>
         </button>
       </div>
 
-      {/* Quick Cohort Preset Chips (when in student or educator template) */}
-      {(selectedTemplate === 'student' || selectedTemplate === 'educator') && (
+      {/* Quick Group Selection Pills (if groups are available) */}
+      {groups.length > 0 && onSelectGroup && selectedTemplate === 'student' && (
         <div className="mt-3.5 pt-3 border-t border-gray-200/80 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold text-gray-400 mr-1">Quick Cohorts:</span>
-          <button
-            type="button"
-            onClick={() => onApplyCohortPreset('Lincoln High School', 'Grade 10 - Class A')}
-            className="text-[11px] px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700 hover:border-indigo-400 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
-          >
-            Lincoln • 10-A
-          </button>
-          <button
-            type="button"
-            onClick={() => onApplyCohortPreset('Oakridge Academy', 'Grade 11 - AP STEM')}
-            className="text-[11px] px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700 hover:border-indigo-400 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
-          >
-            Oakridge • 11-STEM
-          </button>
-          <button
-            type="button"
-            onClick={() => onApplyCohortPreset('Westlake STEM Institute', 'Grade 12 - Honors Senior')}
-            className="text-[11px] px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700 hover:border-indigo-400 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
-          >
-            Westlake • 12-Honors
-          </button>
+          <span className="text-[11px] font-bold text-gray-400 mr-1 flex items-center gap-1">
+            <Users className="w-3 h-3 text-indigo-500" />
+            {isVi ? 'Chọn nhanh nhóm:' : 'Quick Groups:'}
+          </span>
+          {groups.slice(0, 5).map((g) => {
+            const isSelected = selectedGroupId === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onSelectGroup(isSelected ? '' : g.id)}
+                className={`text-[11px] px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white shadow-2xs border border-indigo-600'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:border-indigo-400 hover:text-indigo-600'
+                }`}
+              >
+                {g.name}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

@@ -1,11 +1,18 @@
 'use client';
 
 import React from 'react';
-import { X, UserCheck, ShieldAlert, ChevronDown, Info } from 'lucide-react';
+import {
+  X,
+  UserCheck,
+  ChevronDown,
+  ShieldAlert,
+  Loader2,
+  Info
+} from 'lucide-react';
 import { UserItem } from './types';
 import { useEditUserForm } from './useEditUserForm';
-import { CohortFieldsSection } from './CohortFieldsSection';
 import { EditUserPasswordSection } from './EditUserPasswordSection';
+import { CohortFieldsSection } from './CohortFieldsSection';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface EditUserModalProps {
@@ -36,13 +43,7 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
     displayName,
     setDisplayName,
     schoolName,
-    setSchoolName,
-    customSchool,
-    setCustomSchool,
     gradeLevel,
-    setGradeLevel,
-    customGrade,
-    setCustomGrade,
     subjectSpecialty,
     setSubjectSpecialty,
     customSubject,
@@ -51,7 +52,7 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
     setBio,
     groups,
     selectedGroupId,
-    setSelectedGroupId,
+    handleSelectGroup,
     loading,
     error,
     handleSubmit
@@ -66,20 +67,28 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#1E1B4B] to-[#312E81] text-white p-6 relative">
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 text-gray-300 hover:text-white p-1 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute top-5 right-5 text-slate-300 hover:text-white transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-white/10"
           >
             <X className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/30 flex items-center justify-center text-indigo-200">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">{t('admin.editUserTitle')}</h3>
-              <p className="text-xs text-indigo-200 mt-0.5">
+              <div className="flex items-center gap-2">
+                <h3 className="text-lg font-bold">{t('admin.editUserTitle')}</h3>
+                {isCurrent && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
+                    You
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-300 mt-0.5">
                 {t('admin.editUserDesc')}
               </p>
             </div>
@@ -96,7 +105,7 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
           )}
 
           {isCurrent && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2 font-medium">
               <Info className="w-4 h-4 text-amber-600 shrink-0" />
               <span>{t('admin.cannotDemoteSelfDesc')}</span>
             </div>
@@ -204,7 +213,7 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
             onGeneratePassword={generatePassword}
           />
 
-          {/* School & Cohort Section */}
+          {/* Group & Cohort Auto-linking Section */}
           <div className="border-t border-gray-100 pt-3">
             <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
               {t('admin.schoolCohortSection')}
@@ -212,21 +221,15 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
             <CohortFieldsSection
               role={role}
               isEducatorTemplate={role === 'educator'}
-              schoolName={schoolName}
-              setSchoolName={setSchoolName}
-              customSchool={customSchool}
-              setCustomSchool={setCustomSchool}
-              gradeLevel={gradeLevel}
-              setGradeLevel={setGradeLevel}
-              customGrade={customGrade}
-              setCustomGrade={setCustomGrade}
+              groups={groups}
+              selectedGroupId={selectedGroupId}
+              onSelectGroup={handleSelectGroup}
+              linkedSchoolName={schoolName}
+              linkedGradeLevel={gradeLevel}
               subjectSpecialty={subjectSpecialty}
               setSubjectSpecialty={setSubjectSpecialty}
               customSubject={customSubject}
               setCustomSubject={setCustomSubject}
-              groups={groups}
-              selectedGroupId={selectedGroupId}
-              setSelectedGroupId={setSelectedGroupId}
             />
           </div>
 
@@ -240,31 +243,31 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
               placeholder="Short bio or administrative notes..."
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all resize-none"
+              className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none resize-none"
             />
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold rounded-xl shadow-2xs transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+              className="px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-xl text-sm font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{t('admin.savingUserChanges')}</span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t('admin.savingUserChanges')}
                 </>
               ) : (
-                <span>{t('admin.saveUserChanges')}</span>
+                t('admin.saveUserChanges')
               )}
             </button>
           </div>
