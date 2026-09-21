@@ -93,9 +93,14 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { name, description } = body;
+    const { name, description, schoolName, gradeLevel } = body;
 
-    const updated = await groupRepo.updateGroup(groupId, { name, description });
+    const updated = await groupRepo.updateGroup(groupId, {
+      name,
+      description,
+      schoolName,
+      gradeLevel
+    });
     return NextResponse.json({
       success: true,
       message: 'Group updated successfully / Cập nhật nhóm thành công',

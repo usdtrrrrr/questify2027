@@ -10,6 +10,8 @@ export interface GroupRecord {
   createdBy?: string;
   studentEmails: string[];
   description?: string;
+  schoolName?: string;
+  gradeLevel?: string;
   createdAt: Date | string;
   updatedAt: Date | string;
   studentCount?: number;
@@ -20,6 +22,8 @@ export interface CreateGroupInput {
   educatorId: string;
   studentEmails?: string[];
   description?: string;
+  schoolName?: string;
+  gradeLevel?: string;
 }
 
 function cleanEmailList(emails: unknown): string[] {
@@ -51,6 +55,8 @@ function mapGroupDocument(doc: any): GroupRecord {
     createdBy: doc.createdBy || doc.educatorId || '',
     studentEmails,
     description: doc.description || '',
+    schoolName: doc.schoolName || '',
+    gradeLevel: doc.gradeLevel || '',
     createdAt: doc.createdAt || new Date(),
     updatedAt: doc.updatedAt || doc.createdAt || new Date(),
     studentCount: studentEmails.length
@@ -80,7 +86,14 @@ export class MongoGroupRepository {
    * Tạo nhóm mới (Create new group)
    */
   async createGroup(data: CreateGroupInput): Promise<GroupRecord> {
-    const { name, educatorId, studentEmails = [], description = '' } = data;
+    const {
+      name,
+      educatorId,
+      studentEmails = [],
+      description = '',
+      schoolName = '',
+      gradeLevel = ''
+    } = data;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       throw new Error('Group name is required / Tên lớp là bắt buộc');
@@ -100,6 +113,8 @@ export class MongoGroupRepository {
       createdBy: educatorId.trim(),
       studentEmails: cleanEmails,
       description: description.trim(),
+      schoolName: typeof schoolName === 'string' ? schoolName.trim() : '',
+      gradeLevel: typeof gradeLevel === 'string' ? gradeLevel.trim() : '',
       createdAt: now,
       updatedAt: now
     };
@@ -263,7 +278,12 @@ export class MongoGroupRepository {
    */
   async updateGroup(
     groupId: string,
-    data: { name?: string; description?: string }
+    data: {
+      name?: string;
+      description?: string;
+      schoolName?: string;
+      gradeLevel?: string;
+    }
   ): Promise<GroupRecord | null> {
     if (!groupId) return null;
     const { db } = await connectToDatabase();
@@ -274,6 +294,12 @@ export class MongoGroupRepository {
     }
     if (typeof data.description === 'string') {
       updateFields.description = data.description.trim();
+    }
+    if (typeof data.schoolName === 'string') {
+      updateFields.schoolName = data.schoolName.trim();
+    }
+    if (typeof data.gradeLevel === 'string') {
+      updateFields.gradeLevel = data.gradeLevel.trim();
     }
 
     const result = await db.collection('groups').findOneAndUpdate(

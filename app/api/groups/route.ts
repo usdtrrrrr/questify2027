@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { name, studentEmails, description } = body;
+    const { name, studentEmails, description, schoolName, gradeLevel } = body;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       return NextResponse.json(
@@ -62,7 +62,9 @@ export async function POST(req: NextRequest) {
       name: name.trim(),
       educatorId: userId,
       studentEmails: Array.isArray(studentEmails) ? studentEmails : [],
-      description: typeof description === 'string' ? description.trim() : ''
+      description: typeof description === 'string' ? description.trim() : '',
+      schoolName: typeof schoolName === 'string' ? schoolName.trim() : '',
+      gradeLevel: typeof gradeLevel === 'string' ? gradeLevel.trim() : ''
     });
 
     return NextResponse.json(
