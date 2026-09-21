@@ -10,8 +10,6 @@ import {
   Edit2,
   Trash2,
   UserPlus,
-  UserMinus,
-  Copy,
   Check,
   X,
   Loader2,
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { CreateEditGroupModal } from './CreateEditGroupModal';
+import { ManageGroupMembersModal } from './ManageGroupMembersModal';
 
 export interface GroupItem {
   id?: string;
@@ -60,12 +59,6 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
   const [deletingGroup, setDeletingGroup] = useState<GroupItem | null>(null);
   const [managingMembersGroup, setManagingMembersGroup] = useState<GroupItem | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
-
-  // Member management states
-  const [newMemberEmail, setNewMemberEmail] = useState('');
-  const [memberSearch, setMemberSearch] = useState('');
-  const [memberSubmitting, setMemberSubmitting] = useState(false);
-  const [copiedEmailKey, setCopiedEmailKey] = useState<string | null>(null);
 
   const isVi = locale === 'vi';
 
@@ -185,99 +178,6 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
   // 6. Member Management
   const handleOpenMembers = (group: GroupItem) => {
     setManagingMembersGroup(group);
-    setNewMemberEmail('');
-    setMemberSearch('');
-  };
-
-  const handleAddMember = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!managingMembersGroup || !newMemberEmail.trim()) return;
-
-    const groupId = getGroupId(managingMembersGroup);
-    const emailsToAdd = newMemberEmail
-      .split(/[\n,;]+/)
-      .map((em) => em.trim().toLowerCase())
-      .filter((em) => em.length > 0);
-
-    if (emailsToAdd.length === 0) return;
-
-    setMemberSubmitting(true);
-    try {
-      const res = await fetch(`/api/groups/${groupId}/members`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emails: emailsToAdd })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to add member(s)');
-      }
-
-      // Update current modal state and groups list
-      const updated = data.group;
-      if (updated) {
-        setManagingMembersGroup(updated);
-        setGroups((prev) => prev.map((g) => (getGroupId(g) === groupId ? updated : g)));
-      } else {
-        await fetchGroups();
-      }
-
-      setNewMemberEmail('');
-      showNotice(
-        'success',
-        isVi ? `Đã thêm ${emailsToAdd.length} học sinh vào nhóm!` : `Added ${emailsToAdd.length} student(s) to group!`
-      );
-    } catch (err: any) {
-      console.error('Error adding member:', err);
-      showNotice('error', err?.message || (isVi ? 'Lỗi khi thêm học sinh' : 'Error adding member'));
-    } finally {
-      setMemberSubmitting(false);
-    }
-  };
-
-  const handleRemoveMember = async (emailToRemove: string) => {
-    if (!managingMembersGroup) return;
-    const groupId = getGroupId(managingMembersGroup);
-
-    try {
-      const res = await fetch(`/api/groups/${groupId}/members?email=${encodeURIComponent(emailToRemove)}`, {
-        method: 'DELETE'
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to remove member');
-      }
-
-      const updated = data.group;
-      if (updated) {
-        setManagingMembersGroup(updated);
-        setGroups((prev) => prev.map((g) => (getGroupId(g) === groupId ? updated : g)));
-      } else {
-        const nextEmails = (managingMembersGroup.studentEmails || []).filter((e) => e !== emailToRemove);
-        const updatedLocal = {
-          ...managingMembersGroup,
-          studentEmails: nextEmails,
-          studentCount: nextEmails.length
-        };
-        setManagingMembersGroup(updatedLocal);
-        setGroups((prev) => prev.map((g) => (getGroupId(g) === groupId ? updatedLocal : g)));
-      }
-
-      showNotice('success', isVi ? `Đã xóa ${emailToRemove} khỏi nhóm` : `Removed ${emailToRemove} from group`);
-    } catch (err: any) {
-      console.error('Error removing member:', err);
-      showNotice('error', err?.message || (isVi ? 'Lỗi khi xóa học sinh' : 'Error removing member'));
-    }
-  };
-
-  const handleCopyAllEmails = () => {
-    if (!managingMembersGroup || !managingMembersGroup.studentEmails?.length) return;
-    const all = managingMembersGroup.studentEmails.join(', ');
-    navigator.clipboard.writeText(all);
-    setCopiedEmailKey('ALL');
-    setTimeout(() => setCopiedEmailKey(null), 2000);
   };
 
   return (
@@ -674,157 +574,15 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
       {/* MODAL 3: MANAGE MEMBERS */}
       {/* ========================================================================= */}
       {managingMembersGroup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <span>{managingMembersGroup.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-800">
-                      {managingMembersGroup.studentEmails?.length || 0} {isVi ? 'học sinh' : 'students'}
-                    </span>
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    {isVi ? 'Thêm hoặc xóa email học sinh trong nhóm' : 'Add or remove enrolled student emails'}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setManagingMembersGroup(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 space-y-5 overflow-y-auto flex-1">
-              {/* Add Member Form */}
-              <form onSubmit={handleAddMember} className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 space-y-3">
-                <label className="block text-xs font-bold text-indigo-950 uppercase tracking-wider">
-                  {isVi ? 'Thêm học sinh mới vào nhóm' : 'Add Students to Group'}
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={newMemberEmail}
-                    onChange={(e) => setNewMemberEmail(e.target.value)}
-                    placeholder={isVi ? 'Nhập email học sinh (hoặc nhiều email cách nhau bởi dấu phẩy)...' : 'Enter student email(s) separated by commas...'}
-                    className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                  />
-                  <button
-                    type="submit"
-                    disabled={memberSubmitting || !newMemberEmail.trim()}
-                    className="px-4 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-2xs transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
-                  >
-                    {memberSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                    <span>{isVi ? 'Thêm vào nhóm' : 'Add Member'}</span>
-                  </button>
-                </div>
-              </form>
-
-              {/* Members List Section */}
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-2.5">
-                  <div className="relative flex-1 max-w-xs">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={memberSearch}
-                      onChange={(e) => setMemberSearch(e.target.value)}
-                      placeholder={isVi ? 'Lọc email trong danh sách...' : 'Filter members...'}
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800"
-                    />
-                  </div>
-
-                  {(managingMembersGroup.studentEmails?.length || 0) > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleCopyAllEmails}
-                      className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 border border-slate-200 rounded-lg transition-colors inline-flex items-center gap-1"
-                    >
-                      {copiedEmailKey === 'ALL' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-700 font-semibold">{isVi ? 'Đã sao chép!' : 'Copied!'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>{isVi ? 'Sao chép tất cả email' : 'Copy All Emails'}</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-
-                {/* Member items */}
-                {(!managingMembersGroup.studentEmails || managingMembersGroup.studentEmails.length === 0) ? (
-                  <div className="border border-dashed border-slate-200 rounded-xl p-8 text-center bg-slate-50/50">
-                    <p className="text-xs text-slate-500">
-                      {isVi ? 'Chưa có học sinh nào trong nhóm này.' : 'No students in this group yet.'}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="border border-slate-200 rounded-xl max-h-64 overflow-y-auto divide-y divide-slate-100">
-                    {managingMembersGroup.studentEmails
-                      .filter((email) => !memberSearch || email.toLowerCase().includes(memberSearch.toLowerCase().trim()))
-                      .map((email) => (
-                        <div
-                          key={email}
-                          className="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors text-xs"
-                        >
-                          <div className="font-mono text-slate-800 truncate select-all">{email}</div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                navigator.clipboard.writeText(email);
-                                setCopiedEmailKey(email);
-                                setTimeout(() => setCopiedEmailKey(null), 1500);
-                              }}
-                              className="p-1 text-slate-400 hover:text-slate-600 rounded hover:bg-slate-200/60 transition-colors"
-                              title="Copy email"
-                            >
-                              {copiedEmailKey === email ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveMember(email)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition-colors"
-                              title={isVi ? 'Xóa học sinh này khỏi nhóm' : 'Remove student'}
-                            >
-                              <UserMinus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="px-6 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end">
-              <button
-                type="button"
-                onClick={() => setManagingMembersGroup(null)}
-                className="px-4 py-2 text-xs sm:text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl transition-colors"
-              >
-                {isVi ? 'Đóng' : 'Close'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ManageGroupMembersModal
+          isOpen={Boolean(managingMembersGroup)}
+          groupId={getGroupId(managingMembersGroup)}
+          groupName={managingMembersGroup.name}
+          onClose={() => setManagingMembersGroup(null)}
+          onMembersUpdated={(_updatedEmails) => {
+            fetchGroups();
+          }}
+        />
       )}
 
       {/* ========================================================================= */}

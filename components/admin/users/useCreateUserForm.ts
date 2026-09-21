@@ -12,7 +12,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('student');
 
   // Groups state
-  const [groups, setGroups] = useState<Array<{ id: string; name: string }>>([]);
+  const [groups, setGroups] = useState<Array<{ id: string; name: string; schoolName?: string; gradeLevel?: string }>>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
 
   // Form State
@@ -43,7 +43,9 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
           setGroups(
             data.groups.map((g: any) => ({
               id: g.id || g._id || '',
-              name: g.name || 'Unnamed Group'
+              name: g.name || 'Unnamed Group',
+              schoolName: g.schoolName || '',
+              gradeLevel: g.gradeLevel || ''
             }))
           );
         }
