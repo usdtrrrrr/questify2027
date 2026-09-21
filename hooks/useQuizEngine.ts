@@ -338,13 +338,22 @@ export function useQuizEngine(
       }
       // If already evaluated and at the end of practice, finish
       if (currentIndex === questions.length - 1) {
+        if (currentAttemptId) {
+          fetch(`/api/quest/attempts/${currentAttemptId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'completed' })
+          }).catch(err => {
+            console.error('Failed to mark train attempt as completed:', err);
+          });
+        }
         setTrainFinished(true);
         return;
       }
     }
 
     setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
-  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions]);
+  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions, currentAttemptId]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
