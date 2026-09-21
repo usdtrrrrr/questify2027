@@ -27,5 +27,9 @@ export const common = {
   dismiss: 'Đóng',
   close: 'Đóng',
   view: 'Xem',
-  confirm: 'Xác nhận'
+  confirm: 'Xác nhận',
+  clearFilters: 'Xóa bộ lọc',
+  filteredFrom: 'lọc từ',
+  total: 'tổng số',
+  retry: 'Thử lại'
 };

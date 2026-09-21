@@ -35,6 +35,7 @@ export const questions = {
     loadingCanvas: 'Loading interactive canvas...',
     imageFallback: 'Showing standard image fallback below:',
     clickToFloodFill: 'Click any section to flood fill',
+    floodFillTooltip: 'Tap any section on the canvas to fill with the selected color',
     true: 'True',
     false: 'False'
   };

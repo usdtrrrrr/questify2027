@@ -5,6 +5,7 @@ import { repository } from '@/lib/repository';
 
 export interface HistoryItem {
   id: string;
+  testId?: string;
   levelId: string;
   testTitle: string;
   totalScore: number;
@@ -76,6 +77,7 @@ export async function GET() {
 
       return {
         id: doc._id?.toString() || doc.id,
+        testId: levelId,
         levelId,
         testTitle,
         totalScore,

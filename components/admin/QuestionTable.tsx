@@ -27,6 +27,7 @@ export function QuestionTable({
   const { t } = useLanguage();
   const [questionToDelete, setQuestionToDelete] = useState<{ id: string; text: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const testTitleMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -42,6 +43,7 @@ export function QuestionTable({
   const handleDelete = async () => {
     if (!questionToDelete) return;
     setDeleting(true);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/admin/questions/${questionToDelete.id}`, {
         method: 'DELETE',
@@ -49,14 +51,16 @@ export function QuestionTable({
 
       if (res.ok) {
         onDeleteQuestion(questionToDelete.id);
+        setQuestionToDelete(null);
       } else {
-        alert('Failed to delete question');
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || 'Failed to delete question');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error deleting question:', err);
+      setDeleteError(err.message || 'Failed to delete question');
     } finally {
       setDeleting(false);
-      setQuestionToDelete(null);
     }
   };
 
@@ -199,6 +203,11 @@ export function QuestionTable({
               <br />
               <span className="text-xs text-red-600 font-medium">{t('admin.deleteQuestionWarning')}</span>
             </p>
+            {deleteError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+                {deleteError}
+              </div>
+            )}
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setQuestionToDelete(null)}

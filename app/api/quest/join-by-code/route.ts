@@ -35,11 +35,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const levelId = test.id || test._id?.toString();
+    const testId = test.id || test._id?.toString();
 
     return NextResponse.json({
       success: true,
-      levelId,
+      testId,
+      levelId: testId,
       codeName: matchedCode.name || undefined
     });
   } catch (error: any) {

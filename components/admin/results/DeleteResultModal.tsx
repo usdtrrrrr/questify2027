@@ -63,7 +63,7 @@ export function DeleteResultModal({
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500 font-semibold">Assessment:</span>
-                <span className="font-bold text-gray-900">{result.testTitle || result.levelId}</span>
+                <span className="font-bold text-gray-900">{result.testTitle || result.testId || result.levelId}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500 font-semibold">Score:</span>

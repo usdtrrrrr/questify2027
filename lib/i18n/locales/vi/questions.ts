@@ -35,6 +35,7 @@ export const questions = {
     loadingCanvas: 'Đang tải khung vẽ tương tác...',
     imageFallback: 'Hiển thị hình ảnh thay thế bên dưới:',
     clickToFloodFill: 'Chạm vào vùng bất kỳ để tô màu',
+    floodFillTooltip: 'Chạm vào bất kỳ phần nào trên khung vẽ để tô màu đã chọn',
     true: 'Đúng',
     false: 'Sai'
   };

@@ -27,5 +27,9 @@ export const common = {
   dismiss: 'Dismiss',
   close: 'Close',
   view: 'View',
-  confirm: 'Confirm'
+  confirm: 'Confirm',
+  clearFilters: 'Clear filters',
+  filteredFrom: 'filtered from',
+  total: 'total',
+  retry: 'Retry'
 };

@@ -30,5 +30,6 @@ export const history = {
     noMatch: 'Không có lần làm bài nào khớp với tìm kiếm hoặc bộ lọc.',
     passedStatus: 'ĐẠT',
     failedStatus: 'CHƯA ĐẠT',
-    viewReview: 'Xem chi tiết'
+    viewReview: 'Xem chi tiết',
+    attemptsCount: 'lượt thi'
   };

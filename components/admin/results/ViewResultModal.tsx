@@ -151,11 +151,11 @@ export function ViewResultModal({
                     Assessment Info
                   </span>
                   <div className="font-bold text-[#1E1B4B] text-sm">
-                    {result.testTitle || result.levelId}
+                    {result.testTitle || result.testId || result.levelId}
                   </div>
                   <div className="text-xs text-gray-500 mt-0.5 font-mono flex items-center gap-1.5">
                     <Hash className="w-3 h-3 text-gray-400" />
-                    {result.levelId}
+                    {result.testId || result.levelId}
                   </div>
                   <div className="text-[11px] text-gray-400 mt-1 flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-gray-400" />

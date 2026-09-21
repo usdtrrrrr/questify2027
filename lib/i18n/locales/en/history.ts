@@ -30,5 +30,6 @@ export const history = {
     noMatch: 'No attempts match your search or filter.',
     passedStatus: 'PASSED',
     failedStatus: 'FAILED',
-    viewReview: 'View Review'
+    viewReview: 'View Review',
+    attemptsCount: 'attempts'
   };

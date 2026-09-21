@@ -57,7 +57,7 @@ export function HistoryList({ items, formatDate }: HistoryListProps) {
                 <tr key={item.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <p className="font-bold text-[#1E1B4B]">{item.testTitle}</p>
-                    <p className="text-xs text-gray-400 font-mono mt-0.5">{item.levelId}</p>
+                    <p className="text-xs text-gray-400 font-mono mt-0.5">{item.testId || item.levelId}</p>
                   </td>
                   <td className="px-6 py-4 text-gray-600">
                     <div className="flex items-center gap-1.5 text-xs">
@@ -119,7 +119,7 @@ export function HistoryList({ items, formatDate }: HistoryListProps) {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h4 className="font-bold text-[#1E1B4B] text-base">{item.testTitle}</h4>
-                  <p className="text-xs text-gray-400 font-mono">{item.levelId}</p>
+                  <p className="text-xs text-gray-400 font-mono">{item.testId || item.levelId}</p>
                 </div>
                 {item.passed ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">

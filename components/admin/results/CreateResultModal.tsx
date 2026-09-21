@@ -39,6 +39,8 @@ export function CreateResultModal({
   );
 
   // Fetch users when modal opens
+  const [validationError, setValidationError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
     let ignore = false;
@@ -84,14 +86,15 @@ export function CreateResultModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError(null);
 
     if (!targetUserId.trim()) {
-      alert('Please specify a student identifier or select an existing user.');
+      setValidationError('Please specify a student identifier or select an existing user.');
       return;
     }
 
     if (!targetLevelId.trim()) {
-      alert('Please select or specify an assessment ID.');
+      setValidationError('Please select or specify an assessment ID.');
       return;
     }
 
@@ -360,6 +363,12 @@ export function CreateResultModal({
               className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none resize-none font-medium placeholder:text-gray-400"
             />
           </div>
+
+          {validationError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+              {validationError}
+            </div>
+          )}
 
           {/* Actions */}
           <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-2.5">

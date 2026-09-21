@@ -5,10 +5,12 @@ import { Compass, RotateCcw, Home, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ResultsActionButtonsProps {
+  testId?: string;
   levelId?: string;
 }
 
-export function ResultsActionButtons({ levelId }: ResultsActionButtonsProps) {
+export function ResultsActionButtons({ testId, levelId }: ResultsActionButtonsProps) {
+  const activeTestId = testId || levelId;
   const { t, locale } = useLanguage();
 
   return (
@@ -23,9 +25,9 @@ export function ResultsActionButtons({ levelId }: ResultsActionButtonsProps) {
       </Link>
 
       <div className="flex items-center gap-3 w-full sm:w-auto">
-        {levelId && (
+        {activeTestId && (
           <Link
-            href={`/quest/${levelId}`}
+            href={`/quest/${activeTestId}`}
             id="retake-quest-bottom-btn"
             className="flex-1 sm:flex-none px-5 py-3 bg-white text-indigo-600 border border-indigo-200 font-bold text-xs rounded-2xl hover:bg-indigo-50 transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
           >

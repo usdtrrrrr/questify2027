@@ -68,5 +68,10 @@ export const quests = {
     questsCountUnit: 'assessments',
     haveAccessCodeTitle: 'Have an Access Code?',
     haveAccessCodeSubtitle: 'Enter your assessment code to enter the test room directly.',
-    discardSuccessToast: 'In-progress attempt discarded'
+    discardSuccessToast: 'In-progress attempt discarded',
+    tableOfContents: 'Table of Contents',
+    flagForReview: 'Flag for review',
+    answered: 'Answered',
+    unanswered: 'Unanswered',
+    flagged: 'Flagged'
   };

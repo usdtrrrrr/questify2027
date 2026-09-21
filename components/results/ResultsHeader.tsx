@@ -17,6 +17,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 interface ResultsHeaderProps {
   totalScore: number;
   maxPossibleScore: number;
+  testId?: string;
   levelId?: string;
   questionResults?: any[];
   passingThreshold?: number;
@@ -25,10 +26,12 @@ interface ResultsHeaderProps {
 export function ResultsHeader({ 
   totalScore, 
   maxPossibleScore, 
+  testId,
   levelId,
   questionResults = [],
   passingThreshold = 70
 }: ResultsHeaderProps) {
+  const activeTestId = testId || levelId;
   const { t, locale } = useLanguage();
   const percentage = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
   const isPassed = percentage >= passingThreshold;
@@ -82,9 +85,9 @@ export function ResultsHeader({
               )}
             </span>
 
-            {levelId && (
+            {activeTestId && (
               <span className="text-xs font-bold text-slate-400 font-mono tracking-wider">
-                {levelId}
+                {activeTestId}
               </span>
             )}
           </div>
@@ -161,9 +164,9 @@ export function ResultsHeader({
 
           {/* Retake & Explore Quick Actions */}
           <div className="flex sm:flex-col items-center gap-2">
-            {levelId && (
+            {activeTestId && (
               <Link
-                href={`/quest/${levelId}`}
+                href={`/quest/${activeTestId}`}
                 id="results-retake-btn"
                 className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >

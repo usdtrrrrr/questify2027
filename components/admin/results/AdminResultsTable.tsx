@@ -150,12 +150,12 @@ export function AdminResultsTable({
                     {/* Assessment Info */}
                     <td className="px-4 py-3.5">
                       <div className="flex flex-col max-w-[190px]">
-                        <span className="font-bold text-gray-800 truncate" title={result.testTitle || result.levelId}>
-                          {result.testTitle || result.levelId}
+                        <span className="font-bold text-gray-800 truncate" title={result.testTitle || result.testId || result.levelId}>
+                          {result.testTitle || result.testId || result.levelId}
                         </span>
                         <div className="flex items-center gap-1 text-[10px] text-gray-400 mt-0.5">
                           <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 truncate max-w-[120px]">
-                            {result.levelId}
+                            {result.testId || result.levelId}
                           </span>
                           <span>• Pass ≥{result.passingThreshold}%</span>
                         </div>

@@ -68,5 +68,10 @@ export const quests = {
     questsCountUnit: 'đề thi',
     haveAccessCodeTitle: 'Bạn có mã bài thi?',
     haveAccessCodeSubtitle: 'Nhập mã bài thi được cấp để vào phòng thi và bắt đầu làm bài ngay.',
-    discardSuccessToast: 'Đã hủy bài làm dở'
+    discardSuccessToast: 'Đã hủy bài làm dở',
+    tableOfContents: 'Danh sách câu hỏi',
+    flagForReview: 'Đánh dấu xem lại',
+    answered: 'Đã trả lời',
+    unanswered: 'Chưa trả lời',
+    flagged: 'Đã đánh dấu'
   };

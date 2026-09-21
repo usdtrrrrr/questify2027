@@ -175,5 +175,9 @@ export const admin = {
   bulkDeleteDesc: 'Are you sure you want to permanently delete {count} selected result records? This will update learner average scores and historical metrics.',
   viewResultTitle: 'Assessment Submission Details',
   editResultTitle: 'Edit Result Record',
-  createResultTitle: 'Create Manual Result Record'
+  createResultTitle: 'Create Manual Result Record',
+  students: 'Students',
+  administrators: 'Administrators',
+  role: 'Role',
+  status: 'Status'
 };

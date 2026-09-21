@@ -9,7 +9,7 @@ interface AccessCodeInputProps {
   className?: string;
   placeholder?: string;
   buttonText?: string;
-  onSuccess?: (levelId: string, code: string) => void;
+  onSuccess?: (testId: string, code: string) => void;
 }
 
 export function AccessCodeInput({
@@ -58,14 +58,15 @@ export function AccessCodeInput({
         throw new Error(cleanMsg);
       }
 
-      if (!res.ok || !data.success || !data.levelId) {
+      const targetTestId = data.testId || data.levelId;
+      if (!res.ok || !data.success || !targetTestId) {
         throw new Error(data.error || 'Mã truy cập không hợp lệ hoặc đã hết hạn.');
       }
 
       if (onSuccess) {
-        onSuccess(data.levelId, cleanCode);
+        onSuccess(targetTestId, cleanCode);
       } else {
-        router.push(`/quest/${encodeURIComponent(data.levelId)}?code=${encodeURIComponent(cleanCode)}`);
+        router.push(`/quest/${encodeURIComponent(targetTestId)}?code=${encodeURIComponent(cleanCode)}`);
       }
     } catch (err: any) {
       console.error('Error joining quest by access code:', err);

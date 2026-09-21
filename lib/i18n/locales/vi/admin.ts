@@ -175,5 +175,9 @@ export const admin = {
   bulkDeleteDesc: 'Bạn có chắc chắn muốn xóa vĩnh viễn {count} bản ghi kết quả đã chọn? Điều này sẽ cập nhật lại điểm trung bình và lịch sử của học sinh.',
   viewResultTitle: 'Chi tiết Bài nộp Đánh giá',
   editResultTitle: 'Chỉnh sửa Bản ghi Kết quả',
-  createResultTitle: 'Tạo Thủ công Bản ghi Kết quả'
+  createResultTitle: 'Tạo Thủ công Bản ghi Kết quả',
+  students: 'Học sinh / Học viên',
+  administrators: 'Quản trị viên',
+  role: 'Vai trò',
+  status: 'Trạng thái'
 };

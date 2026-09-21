@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, ChevronDown } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
@@ -160,33 +160,39 @@ export function AddQuestionModal({
                 Target Test / Assessment <span className="text-red-500">*</span>
               </label>
               {testOptions.length > 0 ? (
-                <select
-                  value={effectiveLevelId}
-                  onChange={(e) => setSelectedLevelId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
-                  required
-                >
-                  <option value="" disabled>Select a Test...</option>
-                  {testOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.title}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={effectiveLevelId}
+                    onChange={(e) => setSelectedLevelId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 pr-10 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm appearance-none cursor-pointer"
+                    required
+                  >
+                    <option value="" disabled>Select a Test...</option>
+                    {testOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-indigo-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               ) : availableLevels.length > 0 ? (
-                <select
-                  value={effectiveLevelId}
-                  onChange={(e) => setSelectedLevelId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm"
-                  required
-                >
-                  <option value="" disabled>Select a Test ID...</option>
-                  {availableLevels.map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {lvl}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={effectiveLevelId}
+                    onChange={(e) => setSelectedLevelId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 pr-10 border border-indigo-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 font-medium text-gray-800 outline-none shadow-sm appearance-none cursor-pointer"
+                    required
+                  >
+                    <option value="" disabled>Select a Test ID...</option>
+                    {availableLevels.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-indigo-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               ) : (
                 <input
                   type="text"
@@ -248,15 +254,18 @@ export function AddQuestionModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Category</label>
-              <select
-                value={form.category}
-                onChange={(e) => setForm(prev => ({ ...prev, category: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
-              >
-                {CANONICAL_CATEGORIES.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm(prev => ({ ...prev, category: e.target.value }))}
+                  className="w-full px-3 py-2 pr-9 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none appearance-none cursor-pointer"
+                >
+                  {CANONICAL_CATEGORIES.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
 
             <div>

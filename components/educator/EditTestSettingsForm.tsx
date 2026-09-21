@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Save, X, CheckCircle2 } from 'lucide-react';
+import { Save, X, CheckCircle2, ChevronDown } from 'lucide-react';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -209,16 +209,19 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
           <label className="block text-sm font-bold text-ink mb-2">
             Difficulty
           </label>
-          <select
-            name="difficulty"
-            value={formData.difficulty}
-            onChange={handleChange}
-            className="w-full px-4 py-3 border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium bg-white text-ink"
-          >
-            {DIFFICULTIES.map(diff => (
-              <option key={diff} value={diff} className="bg-white text-ink">{diff}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              name="difficulty"
+              value={formData.difficulty}
+              onChange={handleChange}
+              className="w-full px-4 py-3 pr-10 border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium bg-white text-ink appearance-none cursor-pointer"
+            >
+              {DIFFICULTIES.map(diff => (
+                <option key={diff} value={diff} className="bg-white text-ink">{diff}</option>
+              ))}
+            </select>
+            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
       </div>
 

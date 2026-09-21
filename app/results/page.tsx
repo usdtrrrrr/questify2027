@@ -78,6 +78,7 @@ function ResultsContent() {
       <ResultsHeader 
         totalScore={result.totalScore} 
         maxPossibleScore={result.maxPossibleScore} 
+        testId={result.testId || result.levelId}
         levelId={result.levelId}
         questionResults={result.questionResults}
       />
@@ -90,7 +91,10 @@ function ResultsContent() {
         questionResults={result.questionResults} 
       />
 
-      <ResultsActionButtons levelId={result.levelId} />
+      <ResultsActionButtons 
+        testId={result.testId || result.levelId}
+        levelId={result.levelId}
+      />
     </div>
   );
 }
