@@ -51,7 +51,8 @@ export default function AdminTestsPage() {
     handleToggleMode: baseHandleToggleMode,
     handleDelete,
     openAccessModal,
-    handleAllowedUsersUpdated
+    handleAllowedUsersUpdated,
+    handleAllowedGroupsUpdated
   } = useAdminTests();
 
   const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
@@ -505,6 +506,7 @@ export default function AdminTestsPage() {
           isOpen={!!accessModalTest}
           onClose={() => setAccessModalTest(null)}
           onAllowedUsersUpdated={handleAllowedUsersUpdated}
+          onAllowedGroupsUpdated={handleAllowedGroupsUpdated}
           apiEndpoint={`/api/admin/tests/${accessModalTest._id}/access`}
         />
       )}

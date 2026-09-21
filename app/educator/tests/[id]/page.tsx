@@ -34,7 +34,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   const router = useRouter();
   const { data: session } = useSession();
   const isAdmin = (session?.user as any)?.role === 'admin';
-  const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers } = useEducatorTest(id);
+  const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers, updateAllowedGroups } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
@@ -131,14 +131,21 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setShowAccessModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-primary/20 text-primary hover:bg-primary/10 font-bold rounded-xl transition-all duration-200 text-xs shadow-sm"
-          >
-            <Shield className="w-4 h-4 text-primary" />
-            Manage Access {Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0 && `(${test.allowedUsers.length})`}
-          </button>
+          {(() => {
+            const userCount = Array.isArray(test.allowedUsers) ? test.allowedUsers.length : 0;
+            const groupCount = Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds.length : (Array.isArray(test.allowedGroups) ? test.allowedGroups.length : 0);
+            const totalRestrictions = userCount + groupCount;
+            return (
+              <button
+                type="button"
+                onClick={() => setShowAccessModal(true)}
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-primary/20 text-primary hover:bg-primary/10 font-bold rounded-xl transition-all duration-200 text-xs shadow-sm"
+              >
+                <Shield className="w-4 h-4 text-primary" />
+                Manage Access {totalRestrictions > 0 && `(${totalRestrictions})`}
+              </button>
+            );
+          })()}
 
           <button
             type="button"
@@ -452,10 +459,17 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
 
       {/* Manage Access Modal Component */}
       <ManageAccessModal
-        test={{ id: test.id, _id: test._id || id, title: test.title || test.id }}
+        test={{
+          id: test.id,
+          _id: test._id || id,
+          title: test.title || test.id,
+          allowedUsers: test.allowedUsers,
+          allowedGroupIds: test.allowedGroupIds || test.allowedGroups
+        }}
         isOpen={showAccessModal}
         onClose={() => setShowAccessModal(false)}
         onAllowedUsersUpdated={updateAllowedUsers}
+        onAllowedGroupsUpdated={updateAllowedGroups}
         apiEndpoint={`/api/educator/tests/${id}/access`}
       />
     </div>

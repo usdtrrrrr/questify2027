@@ -108,5 +108,14 @@ export const profile = {
     totalSubmissions: '{count} student submissions',
     avgStudentScore: 'Avg Student Score: {score}%',
     personalQuizRuns: 'Personal Quiz Runs',
-    userPassRate: 'Pass Rate: {rate}%'
+    userPassRate: 'Pass Rate: {rate}%',
+
+    // Student Group Assignment (Read-Only)
+    studentGroupHeading: 'Class & Cohort Assignment',
+    studentGroupSubtitle: 'Managed by Educators or Administrators',
+    studentGroupLockedBadge: 'Managed by Institution (Read-Only)',
+    studentGroupLockedDesc: 'Grade level, School, and Group assignment are managed by your educator or administrator. Students cannot modify their group to maintain classroom integrity.',
+    assignedGroupsLabel: 'Enrolled Classes & Cohorts',
+    noAssignedGroups: 'Not currently assigned to any group or cohort. Please contact your educator to be added to a class.',
+    enrolledMembersCount: '{count} students'
   };

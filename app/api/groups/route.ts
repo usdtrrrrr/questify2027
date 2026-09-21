@@ -16,13 +16,19 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const showAll = searchParams.get('all') === 'true' && userRole === 'admin';
+    const showAll = searchParams.get('all') === 'true';
 
     let groups;
-    if (showAll) {
+    if (userRole === 'admin' || (showAll && userRole === 'admin')) {
       groups = await groupRepo.listAllGroups();
     } else {
       groups = await groupRepo.getGroupsByEducator(userId);
+      // If educator hasn't created groups yet or explicitly requested all available cohorts
+      if (groups.length === 0 || showAll) {
+        const allGroups = await groupRepo.listAllGroups();
+        // Return educator's groups first or all available groups
+        groups = allGroups;
+      }
     }
 
     return NextResponse.json({

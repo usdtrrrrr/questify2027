@@ -30,6 +30,17 @@ export interface ProfileFormData {
   bio: string;
 }
 
+export interface EnrolledGroup {
+  _id: string;
+  id: string;
+  name: string;
+  schoolName?: string;
+  gradeLevel?: string;
+  studentEmails?: string[];
+  studentCount?: number;
+  description?: string;
+}
+
 export function useProfileData() {
   const { data: session, status: authStatus, update: updateSession } = useSession();
 
@@ -41,6 +52,7 @@ export function useProfileData() {
   // Stats state
   const [userStats, setUserStats] = useState<UserStatsData | null>(null);
   const [educatorStats, setEducatorStats] = useState<EducatorStatsData | null>(null);
+  const [enrolledGroups, setEnrolledGroups] = useState<EnrolledGroup[]>([]);
 
   // Read-only account credentials from session/profile
   const [email, setEmail] = useState('');
@@ -107,6 +119,9 @@ export function useProfileData() {
             if (data.educatorStats) {
               setEducatorStats(data.educatorStats);
             }
+            if (Array.isArray(data.enrolledGroups)) {
+              setEnrolledGroups(data.enrolledGroups);
+            }
 
             setInitialData({
               displayName: p.displayName || '',
@@ -138,9 +153,11 @@ export function useProfileData() {
   const hasChanges =
     displayName !== initialData.displayName ||
     username !== initialData.username ||
-    gradeLevel !== initialData.gradeLevel ||
-    schoolName !== initialData.schoolName ||
-    subjectSpecialty !== initialData.subjectSpecialty ||
+    (role !== 'user' && (
+      gradeLevel !== initialData.gradeLevel ||
+      schoolName !== initialData.schoolName
+    )) ||
+    (role === 'educator' && subjectSpecialty !== initialData.subjectSpecialty) ||
     bio !== initialData.bio;
 
   const handleReset = () => {
@@ -171,11 +188,12 @@ export function useProfileData() {
       if (role === 'educator') {
         payload.subjectSpecialty = subjectSpecialty.trim();
         payload.bio = bio.trim();
-      } else {
-        // default / student / user
+      } else if (role === 'admin') {
         payload.gradeLevel = gradeLevel.trim();
         payload.schoolName = schoolName.trim();
         if (bio.trim()) payload.bio = bio.trim();
+      } else {
+        // user (student) role: strictly cannot modify group, schoolName, or gradeLevel
       }
 
       const res = await fetch('/api/profile', {
@@ -313,6 +331,7 @@ export function useProfileData() {
     setErrorMessage,
     userStats,
     educatorStats,
+    enrolledGroups,
     email,
     role,
     displayName,

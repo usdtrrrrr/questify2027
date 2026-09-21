@@ -444,6 +444,11 @@ export default function EducatorDashboardPage() {
               prev.map((t) => (t._id === accessModalTest._id ? { ...t, allowedUsers: newUserIds } : t))
             );
           }}
+          onAllowedGroupsUpdated={(newGroupIds) => {
+            setTests((prev) =>
+              prev.map((t) => (t._id === accessModalTest._id ? { ...t, allowedGroupIds: newGroupIds, allowedGroups: newGroupIds } : t))
+            );
+          }}
           apiEndpoint={`/api/educator/tests/${accessModalTest._id || accessModalTest.id}/access`}
         />
       )}

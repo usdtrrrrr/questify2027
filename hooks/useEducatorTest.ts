@@ -139,6 +139,10 @@ export function useEducatorTest(id: string) {
     setTest((prev: any) => prev ? { ...prev, allowedUsers } : prev);
   };
 
+  const updateAllowedGroups = (allowedGroupIds: string[]) => {
+    setTest((prev: any) => prev ? { ...prev, allowedGroupIds, allowedGroups: allowedGroupIds } : prev);
+  };
+
   return {
     loading,
     test,
@@ -150,6 +154,7 @@ export function useEducatorTest(id: string) {
     toggleMode,
     addQuestionToList,
     addQuestionsToList,
-    updateAllowedUsers
+    updateAllowedUsers,
+    updateAllowedGroups
   };
 }

@@ -4,5 +4,6 @@ export {
   useProfileData,
   type UserStatsData,
   type EducatorStatsData,
-  type ProfileFormData
+  type ProfileFormData,
+  type EnrolledGroup
 } from './useProfileData';

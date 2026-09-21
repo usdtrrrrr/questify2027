@@ -50,6 +50,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         visibility: test.visibility || (test.accessCode ? 'code' : 'public'),
         allowedModes: (Array.isArray(test.allowedModes) && test.allowedModes.length > 0) ? test.allowedModes : ['test'],
         allowedUsers: Array.isArray(test.allowedUsers) ? test.allowedUsers : [],
+        allowedGroupIds: Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : (Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
+        allowedGroups: Array.isArray(test.allowedGroups) ? test.allowedGroups : (Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
         createdBy: test.createdBy,
         createdAt: test.createdAt
       },

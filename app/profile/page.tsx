@@ -30,6 +30,7 @@ export default function ProfilePage() {
     errorMessage,
     userStats,
     educatorStats,
+    enrolledGroups,
     email,
     role,
     displayName,
@@ -130,6 +131,7 @@ export default function ProfilePage() {
               bio={bio}
               setBio={setBio}
               previewInitials={previewInitials}
+              enrolledGroups={enrolledGroups}
             />
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">

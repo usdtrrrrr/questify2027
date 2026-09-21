@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { MongoUserRepository } from '@/lib/repository/user-repository';
-import { repository } from '@/lib/repository';
+import { repository, groupRepo } from '@/lib/repository';
 
 const userRepository = new MongoUserRepository();
 
@@ -83,11 +83,21 @@ export async function GET() {
       };
     }
 
+    let enrolledGroups: any[] = [];
+    if (effectiveEmail) {
+      try {
+        enrolledGroups = await groupRepo.getGroupsForStudent(effectiveEmail);
+      } catch (grpErr) {
+        console.warn('Error fetching enrolled groups for user:', grpErr);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       profile: user,
       userStats,
-      educatorStats
+      educatorStats,
+      enrolledGroups
     });
   } catch (error: any) {
     console.error('Error fetching user profile:', error);
@@ -108,6 +118,16 @@ export async function PATCH(req: Request) {
     if (!userId && !userEmail) {
       return NextResponse.json({ error: 'Invalid user session' }, { status: 400 });
     }
+
+    // Verify current user role to enforce permission policies
+    let currentUser = null;
+    if (userId) {
+      currentUser = await userRepository.getUserById(userId);
+    }
+    if (!currentUser && userEmail) {
+      currentUser = await userRepository.getUserByEmail(userEmail);
+    }
+    const currentRole = currentUser?.role || (session.user as any).role || 'user';
 
     const body = await req.json();
     const { displayName, username, gradeLevel, schoolName, subjectSpecialty, bio, preferredLanguage } = body;
@@ -145,12 +165,19 @@ export async function PATCH(req: Request) {
         updates.username = '';
       }
     }
-    if (typeof gradeLevel === 'string') {
-      updates.gradeLevel = gradeLevel;
+
+    // Role-specific enforcement:
+    // 'user' role (student) cannot change their group, gradeLevel, or schoolName.
+    // These are assigned and managed centrally by educators and admins.
+    if (currentRole !== 'user') {
+      if (typeof gradeLevel === 'string') {
+        updates.gradeLevel = gradeLevel;
+      }
+      if (typeof schoolName === 'string') {
+        updates.schoolName = schoolName;
+      }
     }
-    if (typeof schoolName === 'string') {
-      updates.schoolName = schoolName;
-    }
+
     if (typeof subjectSpecialty === 'string') {
       updates.subjectSpecialty = subjectSpecialty;
     }

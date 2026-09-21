@@ -31,7 +31,14 @@ export function useAdminTests() {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Manage Access Modal state
-  const [accessModalTest, setAccessModalTest] = useState<{ id: string; _id: string; title: string } | null>(null);
+  const [accessModalTest, setAccessModalTest] = useState<{
+    id: string;
+    _id: string;
+    title: string;
+    allowedUsers?: string[];
+    allowedGroupIds?: string[];
+    allowedGroups?: string[];
+  } | null>(null);
 
   const fetchTests = useCallback(async () => {
     setLoading(true);
@@ -177,7 +184,14 @@ export function useAdminTests() {
   }, [testToDelete]);
 
   const openAccessModal = useCallback((test: any) => {
-    setAccessModalTest({ id: test.id, _id: test._id, title: test.title || test.id });
+    setAccessModalTest({
+      id: test.id,
+      _id: test._id,
+      title: test.title || test.id,
+      allowedUsers: test.allowedUsers,
+      allowedGroupIds: test.allowedGroupIds || test.allowedGroups,
+      allowedGroups: test.allowedGroups || test.allowedGroupIds
+    });
   }, []);
 
   const handleAllowedUsersUpdated = useCallback(
@@ -185,6 +199,20 @@ export function useAdminTests() {
       if (!accessModalTest) return;
       setTests((prev) =>
         prev.map((t) => (t._id === accessModalTest._id ? { ...t, allowedUsers: allowedUserIds } : t))
+      );
+    },
+    [accessModalTest]
+  );
+
+  const handleAllowedGroupsUpdated = useCallback(
+    (allowedGroupIds: string[]) => {
+      if (!accessModalTest) return;
+      setTests((prev) =>
+        prev.map((t) =>
+          t._id === accessModalTest._id || t.id === accessModalTest.id
+            ? { ...t, allowedGroupIds, allowedGroups: allowedGroupIds }
+            : t
+        )
       );
     },
     [accessModalTest]
@@ -220,6 +248,7 @@ export function useAdminTests() {
     handleToggleMode,
     handleDelete,
     openAccessModal,
-    handleAllowedUsersUpdated
+    handleAllowedUsersUpdated,
+    handleAllowedGroupsUpdated
   };
 }

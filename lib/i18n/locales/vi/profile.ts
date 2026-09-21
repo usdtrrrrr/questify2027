@@ -108,5 +108,14 @@ export const profile = {
     totalSubmissions: '{count} lượt nộp bài của học sinh',
     avgStudentScore: 'Điểm TB Học sinh: {score}%',
     personalQuizRuns: 'Lượt Thi Cá nhân',
-    userPassRate: 'Tỷ lệ Đạt: {rate}%'
+    userPassRate: 'Tỷ lệ Đạt: {rate}%',
+
+    // Student Group Assignment (Read-Only)
+    studentGroupHeading: 'Lớp học & Nhóm học tập',
+    studentGroupSubtitle: 'Được quản lý bởi Giáo viên hoặc Quản trị viên',
+    studentGroupLockedBadge: 'Chỉ đọc (Do nhà trường quản lý)',
+    studentGroupLockedDesc: 'Khối lớp, Trường học và Nhóm học tập được chỉ định bởi Giáo viên hoặc Quản trị viên. Học viên không thể tự thay đổi để đảm bảo tính toàn vẹn của lớp học.',
+    assignedGroupsLabel: 'Nhóm / Lớp học Đang tham gia',
+    noAssignedGroups: 'Bạn chưa được phân bổ vào nhóm học tập nào. Vui lòng liên hệ giáo viên để được thêm vào lớp.',
+    enrolledMembersCount: '{count} học sinh'
   };
