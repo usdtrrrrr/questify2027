@@ -6,6 +6,7 @@ import { UserTable } from '@/components/admin/users/UserTable';
 import { DeleteUserModal } from '@/components/admin/users/DeleteUserModal';
 import { SelfDemoteModal } from '@/components/admin/users/SelfDemoteModal';
 import { CreateUserModal } from '@/components/admin/users/CreateUserModal';
+import { EditUserModal } from '@/components/admin/users/EditUserModal';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
 
 export default function AdminUsersPage() {
@@ -25,6 +26,8 @@ export default function AdminUsersPage() {
     actionLoading,
     isCreateModalOpen,
     setIsCreateModalOpen,
+    userToEdit,
+    setUserToEdit,
     userToDelete,
     setUserToDelete,
     isDeleting,
@@ -34,6 +37,7 @@ export default function AdminUsersPage() {
     setFeedback,
     refetch,
     handleUserCreated,
+    handleUserUpdated,
     handleRoleSelect,
     executeRoleChange,
     handleStatusSelect,
@@ -102,6 +106,7 @@ export default function AdminUsersPage() {
         onRoleSelect={handleRoleSelect}
         onStatusSelect={handleStatusSelect}
         onDeleteClick={confirmDeleteClick}
+        onEditClick={setUserToEdit}
         onCreateUserClick={() => setIsCreateModalOpen(true)}
         page={page}
         totalPages={totalPages}
@@ -114,6 +119,17 @@ export default function AdminUsersPage() {
         onClose={() => setIsCreateModalOpen(false)}
         onUserCreated={handleUserCreated}
       />
+
+      {/* Edit User Modal */}
+      {userToEdit && (
+        <EditUserModal
+          key={userToEdit._id}
+          user={userToEdit}
+          currentUserId={currentUserId}
+          onClose={() => setUserToEdit(null)}
+          onUserUpdated={handleUserUpdated}
+        />
+      )}
 
       {/* Delete User Modal */}
       <DeleteUserModal

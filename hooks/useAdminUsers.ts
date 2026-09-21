@@ -27,6 +27,9 @@ export function useAdminUsers() {
   // Modal State for Creation
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
+  // Modal State for Editing User
+  const [userToEdit, setUserToEdit] = useState<UserItem | null>(null);
+
   // Modal State for Deletion
   const [userToDelete, setUserToDelete] = useState<{ id: string; email: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -90,6 +93,9 @@ export function useAdminUsers() {
         if (isCreateModalOpen) {
           setIsCreateModalOpen(false);
         }
+        if (userToEdit) {
+          setUserToEdit(null);
+        }
         if (userToDelete && !isDeleting) {
           setUserToDelete(null);
         }
@@ -101,7 +107,7 @@ export function useAdminUsers() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isCreateModalOpen, userToDelete, isDeleting, selfDemoteTarget, refetch]);
+  }, [isCreateModalOpen, userToEdit, userToDelete, isDeleting, selfDemoteTarget, refetch]);
 
   // Auto-dismiss toast feedback after 5 seconds
   useEffect(() => {
@@ -118,6 +124,19 @@ export function useAdminUsers() {
       type: 'success',
       message
     });
+    refetch();
+  }, [refetch]);
+
+  // Handle user edited callback
+  const handleUserUpdated = useCallback((updatedUser: UserItem, message: string) => {
+    setUsers((prev) =>
+      prev.map((u) => (u._id === updatedUser._id ? { ...u, ...updatedUser } : u))
+    );
+    setFeedback({
+      type: 'success',
+      message
+    });
+    setUserToEdit(null);
     refetch();
   }, [refetch]);
 
@@ -257,6 +276,8 @@ export function useAdminUsers() {
     actionLoading,
     isCreateModalOpen,
     setIsCreateModalOpen,
+    userToEdit,
+    setUserToEdit,
     userToDelete,
     setUserToDelete,
     isDeleting,
@@ -266,6 +287,7 @@ export function useAdminUsers() {
     setFeedback,
     refetch,
     handleUserCreated,
+    handleUserUpdated,
     handleRoleSelect,
     executeRoleChange,
     handleStatusSelect,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap } from 'lucide-react';
+import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap, Pencil } from 'lucide-react';
 import { UserItem } from './types';
 import { getRoleBadgeStyle } from './UserRoleBadge';
 import { getStatusBadgeStyle } from './UserStatusBadge';
@@ -23,6 +23,7 @@ interface UserTableProps {
   onRoleSelect: (userId: string, newRole: string) => void;
   onStatusSelect?: (userId: string, newStatus: string) => void;
   onDeleteClick: (userId: string, email: string) => void;
+  onEditClick?: (user: UserItem) => void;
   onCreateUserClick?: () => void;
   page: number;
   totalPages: number;
@@ -44,6 +45,7 @@ export function UserTable({
   onRoleSelect,
   onStatusSelect,
   onDeleteClick,
+  onEditClick,
   onCreateUserClick,
   page,
   totalPages,
@@ -267,7 +269,17 @@ export function UserTable({
 
                     {/* Actions */}
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {onEditClick && (
+                          <button
+                            onClick={() => onEditClick(user)}
+                            disabled={isActionBusy}
+                            title={t('admin.editUserBtn')}
+                            className="p-2 text-gray-500 hover:text-[#4F46E5] hover:bg-indigo-50 rounded-xl transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
                         <button
                           onClick={() => onDeleteClick(user._id, user.email)}
                           disabled={isCurrent || isActionBusy}

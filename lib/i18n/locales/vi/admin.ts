@@ -179,5 +179,22 @@ export const admin = {
   students: 'Học sinh / Học viên',
   administrators: 'Quản trị viên',
   role: 'Vai trò',
-  status: 'Trạng thái'
+  status: 'Trạng thái',
+  editUserBtn: 'Chỉnh sửa tài khoản',
+  editUserTitle: 'Chỉnh sửa Tài khoản Người dùng',
+  editUserDesc: 'Cập nhật thông tin tài khoản, hồ sơ cá nhân và đơn vị trường học.',
+  displayNameLabel: 'Tên hiển thị',
+  usernameLabel: 'Tên người dùng',
+  emailLabel: 'Địa chỉ Email',
+  resetPasswordSection: 'Đặt lại Mật khẩu (Tùy chọn)',
+  resetPasswordPlaceholder: 'Để trống để giữ nguyên mật khẩu cũ',
+  resetPasswordHelp: 'Nhập mật khẩu mới (tối thiểu 6 ký tự) để đặt lại mật khẩu cho tài khoản này.',
+  generatePassword: 'Tạo ngẫu nhiên',
+  schoolCohortSection: 'Thông tin Trường học & Lớp',
+  bioLabel: 'Tiểu sử / Ghi chú',
+  saveUserChanges: 'Lưu thay đổi',
+  savingUserChanges: 'Đang lưu...',
+  userUpdateSuccess: 'Đã cập nhật thông tin tài khoản thành công.',
+  cannotDemoteSelfTitle: 'Tài khoản Quản trị Đang đăng nhập',
+  cannotDemoteSelfDesc: 'Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình từ đây để tránh mất quyền truy cập.'
 };

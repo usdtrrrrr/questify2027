@@ -351,6 +351,30 @@ export class MongoUserRepository {
   }
 
   /**
+   * Check if an email is already taken by another user
+   */
+  async isEmailTaken(email: string, excludeUserId?: string): Promise<boolean> {
+    const { db } = await connectToDatabase();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return false;
+
+    const query: any = {
+      email: { $regex: `^${cleanEmail}$`, $options: 'i' }
+    };
+
+    if (excludeUserId) {
+      if (/^[0-9a-fA-F]{24}$/.test(excludeUserId)) {
+        query._id = { $ne: new ObjectId(excludeUserId) };
+      } else {
+        query.id = { $ne: excludeUserId };
+      }
+    }
+
+    const count = await db.collection('users').countDocuments(query);
+    return count > 0;
+  }
+
+  /**
    * Find raw user document by ID (includes passwordHash for password updates)
    */
   async findById(id: string): Promise<any | null> {
@@ -429,6 +453,88 @@ export class MongoUserRepository {
       }
     );
     return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  /**
+   * Comprehensive admin update for user profile, credentials, and settings
+   */
+  async adminUpdateUser(
+    id: string,
+    updates: {
+      displayName?: string;
+      email?: string;
+      username?: string;
+      schoolName?: string;
+      gradeLevel?: string;
+      subjectSpecialty?: string;
+      bio?: string;
+      role?: string;
+      status?: string;
+      passwordHash?: string;
+    }
+  ): Promise<UserSummary | null> {
+    const { db } = await connectToDatabase();
+    let query: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(id)) {
+      query = { _id: new ObjectId(id) };
+    } else {
+      query = { id };
+    }
+
+    const existing = await db.collection('users').findOne(query);
+    if (!existing) return null;
+
+    const setFields: any = {
+      updatedAt: new Date()
+    };
+
+    let targetEmail = existing.email;
+    if (typeof updates.email === 'string') {
+      targetEmail = updates.email.trim().toLowerCase();
+      setFields.email = targetEmail;
+    }
+
+    let targetName = existing.displayName || '';
+    if (typeof updates.displayName === 'string') {
+      targetName = updates.displayName.trim();
+      setFields.displayName = targetName;
+    }
+
+    setFields.avatarInitials = computeAvatarInitials(targetName, targetEmail);
+
+    if (typeof updates.username === 'string') {
+      setFields.username = updates.username.trim().toLowerCase().replace(/^@/, '');
+    }
+    if (typeof updates.schoolName === 'string') {
+      setFields.schoolName = updates.schoolName.trim();
+    }
+    if (typeof updates.gradeLevel === 'string') {
+      setFields.gradeLevel = updates.gradeLevel.trim();
+    }
+    if (typeof updates.subjectSpecialty === 'string') {
+      setFields.subjectSpecialty = updates.subjectSpecialty.trim();
+    }
+    if (typeof updates.bio === 'string') {
+      setFields.bio = updates.bio.trim();
+    }
+    if (typeof updates.role === 'string') {
+      setFields.role = updates.role;
+    }
+    if (typeof updates.status === 'string') {
+      setFields.status = updates.status;
+    }
+    if (updates.passwordHash) {
+      setFields.passwordHash = updates.passwordHash;
+    }
+
+    const result = await db.collection('users').findOneAndUpdate(
+      query,
+      { $set: setFields },
+      { returnDocument: 'after', projection: { passwordHash: 0, password: 0 } }
+    );
+
+    if (!result) return null;
+    return mapUserDocument(result);
   }
 }
 

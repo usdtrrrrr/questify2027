@@ -179,5 +179,22 @@ export const admin = {
   students: 'Students',
   administrators: 'Administrators',
   role: 'Role',
-  status: 'Status'
+  status: 'Status',
+  editUserBtn: 'Edit User',
+  editUserTitle: 'Edit User Account',
+  editUserDesc: 'Update user account credentials, profile details, and school cohort information.',
+  displayNameLabel: 'Display Name',
+  usernameLabel: 'Username',
+  emailLabel: 'Email Address',
+  resetPasswordSection: 'Reset Password (Optional)',
+  resetPasswordPlaceholder: 'Leave blank to retain existing password',
+  resetPasswordHelp: 'Enter a new password (min. 6 characters) to reset credentials for this user.',
+  generatePassword: 'Generate',
+  schoolCohortSection: 'School & Cohort Information',
+  bioLabel: 'Biography / Notes',
+  saveUserChanges: 'Save Changes',
+  savingUserChanges: 'Saving...',
+  userUpdateSuccess: 'User account updated successfully.',
+  cannotDemoteSelfTitle: 'Active Admin Account',
+  cannotDemoteSelfDesc: 'You cannot change your own account role or status from this modal to prevent lockout.'
 };
