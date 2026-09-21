@@ -12,7 +12,6 @@ import {
   Check
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { PRESET_SCHOOLS, PRESET_CLASSES } from '@/components/admin/users/presets';
 import { GroupItem } from './GroupsManager';
 
 interface CreateEditGroupModalProps {
@@ -33,24 +32,10 @@ function GroupFormModalContent({ existingGroup, onClose, onSuccess }: GroupFormP
   const isVi = locale === 'vi';
   const isEditing = Boolean(existingGroup);
 
-  // Compute initial school values
-  const initSchool = existingGroup?.schoolName || '';
-  const isSchoolPreset = PRESET_SCHOOLS.includes(initSchool);
-  const initialSchoolSelect = isSchoolPreset ? initSchool : (initSchool ? '__custom__' : '');
-  const initialCustomSchool = isSchoolPreset ? '' : initSchool;
-
-  // Compute initial class values
-  const initClass = existingGroup?.gradeLevel || '';
-  const isClassPreset = PRESET_CLASSES.includes(initClass);
-  const initialClassSelect = isClassPreset ? initClass : (initClass ? '__custom__' : '');
-  const initialCustomClass = isClassPreset ? '' : initClass;
-
-  // Form states initialized synchronously from props
+  // Form states initialized directly as text inputs
   const [name, setName] = useState(existingGroup?.name || '');
-  const [schoolSelect, setSchoolSelect] = useState(initialSchoolSelect);
-  const [customSchool, setCustomSchool] = useState(initialCustomSchool);
-  const [classSelect, setClassSelect] = useState(initialClassSelect);
-  const [customClass, setCustomClass] = useState(initialCustomClass);
+  const [schoolName, setSchoolName] = useState(existingGroup?.schoolName || '');
+  const [gradeLevel, setGradeLevel] = useState(existingGroup?.gradeLevel || '');
   const [description, setDescription] = useState(existingGroup?.description || '');
   const [studentEmailsText, setStudentEmailsText] = useState('');
 
@@ -67,15 +52,8 @@ function GroupFormModalContent({ existingGroup, onClose, onSuccess }: GroupFormP
     setLoading(true);
     setError(null);
 
-    const finalSchool =
-      schoolSelect === '__custom__'
-        ? customSchool.trim()
-        : schoolSelect.trim();
-
-    const finalGradeLevel =
-      classSelect === '__custom__'
-        ? customClass.trim()
-        : classSelect.trim();
+    const finalSchool = schoolName.trim();
+    const finalGradeLevel = gradeLevel.trim();
 
     try {
       if (isEditing && existingGroup) {
@@ -199,70 +177,36 @@ function GroupFormModalContent({ existingGroup, onClose, onSuccess }: GroupFormP
 
         {/* School & Grade Level Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* School Dropdown */}
+          {/* School Input */}
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1.5">
               <School className="w-3.5 h-3.5 text-indigo-600" />
               <span>{isVi ? 'Trường / Đơn vị' : 'School / Institution'}</span>
             </label>
-            <select
-              id="select-group-school"
-              value={schoolSelect}
-              onChange={(e) => setSchoolSelect(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs sm:text-sm font-medium text-gray-700 focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none cursor-pointer bg-white"
-            >
-              <option value="">{isVi ? '-- Chọn trường học --' : '-- Select school --'}</option>
-              {PRESET_SCHOOLS.map((school) => (
-                <option key={school} value={school}>
-                  {school}
-                </option>
-              ))}
-              <option value="__custom__">{isVi ? '✏️ Tùy chỉnh khác...' : '✏️ Other / Custom...'}</option>
-            </select>
-
-            {schoolSelect === '__custom__' && (
-              <input
-                id="input-group-custom-school"
-                type="text"
-                placeholder={isVi ? 'Nhập tên trường tùy chỉnh...' : 'Enter custom school name...'}
-                value={customSchool}
-                onChange={(e) => setCustomSchool(e.target.value)}
-                className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none"
-              />
-            )}
+            <input
+              id="input-group-school"
+              type="text"
+              value={schoolName}
+              onChange={(e) => setSchoolName(e.target.value)}
+              placeholder={isVi ? 'Nhập tên trường học / đơn vị...' : 'Enter school or institution name...'}
+              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all placeholder:text-gray-400 text-gray-800"
+            />
           </div>
 
-          {/* Class / Grade Level Dropdown */}
+          {/* Class / Grade Level Input */}
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1.5">
               <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
               <span>{isVi ? 'Lớp / Khối' : 'Class / Grade Level'}</span>
             </label>
-            <select
-              id="select-group-class"
-              value={classSelect}
-              onChange={(e) => setClassSelect(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs sm:text-sm font-medium text-gray-700 focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none cursor-pointer bg-white"
-            >
-              <option value="">{isVi ? '-- Chọn khối / lớp --' : '-- Select class/grade --'}</option>
-              {PRESET_CLASSES.map((cls) => (
-                <option key={cls} value={cls}>
-                  {cls}
-                </option>
-              ))}
-              <option value="__custom__">{isVi ? '✏️ Tùy chỉnh khác...' : '✏️ Other / Custom...'}</option>
-            </select>
-
-            {classSelect === '__custom__' && (
-              <input
-                id="input-group-custom-class"
-                type="text"
-                placeholder={isVi ? 'Nhập tên lớp tùy chỉnh (vd: 12 Lý)...' : 'Enter custom class/grade (e.g. 12-Physics)...'}
-                value={customClass}
-                onChange={(e) => setCustomClass(e.target.value)}
-                className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none"
-              />
-            )}
+            <input
+              id="input-group-class"
+              type="text"
+              value={gradeLevel}
+              onChange={(e) => setGradeLevel(e.target.value)}
+              placeholder={isVi ? 'Nhập tên khối / lớp (vd: 10A1, Khối 12)...' : 'Enter class / grade level (e.g. Grade 10-A)...'}
+              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5] outline-none transition-all placeholder:text-gray-400 text-gray-800"
+            />
           </div>
         </div>
 

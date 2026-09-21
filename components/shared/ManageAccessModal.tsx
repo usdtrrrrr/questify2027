@@ -18,6 +18,7 @@ import {
   PlusCircle,
   BookOpen
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface AllowedUser {
   _id: string;
@@ -68,6 +69,9 @@ export function ManageAccessModal({
   onAllowedGroupsUpdated,
   apiEndpoint
 }: ManageAccessModalProps) {
+  const { locale } = useLanguage();
+  const isVi = locale === 'vi';
+
   const [activeTab, setActiveTab] = useState<'users' | 'groups'>('users');
 
   // Individual Users state
@@ -366,7 +370,9 @@ export function ManageAccessModal({
               <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
                 <Shield className="w-4 h-4" />
               </div>
-              <h3 className="text-xl font-bold text-[#1E1B4B]">Manage Access</h3>
+              <h3 className="text-xl font-bold text-[#1E1B4B]">
+                {isVi ? 'Quản lý quyền truy cập' : 'Manage Access'}
+              </h3>
             </div>
             <p className="text-xs text-gray-500 mt-1 font-mono">
               {test.title} {test.id ? `(${test.id})` : ''}
@@ -385,17 +391,39 @@ export function ManageAccessModal({
         <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 mb-3 text-xs text-slate-600 leading-relaxed shrink-0">
           {totalRestrictions === 0 ? (
             <p>
-              <span className="font-bold text-slate-800">Rule:</span> When no users or groups are assigned, this test is{' '}
-              <span className="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                Public
-              </span>{' '}
-              to all signed-in users. Adding users or groups restricts access exclusively to those selected accounts and class members.
+              <span className="font-bold text-slate-800">{isVi ? 'Quy tắc:' : 'Rule:'}</span>{' '}
+              {isVi ? (
+                <>
+                  Khi chưa gán tài khoản hoặc nhóm nào, bài thi được mở{' '}
+                  <span className="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                    Công khai
+                  </span>{' '}
+                  cho mọi người dùng đăng nhập. Thêm tài khoản hoặc nhóm sẽ giới hạn quyền chỉ dành riêng cho những đối tượng được chọn.
+                </>
+              ) : (
+                <>
+                  When no users or groups are assigned, this test is{' '}
+                  <span className="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                    Public
+                  </span>{' '}
+                  to all signed-in users. Adding users or groups restricts access exclusively to those selected accounts and class members.
+                </>
+              )}
             </p>
           ) : (
             <p>
-              <span className="font-bold text-indigo-900">Restricted Access:</span> This test is restricted to{' '}
-              <span className="font-bold text-indigo-700">{allowedUsers.length} individual user(s)</span> and members of{' '}
-              <span className="font-bold text-indigo-700">{allowedGroups.length} assigned group(s)</span>.
+              <span className="font-bold text-indigo-900">{isVi ? 'Giới hạn truy cập:' : 'Restricted Access:'}</span>{' '}
+              {isVi ? (
+                <>
+                  Bài thi đang được cấp quyền cho <span className="font-bold text-indigo-700">{allowedUsers.length} tài khoản</span> và thành viên của{' '}
+                  <span className="font-bold text-indigo-700">{allowedGroups.length} nhóm / lớp</span>.
+                </>
+              ) : (
+                <>
+                  This test is restricted to <span className="font-bold text-indigo-700">{allowedUsers.length} individual user(s)</span> and members of{' '}
+                  <span className="font-bold text-indigo-700">{allowedGroups.length} assigned group(s)</span>.
+                </>
+              )}
             </p>
           )}
         </div>
@@ -413,7 +441,7 @@ export function ManageAccessModal({
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>Individual Accounts</span>
+            <span>{isVi ? 'Tài khoản cá nhân' : 'Individual Accounts'}</span>
             <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
               activeTab === 'users' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
             }`}>
@@ -432,7 +460,7 @@ export function ManageAccessModal({
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Groups & Cohorts</span>
+            <span>{isVi ? 'Nhóm & Lớp học' : 'Groups & Cohorts'}</span>
             <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
               activeTab === 'groups' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
             }`}>
@@ -466,7 +494,7 @@ export function ManageAccessModal({
             <div className="mb-3 relative shrink-0" ref={searchContainerRef}>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                  Add User by Email or Pick from Search
+                  {isVi ? 'Thêm người dùng bằng Email hoặc tìm kiếm' : 'Add User by Email or Pick from Search'}
                 </label>
                 <button
                   type="button"
@@ -478,7 +506,7 @@ export function ManageAccessModal({
                   className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1"
                 >
                   <Users className="w-3.5 h-3.5" />
-                  {showPicker ? 'Hide User Picker' : 'Browse / Pick Users'}
+                  {isVi ? (showPicker ? 'Ẩn danh sách tìm' : 'Duyệt / Chọn người dùng') : (showPicker ? 'Hide User Picker' : 'Browse / Pick Users')}
                 </button>
               </div>
 
@@ -487,7 +515,7 @@ export function ManageAccessModal({
                   <input
                     type="email"
                     id="input-add-user-email"
-                    placeholder="Type email or search user name/email..."
+                    placeholder={isVi ? 'Nhập email hoặc tìm kiếm tên/email...' : 'Type email or search user name/email...'}
                     value={newEmail}
                     onFocus={() => setShowPicker(true)}
                     onChange={(e) => {
@@ -512,7 +540,7 @@ export function ManageAccessModal({
                   ) : (
                     <>
                       <UserPlus className="w-4 h-4" />
-                      Add User
+                      {isVi ? 'Thêm người dùng' : 'Add User'}
                     </>
                   )}
                 </button>
@@ -525,13 +553,13 @@ export function ManageAccessModal({
                   className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-20 max-h-52 overflow-y-auto divide-y divide-gray-100"
                 >
                   <div className="p-2 bg-slate-50 flex items-center justify-between border-b border-gray-100 text-[11px] text-gray-500 font-semibold">
-                    <span>Select user to grant access:</span>
+                    <span>{isVi ? 'Chọn người dùng để cấp quyền:' : 'Select user to grant access:'}</span>
                     {searchLoading && <Loader2 className="w-3 h-3 animate-spin text-indigo-600" />}
                   </div>
 
                   {searchResults.length === 0 ? (
                     <div className="p-4 text-center text-xs text-gray-400">
-                      {searchQuery ? 'No matching users found.' : 'Start typing to find users.'}
+                      {searchQuery ? (isVi ? 'Không tìm thấy người dùng phù hợp.' : 'No matching users found.') : (isVi ? 'Bắt đầu nhập để tìm kiếm người dùng.' : 'Start typing to find users.')}
                     </div>
                   ) : (
                     searchResults.map((user) => {
@@ -556,13 +584,13 @@ export function ManageAccessModal({
                           <div className="flex flex-col text-left">
                             <span className="text-xs font-semibold text-gray-900">{user.email}</span>
                             <span className="text-[10px] text-gray-400">
-                              {user.displayName ? `${user.displayName} • ` : ''}Role: {user.role}
+                              {user.displayName ? `${user.displayName} • ` : ''}{isVi ? 'Vai trò' : 'Role'}: {user.role}
                             </span>
                           </div>
 
                           {isAlreadyAdded ? (
                             <span className="text-[11px] font-semibold text-emerald-600 inline-flex items-center gap-1 bg-emerald-100/70 px-2 py-0.5 rounded-full">
-                              <Check className="w-3 h-3" /> Added
+                              <Check className="w-3 h-3" /> {isVi ? 'Đã thêm' : 'Added'}
                             </span>
                           ) : (
                             <button
@@ -574,7 +602,7 @@ export function ManageAccessModal({
                               }}
                               className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-[#4F46E5] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1 shadow-2xs"
                             >
-                              <UserPlus className="w-3 h-3" /> Pick & Add
+                              <UserPlus className="w-3 h-3" /> {isVi ? 'Chọn & Thêm' : 'Pick & Add'}
                             </button>
                           )}
                         </div>
@@ -589,11 +617,11 @@ export function ManageAccessModal({
             <div className="flex-1 min-h-0 flex flex-col mb-2">
               <div className="flex items-center justify-between mb-2 shrink-0">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                  Allowed Accounts ({allowedUsers.length})
+                  {isVi ? 'Tài khoản được cấp quyền' : 'Allowed Accounts'} ({allowedUsers.length})
                 </span>
                 {allowedUsers.length === 0 && (
                   <span className="text-[11px] font-semibold text-gray-500">
-                    No individual restrictions
+                    {isVi ? 'Chưa giới hạn theo tài khoản' : 'No individual restrictions'}
                   </span>
                 )}
               </div>
@@ -602,11 +630,11 @@ export function ManageAccessModal({
                 {allowedLoading ? (
                   <div className="p-6 text-center text-gray-400 text-sm flex items-center justify-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
-                    Loading allowed users...
+                    {isVi ? 'Đang tải danh sách người dùng...' : 'Loading allowed users...'}
                   </div>
                 ) : allowedUsers.length === 0 ? (
                   <div className="p-6 text-center text-gray-400 text-xs leading-relaxed">
-                    No individual user accounts restricted.
+                    {isVi ? 'Chưa có giới hạn theo tài khoản cá nhân nào.' : 'No individual user accounts restricted.'}
                   </div>
                 ) : (
                   allowedUsers.map((user) => (
@@ -621,7 +649,7 @@ export function ManageAccessModal({
                         onClick={() => handleRemoveUser(user._id, user.email)}
                         disabled={actionLoading}
                         className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                        title="Remove user access"
+                        title={isVi ? 'Xóa quyền truy cập người dùng' : 'Remove user access'}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -640,7 +668,7 @@ export function ManageAccessModal({
             <div className="mb-3 relative shrink-0" ref={groupContainerRef}>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                  Select Group / Cohort to Link
+                  {isVi ? 'Chọn Nhóm / Lớp học để cấp quyền' : 'Select Group / Cohort to Link'}
                 </label>
                 <button
                   type="button"
@@ -652,7 +680,7 @@ export function ManageAccessModal({
                   className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1"
                 >
                   <Users className="w-3.5 h-3.5" />
-                  {showGroupPicker ? 'Hide Cohort List' : 'Browse Classes / Cohorts'}
+                  {isVi ? (showGroupPicker ? 'Ẩn danh sách nhóm' : 'Duyệt nhóm / lớp') : (showGroupPicker ? 'Hide Cohort List' : 'Browse Classes / Cohorts')}
                 </button>
               </div>
 
@@ -661,7 +689,7 @@ export function ManageAccessModal({
                   <input
                     type="text"
                     id="input-search-group"
-                    placeholder="Search by class name, grade, or school..."
+                    placeholder={isVi ? 'Tìm kiếm theo tên lớp, khối hoặc trường...' : 'Search by class name, grade, or school...'}
                     value={groupSearchQuery}
                     onFocus={() => setShowGroupPicker(true)}
                     onChange={(e) => {
@@ -680,7 +708,7 @@ export function ManageAccessModal({
                   onClick={() => setShowGroupPicker((prev) => !prev)}
                   className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors inline-flex items-center gap-1 shrink-0"
                 >
-                  <span>Pick Group</span>
+                  <span>{isVi ? 'Chọn nhóm' : 'Pick Group'}</span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
                 </button>
               </div>
@@ -692,13 +720,13 @@ export function ManageAccessModal({
                   className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-20 max-h-56 overflow-y-auto divide-y divide-gray-100"
                 >
                   <div className="p-2 bg-slate-50 flex items-center justify-between border-b border-gray-100 text-[11px] text-gray-500 font-semibold">
-                    <span>Available Classes / Cohorts:</span>
+                    <span>{isVi ? 'Danh sách Nhóm & Lớp có sẵn:' : 'Available Classes / Cohorts:'}</span>
                     {groupsLoading && <Loader2 className="w-3 h-3 animate-spin text-indigo-600" />}
                   </div>
 
                   {filteredAvailableGroups.length === 0 ? (
                     <div className="p-4 text-center text-xs text-gray-400">
-                      {groupsLoading ? 'Loading groups...' : 'No matching groups found.'}
+                      {groupsLoading ? (isVi ? 'Đang tải danh sách nhóm...' : 'Loading groups...') : (isVi ? 'Không tìm thấy nhóm phù hợp.' : 'No matching groups found.')}
                     </div>
                   ) : (
                     filteredAvailableGroups.map((grp) => {
@@ -733,13 +761,13 @@ export function ManageAccessModal({
                               </span>
                             )}
                             <span className="text-[10px] text-gray-400">
-                              {studentCount} enrolled student(s)
+                              {studentCount} {isVi ? 'học sinh đã ghi danh' : 'enrolled student(s)'}
                             </span>
                           </div>
 
                           {isAssigned ? (
                             <span className="text-[11px] font-semibold text-emerald-600 inline-flex items-center gap-1 bg-emerald-100/70 px-2 py-0.5 rounded-full">
-                              <Check className="w-3 h-3" /> Assigned
+                              <Check className="w-3 h-3" /> {isVi ? 'Đã gán' : 'Assigned'}
                             </span>
                           ) : (
                             <button
@@ -751,7 +779,7 @@ export function ManageAccessModal({
                               }}
                               className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-[#4F46E5] text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1 shadow-2xs"
                             >
-                              <PlusCircle className="w-3 h-3" /> Assign Group
+                              <PlusCircle className="w-3 h-3" /> {isVi ? 'Gán nhóm' : 'Assign Group'}
                             </button>
                           )}
                         </div>
@@ -766,11 +794,11 @@ export function ManageAccessModal({
             <div className="flex-1 min-h-0 flex flex-col mb-2">
               <div className="flex items-center justify-between mb-2 shrink-0">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                  Assigned Cohorts & Classes ({allowedGroups.length})
+                  {isVi ? 'Nhóm & Lớp đã được cấp quyền' : 'Assigned Cohorts & Classes'} ({allowedGroups.length})
                 </span>
                 {allowedGroups.length === 0 && (
                   <span className="text-[11px] font-semibold text-gray-500">
-                    No group restrictions
+                    {isVi ? 'Chưa giới hạn theo nhóm' : 'No group restrictions'}
                   </span>
                 )}
               </div>
@@ -779,13 +807,15 @@ export function ManageAccessModal({
                 {allowedLoading ? (
                   <div className="p-6 text-center text-gray-400 text-sm flex items-center justify-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
-                    Loading assigned groups...
+                    {isVi ? 'Đang tải nhóm đã gán...' : 'Loading assigned groups...'}
                   </div>
                 ) : allowedGroups.length === 0 ? (
                   <div className="p-6 text-center text-gray-400 text-xs leading-relaxed space-y-1">
-                    <p>No groups currently assigned to this test.</p>
+                    <p>{isVi ? 'Chưa có nhóm nào được cấp quyền cho bài thi này.' : 'No groups currently assigned to this test.'}</p>
                     <p className="text-[11px] text-gray-500">
-                      Assigning a group automatically allows all current and future members of that cohort to access the test.
+                      {isVi 
+                        ? 'Gán một nhóm sẽ tự động cấp quyền truy cập cho tất cả học sinh hiện tại và sau này của nhóm đó.' 
+                        : 'Assigning a group automatically allows all current and future members of that cohort to access the test.'}
                     </p>
                   </div>
                 ) : (
@@ -803,7 +833,7 @@ export function ManageAccessModal({
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-bold text-gray-900">{group.name}</span>
                               <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-100 text-[#4F46E5] text-[10px] font-bold">
-                                {studentCount} Students
+                                {studentCount} {isVi ? 'học sinh' : 'Students'}
                               </span>
                             </div>
 
@@ -832,11 +862,11 @@ export function ManageAccessModal({
                               >
                                 {isExpanded ? (
                                   <>
-                                    <ChevronUp className="w-3 h-3" /> Hide enrolled students
+                                    <ChevronUp className="w-3 h-3" /> {isVi ? 'Ẩn danh sách học sinh' : 'Hide enrolled students'}
                                   </>
                                 ) : (
                                   <>
-                                    <ChevronDown className="w-3 h-3" /> View {group.studentEmails.length} enrolled student(s)
+                                    <ChevronDown className="w-3 h-3" /> {isVi ? `Xem ${group.studentEmails.length} học sinh trong nhóm` : `View ${group.studentEmails.length} enrolled student(s)`}
                                   </>
                                 )}
                               </button>
@@ -847,7 +877,7 @@ export function ManageAccessModal({
                             onClick={() => handleRemoveGroup(grpId, group.name)}
                             disabled={actionLoading}
                             className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                            title="Remove group access"
+                            title={isVi ? 'Xóa quyền nhóm này' : 'Remove group access'}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -857,7 +887,7 @@ export function ManageAccessModal({
                         {isExpanded && Array.isArray(group.studentEmails) && (
                           <div className="mt-2.5 pt-2 border-t border-gray-100 pl-2">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                              Enrolled Student Emails:
+                              {isVi ? 'Email học sinh trong nhóm:' : 'Enrolled Student Emails:'}
                             </p>
                             <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
                               {group.studentEmails.map((email, idx) => (
@@ -884,9 +914,13 @@ export function ManageAccessModal({
         <div className="flex items-center justify-between shrink-0 pt-2 border-t border-gray-100 mt-2">
           <div className="text-xs text-gray-500 font-medium">
             {totalRestrictions === 0 ? (
-              <span className="text-emerald-600 font-semibold">● Accessible to all signed-in users</span>
+              <span className="text-emerald-600 font-semibold">
+                ● {isVi ? 'Mở cho tất cả học sinh đăng nhập' : 'Accessible to all signed-in users'}
+              </span>
             ) : (
-              <span className="text-indigo-600 font-semibold">● Access strictly restricted</span>
+              <span className="text-indigo-600 font-semibold">
+                ● {isVi ? 'Đang áp dụng giới hạn quyền truy cập' : 'Access strictly restricted'}
+              </span>
             )}
           </div>
 
@@ -895,7 +929,7 @@ export function ManageAccessModal({
             id="close-access-modal-footer-btn"
             className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm rounded-xl transition-colors"
           >
-            Close
+            {isVi ? 'Đóng' : 'Close'}
           </button>
         </div>
       </div>

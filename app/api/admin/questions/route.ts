@@ -11,8 +11,8 @@ export async function GET(req: Request) {
   const search = searchParams.get('search') || '';
   const testIdParam = searchParams.get('testId') || searchParams.get('levelId') || '';
   const type = searchParams.get('type') || '';
-  const page = parseInt(searchParams.get('page') || '1');
-  const limit = parseInt(searchParams.get('limit') || '10');
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+  const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '10', 10) || 10));
 
   try {
     const result = await repository.listQuestionsAdmin({ search, testId: testIdParam, levelId: testIdParam, type }, page, limit);
@@ -48,6 +48,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       ...result,
+      page,
+      limit,
       testOptions
     });
   } catch (err) {

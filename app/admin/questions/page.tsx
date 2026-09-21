@@ -16,7 +16,9 @@ export default function AdminQuestionsPage() {
   const [selectedTestId, setSelectedTestId] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
   const [availableLevels, setAvailableLevels] = useState<string[]>([]);
   const [availableTypes, setAvailableTypes] = useState<string[]>([]);
@@ -39,10 +41,16 @@ export default function AdminQuestionsPage() {
   // Data fetching effect
   useEffect(() => {
     let ignore = false;
+    
+    Promise.resolve().then(() => {
+      if (!ignore) {
+        setLoading(true);
+      }
+    });
 
     const params = new URLSearchParams({
       page: page.toString(),
-      limit: '10',
+      limit: limit.toString(),
     });
     if (debouncedSearch) params.append('search', debouncedSearch);
     if (selectedTestId) params.append('testId', selectedTestId);
@@ -55,6 +63,7 @@ export default function AdminQuestionsPage() {
           if (data.questions) {
             setQuestions(data.questions);
             setTotalPages(data.pages || 1);
+            setTotalCount(data.total || data.questions.length);
             if (data.availableLevels) setAvailableLevels(data.availableLevels);
             if (data.availableTypes) setAvailableTypes(data.availableTypes);
             if (data.testOptions) setTestOptions(data.testOptions);
@@ -72,7 +81,15 @@ export default function AdminQuestionsPage() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, page, selectedTestId, selectedType, refreshTrigger]);
+  }, [debouncedSearch, page, limit, selectedTestId, selectedType, refreshTrigger]);
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setDebouncedSearch('');
+    setSelectedTestId('');
+    setSelectedType('');
+    setPage(1);
+  };
 
   const handleTestIdChange = (level: string) => {
     setSelectedTestId(level);
@@ -84,8 +101,14 @@ export default function AdminQuestionsPage() {
     setPage(1);
   };
 
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+  };
+
   const handleDeleteQuestion = (deletedId: string) => {
     setQuestions((prev) => prev.filter((q) => q._id !== deletedId));
+    setTotalCount((prev) => Math.max(0, prev - 1));
   };
 
   const handleQuestionAdded = (newQuestion: any) => {
@@ -108,6 +131,8 @@ export default function AdminQuestionsPage() {
         availableLevels={availableLevels}
         availableTypes={availableTypes}
         testOptions={testOptions}
+        totalCount={totalCount}
+        onResetFilters={handleResetFilters}
         onNewQuestion={() => setShowAddModal(true)}
         onSmartUpload={() => setShowSmartUploadModal(true)}
       />
@@ -117,9 +142,13 @@ export default function AdminQuestionsPage() {
         loading={loading}
         page={page}
         totalPages={totalPages}
+        totalCount={totalCount}
+        limit={limit}
         onPageChange={setPage}
+        onLimitChange={handleLimitChange}
         onDeleteQuestion={handleDeleteQuestion}
         testOptions={testOptions}
+        onResetFilters={handleResetFilters}
       />
 
       {/* Add Question Modal */}

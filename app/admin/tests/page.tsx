@@ -507,7 +507,7 @@ export default function AdminTestsPage() {
           onClose={() => setAccessModalTest(null)}
           onAllowedUsersUpdated={handleAllowedUsersUpdated}
           onAllowedGroupsUpdated={handleAllowedGroupsUpdated}
-          apiEndpoint={`/api/admin/tests/${accessModalTest._id}/access`}
+          apiEndpoint={`/api/admin/tests/${accessModalTest._id || accessModalTest.id}/access`}
         />
       )}
 

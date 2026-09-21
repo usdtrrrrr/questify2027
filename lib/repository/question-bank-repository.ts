@@ -300,35 +300,82 @@ export class MongoQuestionBankRepository {
     limit = 10
   ): Promise<AdminQuestionListResult> {
     const { db } = await connectToDatabase();
-    const search = filter?.search || '';
-    const filterTestId = filter?.testId || filter?.levelId || '';
-    const type = filter?.type || '';
-    const skip = (page - 1) * limit;
+    const search = (filter?.search || '').trim();
+    const filterTestId = (filter?.testId || filter?.levelId || '').trim();
+    const type = (filter?.type || '').trim();
+    const safeLimit = Math.max(1, Math.min(100, limit));
+    const safePage = Math.max(1, page);
+    const skip = (safePage - 1) * safeLimit;
 
     const query: any = {};
     const andConditions: any[] = [];
 
+    const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
     if (search) {
-      andConditions.push({
-        $or: [
-          { text: { $regex: search, $options: 'i' } },
-          { question_text: { $regex: search, $options: 'i' } }
-        ]
-      });
+      const escaped = escapeRegex(search);
+      const searchOr: any[] = [
+        { text: { $regex: escaped, $options: 'i' } },
+        { question_text: { $regex: escaped, $options: 'i' } },
+        { id: { $regex: escaped, $options: 'i' } },
+        { prompt: { $regex: escaped, $options: 'i' } },
+        { title: { $regex: escaped, $options: 'i' } },
+        { category: { $regex: escaped, $options: 'i' } },
+        { explanation: { $regex: escaped, $options: 'i' } },
+        { levelId: { $regex: escaped, $options: 'i' } },
+        { testId: { $regex: escaped, $options: 'i' } },
+        { options: { $regex: escaped, $options: 'i' } },
+        { 'options.text': { $regex: escaped, $options: 'i' } },
+        { 'options.label': { $regex: escaped, $options: 'i' } }
+      ];
+
+      if (ObjectId.isValid(search) && search.length === 24) {
+        try {
+          searchOr.push({ _id: new ObjectId(search) });
+        } catch (_) {}
+      }
+
+      andConditions.push({ $or: searchOr });
     }
+
     if (filterTestId) {
+      let testIdVariants: string[] = [filterTestId];
+      try {
+        const testQuery: any[] = [{ id: filterTestId }, { levelId: filterTestId }];
+        if (ObjectId.isValid(filterTestId) && filterTestId.length === 24) {
+          testQuery.push({ _id: new ObjectId(filterTestId) });
+        }
+        const testDoc = await db.collection('tests').findOne({ $or: testQuery });
+        if (testDoc) {
+          if (testDoc.id) testIdVariants.push(testDoc.id);
+          if (testDoc._id) testIdVariants.push(testDoc._id.toString());
+          if (testDoc.levelId) testIdVariants.push(testDoc.levelId);
+        }
+      } catch (_) {}
+      testIdVariants = [...new Set(testIdVariants)].filter(Boolean);
+
       andConditions.push({
         $or: [
-          { testId: filterTestId },
-          { levelId: filterTestId }
+          { testId: { $in: testIdVariants } },
+          { levelId: { $in: testIdVariants } }
         ]
       });
     }
+
     if (type) {
+      const typeVariants = [
+        type,
+        type.replace(/_/g, '-'),
+        type.replace(/-/g, '_'),
+        type.replace(/_/g, ' '),
+        type.replace(/\s+/g, '_')
+      ];
+      const uniqueTypes = [...new Set(typeVariants)];
+      const typeRegexes = uniqueTypes.map((t) => new RegExp(`^${escapeRegex(t)}$`, 'i'));
       andConditions.push({
         $or: [
-          { type: type },
-          { question_type: type }
+          { type: { $in: typeRegexes } },
+          { question_type: { $in: typeRegexes } }
         ]
       });
     }
@@ -338,7 +385,7 @@ export class MongoQuestionBankRepository {
     }
 
     const [questions, total, distinctTestIds, distinctLevelIds, rawTypes1, rawTypes2] = await Promise.all([
-      db.collection('questions').find(query).sort({ _id: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('questions').find(query).sort({ _id: -1 }).skip(skip).limit(safeLimit).toArray(),
       db.collection('questions').countDocuments(query),
       db.collection('questions').distinct('testId'),
       db.collection('questions').distinct('levelId'),
@@ -346,31 +393,40 @@ export class MongoQuestionBankRepository {
       db.collection('questions').distinct('question_type')
     ]);
 
-    const safeQuestions = questions.map(q => {
+    const safeQuestions = questions.map((q) => {
       const resolvedTestId = q.testId || q.levelId || 'None';
       return {
         _id: q._id.toString(),
-        id: q.id,
-        text: q.text || q.question_text || 'Untitled Question',
-        question_text: q.question_text || q.text || 'Untitled Question',
+        id: q.id || q._id.toString(),
+        text: q.text || q.question_text || q.prompt || q.title || 'Untitled Question',
+        question_text: q.question_text || q.text || q.prompt || q.title || 'Untitled Question',
         type: q.type || q.question_type || 'Unknown',
         question_type: q.question_type || q.type || 'Unknown',
         category: q.category || 'Uncategorized',
         testId: resolvedTestId,
         levelId: resolvedTestId,
-        points: q.points || 1
+        points: typeof q.points === 'number' ? q.points : 1
       };
     });
 
     const combinedTestIds = [...new Set([...distinctTestIds, ...distinctLevelIds])].filter(Boolean);
     const safeTypes = [...new Set([...rawTypes1, ...rawTypes2])].filter(Boolean);
-    const standardTypes = ['single_choice', 'multiple_choice', 'multiple_true_false', 'matching', 'matrix_choice', 'ordering', 'hotspot', 'svg_coloring'];
+    const standardTypes = [
+      'single_choice',
+      'multiple_choice',
+      'multiple_true_false',
+      'matching',
+      'matrix_choice',
+      'ordering',
+      'hotspot',
+      'svg_coloring'
+    ];
     const allTypes = [...new Set([...safeTypes, ...standardTypes])];
 
     return {
       questions: safeQuestions,
       total,
-      pages: Math.ceil(total / limit) || 1,
+      pages: Math.ceil(total / safeLimit) || 1,
       availableTests: combinedTestIds,
       availableLevels: combinedTestIds,
       availableTypes: allTypes
