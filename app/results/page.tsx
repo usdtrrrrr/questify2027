@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 import { 
   ExtendedGradeResult,
   ResultsHeader,
@@ -15,8 +16,21 @@ import {
 function ResultsContent() {
   const searchParams = useSearchParams();
   const idFromUrl = searchParams.get('id');
-  const [result, setResult] = useState<ExtendedGradeResult | null>(null);
-  const [loading, setLoading] = useState(true);
+
+  const getInitialTargetId = () => {
+    if (idFromUrl) return idFromUrl;
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('questResultId');
+    }
+    return null;
+  };
+
+  const initialTargetId = getInitialTargetId();
+  const cacheKey = initialTargetId ? `result:${initialTargetId}` : '';
+  const cachedInitial = cacheKey ? adminClientCache.getData<ExtendedGradeResult>(cacheKey) : null;
+
+  const [result, setResult] = useState<ExtendedGradeResult | null>(() => cachedInitial || null);
+  const [loading, setLoading] = useState<boolean>(() => !cachedInitial && (!cacheKey || !adminClientCache.has(cacheKey)));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,6 +52,17 @@ function ResultsContent() {
       };
     }
 
+    const currentKey = `result:${resultId}`;
+    const cached = adminClientCache.getData<ExtendedGradeResult>(currentKey);
+    if (cached) {
+      Promise.resolve().then(() => {
+        if (isMounted) {
+          setResult(cached);
+          setLoading(false);
+        }
+      });
+    }
+
     async function loadResult(targetId: string) {
       try {
         const res = await fetch(`/api/results/${encodeURIComponent(targetId)}`);
@@ -45,6 +70,7 @@ function ResultsContent() {
         if (!isMounted) return;
 
         if (res.ok) {
+          adminClientCache.set(`result:${targetId}`, data);
           setResult(data);
         } else {
           setError(data.error || 'Failed to load results');

@@ -119,3 +119,4 @@ class AdminClientCache {
 
 // Export singleton instance for the browser runtime
 export const adminClientCache = new AdminClientCache();
+export const clientCache = adminClientCache;

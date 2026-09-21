@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface UserStatsData {
   totalAttempts: number;
@@ -41,40 +42,51 @@ export interface EnrolledGroup {
   description?: string;
 }
 
+interface CachedProfilePayload {
+  profile: any;
+  userStats?: UserStatsData | null;
+  educatorStats?: EducatorStatsData | null;
+  enrolledGroups?: EnrolledGroup[];
+}
+
+const PROFILE_CACHE_KEY = 'user:profile:current';
+
 export function useProfileData() {
   const { data: session, status: authStatus, update: updateSession } = useSession();
 
-  const [loading, setLoading] = useState(true);
+  const cached = adminClientCache.getData<CachedProfilePayload>(PROFILE_CACHE_KEY);
+
+  const [loading, setLoading] = useState(() => !cached && !adminClientCache.has(PROFILE_CACHE_KEY));
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Stats state
-  const [userStats, setUserStats] = useState<UserStatsData | null>(null);
-  const [educatorStats, setEducatorStats] = useState<EducatorStatsData | null>(null);
-  const [enrolledGroups, setEnrolledGroups] = useState<EnrolledGroup[]>([]);
+  const [userStats, setUserStats] = useState<UserStatsData | null>(() => cached?.userStats || null);
+  const [educatorStats, setEducatorStats] = useState<EducatorStatsData | null>(() => cached?.educatorStats || null);
+  const [enrolledGroups, setEnrolledGroups] = useState<EnrolledGroup[]>(() => cached?.enrolledGroups || []);
 
   // Read-only account credentials from session/profile
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState('user');
+  const [email, setEmail] = useState(() => cached?.profile?.email || '');
+  const [role, setRole] = useState(() => cached?.profile?.role || 'user');
 
   // Form fields
-  const [displayName, setDisplayName] = useState('');
-  const [username, setUsername] = useState('');
-  const [gradeLevel, setGradeLevel] = useState('');
-  const [schoolName, setSchoolName] = useState('');
-  const [subjectSpecialty, setSubjectSpecialty] = useState('');
-  const [bio, setBio] = useState('');
+  const [displayName, setDisplayName] = useState(() => cached?.profile?.displayName || '');
+  const [username, setUsername] = useState(() => cached?.profile?.username || '');
+  const [gradeLevel, setGradeLevel] = useState(() => cached?.profile?.gradeLevel || '');
+  const [schoolName, setSchoolName] = useState(() => cached?.profile?.schoolName || '');
+  const [subjectSpecialty, setSubjectSpecialty] = useState(() => cached?.profile?.subjectSpecialty || '');
+  const [bio, setBio] = useState(() => cached?.profile?.bio || '');
 
   // Initial fetched state to track changes and support reset
-  const [initialData, setInitialData] = useState<ProfileFormData>({
-    displayName: '',
-    username: '',
-    gradeLevel: '',
-    schoolName: '',
-    subjectSpecialty: '',
-    bio: ''
-  });
+  const [initialData, setInitialData] = useState<ProfileFormData>(() => ({
+    displayName: cached?.profile?.displayName || '',
+    username: cached?.profile?.username || '',
+    gradeLevel: cached?.profile?.gradeLevel || '',
+    schoolName: cached?.profile?.schoolName || '',
+    subjectSpecialty: cached?.profile?.subjectSpecialty || '',
+    bio: cached?.profile?.bio || ''
+  }));
 
   // Password change form state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -96,6 +108,37 @@ export function useProfileData() {
         return;
       }
       if (authStatus === 'authenticated') {
+        const cachedEntry = adminClientCache.getData<CachedProfilePayload>(PROFILE_CACHE_KEY);
+        if (cachedEntry) {
+          Promise.resolve().then(() => {
+            if (isMounted) {
+              const p = cachedEntry.profile;
+              if (p) {
+                setEmail(p.email || session?.user?.email || '');
+                setUsername(p.username || (session?.user as any)?.username || '');
+                setRole(p.role || (session?.user as any)?.role || 'user');
+                setDisplayName(p.displayName || '');
+                setGradeLevel(p.gradeLevel || '');
+                setSchoolName(p.schoolName || '');
+                setSubjectSpecialty(p.subjectSpecialty || '');
+                setBio(p.bio || '');
+                setInitialData({
+                  displayName: p.displayName || '',
+                  username: p.username || '',
+                  gradeLevel: p.gradeLevel || '',
+                  schoolName: p.schoolName || '',
+                  subjectSpecialty: p.subjectSpecialty || '',
+                  bio: p.bio || ''
+                });
+              }
+              if (cachedEntry.userStats) setUserStats(cachedEntry.userStats);
+              if (cachedEntry.educatorStats) setEducatorStats(cachedEntry.educatorStats);
+              if (cachedEntry.enrolledGroups) setEnrolledGroups(cachedEntry.enrolledGroups);
+              setLoading(false);
+            }
+          });
+        }
+
         try {
           const res = await fetch('/api/profile');
           if (!res.ok) {
@@ -104,6 +147,13 @@ export function useProfileData() {
           const data = await res.json();
           if (data.success && data.profile && isMounted) {
             const p = data.profile;
+            adminClientCache.set(PROFILE_CACHE_KEY, {
+              profile: p,
+              userStats: data.userStats || null,
+              educatorStats: data.educatorStats || null,
+              enrolledGroups: Array.isArray(data.enrolledGroups) ? data.enrolledGroups : []
+            });
+
             setEmail(p.email || session?.user?.email || '');
             setUsername(p.username || (session?.user as any)?.username || '');
             setRole(p.role || (session?.user as any)?.role || 'user');
@@ -225,6 +275,13 @@ export function useProfileData() {
         schoolName: updated.schoolName || '',
         subjectSpecialty: updated.subjectSpecialty || '',
         bio: updated.bio || ''
+      });
+
+      adminClientCache.set(PROFILE_CACHE_KEY, {
+        profile: updated,
+        userStats,
+        educatorStats,
+        enrolledGroups
       });
 
       // Update client session state

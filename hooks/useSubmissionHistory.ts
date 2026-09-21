@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { HistoryItem } from '@/app/api/results/history/route';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export type { HistoryItem };
 export type SubmissionHistoryStatusFilter = 'all' | 'passed' | 'failed';
@@ -14,10 +15,15 @@ export interface SubmissionHistoryStats {
   highestScore: number;
 }
 
+const SUBMISSION_HISTORY_CACHE_KEY = 'user:submission_history';
+
 export function useSubmissionHistory() {
   const { status: authStatus } = useSession();
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const cachedInitial = adminClientCache.getData<HistoryItem[]>(SUBMISSION_HISTORY_CACHE_KEY);
+
+  const [history, setHistory] = useState<HistoryItem[]>(() => cachedInitial || []);
+  const [isLoadingHistory, setIsLoadingHistory] = useState<boolean>(() => !cachedInitial && !adminClientCache.has(SUBMISSION_HISTORY_CACHE_KEY));
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<SubmissionHistoryStatusFilter>('all');
@@ -34,7 +40,9 @@ export function useSubmissionHistory() {
       if (!res.ok) {
         throw new Error(data.error || 'Failed to load history');
       }
-      setHistory(data.history || []);
+      const loaded = data.history || [];
+      adminClientCache.set(SUBMISSION_HISTORY_CACHE_KEY, loaded);
+      setHistory(loaded);
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Error fetching quiz history');
@@ -47,6 +55,17 @@ export function useSubmissionHistory() {
     let isMounted = true;
 
     if (authStatus === 'authenticated') {
+      const cached = adminClientCache.getData<HistoryItem[]>(SUBMISSION_HISTORY_CACHE_KEY);
+      if (cached) {
+        Promise.resolve().then(() => {
+          if (isMounted) {
+            setHistory(cached);
+            setIsLoadingHistory(false);
+            setIsRevalidating(true);
+          }
+        });
+      }
+
       fetch('/api/results/history')
         .then(async (res) => {
           const data = await res.json();
@@ -54,8 +73,11 @@ export function useSubmissionHistory() {
             throw new Error(data.error || 'Failed to load history');
           }
           if (isMounted) {
-            setHistory(data.history || []);
+            const loaded = data.history || [];
+            adminClientCache.set(SUBMISSION_HISTORY_CACHE_KEY, loaded);
+            setHistory(loaded);
             setIsLoadingHistory(false);
+            setIsRevalidating(false);
           }
         })
         .catch((err: any) => {
@@ -63,6 +85,7 @@ export function useSubmissionHistory() {
             console.error(err);
             setError(err.message || 'Error fetching quiz history');
             setIsLoadingHistory(false);
+            setIsRevalidating(false);
           }
         });
     }
@@ -135,10 +158,16 @@ export function useSubmissionHistory() {
     }
   }, []);
 
+  const handleRefetch = useCallback(() => {
+    adminClientCache.invalidate(SUBMISSION_HISTORY_CACHE_KEY);
+    return fetchHistory();
+  }, [fetchHistory]);
+
   return {
     authStatus,
     history,
     loading,
+    isRevalidating,
     error,
     searchTerm,
     setSearchTerm,
@@ -148,7 +177,7 @@ export function useSubmissionHistory() {
     setSortBy,
     filteredHistory,
     stats,
-    refetch: fetchHistory,
+    refetch: handleRefetch,
     formatDate
   };
 }

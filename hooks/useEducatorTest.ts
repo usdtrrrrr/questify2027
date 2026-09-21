@@ -1,17 +1,33 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
+
+interface CachedTestDetail {
+  test: any;
+  questions: any[];
+  stats: any;
+}
 
 export function useEducatorTest(id: string) {
-  const [loading, setLoading] = useState(true);
-  const [test, setTest] = useState<any>(null);
-  const [questions, setQuestions] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>(null);
+  const cacheKey = id ? `educator:test:${id}` : '';
+  const cachedInitial = cacheKey ? adminClientCache.getData<CachedTestDetail>(cacheKey) : null;
+
+  const [loading, setLoading] = useState<boolean>(() => !cachedInitial && (!cacheKey || !adminClientCache.has(cacheKey)));
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
+  const [test, setTest] = useState<any>(() => cachedInitial?.test || null);
+  const [questions, setQuestions] = useState<any[]>(() => cachedInitial?.questions || []);
+  const [stats, setStats] = useState<any>(() => cachedInitial?.stats || null);
   const [error, setError] = useState('');
 
   const fetchTestData = useCallback(async () => {
     if (!id) return;
-    setLoading(true);
+    const currentCacheKey = `educator:test:${id}`;
+    if (!adminClientCache.has(currentCacheKey)) {
+      setLoading(true);
+    } else {
+      setIsRevalidating(true);
+    }
     setError('');
     try {
       const res = await fetch(`/api/educator/tests/${id}`);
@@ -21,6 +37,11 @@ export function useEducatorTest(id: string) {
         setTest(data.test);
         setQuestions(data.questions || []);
         setStats(data.stats || null);
+        adminClientCache.set(currentCacheKey, {
+          test: data.test,
+          questions: data.questions || [],
+          stats: data.stats || null
+        });
       } else {
         setError(data.error || 'Failed to load test details.');
       }
@@ -29,12 +50,26 @@ export function useEducatorTest(id: string) {
       setError('An error occurred while loading test details.');
     } finally {
       setLoading(false);
+      setIsRevalidating(false);
     }
   }, [id]);
 
   useEffect(() => {
     let ignore = false;
     if (!id) return;
+
+    const currentKey = `educator:test:${id}`;
+    const cached = adminClientCache.getData<CachedTestDetail>(currentKey);
+
+    Promise.resolve().then(() => {
+      if (!ignore && cached) {
+        setTest(cached.test);
+        setQuestions(cached.questions || []);
+        setStats(cached.stats || null);
+        setLoading(false);
+        setIsRevalidating(true);
+      }
+    });
 
     fetch(`/api/educator/tests/${id}`)
       .then((res) => res.json())
@@ -44,10 +79,16 @@ export function useEducatorTest(id: string) {
             setTest(data.test);
             setQuestions(data.questions || []);
             setStats(data.stats || null);
+            adminClientCache.set(currentKey, {
+              test: data.test,
+              questions: data.questions || [],
+              stats: data.stats || null
+            });
           } else {
             setError(data.error || 'Failed to load test details.');
           }
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err) => {
@@ -55,6 +96,7 @@ export function useEducatorTest(id: string) {
           console.error(err);
           setError('An error occurred while loading test details.');
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 
@@ -77,6 +119,10 @@ export function useEducatorTest(id: string) {
       if (!res.ok) {
         alert('Failed to update published status');
         fetchTestData();
+      } else {
+        adminClientCache.invalidate(`educator:test:${id}`);
+        adminClientCache.invalidatePrefix('educator:tests');
+        adminClientCache.invalidatePrefix('admin:tests');
       }
     } catch (err) {
       console.error(err);
@@ -113,6 +159,8 @@ export function useEducatorTest(id: string) {
         const errData = await res.json().catch(() => ({}));
         alert(errData.error || 'Failed to update allowed modes');
         fetchTestData();
+      } else {
+        adminClientCache.invalidate(`educator:test:${id}`);
       }
     } catch (err) {
       console.error(err);
@@ -121,7 +169,19 @@ export function useEducatorTest(id: string) {
   };
 
   const addQuestionToList = (newQuestion: any) => {
-    setQuestions((prev) => [...prev, newQuestion]);
+    setQuestions((prev) => {
+      const updated = [...prev, newQuestion];
+      if (id) {
+        adminClientCache.set(`educator:test:${id}`, {
+          test,
+          questions: updated,
+          stats
+        });
+      }
+      return updated;
+    });
+    adminClientCache.invalidatePrefix('educator:tests');
+    adminClientCache.invalidatePrefix('admin:tests');
   };
 
   const addQuestionsToList = (newQuestions: any[]) => {
@@ -129,22 +189,55 @@ export function useEducatorTest(id: string) {
       setQuestions((prev) => {
         const existingIds = new Set(prev.map(q => q.id || q._id));
         const filtered = newQuestions.filter(q => !existingIds.has(q.id || q._id));
-        return [...prev, ...filtered];
+        const updated = [...prev, ...filtered];
+        if (id) {
+          adminClientCache.set(`educator:test:${id}`, {
+            test,
+            questions: updated,
+            stats
+          });
+        }
+        return updated;
       });
     }
+    adminClientCache.invalidatePrefix('educator:tests');
+    adminClientCache.invalidatePrefix('admin:tests');
     fetchTestData();
   };
 
   const updateAllowedUsers = (allowedUsers: string[]) => {
-    setTest((prev: any) => prev ? { ...prev, allowedUsers } : prev);
+    setTest((prev: any) => {
+      const updated = prev ? { ...prev, allowedUsers } : prev;
+      if (id && updated) {
+        adminClientCache.set(`educator:test:${id}`, {
+          test: updated,
+          questions,
+          stats
+        });
+      }
+      return updated;
+    });
+    adminClientCache.invalidatePrefix('educator:tests');
   };
 
   const updateAllowedGroups = (allowedGroupIds: string[]) => {
-    setTest((prev: any) => prev ? { ...prev, allowedGroupIds, allowedGroups: allowedGroupIds } : prev);
+    setTest((prev: any) => {
+      const updated = prev ? { ...prev, allowedGroupIds, allowedGroups: allowedGroupIds } : prev;
+      if (id && updated) {
+        adminClientCache.set(`educator:test:${id}`, {
+          test: updated,
+          questions,
+          stats
+        });
+      }
+      return updated;
+    });
+    adminClientCache.invalidatePrefix('educator:tests');
   };
 
   return {
     loading,
+    isRevalidating,
     test,
     questions,
     stats,

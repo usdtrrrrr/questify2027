@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { SiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/types/settings';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 import {
   SettingsHeader,
   SettingsNavTabs,
@@ -14,28 +15,42 @@ import {
   BrandingSettingsTab
 } from '@/components/admin/settings';
 
+const SETTINGS_CACHE_KEY = 'admin:settings';
+
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [loading, setLoading] = useState(true);
+  const cachedInitial = adminClientCache.getData<SiteSettings>(SETTINGS_CACHE_KEY);
+
+  const [settings, setSettings] = useState<SiteSettings>(() => cachedInitial || DEFAULT_SITE_SETTINGS);
+  const [loading, setLoading] = useState(() => !cachedInitial && !adminClientCache.has(SETTINGS_CACHE_KEY));
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<SettingsTabKey>('maintenance');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
+    let ignore = false;
+
     fetch('/api/admin/settings')
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load settings');
         return res.json();
       })
       .then((data) => {
-        setSettings(data);
+        if (!ignore && data) {
+          adminClientCache.set(SETTINGS_CACHE_KEY, data);
+          setSettings(data);
+          setLoading(false);
+        }
       })
       .catch((err) => {
-        setFeedback({ type: 'error', message: err.message || 'Error fetching system settings' });
-      })
-      .finally(() => {
-        setLoading(false);
+        if (!ignore) {
+          setFeedback({ type: 'error', message: err.message || 'Error fetching system settings' });
+          setLoading(false);
+        }
       });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleSave = async (e?: React.FormEvent) => {
@@ -56,6 +71,7 @@ export default function AdminSettingsPage() {
         throw new Error(data.error || 'Failed to update settings');
       }
 
+      adminClientCache.set(SETTINGS_CACHE_KEY, data.settings);
       setSettings(data.settings);
       setFeedback({ type: 'success', message: 'Site configuration updated successfully!' });
       setTimeout(() => setFeedback(null), 5000);

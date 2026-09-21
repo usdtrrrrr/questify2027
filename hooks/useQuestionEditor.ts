@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { HotspotZone } from '@/lib/types';
 import { validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
+import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 export interface QuestionFormData {
   question_text: string;
@@ -24,11 +25,15 @@ export interface QuestionFormData {
 }
 
 export function useQuestionEditor(id: string) {
-  const [loading, setLoading] = useState(true);
+  const cacheKey = id ? `admin:question:${id}` : '';
+  const cachedInitial = cacheKey ? adminClientCache.getData<QuestionFormData>(cacheKey) : null;
+
+  const [loading, setLoading] = useState<boolean>(() => !cachedInitial && (!cacheKey || !adminClientCache.has(cacheKey)));
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const [formData, setFormData] = useState<QuestionFormData>({
+  const [formData, setFormData] = useState<QuestionFormData>(() => cachedInitial || ({
     question_text: '',
     category: '',
     points: 1,
@@ -44,62 +49,74 @@ export function useQuestionEditor(id: string) {
     zones: [],
     classification_zones: [],
     classification_items: []
-  });
+  }));
+
+  const mapQuestionData = useCallback((question: any): QuestionFormData => {
+    const qType = question.question_type || 'Unknown';
+    let opts = question.options || [];
+    if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
+      const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
+      const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
+      if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
+      else if (opts.length === 1) opts = [opts[0], defaultOpt2];
+      else if (opts.length > 2) opts = opts.slice(0, 2);
+    } else if (qType === 'ordering') {
+      if (opts.length === 0 && Array.isArray(question.correct_answer) && question.correct_answer.length > 0) {
+        opts = question.correct_answer;
+      }
+    }
+
+    let matchingPairs: { sideA: string; sideB: string }[] = [];
+    if (qType === 'matching' && Array.isArray(question.correct_answer)) {
+      matchingPairs = question.correct_answer.map((ans: string) => {
+        const parts = ans.split('|');
+        return {
+          sideA: parts[0] || '',
+          sideB: parts.slice(1).join('|') || ''
+        };
+      });
+    }
+
+    const classificationZones = Array.isArray(question.classification_zones) ? question.classification_zones : [];
+    const classificationItems = Array.isArray(question.classification_items) ? question.classification_items : [];
+
+    return {
+      question_text: question.question_text || '',
+      category: question.category || '',
+      points: question.points || 1,
+      explanation: question.explanation || '',
+      image_url: question.image_url || '',
+      required: !!question.required,
+      question_type: qType,
+      levelId: question.testId || question.levelId || 'None',
+      testId: question.testId || question.levelId || 'None',
+      options: opts,
+      correct_answer: question.correct_answer || [],
+      statements: question.statements || [],
+      matching_pairs: matchingPairs,
+      zones: Array.isArray(question.zones) ? question.zones : [],
+      classification_zones: classificationZones,
+      classification_items: classificationItems
+    };
+  }, []);
 
   const fetchQuestion = useCallback(async () => {
-    setLoading(true);
+    if (!id) return;
+    const currentKey = `admin:question:${id}`;
+    if (!adminClientCache.has(currentKey)) {
+      setLoading(true);
+    } else {
+      setIsRevalidating(true);
+    }
     setError('');
     try {
       const res = await fetch(`/api/admin/questions/${id}`);
       const data = await res.json();
 
       if (res.ok && data.question) {
-        const qType = data.question.question_type || 'Unknown';
-        let opts = data.question.options || [];
-        if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
-          const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
-          const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
-          if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
-          else if (opts.length === 1) opts = [opts[0], defaultOpt2];
-          else if (opts.length > 2) opts = opts.slice(0, 2);
-        } else if (qType === 'ordering') {
-          if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {
-            opts = data.question.correct_answer;
-          }
-        }
-
-        let matchingPairs: { sideA: string; sideB: string }[] = [];
-        if (qType === 'matching' && Array.isArray(data.question.correct_answer)) {
-          matchingPairs = data.question.correct_answer.map((ans: string) => {
-            const parts = ans.split('|');
-            return {
-              sideA: parts[0] || '',
-              sideB: parts.slice(1).join('|') || ''
-            };
-          });
-        }
-
-        const classificationZones = Array.isArray(data.question.classification_zones) ? data.question.classification_zones : [];
-        const classificationItems = Array.isArray(data.question.classification_items) ? data.question.classification_items : [];
-
-        setFormData({
-          question_text: data.question.question_text || '',
-          category: data.question.category || '',
-          points: data.question.points || 1,
-          explanation: data.question.explanation || '',
-          image_url: data.question.image_url || '',
-          required: !!data.question.required,
-          question_type: qType,
-          levelId: data.question.testId || data.question.levelId || 'None',
-          testId: data.question.testId || data.question.levelId || 'None',
-          options: opts,
-          correct_answer: data.question.correct_answer || [],
-          statements: data.question.statements || [],
-          matching_pairs: matchingPairs,
-          zones: Array.isArray(data.question.zones) ? data.question.zones : [],
-          classification_zones: classificationZones,
-          classification_items: classificationItems
-        });
+        const mapped = mapQuestionData(data.question);
+        adminClientCache.set(currentKey, mapped);
+        setFormData(mapped);
       } else {
         setError(data.error || 'Failed to fetch question');
       }
@@ -108,67 +125,38 @@ export function useQuestionEditor(id: string) {
       setError('An error occurred while fetching the question');
     } finally {
       setLoading(false);
+      setIsRevalidating(false);
     }
-  }, [id]);
+  }, [id, mapQuestionData]);
 
   useEffect(() => {
     let ignore = false;
     if (!id) return;
+
+    const currentKey = `admin:question:${id}`;
+    const cached = adminClientCache.getData<QuestionFormData>(currentKey);
+
+    Promise.resolve().then(() => {
+      if (!ignore && cached) {
+        setFormData(cached);
+        setLoading(false);
+        setIsRevalidating(true);
+      }
+    });
 
     fetch(`/api/admin/questions/${id}`)
       .then((res) => res.json())
       .then((data) => {
         if (!ignore) {
           if (data.question) {
-            const qType = data.question.question_type || 'Unknown';
-            let opts = data.question.options || [];
-            if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
-              const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
-              const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
-              if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
-              else if (opts.length === 1) opts = [opts[0], defaultOpt2];
-              else if (opts.length > 2) opts = opts.slice(0, 2);
-            } else if (qType === 'ordering') {
-              if (opts.length === 0 && Array.isArray(data.question.correct_answer) && data.question.correct_answer.length > 0) {
-                opts = data.question.correct_answer;
-              }
-            }
-
-            let matchingPairs: { sideA: string; sideB: string }[] = [];
-            if (qType === 'matching' && Array.isArray(data.question.correct_answer)) {
-              matchingPairs = data.question.correct_answer.map((ans: string) => {
-                const parts = ans.split('|');
-                return {
-                  sideA: parts[0] || '',
-                  sideB: parts.slice(1).join('|') || ''
-                };
-              });
-            }
-
-            const classificationZones = Array.isArray(data.question.classification_zones) ? data.question.classification_zones : [];
-            const classificationItems = Array.isArray(data.question.classification_items) ? data.question.classification_items : [];
-
-            setFormData({
-              question_text: data.question.question_text || '',
-              category: data.question.category || '',
-              points: data.question.points || 1,
-              explanation: data.question.explanation || '',
-              image_url: data.question.image_url || '',
-              required: !!data.question.required,
-              question_type: qType,
-              levelId: data.question.levelId || 'None',
-              options: opts,
-              correct_answer: data.question.correct_answer || [],
-              statements: data.question.statements || [],
-              matching_pairs: matchingPairs,
-              zones: Array.isArray(data.question.zones) ? data.question.zones : [],
-              classification_zones: classificationZones,
-              classification_items: classificationItems
-            });
+            const mapped = mapQuestionData(data.question);
+            adminClientCache.set(currentKey, mapped);
+            setFormData(mapped);
           } else {
             setError(data.error || 'Failed to fetch question');
           }
           setLoading(false);
+          setIsRevalidating(false);
         }
       })
       .catch((err) => {
@@ -176,13 +164,14 @@ export function useQuestionEditor(id: string) {
           console.error(err);
           setError('An error occurred while fetching the question');
           setLoading(false);
+          setIsRevalidating(false);
         }
       });
 
     return () => {
       ignore = true;
     };
-  }, [id]);
+  }, [id, mapQuestionData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -216,6 +205,10 @@ export function useQuestionEditor(id: string) {
       });
 
       if (res.ok) {
+        if (id) {
+          adminClientCache.invalidate(`admin:question:${id}`);
+        }
+        adminClientCache.invalidatePrefix('admin:questions');
         alert('Question saved successfully!');
         return true;
       } else {
@@ -234,6 +227,7 @@ export function useQuestionEditor(id: string) {
 
   return {
     loading,
+    isRevalidating,
     saving,
     error,
     setError,
