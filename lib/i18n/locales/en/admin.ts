@@ -3,6 +3,7 @@ export const admin = {
   controlPanelSubtitle: 'Centralized dashboard for managing platform assets, assessments, test banks, and user access.',
   overview: 'Overview',
   users: 'Users',
+  groups: 'Groups',
   tests: 'Tests',
   questions: 'Questions',
   results: 'Results',

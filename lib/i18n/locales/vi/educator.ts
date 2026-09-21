@@ -3,6 +3,8 @@ export const educator = {
     subtitle: 'Tạo bộ câu hỏi tương tác, quản lý bài thi và theo dõi tiến độ của học sinh',
     dashboard: 'Bảng Điều khiển Giáo viên',
     dashboardSubtitle: 'Tạo, cấu hình và giám sát các bài đánh giá tương tác, phân quyền truy cập và tiến độ của học viên.',
+    assessmentsTab: 'Bài thi & Đánh giá',
+    groupsTab: 'Nhóm học sinh',
     createTestBtn: 'Tạo Bài thi Mới',
     testManagement: 'Danh sách Bài thi Đã tạo',
     noTestsYet: 'Bạn chưa tạo bài thi nào. Nhấn nút bên trên để tạo bài thi tương tác đầu tiên!',

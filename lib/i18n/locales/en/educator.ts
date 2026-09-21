@@ -3,6 +3,8 @@ export const educator = {
     subtitle: 'Create interactive question modules, manage tests, and monitor student comprehension',
     dashboard: 'Educator Dashboard',
     dashboardSubtitle: 'Create, configure, and monitor interactive assessments, test access permissions, and student progress.',
+    assessmentsTab: 'Assessments',
+    groupsTab: 'Groups',
     createTestBtn: 'Create New Test',
     testManagement: 'Your Authored Tests',
     noTestsYet: 'No tests created yet. Click above to create your first interactive test!',

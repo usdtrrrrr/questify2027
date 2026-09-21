@@ -3,6 +3,7 @@ export const admin = {
   controlPanelSubtitle: 'Bảng điều khiển tập trung để quản lý tài nguyên nền tảng, bài đánh giá, ngân hàng câu hỏi và quyền truy cập người dùng.',
   overview: 'Tổng quan',
   users: 'Người dùng',
+  groups: 'Nhóm',
   tests: 'Đề thi',
   questions: 'Ngân hàng câu hỏi',
   results: 'Kết quả làm bài',

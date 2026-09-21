@@ -78,7 +78,7 @@ export default function EducatorDashboardPage() {
 
   if (status === 'loading') {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full flex items-center justify-center min-h-[50vh]">
+      <div className="w-full py-12 flex items-center justify-center min-h-[50vh]">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#4F46E5]" />
           <p className="text-sm font-bold text-gray-500">{t('educator.loadingWorkspace')}</p>
@@ -88,7 +88,7 @@ export default function EducatorDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+    <div className="w-full space-y-8">
       {/* Toast Feedback Notification */}
       {toast && (
         <div
