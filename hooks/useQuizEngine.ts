@@ -414,7 +414,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId, levelId: testId, mode: 'train' })
+        body: JSON.stringify({ testId, levelId: testId, mode: 'train', code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -455,7 +455,7 @@ export function useQuizEngine(
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId, levelId: testId, mode: 'test' })
+        body: JSON.stringify({ testId, levelId: testId, mode: 'test', code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
