@@ -18,7 +18,6 @@ interface ResultsHeaderProps {
   totalScore: number;
   maxPossibleScore: number;
   testId?: string;
-  levelId?: string;
   questionResults?: any[];
   passingThreshold?: number;
 }
@@ -27,11 +26,10 @@ export function ResultsHeader({
   totalScore, 
   maxPossibleScore, 
   testId,
-  levelId,
   questionResults = [],
   passingThreshold = 70
 }: ResultsHeaderProps) {
-  const activeTestId = testId || levelId;
+  const activeTestId = testId;
   const { t, locale } = useLanguage();
   const percentage = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
   const isPassed = percentage >= passingThreshold;

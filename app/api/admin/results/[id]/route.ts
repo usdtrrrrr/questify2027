@@ -46,6 +46,7 @@ export async function PATCH(
       maxPossibleScore,
       mode,
       userId,
+      testId,
       levelId,
       notes,
       isPassedOverride,
@@ -80,8 +81,10 @@ export async function PATCH(
       updatePayload.userId = userId.trim();
     }
 
-    if (levelId !== undefined && typeof levelId === 'string' && levelId.trim()) {
-      updatePayload.levelId = levelId.trim();
+    const targetTestId = (testId !== undefined ? testId : levelId);
+    if (targetTestId !== undefined && typeof targetTestId === 'string' && targetTestId.trim()) {
+      updatePayload.testId = targetTestId.trim();
+      updatePayload.levelId = targetTestId.trim();
     }
 
     if (notes !== undefined) {

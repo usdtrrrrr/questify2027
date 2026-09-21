@@ -51,12 +51,12 @@ export function gradeSingleQuestion(
   };
 }
 
-export async function gradeAnswers(levelId: string, answers: Record<string, unknown>): Promise<GradeResult> {
+export async function gradeAnswers(testId: string, answers: Record<string, unknown>): Promise<GradeResult> {
   // Load full unstripped questions from repository (contains correct_answer)
-  const questions = await repository.getQuestionsByLevel(levelId);
+  const questions = await repository.getQuestionsByLevel(testId);
   
   if (!questions || questions.length === 0) {
-    throw new Error(`No questions found for level: ${levelId}`);
+    throw new Error(`No questions found for test: ${testId}`);
   }
   
   let totalScore = 0;

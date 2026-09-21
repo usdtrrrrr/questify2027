@@ -100,6 +100,7 @@ export function CreateResultModal({
 
     const payload: any = {
       userId: targetUserId.trim(),
+      testId: targetLevelId.trim(),
       levelId: targetLevelId.trim(),
       mode,
       totalScore: Number(totalScore),

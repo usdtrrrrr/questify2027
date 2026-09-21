@@ -8,7 +8,7 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
-  const levelId = searchParams.get('levelId') || '';
+  const testIdParam = searchParams.get('testId') || searchParams.get('levelId') || '';
   const mode = searchParams.get('mode') || '';
   const status = (searchParams.get('status') || 'all') as 'all' | 'passed' | 'failed';
   const sort = (searchParams.get('sort') || 'date-desc') as 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
 
   try {
     const data = await resultsRepo.listResultsAdmin(
-      { search, levelId, mode, status, sort },
+      { search, testId: testIdParam, levelId: testIdParam, mode, status, sort },
       page,
       limit
     );
@@ -36,6 +36,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const {
       userId,
+      testId,
       levelId,
       mode = 'test',
       totalScore = 0,
@@ -47,12 +48,14 @@ export async function POST(req: Request) {
       questionResults = []
     } = body;
 
+    const targetTestId = (testId || levelId || '').trim();
+
     if (!userId || typeof userId !== 'string' || !userId.trim()) {
       return NextResponse.json({ error: 'User ID or Email is required.' }, { status: 400 });
     }
 
-    if (!levelId || typeof levelId !== 'string' || !levelId.trim()) {
-      return NextResponse.json({ error: 'Test / Assessment Level ID is required.' }, { status: 400 });
+    if (!targetTestId) {
+      return NextResponse.json({ error: 'Test ID is required.' }, { status: 400 });
     }
 
     const numTotalScore = Number(totalScore);
@@ -64,7 +67,8 @@ export async function POST(req: Request) {
 
     const createdId = await resultsRepo.createResultAdmin({
       userId: userId.trim(),
-      levelId: levelId.trim(),
+      testId: targetTestId,
+      levelId: targetTestId,
       mode,
       totalScore: numTotalScore,
       maxPossibleScore: numMaxScore,

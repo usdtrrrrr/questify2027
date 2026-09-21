@@ -117,5 +117,6 @@ export const profile = {
     studentGroupLockedDesc: 'Grade level, School, and Group assignment are managed by your educator or administrator. Students cannot modify their group to maintain classroom integrity.',
     assignedGroupsLabel: 'Enrolled Classes & Cohorts',
     noAssignedGroups: 'Not currently assigned to any group or cohort. Please contact your educator to be added to a class.',
-    enrolledMembersCount: '{count} students'
+    enrolledMembersCount: '{count} students',
+    enrolledBadge: 'Enrolled'
   };

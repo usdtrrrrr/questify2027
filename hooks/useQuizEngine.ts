@@ -370,7 +370,6 @@ export function useQuizEngine(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           testId,
-          levelId: testId,
           answers,
           attemptId: currentAttemptId
         })

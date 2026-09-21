@@ -6,11 +6,10 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ResultsActionButtonsProps {
   testId?: string;
-  levelId?: string;
 }
 
-export function ResultsActionButtons({ testId, levelId }: ResultsActionButtonsProps) {
-  const activeTestId = testId || levelId;
+export function ResultsActionButtons({ testId }: ResultsActionButtonsProps) {
+  const activeTestId = testId;
   const { t, locale } = useLanguage();
 
   return (

@@ -58,36 +58,11 @@ function ManageGroupMembersContent({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Handle manual refresh
-  const handleRefresh = async () => {
-    if (!groupId) return;
-    setFetching(true);
-    setFetchError(null);
-
-    try {
-      const res = await fetch(`/api/groups/${groupId}`);
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to fetch group details');
-      }
-
-      const grp = data.group;
-      const emails: string[] = Array.isArray(grp?.studentEmails) ? grp.studentEmails : [];
-      setStudentEmails(emails);
-      if (grp?.name) {
-        setResolvedGroupName(grp.name);
-      }
-    } catch (err: any) {
-      console.error('Error fetching group members:', err);
-      setFetchError(err?.message || (isVi ? 'Không thể tải danh sách thành viên' : 'Failed to load member list'));
-    } finally {
-      setFetching(false);
-    }
-  };
-
+  // Load group members and details
   useEffect(() => {
     let ignore = false;
     async function load() {
+      if (!groupId) return;
       try {
         const res = await fetch(`/api/groups/${groupId}`);
         const data = await res.json();
@@ -118,6 +93,33 @@ function ManageGroupMembersContent({
       ignore = true;
     };
   }, [groupId, isVi]);
+
+  // Handle manual refresh
+  const handleRefresh = async () => {
+    if (!groupId) return;
+    setFetching(true);
+    setFetchError(null);
+
+    try {
+      const res = await fetch(`/api/groups/${groupId}`);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to fetch group details');
+      }
+
+      const grp = data.group;
+      const emails: string[] = Array.isArray(grp?.studentEmails) ? grp.studentEmails : [];
+      setStudentEmails(emails);
+      if (grp?.name) {
+        setResolvedGroupName(grp.name);
+      }
+    } catch (err: any) {
+      console.error('Error fetching group members:', err);
+      setFetchError(err?.message || (isVi ? 'Không thể tải danh sách thành viên' : 'Failed to load member list'));
+    } finally {
+      setFetching(false);
+    }
+  };
 
   // Handle Add Members
   const handleAddMembers = async (e: React.FormEvent) => {

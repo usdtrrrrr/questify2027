@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { questionBankRepo } from '@/lib/repository';
 import { connectToDatabase } from '@/lib/repository/db';
+import { requireAuth } from '@/lib/auth-guard';
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ testId: string }> }
 ) {
+  const auth = await requireAuth(['admin'], _req);
+  if ('error' in auth) return auth.error;
+
   try {
     const { testId } = await params;
 

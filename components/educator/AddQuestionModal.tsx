@@ -86,7 +86,7 @@ export function AddQuestionModal({
         : `/api/educator/tests/${testId}/questions`;
 
       const payload = (isAdmin || !testId)
-        ? { ...validation.payload, testId: targetLevel, levelId: targetLevel }
+        ? { ...validation.payload, testId: targetLevel }
         : validation.payload;
 
       const res = await fetch(url, {

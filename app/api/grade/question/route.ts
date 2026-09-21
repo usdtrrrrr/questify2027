@@ -89,7 +89,8 @@ export async function POST(req: Request) {
     }
 
     // Check per-test access control
-    if (!testRepo.checkTestAccess(test, { userId, userEmail, username, userRole })) {
+    const hasAccess = await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole });
+    if (!hasAccess) {
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },
         { status: 403 }

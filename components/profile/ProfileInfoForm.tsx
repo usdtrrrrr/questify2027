@@ -232,7 +232,7 @@ export function ProfileInfoForm({
                         </div>
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>{t('profile.enrolledBadge', undefined, 'Đang tham gia')}</span>
+                          <span>{t('profile.enrolledBadge')}</span>
                         </span>
                       </div>
                     ))}
@@ -240,7 +240,7 @@ export function ProfileInfoForm({
                 ) : (
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
                     <Info className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{t('profile.noAssignedGroups', undefined, 'Bạn chưa được phân bổ vào nhóm học tập nào. Vui lòng liên hệ giáo viên để được thêm vào lớp.')}</span>
+                    <span>{t('profile.noAssignedGroups')}</span>
                   </div>
                 )}
               </div>

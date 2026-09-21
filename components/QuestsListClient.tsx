@@ -233,7 +233,7 @@ export function QuestsListClient({
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify({ testId, levelId: testId, mode: targetMode })
+          body: JSON.stringify({ testId, mode: targetMode })
         });
 
         let data: any = {};

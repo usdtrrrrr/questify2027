@@ -13,6 +13,7 @@ export type QuestionType =
 
 export interface BaseQuestion {
   id: string;
+  testId?: string;
   question_text: string;
   explanation?: string;
   category?: string;
@@ -43,12 +44,12 @@ export interface SvgTargetGroup {
 
 export interface SvgColoringQuestion extends BaseQuestion {
   question_type: 'svg_coloring' | 'coloring' | 'target_identification';
-  targets?: string[]; // e.g. ["target-robot"]
-  distractors?: string[]; // e.g. ["distractor-girl", "distractor-dog"]
+  targets?: string[];
+  distractors?: string[];
   target_groups?: SvgTargetGroup[];
   svg_content?: string;
   zones?: HotspotZone[];
-  correct_answer?: string[]; // e.g. ["target-robot"]
+  correct_answer?: string[];
 }
 
 export interface AnswerEditorData {
@@ -61,6 +62,8 @@ export interface AnswerEditorData {
   zones: HotspotZone[];
   targets?: string[];
   distractors?: string[];
+  classification_zones?: { id: string; label: string }[];
+  classification_items?: { id: string; text: string; correct_zone: string }[];
 }
 
 export interface HotspotQuestion extends BaseQuestion {
@@ -117,11 +120,12 @@ export type Question =
   | DragDropClassificationQuestion;
 
 /**
- * Strips sensitive answer keys from a question object before sending it to the client.
+ * Strips sensitive answer keys and explanations from a question object before sending it to the client.
  * For matching questions, extracts the terms and server-side shuffled definitions.
  */
 export function stripAnswerKey(question: Question): Question {
-  const { correct_answer, ...rest } = question as any;
+  // Strip answer keys and pre-evaluation explanation so student cannot peek at solutions
+  const { correct_answer, correctAnswer, explanation, ...rest } = question as any;
 
   if (question.question_type === 'matching') {
     const rawPairs: string[] = question.correct_answer || (question as any).correctAnswer || [];
@@ -179,13 +183,22 @@ export function stripAnswerKey(question: Question): Question {
     question.question_type === 'coloring' ||
     question.question_type === 'target_identification'
   ) {
+    const { targets, distractors, ...safeRest } = rest;
+    return {
+      ...safeRest,
+      zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
+      target_groups: question.target_groups?.map(({ isTarget, ...tg }: any) => tg) || [],
+    } as SvgColoringQuestion;
+  }
+
+  if (question.question_type === 'drag_drop_classification') {
     return {
       ...rest,
-      zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
-      targets: ['target-robot'],
-      distractors: ['distractor-girl', 'distractor-dog']
-    } as SvgColoringQuestion;
+      classification_items: question.classification_items?.map(({ correct_zone, ...item }: any) => item) || [],
+    } as DragDropClassificationQuestion;
   }
 
   return rest as Question;
 }
+
+export * from './settings';

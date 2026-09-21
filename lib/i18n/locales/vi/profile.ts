@@ -117,5 +117,6 @@ export const profile = {
     studentGroupLockedDesc: 'Khối lớp, Trường học và Nhóm học tập được chỉ định bởi Giáo viên hoặc Quản trị viên. Học viên không thể tự thay đổi để đảm bảo tính toàn vẹn của lớp học.',
     assignedGroupsLabel: 'Nhóm / Lớp học Đang tham gia',
     noAssignedGroups: 'Bạn chưa được phân bổ vào nhóm học tập nào. Vui lòng liên hệ giáo viên để được thêm vào lớp.',
-    enrolledMembersCount: '{count} học sinh'
+    enrolledMembersCount: '{count} học sinh',
+    enrolledBadge: 'Đang tham gia'
   };

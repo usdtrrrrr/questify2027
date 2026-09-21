@@ -47,7 +47,7 @@ export function ModeSelectionModal({
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ testId, levelId: testId, mode: selectedMode })
+        body: JSON.stringify({ testId, mode: selectedMode })
       });
 
       let data: any = {};

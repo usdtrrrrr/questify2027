@@ -70,7 +70,42 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     }, 4000);
   };
 
-  // 1. Fetch Groups
+  // 1. Load Groups on mount and filter changes
+  useEffect(() => {
+    let ignore = false;
+
+    async function load() {
+      try {
+        const url = isAdmin && viewAll ? '/api/groups?all=true' : '/api/groups';
+        const res = await fetch(url);
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to fetch groups');
+        }
+        const data = await res.json();
+        if (!ignore) {
+          setGroups(Array.isArray(data.groups) ? data.groups : []);
+          setError(null);
+        }
+      } catch (err: any) {
+        if (!ignore) {
+          console.error('Error loading groups:', err);
+          setError(err?.message || (isVi ? 'Không thể tải danh sách nhóm' : 'Failed to load groups'));
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, viewAll, isVi]);
+
+  // Refetch helper for action callbacks
   const fetchGroups = useCallback(async () => {
     try {
       const url = isAdmin && viewAll ? '/api/groups?all=true' : '/api/groups';
@@ -88,39 +123,6 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, viewAll, isVi]);
-
-  useEffect(() => {
-    let isMounted = true;
-    const load = async () => {
-      try {
-        const url = isAdmin && viewAll ? '/api/groups?all=true' : '/api/groups';
-        const res = await fetch(url);
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to fetch groups');
-        }
-        const data = await res.json();
-        if (isMounted) {
-          setGroups(Array.isArray(data.groups) ? data.groups : []);
-          setError(null);
-        }
-      } catch (err: any) {
-        if (isMounted) {
-          console.error('Error loading groups:', err);
-          setError(err?.message || (isVi ? 'Không thể tải danh sách nhóm' : 'Failed to load groups'));
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-    load();
-
-    return () => {
-      isMounted = false;
-    };
   }, [isAdmin, viewAll, isVi]);
 
   // 2. Filtered groups
