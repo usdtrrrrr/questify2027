@@ -16,7 +16,8 @@ import {
   Clock,
   ExternalLink,
   Tag,
-  Users
+  Users,
+  Sparkles
 } from 'lucide-react';
 import type { AdminTestItem } from '@/hooks/useAdminTests';
 import { getTestAccessInfo } from '@/lib/utils/test-access';
@@ -26,7 +27,7 @@ import { DifficultyBadge } from '@/components/shared/DifficultyBadge';
 interface AdminTestCardProps {
   test: AdminTestItem;
   onTogglePublish: (id: string, currentStatus: boolean) => void;
-  onToggleMode: (testId: string, mode: 'train' | 'test', currentModes: string[]) => void;
+  onToggleMode: (testId: string, mode: 'train' | 'test' | 'perfect', currentModes: string[]) => void;
   togglingModeKey: string | null;
   onCopyCode: (code: string, testId: string) => void;
   copiedCodeKey: string | null;
@@ -59,6 +60,7 @@ export function AdminTestCard({
 
   const isTrainLoading = togglingModeKey === `${test._id}-train`;
   const isTestLoading = togglingModeKey === `${test._id}-test`;
+  const isPerfectLoading = togglingModeKey === `${test._id}-perfect`;
 
   const isAdminCreator = isSystemOrAdminTest(test);
 
@@ -288,12 +290,12 @@ export function AdminTestCard({
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Allowed Assessment Modes</span>
             <span className="text-[10px] text-slate-400 font-medium">Click to toggle</span>
           </div>
-          <div className="grid grid-cols-2 gap-2" id={`modes-group-${test._id}`}>
+          <div className="grid grid-cols-3 gap-1.5" id={`modes-group-${test._id}`}>
             <button
               type="button"
               disabled={isTrainLoading}
               onClick={() => onToggleMode(test._id, 'train', currentModes)}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              className={`flex items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
                 currentModes.includes('train')
                   ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
                   : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
@@ -301,18 +303,18 @@ export function AdminTestCard({
               title={currentModes.includes('train') ? 'Train Mode Enabled' : 'Train Mode Disabled (Click to Enable)'}
             >
               {isTrainLoading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                <Loader2 className="w-3 h-3 animate-spin text-indigo-600 shrink-0" />
               ) : (
-                <BookOpen className="w-3.5 h-3.5" />
+                <BookOpen className="w-3 h-3 shrink-0" />
               )}
-              <span>Train Mode</span>
+              <span className="truncate">Train</span>
             </button>
 
             <button
               type="button"
               disabled={isTestLoading}
               onClick={() => onToggleMode(test._id, 'test', currentModes)}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              className={`flex items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
                 currentModes.includes('test')
                   ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
                   : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
@@ -320,11 +322,30 @@ export function AdminTestCard({
               title={currentModes.includes('test') ? 'Test Mode Enabled' : 'Test Mode Disabled (Click to Enable)'}
             >
               {isTestLoading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                <Loader2 className="w-3 h-3 animate-spin text-indigo-600 shrink-0" />
               ) : (
-                <Award className="w-3.5 h-3.5" />
+                <Award className="w-3 h-3 shrink-0" />
               )}
-              <span>Test Mode</span>
+              <span className="truncate">Test</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={isPerfectLoading}
+              onClick={() => onToggleMode(test._id, 'perfect', currentModes)}
+              className={`flex items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
+                currentModes.includes('perfect')
+                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
+                  : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
+              } ${isPerfectLoading ? 'opacity-80 cursor-wait' : ''}`}
+              title={currentModes.includes('perfect') ? 'Perfect Mode Enabled' : 'Perfect Mode Disabled (Click to Enable)'}
+            >
+              {isPerfectLoading ? (
+                <Loader2 className="w-3 h-3 animate-spin text-indigo-600 shrink-0" />
+              ) : (
+                <Sparkles className="w-3 h-3 shrink-0" />
+              )}
+              <span className="truncate">Perfect</span>
             </button>
           </div>
         </div>

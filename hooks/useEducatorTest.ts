@@ -130,7 +130,7 @@ export function useEducatorTest(id: string) {
     }
   };
 
-  const toggleMode = async (mode: 'train' | 'test') => {
+  const toggleMode = async (mode: 'train' | 'test' | 'perfect') => {
     if (!test) return;
     const currentModes: string[] = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
       ? test.allowedModes
@@ -140,7 +140,7 @@ export function useEducatorTest(id: string) {
     if (currentModes.includes(mode)) {
       newModes = currentModes.filter(m => m !== mode);
       if (newModes.length === 0) {
-        alert('At least one mode (Train Mode or Test Mode) must be selected.');
+        alert('At least one mode (Train, Test, or Perfect Mode) must be selected.');
         return;
       }
     } else {

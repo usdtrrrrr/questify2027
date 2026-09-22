@@ -104,6 +104,7 @@ export const admin = {
   noTestsMatch: 'Không tìm thấy bài thi nào.',
   trainMode: 'Chế độ Luyện tập',
   testMode: 'Chế độ Thi tính giờ',
+  perfectMode: 'Chế độ Hoàn Hảo',
   restrictedBadge: 'Giới hạn',
   publicBadge: 'Công khai',
   systemCreator: 'Hệ thống',

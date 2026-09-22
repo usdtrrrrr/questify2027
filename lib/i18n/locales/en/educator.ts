@@ -46,5 +46,8 @@ export const educator = {
     testUnpublished: 'Test set to draft status.',
     testDuplicated: 'Test duplicated successfully!',
     testDeleted: 'Test deleted successfully.',
-    loadingWorkspace: 'Loading Educator Workspace...'
+    loadingWorkspace: 'Loading Educator Workspace...',
+    trainMode: 'Train Mode',
+    testMode: 'Test Mode',
+    perfectMode: 'Perfect Mode'
   };

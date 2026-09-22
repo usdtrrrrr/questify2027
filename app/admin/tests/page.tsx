@@ -264,7 +264,7 @@ export default function AdminTestsPage() {
     }
   };
 
-  const handleToggleMode = async (testId: string, mode: 'train' | 'test', currentModes: string[]) => {
+  const handleToggleMode = async (testId: string, mode: 'train' | 'test' | 'perfect', currentModes: string[]) => {
     setTogglingModeKey(`${testId}-${mode}`);
     try {
       await baseHandleToggleMode(testId, mode, currentModes);

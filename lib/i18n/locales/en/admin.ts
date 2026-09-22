@@ -104,6 +104,7 @@ export const admin = {
   noTestsMatch: 'No tests found.',
   trainMode: 'Train Mode',
   testMode: 'Test Mode',
+  perfectMode: 'Perfect Mode',
   restrictedBadge: 'Restricted',
   publicBadge: 'Public',
   systemCreator: 'System',

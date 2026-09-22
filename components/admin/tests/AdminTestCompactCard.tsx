@@ -13,7 +13,8 @@ import {
   Loader2,
   Lock,
   Globe,
-  ExternalLink
+  ExternalLink,
+  Sparkles
 } from 'lucide-react';
 import type { AdminTestItem } from '@/hooks/useAdminTests';
 import { getTestAccessInfo } from '@/lib/utils/test-access';
@@ -23,7 +24,7 @@ import { DifficultyBadge } from '@/components/shared/DifficultyBadge';
 interface AdminTestCompactCardProps {
   test: AdminTestItem;
   onTogglePublish: (id: string, currentStatus: boolean) => void;
-  onToggleMode: (testId: string, mode: 'train' | 'test', currentModes: string[]) => void;
+  onToggleMode: (testId: string, mode: 'train' | 'test' | 'perfect', currentModes: string[]) => void;
   togglingModeKey: string | null;
   onCopyCode: (code: string, testId: string) => void;
   copiedCodeKey: string | null;
@@ -55,6 +56,7 @@ export function AdminTestCompactCard({
 
   const isTrainLoading = togglingModeKey === `${test._id}-train`;
   const isTestLoading = togglingModeKey === `${test._id}-test`;
+  const isPerfectLoading = togglingModeKey === `${test._id}-perfect`;
 
   const isAdminCreator = isSystemOrAdminTest(test);
 
@@ -161,7 +163,7 @@ export function AdminTestCompactCard({
               currentModes.includes('train')
                 ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
                 : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
-            }`}
+            } ${isTrainLoading ? 'opacity-80 cursor-wait' : ''}`}
             title="Toggle Train Mode"
           >
             {isTrainLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <BookOpen className="w-3 h-3" />}
@@ -176,11 +178,26 @@ export function AdminTestCompactCard({
               currentModes.includes('test')
                 ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
                 : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
-            }`}
+            } ${isTestLoading ? 'opacity-80 cursor-wait' : ''}`}
             title="Toggle Test Mode"
           >
             {isTestLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Award className="w-3 h-3" />}
             <span>Test</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isPerfectLoading}
+            onClick={() => onToggleMode(test._id, 'perfect', currentModes)}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              currentModes.includes('perfect')
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
+                : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:bg-slate-100 opacity-60'
+            } ${isPerfectLoading ? 'opacity-80 cursor-wait' : ''}`}
+            title="Toggle Perfect Mode"
+          >
+            {isPerfectLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+            <span>Perfect</span>
           </button>
         </div>
       </div>

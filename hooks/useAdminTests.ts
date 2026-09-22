@@ -134,13 +134,13 @@ export function useAdminTests() {
   );
 
   const handleToggleMode = useCallback(
-    async (testId: string, mode: 'train' | 'test', currentModes: string[] = ['test']) => {
+    async (testId: string, mode: 'train' | 'test' | 'perfect', currentModes: string[] = ['test']) => {
       const isChecked = currentModes.includes(mode);
       let newModes: string[];
       if (isChecked) {
         newModes = currentModes.filter((m) => m !== mode);
         if (newModes.length === 0) {
-          alert('At least one mode (Train Mode or Test Mode) must be selected.');
+          alert('At least one mode (Train, Test, or Perfect Mode) must be selected.');
           return;
         }
       } else {

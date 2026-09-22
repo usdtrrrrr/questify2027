@@ -46,5 +46,8 @@ export const educator = {
     testUnpublished: 'Đã chuyển bài thi về trạng thái nháp.',
     testDuplicated: 'Đã nhân bản bài thi thành công!',
     testDeleted: 'Đã xóa bài thi thành công.',
-    loadingWorkspace: 'Đang tải Không gian Giáo viên...'
+    loadingWorkspace: 'Đang tải Không gian Giáo viên...',
+    trainMode: 'Chế độ Luyện tập',
+    testMode: 'Chế độ Thi tính giờ',
+    perfectMode: 'Chế độ Hoàn Hảo'
   };

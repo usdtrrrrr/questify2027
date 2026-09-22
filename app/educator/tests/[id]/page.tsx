@@ -248,7 +248,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
               <h3 className="text-sm font-bold text-ink">Allowed Modes</h3>
               <p className="text-xs text-slate-500 mt-0.5">Control whether students can practice in Train Mode, take formal Test Mode assessments, or both.</p>
             </div>
-            <div className="flex items-center gap-6" id="allowed-modes-educator-group">
+            <div className="flex flex-wrap items-center gap-6" id="allowed-modes-educator-group">
               <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-ink select-none">
                 <input
                   type="checkbox"
@@ -268,6 +268,16 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                   className="w-4 h-4 rounded text-primary focus:ring-primary border-slate-300 cursor-pointer accent-primary"
                 />
                 <span>Test Mode</span>
+              </label>
+              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-ink select-none">
+                <input
+                  type="checkbox"
+                  id="educator-perfect-mode-checkbox"
+                  checked={(test.allowedModes || ['test']).includes('perfect')}
+                  onChange={() => toggleMode('perfect')}
+                  className="w-4 h-4 rounded text-primary focus:ring-primary border-slate-300 cursor-pointer accent-primary"
+                />
+                <span>Perfect Mode</span>
               </label>
             </div>
           </div>
