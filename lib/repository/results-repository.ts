@@ -7,7 +7,7 @@ export interface AttemptRecord {
   userId: string;
   testId: string;
   levelId: string;
-  mode: 'train' | 'test';
+  mode: 'train' | 'test' | 'perfect';
   status?: 'in_progress' | 'completed' | 'abandoned';
   answers?: Record<string, any>;
   testTitle?: string;
@@ -99,7 +99,7 @@ export class MongoResultsRepository {
     userId?: string | null;
     testId?: string;
     levelId?: string;
-    mode: 'train' | 'test';
+    mode: 'train' | 'test' | 'perfect';
     startedAt?: Date;
   }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string }> {
     const { db } = await connectToDatabase();

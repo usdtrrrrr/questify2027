@@ -34,7 +34,7 @@ export function useQuizEngine(
   const [questions, setQuestions] = useState<Question[]>([]);
   const [testTitle, setTestTitle] = useState<string>('');
   const [allowedModes, setAllowedModes] = useState<string[]>(['test']);
-  const [activeMode, setActiveMode] = useState<'train' | 'test' | null>(null);
+  const [activeMode, setActiveMode] = useState<'train' | 'test' | 'perfect' | null>(null);
   const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(queryAttemptId);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -172,7 +172,7 @@ export function useQuizEngine(
     };
   }, [testId, queryAttemptId, providedCode, router]);
 
-  const handleSelectMode = async (mode: 'train' | 'test') => {
+  const handleSelectMode = async (mode: 'train' | 'test' | 'perfect') => {
     try {
       setLoading(true);
       const res = await fetch('/api/quest/start', {
