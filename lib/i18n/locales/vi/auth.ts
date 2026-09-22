@@ -39,5 +39,10 @@ export const auth = {
   signInSuspended: 'Tài khoản của bạn đã bị tạm khoá. Vui lòng liên hệ quản trị viên.',
   signInInactive: 'Tài khoản của bạn hiện không hoạt động. Vui lòng liên hệ quản trị viên.',
   signInGenericError: 'Đã xảy ra lỗi trong quá trình đăng nhập',
-  signUpGenericError: 'Đã xảy ra lỗi trong quá trình đăng ký tài khoản'
+  signUpGenericError: 'Đã xảy ra lỗi trong quá trình đăng ký tài khoản',
+  quickSignInTitle: 'Đăng nhập nhanh',
+  quickSignInSubtitle: 'Đăng nhập để vào làm bài thi và lưu kết quả',
+  quickSignInBtn: 'Đăng nhập',
+  continueToQuests: 'Tiếp tục làm bài thi',
+  welcomeBackUser: 'Chào mừng trở lại,'
 };

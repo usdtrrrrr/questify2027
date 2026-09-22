@@ -39,5 +39,10 @@ export const auth = {
   signInSuspended: 'Your account has been suspended. Please contact an administrator.',
   signInInactive: 'Your account is currently inactive. Please contact an administrator.',
   signInGenericError: 'An error occurred while signing in',
-  signUpGenericError: 'An error occurred during registration'
+  signUpGenericError: 'An error occurred during registration',
+  quickSignInTitle: 'Quick Sign In',
+  quickSignInSubtitle: 'Sign in to access your quests and progress',
+  quickSignInBtn: 'Sign In',
+  continueToQuests: 'Continue to Quests',
+  welcomeBackUser: 'Welcome back,'
 };

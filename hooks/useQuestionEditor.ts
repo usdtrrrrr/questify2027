@@ -12,6 +12,8 @@ export interface QuestionFormData {
   explanation: string;
   image_url: string;
   required: boolean;
+  isSharedToBank?: boolean;
+  createdBy?: string;
   question_type: string;
   levelId: string;
   testId?: string;
@@ -40,6 +42,8 @@ export function useQuestionEditor(id: string) {
     explanation: '',
     image_url: '',
     required: false,
+    isSharedToBank: false,
+    createdBy: '',
     question_type: '',
     levelId: '',
     options: [],
@@ -87,6 +91,8 @@ export function useQuestionEditor(id: string) {
       explanation: question.explanation || '',
       image_url: question.image_url || '',
       required: !!question.required,
+      isSharedToBank: !!question.isSharedToBank,
+      createdBy: question.createdBy || '',
       question_type: qType,
       levelId: question.testId || question.levelId || 'None',
       testId: question.testId || question.levelId || 'None',
@@ -176,7 +182,7 @@ export function useQuestionEditor(id: string) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
 
-    if (type === 'checkbox' && name === 'required') {
+    if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData(prev => ({ ...prev, [name]: checked }));
     } else if (type === 'number') {

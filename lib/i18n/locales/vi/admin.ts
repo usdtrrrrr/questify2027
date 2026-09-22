@@ -197,5 +197,8 @@ export const admin = {
   savingUserChanges: 'Đang lưu...',
   userUpdateSuccess: 'Đã cập nhật thông tin tài khoản thành công.',
   cannotDemoteSelfTitle: 'Tài khoản Quản trị Đang đăng nhập',
-  cannotDemoteSelfDesc: 'Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình từ đây để tránh mất quyền truy cập.'
+  cannotDemoteSelfDesc: 'Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình từ đây để tránh mất quyền truy cập.',
+  shareToBankLabel: 'Chia sẻ vào Question Bank chung',
+  shareToBankDesc: 'Khi bật, câu hỏi này sẽ xuất hiện trong Ngân hàng câu hỏi để tất cả giáo viên có thể tái sử dụng và import vào đề thi.',
+  sharedToBankBadge: 'Dùng chung'
 };

@@ -4,15 +4,24 @@ import { validateAndFormatQuestion } from '@/lib/validation/question';
 import { repository } from '@/lib/repository';
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['admin']);
+  const auth = await requireAuth(['admin', 'educator']);
   if ('error' in auth) return auth.error;
 
   const { id } = await params;
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
 
   try {
     const question = await repository.getQuestionById(id);
     if (!question) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Question not found' }, { status: 404 });
+    }
+
+    if (userRole !== 'admin' && question.createdBy !== userId && !question.isSharedToBank) {
+      return NextResponse.json(
+        { error: 'Forbidden. You do not have permission to access this question.' },
+        { status: 403 }
+      );
     }
 
     return NextResponse.json({ question });
@@ -23,13 +32,27 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['admin']);
+  const auth = await requireAuth(['admin', 'educator']);
   if ('error' in auth) return auth.error;
 
   const { id } = await params;
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
   const body = await req.json();
 
   try {
+    const existing = await repository.getQuestionById(id);
+    if (!existing) {
+      return NextResponse.json({ error: 'Question not found.' }, { status: 404 });
+    }
+
+    if (userRole !== 'admin' && existing.createdBy !== userId) {
+      return NextResponse.json(
+        { error: 'Forbidden. You can only edit questions created by yourself.' },
+        { status: 403 }
+      );
+    }
+
     const validation = validateAndFormatQuestion(body);
     if (validation.error || !validation.payload) {
       return NextResponse.json(
@@ -38,12 +61,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       );
     }
 
-    const updated = await repository.updateQuestionById(id, validation.payload);
+    const updatePayload = { ...validation.payload };
+
+    // Only admin is permitted to toggle isSharedToBank
+    if (userRole !== 'admin') {
+      updatePayload.isSharedToBank = !!existing.isSharedToBank;
+    }
+
+    const updated = await repository.updateQuestionById(id, updatePayload);
     if (!updated) {
       return NextResponse.json({ error: 'Question not found or update failed.' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, updatedFields: validation.payload });
+    return NextResponse.json({ success: true, updatedFields: updatePayload });
   } catch (error) {
     console.error("PATCH ERROR:", error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
@@ -51,12 +81,26 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuth(['admin']);
+  const auth = await requireAuth(['admin', 'educator']);
   if ('error' in auth) return auth.error;
 
   const { id } = await params;
+  const userRole = auth.user.role;
+  const userId = auth.user.id;
 
   try {
+    const existing = await repository.getQuestionById(id);
+    if (!existing) {
+      return NextResponse.json({ error: 'Question not found.' }, { status: 404 });
+    }
+
+    if (userRole !== 'admin' && existing.createdBy !== userId) {
+      return NextResponse.json(
+        { error: 'Forbidden. You can only delete questions created by yourself.' },
+        { status: 403 }
+      );
+    }
+
     await repository.deleteQuestionById(id);
     return NextResponse.json({ success: true });
   } catch (error) {

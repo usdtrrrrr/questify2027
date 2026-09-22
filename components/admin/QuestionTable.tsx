@@ -168,6 +168,14 @@ export function QuestionTable({
                       {q.text || q.question_text || 'Untitled Question'}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
+                      {q.isSharedToBank && (
+                        <span
+                          className="px-1.5 py-0.5 bg-amber-50 border border-amber-200/80 rounded text-[10px] font-bold text-amber-700 shrink-0"
+                          title="Shared into Question Bank"
+                        >
+                          {t('admin.sharedToBankBadge', undefined, 'Bank')}
+                        </span>
+                      )}
                       {q.id && q.id !== q._id && (
                         <span
                           className="px-1.5 py-0.5 bg-indigo-50 border border-indigo-200/80 rounded text-[11px] font-mono font-bold text-indigo-700 shrink-0"

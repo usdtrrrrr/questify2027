@@ -197,5 +197,8 @@ export const admin = {
   savingUserChanges: 'Saving...',
   userUpdateSuccess: 'User account updated successfully.',
   cannotDemoteSelfTitle: 'Active Admin Account',
-  cannotDemoteSelfDesc: 'You cannot change your own account role or status from this modal to prevent lockout.'
+  cannotDemoteSelfDesc: 'You cannot change your own account role or status from this modal to prevent lockout.',
+  shareToBankLabel: 'Share to Global Question Bank',
+  shareToBankDesc: 'When enabled, this question will be visible in the Question Bank for all educators to import into their tests.',
+  sharedToBankBadge: 'Shared Bank'
 };

@@ -8,6 +8,7 @@ export interface QuestionValidationInput {
   explanation?: string;
   image_url?: string;
   required?: boolean;
+  isSharedToBank?: boolean;
   question_type?: string;
   type?: string;
   options?: string[];
@@ -29,6 +30,7 @@ export interface QuestionValidationResult {
     explanation: string;
     image_url: string;
     required: boolean;
+    isSharedToBank?: boolean;
     question_type: string;
     type: string;
     options: string[];
@@ -56,6 +58,7 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     explanation: data.explanation ? String(data.explanation).trim() : '',
     image_url: data.image_url ? String(data.image_url).trim() : '',
     required: !!data.required,
+    isSharedToBank: !!data.isSharedToBank,
     question_type: qType,
     type: qType,
     options: [],

@@ -21,6 +21,8 @@ export interface BaseQuestion {
   points?: number;
   image_url?: string;
   required?: boolean;
+  createdBy?: string;
+  isSharedToBank?: boolean;
 }
 
 export interface HotspotZone {

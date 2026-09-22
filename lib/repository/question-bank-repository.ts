@@ -405,7 +405,9 @@ export class MongoQuestionBankRepository {
         category: q.category || 'Uncategorized',
         testId: resolvedTestId,
         levelId: resolvedTestId,
-        points: typeof q.points === 'number' ? q.points : 1
+        points: typeof q.points === 'number' ? q.points : 1,
+        isSharedToBank: !!q.isSharedToBank,
+        createdBy: q.createdBy || ''
       };
     });
 
@@ -459,6 +461,8 @@ export class MongoQuestionBankRepository {
       explanation: question.explanation || '',
       image_url: question.image_url || '',
       required: !!question.required,
+      isSharedToBank: !!question.isSharedToBank,
+      createdBy: question.createdBy || '',
       question_type: question.question_type || question.type || 'single_choice',
       type: question.type || question.question_type || 'single_choice',
       testId: resolvedTestId,
@@ -578,6 +582,8 @@ export class MongoQuestionBankRepository {
       testId: testIdentifier,
       levelId: testIdentifier,
       category: data.category || test.category || 'General',
+      isSharedToBank: !!data.isSharedToBank,
+      createdBy: data.createdBy || '',
       createdAt: data.createdAt || new Date()
     };
 
@@ -621,7 +627,8 @@ export class MongoQuestionBankRepository {
         testId: testIdentifier,
         levelId: testIdentifier,
         category: q.category || defaultCategory,
-        createdBy: q.createdBy || userId,
+        isSharedToBank: !!q.isSharedToBank,
+        createdBy: q.createdBy || userId || '',
         createdAt: q.createdAt || new Date()
       };
     });
@@ -637,10 +644,8 @@ export class MongoQuestionBankRepository {
     if (filter.createdBy) {
       query.$or = [
         { createdBy: filter.createdBy },
-        { createdBy: { $exists: false } },
-        { createdBy: null },
-        { createdBy: 'System' },
-        { createdBy: '' }
+        { isSharedToBank: true },
+        { createdBy: 'System' }
       ];
     }
     if (filter.tags && filter.tags.length > 0) {
@@ -679,7 +684,9 @@ export class MongoQuestionBankRepository {
         correct_answer: Array.isArray(q.correct_answer) ? q.correct_answer : (q.correct_answer ? [q.correct_answer] : []),
         explanation: q.explanation || '',
         testId: resolvedTestId,
-        levelId: resolvedTestId
+        levelId: resolvedTestId,
+        isSharedToBank: !!q.isSharedToBank,
+        createdBy: q.createdBy || ''
       };
     });
   }
