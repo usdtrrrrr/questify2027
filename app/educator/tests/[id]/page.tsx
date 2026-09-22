@@ -468,20 +468,22 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
       />
 
       {/* Manage Access Modal Component */}
-      <ManageAccessModal
-        test={{
-          id: test.id,
-          _id: test._id || id,
-          title: test.title || test.id,
-          allowedUsers: test.allowedUsers,
-          allowedGroupIds: test.allowedGroupIds || test.allowedGroups
-        }}
-        isOpen={showAccessModal}
-        onClose={() => setShowAccessModal(false)}
-        onAllowedUsersUpdated={updateAllowedUsers}
-        onAllowedGroupsUpdated={updateAllowedGroups}
-        apiEndpoint={`/api/educator/tests/${id}/access`}
-      />
+      {showAccessModal && (
+        <ManageAccessModal
+          test={{
+            id: test.id,
+            _id: test._id || id,
+            title: test.title || test.id,
+            allowedUsers: test.allowedUsers,
+            allowedGroupIds: test.allowedGroupIds || test.allowedGroups
+          }}
+          isOpen={showAccessModal}
+          onClose={() => setShowAccessModal(false)}
+          onAllowedUsersUpdated={updateAllowedUsers}
+          onAllowedGroupsUpdated={updateAllowedGroups}
+          apiEndpoint={`/api/educator/tests/${id}/access`}
+        />
+      )}
     </div>
   );
 }

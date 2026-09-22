@@ -355,10 +355,32 @@ export function ManageAccessModal({
     });
   };
 
+  // Close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !test) return null;
+
   const totalRestrictions = allowedUsers.length + allowedGroups.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" id="manage-access-modal-overlay">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" 
+      id="manage-access-modal-overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div 
         className="bg-white rounded-2xl p-6 max-w-xl w-full shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-150 relative max-h-[92vh] flex flex-col"
         id="manage-access-modal-content"
