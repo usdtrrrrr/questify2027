@@ -143,7 +143,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     );
   }
 
-  if (activeMode === 'train' && trainFinished) {
+  if ((activeMode === 'train' || activeMode === 'perfect') && trainFinished) {
     return (
       <QuestTrainSummary
         testId={testId}
@@ -178,6 +178,10 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
             {activeMode === 'train' ? (
               <span className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="train-mode-pill">
                 <BookOpen className="w-3 h-3" /> {t('questRunner.modeTrainBadge')}
+              </span>
+            ) : activeMode === 'perfect' ? (
+              <span className="px-2.5 py-0.5 bg-warning/10 border border-warning/20 text-warning-foreground text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="perfect-mode-pill">
+                <Zap className="w-3 h-3" /> {t('quests.perfectModeBadge') || 'Chế độ Hoàn Hảo'}
               </span>
             ) : (
               <span className="px-2.5 py-0.5 bg-accent/10 border border-accent/20 text-accent text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
@@ -260,13 +264,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
               question={currentQ} 
               value={answers[currentQ.id]} 
               onChange={handleAnswerChange} 
-              evaluation={activeMode === 'train' ? currentEval : null}
-              disabled={(activeMode === 'train' && Boolean(currentEval)) || submitting}
+              evaluation={(activeMode === 'train' || activeMode === 'perfect') ? currentEval : null}
+              disabled={((activeMode === 'train' || activeMode === 'perfect') && Boolean(currentEval)) || submitting}
             />
           </div>
 
-          {/* Compact Train Mode Explanation Strip */}
-          {activeMode === 'train' && currentEval && (
+          {/* Compact Train/Perfect Mode Explanation Strip */}
+          {(activeMode === 'train' || activeMode === 'perfect') && currentEval && (
             <div 
               id={`train-explanation-strip-${currentQ.id}`}
               className="mt-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1"
@@ -309,8 +313,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
             ← {t('questRunner.prevQuestionBtn')}
           </button>
           
-          {activeMode === 'train' ? (
-            /* Train Mode Action Buttons */
+          {activeMode === 'train' || activeMode === 'perfect' ? (
+            /* Train/Perfect Mode Action Buttons */
             <div>
               {!currentEval ? (
                 <button

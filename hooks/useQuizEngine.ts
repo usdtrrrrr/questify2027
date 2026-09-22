@@ -255,9 +255,9 @@ export function useQuizEngine(
     };
   }, [answers, currentAttemptId, trainFinished]);
 
-  // Mark attempt as completed on server when train mode finishes
+  // Mark attempt as completed on server when train or perfect mode finishes
   useEffect(() => {
-    if (!trainFinished || !currentAttemptId || activeMode !== 'train') return;
+    if (!trainFinished || !currentAttemptId || (activeMode !== 'train' && activeMode !== 'perfect')) return;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -268,7 +268,7 @@ export function useQuizEngine(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'completed', answers })
     }).catch(err => {
-      console.error('Failed to mark train attempt as completed:', err);
+      console.error('Failed to mark attempt as completed:', err);
     });
   }, [trainFinished, currentAttemptId, activeMode, answers]);
 
@@ -346,6 +346,41 @@ export function useQuizEngine(
             body: JSON.stringify({ status: 'completed' })
           }).catch(err => {
             console.error('Failed to mark train attempt as completed:', err);
+          });
+        }
+        setTrainFinished(true);
+        return;
+      }
+    }
+
+    if (activeMode === 'perfect') {
+      const currentQ = questions[currentIndex];
+      const currentEval = currentQ ? evaluations[currentQ.id] : null;
+
+      // If not yet evaluated in perfect mode, check it first
+      if (!currentEval) {
+        handleCheckAnswer();
+        return;
+      }
+
+      // If answer is incorrect, reset everything and reshuffle questions
+      if (currentEval.correct === false) {
+        setAnswers({});
+        setEvaluations({});
+        setCurrentIndex(0);
+        setQuestions(shuffleArray(rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions));
+        return;
+      }
+
+      // If correct and at the end of quest, finish
+      if (currentIndex === questions.length - 1) {
+        if (currentAttemptId) {
+          fetch(`/api/quest/attempts/${currentAttemptId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'completed' })
+          }).catch(err => {
+            console.error('Failed to mark perfect attempt as completed:', err);
           });
         }
         setTrainFinished(true);
@@ -509,7 +544,7 @@ export function useQuizEngine(
         handlePrev();
       } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
-        if (activeMode === 'train') {
+        if (activeMode === 'train' || activeMode === 'perfect') {
           handleNext();
         } else {
           if (currentIndex === questions.length - 1) {
