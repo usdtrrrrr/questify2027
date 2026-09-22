@@ -35,46 +35,54 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
         {t('questions.hotspotHelp')}
       </div>
       
-      <div className="relative w-full min-h-[200px] overflow-hidden rounded-2xl border-2 border-slate-200 shadow-sm select-none">
-        {!imgLoaded && (
-          <div className="absolute inset-0 bg-slate-100 animate-pulse rounded-xl" />
-        )}
-        {question.image_url && (
-          <img 
-            src={question.image_url} 
-            alt="Hotspot image"
-            onLoad={() => setImgLoaded(true)}
-            className={`w-full h-auto block bg-slate-50 pointer-events-none select-none transition-opacity duration-300 ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
-            draggable={false}
-          />
-        )}
-        
-        {/* Overlay clickable zones */}
-        {(question.zones || []).map((zone) => {
-          const isSelected = selectedZones.includes(zone.id);
-          return (
-            <button
-              key={zone.id}
-              type="button"
-              onClick={() => handleZoneClick(zone.id)}
-              className={`absolute transition-all ${
-                isSelected 
-                  ? 'border-4 border-success bg-success/30 z-10' 
-                  : 'border-2 border-dashed border-primary/50 bg-primary/10 hover:border-primary hover:bg-primary/20 z-0'
+      <div 
+        id="hotspot-render-scroll-container"
+        className="relative w-full max-h-[70vh] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-slate-200 shadow-sm select-none bg-slate-50"
+      >
+        <div 
+          id="hotspot-render-image-wrapper"
+          className="relative w-fit max-w-full mx-auto min-h-[160px]"
+        >
+          {!imgLoaded && (
+            <div className="absolute inset-0 min-h-[160px] bg-slate-100 animate-pulse rounded-xl" />
+          )}
+          {question.image_url && (
+            <img 
+              src={question.image_url} 
+              alt="Hotspot image"
+              onLoad={() => setImgLoaded(true)}
+              className={`w-auto max-w-full h-auto object-contain block mx-auto bg-slate-50 pointer-events-none select-none transition-opacity duration-300 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
               }`}
-              style={{
-                left: `${zone.x}%`,
-                top: `${zone.y}%`,
-                width: `${zone.width}%`,
-                height: `${zone.height}%`
-              }}
-              aria-label={zone.label}
-              title={zone.label}
+              draggable={false}
             />
-          );
-        })}
+          )}
+          
+          {/* Overlay clickable zones */}
+          {(question.zones || []).map((zone) => {
+            const isSelected = selectedZones.includes(zone.id);
+            return (
+              <button
+                key={zone.id}
+                type="button"
+                onClick={() => handleZoneClick(zone.id)}
+                className={`absolute transition-all cursor-pointer ${
+                  isSelected 
+                    ? 'border-4 border-success bg-success/30 z-10' 
+                    : 'border-2 border-dashed border-primary/50 bg-primary/10 hover:border-primary hover:bg-primary/20 z-0'
+                }`}
+                style={{
+                  left: `${zone.x}%`,
+                  top: `${zone.y}%`,
+                  width: `${zone.width}%`,
+                  height: `${zone.height}%`
+                }}
+                aria-label={zone.label}
+                title={zone.label}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );

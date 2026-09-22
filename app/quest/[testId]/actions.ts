@@ -8,7 +8,7 @@ import { authOptions } from '@/lib/auth';
 
 export interface QuestAttemptData {
   id: string;
-  mode: 'train' | 'test';
+  mode: 'train' | 'test' | 'perfect';
   status?: 'in_progress' | 'completed' | 'abandoned';
   answers?: Record<string, any>;
   startedAt: string;

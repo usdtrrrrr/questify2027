@@ -133,80 +133,86 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
 
           {data.image_url ? (
             <div
-              ref={imageContainerRef}
-              onMouseDown={handleMouseDownImage}
-              onMouseMove={handleMouseMoveImage}
-              onMouseUp={handleMouseUpImage}
-              className="relative w-full overflow-hidden rounded-2xl border-2 border-indigo-200 shadow-sm bg-gray-100 cursor-crosshair select-none"
-              style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
+              id="hotspot-editor-scroll-container"
+              className="relative w-full max-h-[70vh] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-indigo-200 shadow-sm bg-gray-100 select-none"
             >
-              <img
-                src={data.image_url}
-                alt="Hotspot Question Canvas"
-                className="w-full h-auto block pointer-events-none select-none"
-                draggable={false}
-              />
-
-              {data.zones.map((zone, idx) => {
-                const isSelected = selectedZoneId === zone.id;
-                return (
-                  <div
-                    key={zone.id}
-                    data-hotspot-zone="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedZoneId(zone.id);
-                    }}
-                    className={`absolute transition-all cursor-pointer group rounded-md flex items-start justify-between p-1 select-none ${
-                      zone.isCorrect
-                        ? isSelected
-                          ? 'border-4 border-emerald-500 bg-emerald-500/35 z-30 ring-2 ring-emerald-300'
-                          : 'border-2 border-emerald-500 bg-emerald-500/20 hover:bg-emerald-500/30 z-10'
-                        : isSelected
-                          ? 'border-4 border-indigo-600 bg-indigo-600/35 z-30 ring-2 ring-indigo-300'
-                          : 'border-2 border-dashed border-indigo-400 bg-indigo-400/15 hover:bg-indigo-400/25 z-10'
-                    }`}
-                    style={{
-                      left: `${zone.x}%`,
-                      top: `${zone.y}%`,
-                      width: `${zone.width}%`,
-                      height: `${zone.height}%`
-                    }}
-                    title={`${zone.label || `Zone ${idx + 1}`} (${zone.isCorrect ? 'Correct Answer' : 'Distractor'})`}
-                  >
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded leading-none truncate max-w-[85%] select-none ${
-                        zone.isCorrect
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-indigo-600 text-white'
-                      }`}
-                    >
-                      {zone.label || `#${idx + 1}`}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleRemoveZone(zone.id, e)}
-                      className="opacity-0 group-hover:opacity-100 hover:bg-red-600 hover:text-white bg-white/90 text-red-600 rounded p-0.5 shadow-sm transition-all"
-                      title="Delete Zone"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                );
-              })}
-
-              {isDrawing && currentDraw && (
-                <div
-                  className="absolute border-2 border-dashed border-indigo-600 bg-indigo-500/30 pointer-events-none z-40 rounded"
-                  style={{
-                    left: `${currentDraw.x}%`,
-                    top: `${currentDraw.y}%`,
-                    width: `${currentDraw.width}%`,
-                    height: `${currentDraw.height}%`
-                  }}
+              <div
+                ref={imageContainerRef}
+                id="hotspot-editor-image-wrapper"
+                onMouseDown={handleMouseDownImage}
+                onMouseMove={handleMouseMoveImage}
+                onMouseUp={handleMouseUpImage}
+                className="relative w-fit max-w-full mx-auto cursor-crosshair select-none"
+                style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
+              >
+                <img
+                  src={data.image_url}
+                  alt="Hotspot Question Canvas"
+                  className="w-auto max-w-full h-auto object-contain block mx-auto pointer-events-none select-none"
+                  draggable={false}
                 />
-              )}
+
+                {data.zones.map((zone, idx) => {
+                  const isSelected = selectedZoneId === zone.id;
+                  return (
+                    <div
+                      key={zone.id}
+                      data-hotspot-zone="true"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedZoneId(zone.id);
+                      }}
+                      className={`absolute transition-all cursor-pointer group rounded-md flex items-start justify-between p-1 select-none ${
+                        zone.isCorrect
+                          ? isSelected
+                            ? 'border-4 border-emerald-500 bg-emerald-500/35 z-30 ring-2 ring-emerald-300'
+                            : 'border-2 border-emerald-500 bg-emerald-500/20 hover:bg-emerald-500/30 z-10'
+                          : isSelected
+                            ? 'border-4 border-indigo-600 bg-indigo-600/35 z-30 ring-2 ring-indigo-300'
+                            : 'border-2 border-dashed border-indigo-400 bg-indigo-400/15 hover:bg-indigo-400/25 z-10'
+                      }`}
+                      style={{
+                        left: `${zone.x}%`,
+                        top: `${zone.y}%`,
+                        width: `${zone.width}%`,
+                        height: `${zone.height}%`
+                      }}
+                      title={`${zone.label || `Zone ${idx + 1}`} (${zone.isCorrect ? 'Correct Answer' : 'Distractor'})`}
+                    >
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded leading-none truncate max-w-[85%] select-none ${
+                          zone.isCorrect
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-indigo-600 text-white'
+                        }`}
+                      >
+                        {zone.label || `#${idx + 1}`}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={(e) => handleRemoveZone(zone.id, e)}
+                        className="opacity-0 group-hover:opacity-100 hover:bg-red-600 hover:text-white bg-white/90 text-red-600 rounded p-0.5 shadow-sm transition-all"
+                        title="Delete Zone"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+
+                {isDrawing && currentDraw && (
+                  <div
+                    className="absolute border-2 border-dashed border-indigo-600 bg-indigo-500/30 pointer-events-none z-40 rounded"
+                    style={{
+                      left: `${currentDraw.x}%`,
+                      top: `${currentDraw.y}%`,
+                      width: `${currentDraw.width}%`,
+                      height: `${currentDraw.height}%`
+                    }}
+                  />
+                )}
+              </div>
             </div>
           ) : (
             <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50">
