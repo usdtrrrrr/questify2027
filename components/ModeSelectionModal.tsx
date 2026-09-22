@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle, Loader2 } from 'lucide-react';
+import { BookOpen, Award, X, ArrowRight, Zap, CheckCircle2, Circle, Loader2, Flame } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface ModeSelectionModalProps {
@@ -24,8 +24,9 @@ export function ModeSelectionModal({
   const { t, locale } = useLanguage();
   const hasTrain = allowedModes.includes('train');
   const hasTest = allowedModes.includes('test');
+  const hasPerfect = allowedModes.includes('perfect');
 
-  const [selectedMode, setSelectedMode] = React.useState<'train' | 'test' | null>(null);
+  const [selectedMode, setSelectedMode] = React.useState<'train' | 'test' | 'perfect' | null>(null);
   const [isStarting, setIsStarting] = React.useState(false);
 
   const handleClose = () => {
@@ -83,6 +84,8 @@ export function ModeSelectionModal({
     ? t('quests.practiceTrain')
     : selectedMode === 'test'
     ? t('quests.startTest')
+    : selectedMode === 'perfect'
+    ? t('quests.startPerfect')
     : locale === 'vi'
     ? 'Chọn chế độ để bắt đầu'
     : 'Select a mode to continue';
@@ -94,7 +97,7 @@ export function ModeSelectionModal({
       onClick={handleClose}
     >
       <div 
-        className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
         id="mode-selection-modal-card"
         onClick={(e) => e.stopPropagation()}
       >
@@ -125,7 +128,7 @@ export function ModeSelectionModal({
         </div>
 
         {/* Mode Cards Grid */}
-        <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-5" id="mode-cards-container">
+        <div className={`p-6 sm:p-8 grid grid-cols-1 ${allowedModes.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-5`} id="mode-cards-container">
           {/* Train Mode Card */}
           {hasTrain && (
             <button
@@ -229,6 +232,58 @@ export function ModeSelectionModal({
               </div>
             </button>
           )}
+
+          {/* Perfect Mode Card */}
+          {hasPerfect && (
+            <button
+              type="button"
+              onClick={() => setSelectedMode('perfect')}
+              id="select-perfect-mode-card"
+              className={`group relative text-left rounded-2xl border-2 p-6 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer focus:outline-none transform active:scale-[0.98] ${
+                selectedMode === 'perfect'
+                  ? 'bg-rose-50/80 border-rose-600 ring-2 ring-rose-600/30 shadow-lg scale-[1.02]'
+                  : 'bg-white hover:bg-rose-50/30 border-slate-200 hover:border-rose-300 hover:scale-[1.01] hover:shadow-sm'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    selectedMode === 'perfect'
+                      ? 'bg-rose-600 text-white scale-105'
+                      : 'bg-rose-100 text-rose-700 group-hover:scale-105'
+                  }`}>
+                    <Flame className="w-6 h-6" />
+                  </div>
+                  {selectedMode === 'perfect' ? (
+                    <CheckCircle2 className="w-6 h-6 text-rose-600 animate-in zoom-in-75 duration-250" />
+                  ) : (
+                    <Circle className="w-6 h-6 text-slate-300 group-hover:text-rose-400 transition-colors duration-200" />
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md uppercase tracking-wider mb-2">
+                  {t('quests.modePerfectTitle')}
+                </div>
+                <h3 className="text-lg font-black text-slate-900 mb-2 group-hover:text-rose-600 transition-colors">
+                  {t('quests.startPerfect')}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                  {t('quests.modePerfectDesc')}
+                </p>
+              </div>
+
+              <div className={`pt-4 border-t flex items-center justify-between text-xs font-bold transition-colors duration-200 ${
+                selectedMode === 'perfect'
+                  ? 'border-rose-200 text-rose-800'
+                  : 'border-slate-100 text-slate-500 group-hover:text-rose-700'
+              }`}>
+                <span>{selectedMode === 'perfect' ? t('common.status') : t('common.view')}</span>
+                <ArrowRight className={`w-4 h-4 transform transition-transform duration-200 ${
+                  selectedMode === 'perfect' ? 'translate-x-1' : 'group-hover:translate-x-1'
+                }`} />
+              </div>
+            </button>
+          )}
         </div>
 
         {/* Footer with Confirm & Cancel buttons */}
@@ -253,7 +308,9 @@ export function ModeSelectionModal({
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
                 : selectedMode === 'train'
                 ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 hover:scale-[1.02] active:scale-[0.98]'
-                : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/30 hover:scale-[1.02] active:scale-[0.98]'
+                : selectedMode === 'test'
+                ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/30 hover:scale-[1.02] active:scale-[0.98]'
+                : 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/30 hover:scale-[1.02] active:scale-[0.98]'
             }`}
           >
             {isStarting ? (
