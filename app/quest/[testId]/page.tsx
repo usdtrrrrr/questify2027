@@ -74,7 +74,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
 
   if (loading) {
     return (
-      <div className="w-full max-w-3xl mx-auto self-center flex items-center justify-center flex-1">
+      <div className="w-full max-w-5xl mx-auto self-center flex items-center justify-center flex-1">
         <div className="text-primary font-black animate-pulse text-xl">{t('questRunner.initializing')}</div>
       </div>
     );
@@ -84,7 +84,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     const isLoginError = accessError.toLowerCase().includes('sign in') || accessError.toLowerCase().includes('log in');
 
     return (
-      <div className="w-full max-w-3xl mx-auto self-center flex flex-col" id="access-restricted-container">
+      <div className="w-full max-w-4xl mx-auto self-center flex flex-col" id="access-restricted-container">
         <div className="p-8 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs" id="access-restricted-card">
           <div className="w-16 h-16 bg-danger/10 text-danger rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
             <Lock className="w-8 h-8 text-danger" />
@@ -121,7 +121,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
 
   if (questions.length === 0) {
     return (
-      <div className="w-full max-w-3xl mx-auto self-center flex flex-col">
+      <div className="w-full max-w-4xl mx-auto self-center flex flex-col">
         <div className="p-8 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs">
           <p className="text-slate-600 font-medium">{t('quests.noTestsFound')}</p>
         </div>
@@ -168,7 +168,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     .map(item => item.idx);
 
   return (
-    <div className="w-full max-w-3xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
+    <div className="w-full max-w-5xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/quests" className="text-xs font-bold text-primary hover:text-primary transition-colors flex items-center gap-1" id="exit-quest-btn">
@@ -222,9 +222,9 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
       </header>
 
       <main className="flex-1 flex flex-col">
-        <div className="bg-white p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/90 flex flex-col shadow-xs">
+        <div className="bg-white p-6 sm:p-8 md:p-10 lg:p-12 rounded-3xl border border-slate-200/90 flex flex-col shadow-xs">
           <div className="flex items-start justify-between gap-4 mb-8">
-            <h3 className="text-2xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
+            <h3 className="text-2xl lg:text-3xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
               {currentQ.question_text}
             </h3>
             <button
@@ -299,7 +299,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
       <div className="h-32 shrink-0"></div>
 
       <div className="fixed bottom-0 inset-x-0 bg-slate-50/80 backdrop-blur-lg border-t-2 border-primary/10 p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
-        <div className="w-full max-w-3xl mx-auto flex items-center justify-between">
+        <div className="w-full max-w-5xl mx-auto flex items-center justify-between">
           <button
             onClick={handlePrev}
             disabled={currentIndex === 0}
