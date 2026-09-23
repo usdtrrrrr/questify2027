@@ -1070,6 +1070,52 @@ export class MongoTestRepository {
   }
 
   /**
+   * Check if an access code is already in use by another test
+   * @param rawCode The access code to check
+   * @param excludeTestId Optional test ID or _id to exclude (for edit scenarios)
+   */
+  async findConflictingTestByAccessCode(rawCode: string, excludeTestId?: string): Promise<any | null> {
+    if (!rawCode || typeof rawCode !== 'string' || !rawCode.trim()) {
+      return null;
+    }
+    const code = rawCode.trim();
+    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const { db } = await connectToDatabase();
+
+    const codeRegex = new RegExp(`^${escaped}$`, 'i');
+
+    const codeConditions: any = {
+      $or: [
+        { 'accessCodes.code': { $regex: codeRegex } },
+        { accessCodes: { $regex: codeRegex } },
+        { accessCode: { $regex: codeRegex } },
+        { access_code: { $regex: codeRegex } },
+        { 'access_codes.code': { $regex: codeRegex } },
+        { access_codes: { $regex: codeRegex } }
+      ]
+    };
+
+    if (excludeTestId && typeof excludeTestId === 'string' && excludeTestId.trim()) {
+      const cleanExcludeId = excludeTestId.trim();
+      const excludeConditions: any[] = [{ id: { $ne: cleanExcludeId } }];
+      if (ObjectId.isValid(cleanExcludeId) && cleanExcludeId.length === 24) {
+        excludeConditions.push({ _id: { $ne: new ObjectId(cleanExcludeId) } });
+      } else {
+        excludeConditions.push({ _id: { $ne: cleanExcludeId } });
+      }
+
+      return await db.collection('tests').findOne({
+        $and: [
+          codeConditions,
+          ...excludeConditions
+        ]
+      });
+    }
+
+    return await db.collection('tests').findOne(codeConditions);
+  }
+
+  /**
    * Find and validate a test by its access code
    */
   async findTestByAccessCode(rawCode: string): Promise<{
@@ -1083,7 +1129,7 @@ export class MongoTestRepository {
     const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const { db } = await connectToDatabase();
 
-    const testDoc = await db.collection('tests').findOne({
+    const testDocs = await db.collection('tests').find({
       $or: [
         { 'accessCodes.code': { $regex: new RegExp(`^${escaped}$`, 'i') } },
         { accessCodes: { $regex: new RegExp(`^${escaped}$`, 'i') } },
@@ -1095,7 +1141,9 @@ export class MongoTestRepository {
         { id: { $regex: new RegExp(`^${escaped}$`, 'i') } },
         { tags: { $regex: new RegExp(`^${escaped}$`, 'i') } }
       ]
-    });
+    }).sort({ is_published: -1, updatedAt: -1, createdAt: -1 }).toArray();
+
+    const testDoc = testDocs[0];
 
     if (!testDoc) return null;
 

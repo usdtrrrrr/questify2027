@@ -129,6 +129,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.testRepo.findTestByAccessCode(rawCode);
   }
 
+  findConflictingTestByAccessCode(rawCode: string, excludeTestId?: string): Promise<any | null> {
+    return this.testRepo.findConflictingTestByAccessCode(rawCode, excludeTestId);
+  }
+
   // Users
   getUserById(id: string): Promise<UserSummary | null> {
     return this.userRepo.getUserById(id);

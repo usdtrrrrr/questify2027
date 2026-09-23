@@ -97,6 +97,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     if (body.accessCode !== undefined) {
       const cleanAccessCode = typeof body.accessCode === 'string' ? body.accessCode.trim().toUpperCase() : '';
+      if (cleanAccessCode) {
+        const conflict = await testRepo.findConflictingTestByAccessCode(cleanAccessCode, id);
+        if (conflict) {
+          return NextResponse.json({
+            error: `Mã truy cập "${cleanAccessCode}" đã được sử dụng bởi đề thi "${conflict.title || conflict.id}". Vui lòng chọn một mã truy cập khác.`
+          }, { status: 400 });
+        }
+      }
       updateFields.accessCode = cleanAccessCode;
       if (cleanAccessCode) {
         updateFields.accessCodes = [{ code: cleanAccessCode, name: 'Default Access Code', createdAt: new Date() }];

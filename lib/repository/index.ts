@@ -206,6 +206,7 @@ export interface QuestionRepository {
     test: any;
     matchedCode: { code: string; name?: string; expiresAt?: Date | null; isExpired?: boolean };
   } | null>;
+  findConflictingTestByAccessCode(rawCode: string, excludeTestId?: string): Promise<any | null>;
 
   // Admin Question Bank
   listQuestionsAdmin(

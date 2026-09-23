@@ -71,13 +71,6 @@ export interface AdminResultsStats {
   avgScore: number;
   testModeCount: number;
   trainModeCount: number;
-  trendData?: {
-    date: string;
-    label: string;
-    total: number;
-    passed: number;
-    passRate: number;
-  }[];
 }
 
 export interface AdminResultsListResponse {
@@ -300,19 +293,31 @@ export class MongoResultsRepository {
       ]
     };
 
+    // Construct robust $and query so userQuery's $or is never overwritten by recentDateFilter's $or
+    const attemptsQuery = {
+      $and: [
+        userQuery,
+        { status: { $in: ['in-progress', 'in_progress', null] } },
+        recentDateFilter
+      ]
+    };
+
+    const completedResultsQuery = {
+      $and: [
+        userQuery,
+        { attemptId: { $exists: true, $ne: null } }
+      ]
+    };
+
     // Fetch attempts that are strictly in progress for this specific user
     const [rawAttempts, completedResults] = await Promise.all([
       db.collection('attempts')
-        .find({
-          ...userQuery,
-          status: { $in: ['in-progress', 'in_progress', null] },
-          ...recentDateFilter
-        })
+        .find(attemptsQuery)
         .sort({ updatedAt: -1, startedAt: -1 })
         .toArray(),
       db.collection('results')
         .find(
-          { ...userQuery, attemptId: { $exists: true, $ne: null } },
+          completedResultsQuery,
           { projection: { attemptId: 1 } }
         )
         .toArray()
@@ -322,10 +327,21 @@ export class MongoResultsRepository {
       completedResults.map(r => String(r.attemptId)).filter(Boolean)
     );
 
+    const validUserIds = new Set(
+      [currentUserId, currentUserEmail].filter((u): u is string => !!u && u !== 'anonymous')
+    );
+
     // Filter out attempts that already have a finished result in results collection,
-    // verify 7-day freshness, and ensure only genuine in-progress work (at least 1 question answered) is displayed.
-    // New accounts or users who merely previewed/opened a test without answering anything should not see a test showing in progress.
+    // verify 7-day freshness, ensure strict ownership by the current user,
+    // and ensure only genuine in-progress work (at least 1 question answered) is displayed.
+    // New accounts or users switching accounts should never see other users' in-progress tests.
     const activeDocs = rawAttempts.filter(doc => {
+      // Must strictly belong to the current authenticated user
+      const docUser = String(doc.userId || '').trim();
+      if (!docUser || docUser === 'anonymous' || !validUserIds.has(docUser)) {
+        return false;
+      }
+
       const idStr = doc._id.toString();
       if (completedAttemptIds.has(idStr)) return false;
 
@@ -597,47 +613,6 @@ export class MongoResultsRepository {
     const testModeCount = mapped.filter(r => r.mode === 'test' || !r.mode).length;
     const trainModeCount = mapped.filter(r => r.mode === 'train').length;
 
-    // 5b. Compute 30-day daily pass rate trend
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
-
-    const dailyBucket: Record<string, { total: number; passed: number; dateStr: string; label: string }> = {};
-
-    for (let i = 0; i < 30; i++) {
-      const d = new Date(thirtyDaysAgo.getFullYear(), thirtyDaysAgo.getMonth(), thirtyDaysAgo.getDate() + i);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const dateKey = `${yyyy}-${mm}-${dd}`;
-      const label = `${d.getDate()}/${d.getMonth() + 1}`;
-      dailyBucket[dateKey] = { total: 0, passed: 0, dateStr: dateKey, label };
-    }
-
-    for (const r of mapped) {
-      if (!r.submittedAt) continue;
-      const subDate = new Date(r.submittedAt);
-      if (subDate >= thirtyDaysAgo) {
-        const yyyy = subDate.getFullYear();
-        const mm = String(subDate.getMonth() + 1).padStart(2, '0');
-        const dd = String(subDate.getDate()).padStart(2, '0');
-        const key = `${yyyy}-${mm}-${dd}`;
-        if (dailyBucket[key]) {
-          dailyBucket[key].total += 1;
-          if (r.isPassed) {
-            dailyBucket[key].passed += 1;
-          }
-        }
-      }
-    }
-
-    const trendData = Object.values(dailyBucket).map(b => ({
-      date: b.dateStr,
-      label: b.label,
-      total: b.total,
-      passed: b.passed,
-      passRate: b.total > 0 ? Math.round((b.passed / b.total) * 100) : 0
-    }));
-
     const stats: AdminResultsStats = {
       totalCount,
       passedCount,
@@ -645,8 +620,7 @@ export class MongoResultsRepository {
       passRate,
       avgScore,
       testModeCount,
-      trainModeCount,
-      trendData
+      trainModeCount
     };
 
     // 6. Filter by search query

@@ -41,6 +41,15 @@ export async function POST(req: Request) {
 
     const cleanAccessCode = typeof accessCode === 'string' ? accessCode.trim().toUpperCase() : '';
 
+    if (cleanAccessCode) {
+      const conflict = await repository.findConflictingTestByAccessCode(cleanAccessCode);
+      if (conflict) {
+        return NextResponse.json({
+          error: `Mã truy cập "${cleanAccessCode}" đã được sử dụng bởi đề thi "${conflict.title || conflict.id}". Vui lòng chọn một mã truy cập khác.`
+        }, { status: 400 });
+      }
+    }
+
     let validModes: string[] = ['test'];
     if (allowedModes !== undefined) {
       if (!Array.isArray(allowedModes) || allowedModes.length === 0 || !allowedModes.every((m: any) => m === 'train' || m === 'test')) {

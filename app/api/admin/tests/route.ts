@@ -80,6 +80,18 @@ export async function POST(req: Request) {
         .filter((item: any) => item.code.length > 0);
     }
 
+    // Check if any provided access code conflicts with another test
+    for (const ac of cleanAccessCodes) {
+      if (ac.code) {
+        const conflict = await repository.findConflictingTestByAccessCode(ac.code);
+        if (conflict) {
+          return NextResponse.json({
+            error: `Mã truy cập "${ac.code}" đã được sử dụng bởi đề thi "${conflict.title || conflict.id}". Vui lòng chọn mã khác.`
+          }, { status: 400 });
+        }
+      }
+    }
+
     const cleanTitle = title.trim();
     const testId = 'test_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
 
