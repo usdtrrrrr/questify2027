@@ -165,6 +165,9 @@ export function useAdminTests() {
           const errData = await res.json().catch(() => ({}));
           alert(errData.error || 'Failed to update allowed modes');
           fetchTests();
+        } else {
+          adminClientCache.invalidatePrefix('educator:test');
+          adminClientCache.invalidatePrefix('educator:tests');
         }
       } catch (err) {
         console.error(err);

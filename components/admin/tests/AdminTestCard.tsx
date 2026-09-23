@@ -58,9 +58,10 @@ export function AdminTestCard({
     ? test.allowedModes
     : ['test'];
 
-  const isTrainLoading = togglingModeKey === `${test._id}-train`;
-  const isTestLoading = togglingModeKey === `${test._id}-test`;
-  const isPerfectLoading = togglingModeKey === `${test._id}-perfect`;
+  const testKey = test._id || test.id;
+  const isTrainLoading = togglingModeKey === `${testKey}-train` || togglingModeKey === `${test._id}-train` || togglingModeKey === `${test.id}-train`;
+  const isTestLoading = togglingModeKey === `${testKey}-test` || togglingModeKey === `${test._id}-test` || togglingModeKey === `${test.id}-test`;
+  const isPerfectLoading = togglingModeKey === `${testKey}-perfect` || togglingModeKey === `${test._id}-perfect` || togglingModeKey === `${test.id}-perfect`;
 
   const isAdminCreator = isSystemOrAdminTest(test);
 

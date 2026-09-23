@@ -161,6 +161,8 @@ export function useEducatorTest(id: string) {
         fetchTestData();
       } else {
         adminClientCache.invalidate(`educator:test:${id}`);
+        adminClientCache.invalidatePrefix('educator:tests');
+        adminClientCache.invalidatePrefix('admin:tests');
       }
     } catch (err) {
       console.error(err);

@@ -560,14 +560,17 @@ export class MongoTestRepository {
 
   async updateTest(id: string, data: Partial<TestSummary> & Record<string, any>): Promise<boolean> {
     const { db } = await connectToDatabase();
-    let query: any;
+    const orConditions: any[] = [{ id: id }, { _id: id }];
     if (/^[0-9a-fA-F]{24}$/.test(id)) {
-      query = { _id: new ObjectId(id) };
-    } else {
-      query = { id };
+      try {
+        orConditions.push({ _id: new ObjectId(id) });
+      } catch (e) {}
     }
+    const query = { $or: orConditions };
 
     const updateData: any = { ...data };
+    updateData.updatedAt = new Date();
+
     if ('allowedUsers' in data && !Array.isArray(data.allowedUsers)) {
       updateData.allowedUsers = [];
     }
@@ -643,8 +646,39 @@ export class MongoTestRepository {
       }
     }
 
-    const result = await db.collection('tests').updateOne(query, { $set: updateData });
-    return result.matchedCount > 0 || result.modifiedCount > 0;
+    let result = await db.collection('tests').updateOne(query, { $set: updateData });
+    if (result.matchedCount > 0 || result.modifiedCount > 0) {
+      return true;
+    }
+
+    // If not matched, try ensuring standard/active tests first then retry
+    await this.ensureStandardAndActiveTests(db);
+    result = await db.collection('tests').updateOne(query, { $set: updateData });
+    if (result.matchedCount > 0 || result.modifiedCount > 0) {
+      return true;
+    }
+
+    // If still not matched, check if questions exist for this test and upsert
+    const qs = await db.collection('questions').find({ $or: [{ levelId: id }, { testId: id }] }).toArray();
+    if (qs.length > 0) {
+      const cleanTitle = id.startsWith('custom_test_') ? `Custom Test (${id.slice(12, 20)})` : id;
+      const created = await this.createTest({
+        id: id,
+        title: cleanTitle,
+        description: `Assessment for ${cleanTitle}`,
+        category: qs[0]?.category || 'Technology Basics',
+        tags: [],
+        difficulty: 'Medium',
+        duration: '40m',
+        passing_threshold: 75,
+        is_published: true,
+        visibility: 'public',
+        ...updateData
+      });
+      return !!created;
+    }
+
+    return false;
   }
 
   async deleteTestWithQuestions(id: string): Promise<{ testDeleted: boolean; questionsDeletedCount: number }> {
