@@ -5,6 +5,7 @@ import { QuestionFilters } from '@/components/admin/QuestionFilters';
 import { QuestionTable } from '@/components/admin/QuestionTable';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
+import { CsvImportGuideModal } from '@/components/educator/CsvImportGuideModal';
 import { adminClientCache } from '@/lib/cache/adminClientCache';
 
 interface CachedQuestionsData {
@@ -42,6 +43,7 @@ export default function AdminQuestionsPage() {
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
   const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
+  const [showCsvGuideModal, setShowCsvGuideModal] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Debounce search
@@ -183,6 +185,7 @@ export default function AdminQuestionsPage() {
         onResetFilters={handleResetFilters}
         onNewQuestion={() => setShowAddModal(true)}
         onSmartUpload={() => setShowSmartUploadModal(true)}
+        onOpenGuide={() => setShowCsvGuideModal(true)}
       />
 
       <QuestionTable
@@ -221,6 +224,16 @@ export default function AdminQuestionsPage() {
           adminClientCache.invalidatePrefix('admin:questions');
           adminClientCache.invalidate('admin:tests');
           setRefreshTrigger((prev) => prev + 1);
+        }}
+      />
+
+      {/* CSV Import Template Guide Modal */}
+      <CsvImportGuideModal
+        isOpen={showCsvGuideModal}
+        onClose={() => setShowCsvGuideModal(false)}
+        onSelectSample={() => {
+          setShowCsvGuideModal(false);
+          setShowSmartUploadModal(true);
         }}
       />
     </div>

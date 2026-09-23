@@ -19,12 +19,14 @@ import {
   Crosshair,
   ArrowLeftRight,
   ListOrdered,
-  CheckSquare
+  CheckSquare,
+  FileSpreadsheet
 } from 'lucide-react';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
 import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
 import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
+import { CsvImportGuideModal } from '@/components/educator/CsvImportGuideModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
 import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm';
@@ -38,6 +40,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
+  const [showCsvGuideModal, setShowCsvGuideModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions' | 'settings'>('stats');
   const [copiedId, setCopiedId] = useState(false);
@@ -301,6 +304,13 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setShowCsvGuideModal(true)}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100/80 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> CSV Guide
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowSmartUploadModal(true)}
                   className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80 rounded-xl font-bold text-xs transition-all duration-200 shadow-xs"
                 >
@@ -464,6 +474,16 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         onUploadSuccess={() => {
           refresh();
           setActiveTab('questions');
+        }}
+      />
+
+      {/* CSV Import Template Guide Modal */}
+      <CsvImportGuideModal
+        isOpen={showCsvGuideModal}
+        onClose={() => setShowCsvGuideModal(false)}
+        onSelectSample={() => {
+          setShowCsvGuideModal(false);
+          setShowSmartUploadModal(true);
         }}
       />
 

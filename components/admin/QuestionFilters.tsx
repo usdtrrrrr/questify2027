@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Plus, Upload, X, RotateCcw } from 'lucide-react';
+import { Search, Plus, Upload, X, RotateCcw, FileSpreadsheet } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionFiltersProps {
@@ -19,6 +19,7 @@ interface QuestionFiltersProps {
   onResetFilters?: () => void;
   onNewQuestion?: () => void;
   onSmartUpload?: () => void;
+  onOpenGuide?: () => void;
 }
 
 export function QuestionFilters({
@@ -37,6 +38,7 @@ export function QuestionFilters({
   onResetFilters,
   onNewQuestion,
   onSmartUpload,
+  onOpenGuide,
 }: QuestionFiltersProps) {
   const { t, locale } = useLanguage();
   const isVi = locale === 'vi';
@@ -138,6 +140,19 @@ export function QuestionFilters({
             </button>
           )}
         </div>
+
+        {onOpenGuide && (
+          <button
+            id="btn-admin-question-csv-guide"
+            type="button"
+            onClick={onOpenGuide}
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-sm rounded-xl transition-colors shadow-xs shrink-0 cursor-pointer"
+            title="View CSV Template Structure & Columns"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-indigo-600" />
+            <span>CSV Guide</span>
+          </button>
+        )}
 
         {onSmartUpload && (
           <button

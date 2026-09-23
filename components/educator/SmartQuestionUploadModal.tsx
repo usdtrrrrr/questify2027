@@ -22,7 +22,8 @@ import {
   Check,
   ChevronDown,
   ExternalLink,
-  Plus
+  Plus,
+  BookOpen
 } from 'lucide-react';
 import {
   ColumnMappingConfig,
@@ -32,6 +33,7 @@ import {
   generateSampleCsv,
   ParsedQuestionRow
 } from '@/lib/csv-question-parser';
+import { CsvImportGuideModal } from './CsvImportGuideModal';
 
 interface SmartQuestionUploadModalProps {
   isOpen: boolean;
@@ -101,6 +103,7 @@ export function SmartQuestionUploadModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   // Handle File or Paste Parsing
   const processCsvText = (csvString: string, sourceName = 'pasted_data.csv') => {
@@ -521,6 +524,15 @@ export function SmartQuestionUploadModal({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    onClick={() => setShowGuideModal(true)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg font-bold border border-indigo-200/60 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    CSV Template Guide
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button
+                    type="button"
                     onClick={() => loadExampleData('missing_cols')}
                     className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-semibold"
                   >
@@ -535,7 +547,7 @@ export function SmartQuestionUploadModal({
                       className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 font-semibold"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Sample Template
+                      Download Template
                     </button>
                   </div>
                 </div>
@@ -1286,6 +1298,17 @@ export function SmartQuestionUploadModal({
           )}
         </div>
       </div>
+
+      {/* CSV Import Template Guide Modal */}
+      <CsvImportGuideModal
+        isOpen={showGuideModal}
+        onClose={() => setShowGuideModal(false)}
+        onSelectSample={(sample) => {
+          setPastedText(sample);
+          setInputMode('paste');
+          processCsvText(sample, 'template_questions.csv');
+        }}
+      />
     </div>
   );
 }
