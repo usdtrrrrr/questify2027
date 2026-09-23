@@ -321,6 +321,7 @@ export class MongoQuestionBankRepository {
         { prompt: { $regex: escaped, $options: 'i' } },
         { title: { $regex: escaped, $options: 'i' } },
         { category: { $regex: escaped, $options: 'i' } },
+        { tags: { $in: [new RegExp(escaped, 'i')] } },
         { explanation: { $regex: escaped, $options: 'i' } },
         { levelId: { $regex: escaped, $options: 'i' } },
         { testId: { $regex: escaped, $options: 'i' } },
@@ -403,6 +404,7 @@ export class MongoQuestionBankRepository {
         type: q.type || q.question_type || 'Unknown',
         question_type: q.question_type || q.type || 'Unknown',
         category: q.category || 'Uncategorized',
+        tags: Array.isArray(q.tags) ? q.tags : [],
         testId: resolvedTestId,
         levelId: resolvedTestId,
         points: typeof q.points === 'number' ? q.points : 1,
@@ -463,6 +465,7 @@ export class MongoQuestionBankRepository {
       required: !!question.required,
       isSharedToBank: !!question.isSharedToBank,
       createdBy: question.createdBy || '',
+      tags: Array.isArray(question.tags) ? question.tags : [],
       question_type: question.question_type || question.type || 'single_choice',
       type: question.type || question.question_type || 'single_choice',
       testId: resolvedTestId,
@@ -583,6 +586,7 @@ export class MongoQuestionBankRepository {
       levelId: testIdentifier,
       category: data.category || test.category || 'General',
       isSharedToBank: !!data.isSharedToBank,
+      tags: Array.isArray(data.tags) ? data.tags : [],
       createdBy: data.createdBy || '',
       createdAt: data.createdAt || new Date()
     };
@@ -628,6 +632,7 @@ export class MongoQuestionBankRepository {
         levelId: testIdentifier,
         category: q.category || defaultCategory,
         isSharedToBank: !!q.isSharedToBank,
+        tags: Array.isArray(q.tags) ? q.tags : [],
         createdBy: q.createdBy || userId || '',
         createdAt: q.createdAt || new Date()
       };

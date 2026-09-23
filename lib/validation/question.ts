@@ -9,6 +9,7 @@ export interface QuestionValidationInput {
   image_url?: string;
   required?: boolean;
   isSharedToBank?: boolean;
+  tags?: string[] | string;
   question_type?: string;
   type?: string;
   options?: string[];
@@ -31,6 +32,7 @@ export interface QuestionValidationResult {
     image_url: string;
     required: boolean;
     isSharedToBank?: boolean;
+    tags?: string[];
     question_type: string;
     type: string;
     options: string[];
@@ -50,6 +52,25 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
 
   const qType = data.question_type || data.type || 'single_choice';
 
+  let formattedTags: string[] = [];
+  if (Array.isArray(data.tags)) {
+    formattedTags = data.tags
+      .map(t => String(t || '').trim())
+      .filter(t => t.length > 0);
+  } else if (typeof data.tags === 'string' && data.tags.trim()) {
+    formattedTags = data.tags
+      .split(/[,;\n]/)
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
+  }
+  const seenTags = new Set<string>();
+  formattedTags = formattedTags.filter(t => {
+    const lower = t.toLowerCase();
+    if (seenTags.has(lower)) return false;
+    seenTags.add(lower);
+    return true;
+  });
+
   const payload: any = {
     question_text: qText,
     text: qText,
@@ -59,6 +80,7 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     image_url: data.image_url ? String(data.image_url).trim() : '',
     required: !!data.required,
     isSharedToBank: !!data.isSharedToBank,
+    tags: formattedTags,
     question_type: qType,
     type: qType,
     options: [],

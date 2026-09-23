@@ -188,6 +188,26 @@ export function QuestionTable({
                         ID: {q._id}
                       </span>
                     </div>
+                    {Array.isArray(q.tags) && q.tags.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 mt-1">
+                        {q.tags.slice(0, 3).map((tag: string, tIdx: number) => (
+                          <span
+                            key={tIdx}
+                            className="px-1.5 py-0.5 bg-indigo-50/70 border border-indigo-100 text-[#4F46E5] rounded text-[10px] font-medium"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                        {q.tags.length > 3 && (
+                          <span
+                            className="text-[10px] text-gray-400 font-semibold cursor-help"
+                            title={q.tags.join(', ')}
+                          >
+                            +{q.tags.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-3.5">
                     <div className="flex flex-col items-start gap-1">

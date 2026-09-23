@@ -13,6 +13,7 @@ export interface QuestionFormData {
   image_url: string;
   required: boolean;
   isSharedToBank?: boolean;
+  tags?: string[];
   createdBy?: string;
   question_type: string;
   levelId: string;
@@ -43,6 +44,7 @@ export function useQuestionEditor(id: string) {
     image_url: '',
     required: false,
     isSharedToBank: false,
+    tags: [],
     createdBy: '',
     question_type: '',
     levelId: '',
@@ -92,6 +94,7 @@ export function useQuestionEditor(id: string) {
       image_url: question.image_url || '',
       required: !!question.required,
       isSharedToBank: !!question.isSharedToBank,
+      tags: Array.isArray(question.tags) ? question.tags : [],
       createdBy: question.createdBy || '',
       question_type: qType,
       levelId: question.testId || question.levelId || 'None',

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Globe } from 'lucide-react';
+import { ChevronDown, Globe, Tag, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export const CANONICAL_CATEGORIES = [
@@ -22,16 +22,43 @@ export interface QuestionMetadataFormData {
   explanation?: string;
   required?: boolean;
   isSharedToBank?: boolean;
+  tags?: string[];
 }
 
 interface QuestionMetadataFormProps {
   formData: QuestionMetadataFormData;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
+  onTagsChange?: (tags: string[]) => void;
   showBankSharing?: boolean;
 }
 
-export function QuestionMetadataForm({ formData, onChange, showBankSharing = true }: QuestionMetadataFormProps) {
+export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBankSharing = true }: QuestionMetadataFormProps) {
   const { t } = useLanguage();
+  const [tagInput, setTagInput] = React.useState('');
+
+  const handleAddTag = (rawTag?: string) => {
+    const tagToAdd = (rawTag !== undefined ? rawTag : tagInput).trim();
+    if (!tagToAdd || !onTagsChange) return;
+    const currentTags = formData.tags || [];
+    if (currentTags.some(t => t.toLowerCase() === tagToAdd.toLowerCase())) {
+      setTagInput('');
+      return;
+    }
+    onTagsChange([...currentTags, tagToAdd]);
+    setTagInput('');
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    if (!onTagsChange) return;
+    onTagsChange((formData.tags || []).filter(t => t !== tagToRemove));
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      handleAddTag();
+    }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -101,6 +128,93 @@ export function QuestionMetadataForm({ formData, onChange, showBankSharing = tru
           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-y bg-gray-50 focus:bg-white"
           placeholder="Explain the correct answer..."
         />
+      </div>
+
+      {/* Tags / Nhãn phân loại */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-bold text-gray-700 flex items-center gap-2">
+            <Tag className="w-4 h-4 text-indigo-600" />
+            <span>Tags / Thẻ phân loại</span>
+          </label>
+          <span className="text-xs text-gray-400">
+            Dùng để tìm kiếm và lọc trong Question Bank (Nhấn Enter hoặc dấu phẩy để thêm)
+          </span>
+        </div>
+
+        {onTagsChange ? (
+          <>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+                placeholder="Nhập tag (ví dụ: toan, hinh-hoc, chuong-1, co-ban)..."
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-gray-50 focus:bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => handleAddTag()}
+                className="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-colors shrink-0"
+              >
+                + Thêm Tag
+              </button>
+            </div>
+
+            {/* Selected tags */}
+            {formData.tags && formData.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {formData.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-lg text-xs font-semibold"
+                  >
+                    #{tag}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tag)}
+                      className="w-4 h-4 rounded-full hover:bg-indigo-200/80 flex items-center justify-center text-indigo-500 hover:text-indigo-900 transition-colors ml-0.5"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Quick Suggestions */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-2.5 text-xs text-gray-500">
+              <span className="font-medium text-gray-400">Gợi ý nhanh:</span>
+              {['Toán', 'Tiếng Anh', 'Lý thuyết', 'Thực hành', 'Cơ bản', 'Nâng cao'].map((sug) => {
+                const isAdded = formData.tags?.some(t => t.toLowerCase() === sug.toLowerCase());
+                if (isAdded) return null;
+                return (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => handleAddTag(sug)}
+                    className="px-2.5 py-0.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors text-xs"
+                  >
+                    +{sug}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {formData.tags && formData.tags.length > 0 ? (
+              formData.tags.map(tag => (
+                <span key={tag} className="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md text-xs font-medium">
+                  #{tag}
+                </span>
+              ))
+            ) : (
+              <span className="text-xs text-gray-400 italic">Chưa có tag nào</span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

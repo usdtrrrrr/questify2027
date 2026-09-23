@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Plus, X, ChevronDown } from 'lucide-react';
+import { Plus, X, ChevronDown, Tag } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
@@ -45,6 +45,7 @@ export function AddQuestionModal({
     explanation: '',
     image_url: '',
     required: false,
+    tags: [] as string[],
     question_type: 'single_choice',
     options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
     correct_answer: ['Option 1'] as string[],
@@ -55,6 +56,35 @@ export function AddQuestionModal({
     ],
     zones: [] as HotspotZone[]
   });
+
+  const [tagInput, setTagInput] = useState('');
+
+  const handleAddTag = (rawTag?: string) => {
+    const tagToAdd = (rawTag !== undefined ? rawTag : tagInput).trim();
+    if (!tagToAdd) return;
+    setForm(prev => {
+      const currentTags = prev.tags || [];
+      if (currentTags.some(t => t.toLowerCase() === tagToAdd.toLowerCase())) {
+        return prev;
+      }
+      return { ...prev, tags: [...currentTags, tagToAdd] };
+    });
+    setTagInput('');
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setForm(prev => ({
+      ...prev,
+      tags: (prev.tags || []).filter(t => t !== tagToRemove)
+    }));
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      handleAddTag();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -108,8 +138,10 @@ export function AddQuestionModal({
           explanation: '',
           image_url: '',
           required: false,
+          tags: [],
           ...getDefaultQuestionFormByType('single_choice')
         });
+        setTagInput('');
       } else {
         setQuestionError(data.error || 'Failed to add question.');
       }
@@ -304,6 +336,77 @@ export function AddQuestionModal({
               placeholder="Feedback or rationale provided to students upon review..."
               className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none resize-y"
             />
+          </div>
+
+          {/* Tags / Thẻ phân loại */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-bold text-gray-700 flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Tags / Thẻ phân loại</span>
+              </label>
+              <span className="text-[11px] text-gray-400">
+                Nhấn Enter hoặc dấu phẩy để thêm thẻ
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+                placeholder="Ví dụ: toan, hinh-hoc, chuong-1, co-ban..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => handleAddTag()}
+                className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-colors shrink-0"
+              >
+                + Thêm Tag
+              </button>
+            </div>
+
+            {/* Selected tags */}
+            {form.tags && form.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {form.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-lg text-xs font-semibold"
+                  >
+                    #{tag}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tag)}
+                      className="w-3.5 h-3.5 rounded-full hover:bg-indigo-200/80 flex items-center justify-center text-indigo-500 hover:text-indigo-900 transition-colors ml-0.5"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Quick tag suggestions */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] text-gray-500">
+              <span className="font-medium text-gray-400">Gợi ý nhanh:</span>
+              {['Toán', 'Tiếng Anh', 'Lý thuyết', 'Thực hành', 'Cơ bản', 'Nâng cao'].map((sug) => {
+                const isAdded = form.tags?.some(t => t.toLowerCase() === sug.toLowerCase());
+                if (isAdded) return null;
+                return (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => handleAddTag(sug)}
+                    className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors text-[11px]"
+                  >
+                    +{sug}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Reusable Shared Answer Configuration Editor */}

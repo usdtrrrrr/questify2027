@@ -84,6 +84,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
         <QuestionMetadataForm
           formData={formData}
           onChange={handleChange}
+          onTagsChange={(newTags) => setFormData(prev => ({ ...prev, tags: newTags }))}
         />
       </div>
 

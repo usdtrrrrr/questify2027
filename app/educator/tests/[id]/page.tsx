@@ -386,6 +386,18 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                         <span className="text-xs text-success font-bold">
                           {q.points || 1} {q.points === 1 ? 'pt' : 'pts'}
                         </span>
+                        {Array.isArray(q.tags) && q.tags.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1">
+                            {q.tags.map((tag: string, tIdx: number) => (
+                              <span
+                                key={tIdx}
+                                className="px-1.5 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold rounded-md"
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <p className="text-sm font-semibold text-ink leading-snug whitespace-pre-line">
