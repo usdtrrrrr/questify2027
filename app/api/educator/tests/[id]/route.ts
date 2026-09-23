@@ -122,8 +122,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     if (body.allowedModes !== undefined) {
-      if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test')) {
-        return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
+      if (!Array.isArray(body.allowedModes) || body.allowedModes.length === 0 || !body.allowedModes.every((m: any) => m === 'train' || m === 'test' || m === 'perfect')) {
+        return NextResponse.json({ error: 'allowedModes must be a non-empty array containing only "train", "test" and/or "perfect"' }, { status: 400 });
       }
       updateFields.allowedModes = Array.from(new Set(body.allowedModes));
     }
