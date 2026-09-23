@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, X, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Plus, X, ChevronDown, BookOpen, CheckSquare, Zap } from 'lucide-react';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -17,12 +17,31 @@ export default function NewEducatorTestPage() {
     difficulty: 'Medium',
     duration: '40m',
     passing_threshold: 75,
-    accessCode: ''
+    accessCode: '',
+    allowedModes: ['train', 'test'] as string[]
   });
 
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const handleModeToggle = (mode: 'train' | 'test' | 'perfect') => {
+    setFormData(prev => {
+      const current = prev.allowedModes || ['test'];
+      let updated: string[];
+      if (current.includes(mode)) {
+        updated = current.filter(m => m !== mode);
+        if (updated.length === 0) {
+          setError('Cần kích hoạt ít nhất một chế độ làm bài (Luyện tập, Thi hoặc Perfect Mode).');
+          return prev;
+        }
+      } else {
+        updated = [...current, mode];
+      }
+      setError('');
+      return { ...prev, allowedModes: updated };
+    });
+  };
 
   const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' || e.key === ',') {
@@ -228,6 +247,98 @@ export default function NewEducatorTestPage() {
               onChange={handleChange}
               className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium"
             />
+          </div>
+        </div>
+
+        {/* Allowed Modes Configuration */}
+        <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200">
+          <div className="mb-3">
+            <label className="block text-sm font-bold text-ink">
+              Chế độ làm bài cho phép (Allowed Modes)
+            </label>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Chọn các chế độ học sinh được phép sử dụng khi mở bài thi này (ít nhất 1 chế độ).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Train Mode */}
+            <div
+              onClick={() => handleModeToggle('train')}
+              className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none ${
+                (formData.allowedModes || []).includes('train')
+                  ? 'border-emerald-500 bg-emerald-50/40 text-emerald-900 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2">
+                  <BookOpen className={`w-4 h-4 ${(formData.allowedModes || []).includes('train') ? 'text-emerald-600' : 'text-slate-400'}`} />
+                  <span className="font-bold text-sm">Luyện tập (Train)</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={(formData.allowedModes || []).includes('train')}
+                  onChange={() => {}}
+                  className="w-4 h-4 rounded text-emerald-600 accent-emerald-600 cursor-pointer pointer-events-none"
+                />
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Làm bài không giới hạn thời gian, có giải thích và kết quả từng câu ngay lập tức.
+              </p>
+            </div>
+
+            {/* Test Mode */}
+            <div
+              onClick={() => handleModeToggle('test')}
+              className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none ${
+                (formData.allowedModes || []).includes('test')
+                  ? 'border-indigo-500 bg-indigo-50/40 text-indigo-900 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2">
+                  <CheckSquare className={`w-4 h-4 ${(formData.allowedModes || []).includes('test') ? 'text-indigo-600' : 'text-slate-400'}`} />
+                  <span className="font-bold text-sm">Thi chuẩn (Test)</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={(formData.allowedModes || []).includes('test')}
+                  onChange={() => {}}
+                  className="w-4 h-4 rounded text-indigo-600 accent-indigo-600 cursor-pointer pointer-events-none"
+                />
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Thi tính điểm chính thức với đếm ngược thời gian, chỉ hiển thị kết quả sau khi nộp bài.
+              </p>
+            </div>
+
+            {/* Perfect Mode */}
+            <div
+              onClick={() => handleModeToggle('perfect')}
+              className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none ${
+                (formData.allowedModes || []).includes('perfect')
+                  ? 'border-amber-500 bg-amber-50/40 text-amber-900 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2">
+                  <Zap className={`w-4 h-4 ${(formData.allowedModes || []).includes('perfect') ? 'text-amber-500' : 'text-slate-400'}`} />
+                  <span className="font-bold text-sm">Hoàn hảo (Perfect)</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={(formData.allowedModes || []).includes('perfect')}
+                  onChange={() => {}}
+                  className="w-4 h-4 rounded text-amber-500 accent-amber-500 cursor-pointer pointer-events-none"
+                />
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Thử thách trả lời đúng liên tiếp, chỉ hoàn thành bài thi khi đạt độ chính xác tối đa.
+              </p>
+            </div>
           </div>
         </div>
 

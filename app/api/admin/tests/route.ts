@@ -38,8 +38,8 @@ export async function POST(req: Request) {
 
     let validModes: string[] = ['test'];
     if (allowedModes !== undefined) {
-      if (!Array.isArray(allowedModes) || allowedModes.length === 0 || !allowedModes.every((m: any) => m === 'train' || m === 'test')) {
-        return NextResponse.json({ error: "At least one mode ('train' or 'test') must be selected." }, { status: 400 });
+      if (!Array.isArray(allowedModes) || allowedModes.length === 0 || !allowedModes.every((m: any) => m === 'train' || m === 'test' || m === 'perfect')) {
+        return NextResponse.json({ error: "At least one mode ('train', 'test' or 'perfect') must be selected." }, { status: 400 });
       }
       validModes = Array.from(new Set(allowedModes));
     }

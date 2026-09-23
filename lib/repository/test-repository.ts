@@ -493,7 +493,7 @@ export class MongoTestRepository {
 
     let validModes: string[] = ['test'];
     if (Array.isArray(rest.allowedModes)) {
-      const filtered = rest.allowedModes.filter((m: any) => m === 'train' || m === 'test');
+      const filtered = rest.allowedModes.filter((m: any) => m === 'train' || m === 'test' || m === 'perfect');
       if (filtered.length > 0) {
         validModes = Array.from(new Set(filtered));
       }
@@ -626,7 +626,7 @@ export class MongoTestRepository {
 
     if ('allowedModes' in data) {
       if (Array.isArray(data.allowedModes)) {
-        const filtered = data.allowedModes.filter((m: any) => m === 'train' || m === 'test');
+        const filtered = data.allowedModes.filter((m: any) => m === 'train' || m === 'test' || m === 'perfect');
         updateData.allowedModes = filtered.length > 0 ? Array.from(new Set(filtered)) : ['test'];
       } else {
         updateData.allowedModes = ['test'];
