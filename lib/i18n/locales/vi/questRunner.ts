@@ -32,5 +32,7 @@ export const questRunner = {
     accuracy: 'Độ chính xác',
     totalQuestions: 'Tổng số câu',
     restartPracticeBtn: 'Luyện tập Lại',
-    startOfficialFromTrainBtn: 'Bắt đầu Thi Chính thức Ngay'
+    startOfficialFromTrainBtn: 'Bắt đầu Thi Chính thức Ngay',
+    retryBtn: 'Thử lại kết nối',
+    networkError: 'Không thể kết nối đến máy chủ bài thi. Vui lòng kiểm tra kết nối mạng và thử lại.'
   };

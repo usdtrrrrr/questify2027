@@ -29,6 +29,7 @@ export const quests = {
     dualModeBadge: 'Chế độ Kép (Luyện tập + Thi)',
     trainModeOnly: 'Chỉ Luyện tập',
     testModeOnly: 'Chỉ Thi Chính thức',
+    perfectModeOnly: 'Chỉ Chế độ Hoàn Hảo',
     assignedToYou: 'Được chỉ định cho bạn',
     noTestsFound: 'Không tìm thấy bài thi nào phù hợp với bộ lọc.',
     chooseModeTitle: 'Chọn Chế độ Làm bài',

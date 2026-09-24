@@ -67,7 +67,11 @@ export function QuestCard({
           </span>
         ) : (
           <span className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold rounded-full uppercase tracking-wider">
-            {modes[0] === 'train' ? t('quests.trainModeOnly') : t('quests.testModeOnly')}
+            {modes[0] === 'train'
+              ? t('quests.trainModeOnly')
+              : modes[0] === 'perfect'
+              ? t('quests.perfectModeOnly')
+              : t('quests.testModeOnly')}
           </span>
         )}
       </div>

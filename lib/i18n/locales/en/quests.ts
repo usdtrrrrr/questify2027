@@ -29,6 +29,7 @@ export const quests = {
     dualModeBadge: 'Dual Mode (Train + Test)',
     trainModeOnly: 'Practice Training Only',
     testModeOnly: 'Official Evaluated Test Only',
+    perfectModeOnly: 'Perfect Mode Only',
     assignedToYou: 'Assigned to your account',
     noTestsFound: 'No assessments found matching your criteria.',
     chooseModeTitle: 'Choose How You Want to Take This Quest',

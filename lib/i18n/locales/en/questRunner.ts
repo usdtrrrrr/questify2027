@@ -32,5 +32,7 @@ export const questRunner = {
     accuracy: 'Accuracy',
     totalQuestions: 'Total Questions',
     restartPracticeBtn: 'Practice Again',
-    startOfficialFromTrainBtn: 'Take Official Test Now'
+    startOfficialFromTrainBtn: 'Take Official Test Now',
+    retryBtn: 'Retry Connection',
+    networkError: 'Unable to connect to the test server. Please check your internet connection and try again.'
   };

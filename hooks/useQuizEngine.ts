@@ -53,6 +53,13 @@ export function useQuizEngine(
   // Table of Contents / Flagging specific state
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const currentAttemptIdRef = useRef<string | null>(null);
+  const [retryTrigger, setRetryTrigger] = useState(0);
+
+  const retryInitQuest = useCallback(() => {
+    setAccessError(null);
+    setLoading(true);
+    setRetryTrigger(prev => prev + 1);
+  }, []);
 
   const toggleFlag = useCallback((qId: string) => {
     setFlagged(prev => ({ ...prev, [qId]: !prev[qId] }));
@@ -98,7 +105,22 @@ export function useQuizEngine(
           setLoading(false);
         } else {
           // No attempt ID in URL: fetch metadata
-          const data = await getQuestData(testId, null, providedCode);
+          let data: any = null;
+          let fetchAttempts = 0;
+          while (fetchAttempts < 2 && !data) {
+            try {
+              fetchAttempts++;
+              data = await getQuestData(testId, null, providedCode);
+            } catch (fetchErr: any) {
+              const msg = fetchErr?.message || '';
+              const isNetworkIssue = /network|failed to fetch|fetch failed/i.test(msg);
+              if (isNetworkIssue && fetchAttempts < 2) {
+                await new Promise(r => setTimeout(r, 600));
+                continue;
+              }
+              throw fetchErr;
+            }
+          }
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
@@ -110,15 +132,35 @@ export function useQuizEngine(
 
           if (modes.length === 1) {
             // Exactly 1 mode: auto-start attempt on server
-            const targetMode = modes[0] === 'train' ? 'train' : 'test';
-            const res = await fetch('/api/quest/start', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify({ testId, levelId: testId, mode: targetMode, code: providedCode })
-            });
+            const targetMode: 'train' | 'test' | 'perfect' =
+              modes[0] === 'train' ? 'train' : modes[0] === 'perfect' ? 'perfect' : 'test';
+
+            let res: Response | null = null;
+            let postAttempts = 0;
+            while (postAttempts < 2 && !res) {
+              try {
+                postAttempts++;
+                res = await fetch('/api/quest/start', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                  },
+                  body: JSON.stringify({ testId, levelId: testId, mode: targetMode, code: providedCode })
+                });
+              } catch (postErr: any) {
+                if (postAttempts < 2) {
+                  await new Promise(r => setTimeout(r, 600));
+                  continue;
+                }
+                throw postErr;
+              }
+            }
+
+            if (!res) {
+              throw new Error('Network error: Unable to contact server. Please retry.');
+            }
+
             let startData: any = {};
             const contentType = res.headers.get('content-type') || '';
             if (contentType.includes('application/json')) {
@@ -160,7 +202,8 @@ export function useQuizEngine(
       } catch (err: any) {
         if (!isMounted) return;
         console.error('Error initializing quest:', err);
-        setAccessError(err.message || 'Access Restricted');
+        const errMsg = err?.message || 'Access Restricted';
+        setAccessError(errMsg);
         setLoading(false);
       }
     }
@@ -170,7 +213,7 @@ export function useQuizEngine(
     return () => {
       isMounted = false;
     };
-  }, [testId, queryAttemptId, providedCode, router]);
+  }, [testId, queryAttemptId, providedCode, router, retryTrigger]);
 
   const handleSelectMode = async (mode: 'train' | 'test' | 'perfect') => {
     try {
@@ -591,6 +634,7 @@ export function useQuizEngine(
     handleRestartPractice,
     handleStartGradedTestFromTrain,
     flagged,
-    toggleFlag
+    toggleFlag,
+    retryInitQuest
   };
 }
