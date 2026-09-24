@@ -3,6 +3,7 @@
 import React from 'react';
 import { ChevronDown, Globe, Plus, Tag, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
 
 export const CANONICAL_CATEGORIES = [
   'Collaboration',
@@ -30,9 +31,27 @@ interface QuestionMetadataFormProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
   onTagsChange?: (tags: string[]) => void;
   showBankSharing?: boolean;
+  answerData?: {
+    question_type?: string;
+    options?: string[];
+    correct_answer?: string[];
+    statements?: string[];
+    matching_pairs?: { sideA: string; sideB: string }[];
+    zones?: any[];
+  };
+  onExplanationGenerated?: (explanation: string) => void;
+  onAiError?: (error: string) => void;
 }
 
-export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBankSharing = true }: QuestionMetadataFormProps) {
+export function QuestionMetadataForm({
+  formData,
+  onChange,
+  onTagsChange,
+  showBankSharing = true,
+  answerData,
+  onExplanationGenerated,
+  onAiError
+}: QuestionMetadataFormProps) {
   const { t, locale } = useLanguage();
   const [tagInput, setTagInput] = React.useState('');
 
@@ -219,7 +238,24 @@ export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBan
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-gray-700 mb-2">Explanation (Optional)</label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-bold text-gray-700">Explanation (Optional)</label>
+          {onExplanationGenerated && (
+            <GenerateExplanationButton
+              questionData={{
+                question_text: formData.question_text,
+                question_type: answerData?.question_type || 'single_choice',
+                options: answerData?.options || [],
+                correct_answer: answerData?.correct_answer || [],
+                statements: answerData?.statements || [],
+                matching_pairs: answerData?.matching_pairs || [],
+                zones: answerData?.zones || []
+              }}
+              onGenerated={onExplanationGenerated}
+              onError={onAiError}
+            />
+          )}
+        </div>
         <textarea
           name="explanation"
           value={formData.explanation || ''}

@@ -84,5 +84,10 @@ export const educator = {
     updatePublishStatusFailed: 'Failed to update published status.',
     atLeastOneModeRequired: 'At least one mode (Train, Test, or Perfect Mode) must be selected.',
     updateAllowedModesFailed: 'Failed to update allowed modes.',
-    updateStatusFailed: 'Failed to update status.'
+    updateStatusFailed: 'Failed to update status.',
+    generateWithAi: 'Generate with AI',
+    generatingExplanation: 'Generating...',
+    generateExplanationTooltip: 'Generate pedagogical explanation using Gemini AI based on question and correct answer',
+    enterQuestionFirstAlert: 'Please enter the question text first before generating an explanation.',
+    generateExplanationFailed: 'Failed to generate explanation. Please try again.'
   };

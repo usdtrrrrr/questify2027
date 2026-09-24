@@ -19,6 +19,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
     handleChange,
     handleSave,
     alertModal,
+    setAlertModal,
     closeAlertModal
   } = useQuestionEditor(id);
 
@@ -114,6 +115,23 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
           formData={formData}
           onChange={handleChange}
           onTagsChange={(newTags) => setFormData(prev => ({ ...prev, tags: newTags }))}
+          answerData={{
+            question_type: formData.question_type,
+            options: formData.options,
+            correct_answer: formData.correct_answer,
+            statements: formData.statements,
+            matching_pairs: formData.matching_pairs,
+            zones: formData.zones
+          }}
+          onExplanationGenerated={(exp) => setFormData(prev => ({ ...prev, explanation: exp }))}
+          onAiError={(errMsg) =>
+            setAlertModal({
+              isOpen: true,
+              title: 'Error',
+              message: errMsg,
+              type: 'error'
+            })
+          }
         />
       </div>
 

@@ -215,5 +215,10 @@ export const admin = {
   noTagsYet: 'Chưa có tag nào được thêm. Nhập tag phía trên hoặc bấm vào gợi ý.',
   jumpToTags: 'Quản lý Tags',
   questionSavedSuccess: 'Đã lưu câu hỏi thành công!',
-  questionSaveFailed: 'Không thể lưu câu hỏi.'
+  questionSaveFailed: 'Không thể lưu câu hỏi.',
+  generateWithAi: 'Tạo lời giải bằng AI',
+  generatingExplanation: 'Đang tạo...',
+  generateExplanationTooltip: 'Tự động tạo lời giải thích sư phạm chuẩn xác bằng Gemini AI dựa trên câu hỏi và đáp án đúng',
+  enterQuestionFirstAlert: 'Vui lòng nhập nội dung câu hỏi trước khi tạo giải thích bằng AI.',
+  generateExplanationFailed: 'Không thể tạo giải thích bằng AI. Vui lòng thử lại.'
 };

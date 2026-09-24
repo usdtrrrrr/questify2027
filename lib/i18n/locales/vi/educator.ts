@@ -84,5 +84,10 @@ export const educator = {
     updatePublishStatusFailed: 'Không thể cập nhật trạng thái xuất bản.',
     atLeastOneModeRequired: 'Phải chọn ít nhất một chế độ làm bài (Luyện tập, Kiểm tra hoặc Chế độ Tuyệt đối).',
     updateAllowedModesFailed: 'Không thể cập nhật các chế độ cho phép.',
-    updateStatusFailed: 'Không thể cập nhật trạng thái.'
+    updateStatusFailed: 'Không thể cập nhật trạng thái.',
+    generateWithAi: 'Tạo lời giải bằng AI',
+    generatingExplanation: 'Đang tạo...',
+    generateExplanationTooltip: 'Tự động tạo lời giải thích sư phạm chuẩn xác bằng Gemini AI dựa trên câu hỏi và đáp án đúng',
+    enterQuestionFirstAlert: 'Vui lòng nhập nội dung câu hỏi trước khi tạo giải thích bằng AI.',
+    generateExplanationFailed: 'Không thể tạo giải thích bằng AI. Vui lòng thử lại.'
   };

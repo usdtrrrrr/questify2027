@@ -215,5 +215,10 @@ export const admin = {
   noTagsYet: 'No tags added yet. Type a tag above or click a suggestion.',
   jumpToTags: 'Manage Tags',
   questionSavedSuccess: 'Question saved successfully!',
-  questionSaveFailed: 'Failed to save question.'
+  questionSaveFailed: 'Failed to save question.',
+  generateWithAi: 'Generate with AI',
+  generatingExplanation: 'Generating...',
+  generateExplanationTooltip: 'Generate pedagogical explanation using Gemini AI based on question and correct answer',
+  enterQuestionFirstAlert: 'Please enter the question text first before generating an explanation.',
+  generateExplanationFailed: 'Failed to generate explanation. Please try again.'
 };

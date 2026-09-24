@@ -6,6 +6,7 @@ import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
 import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
+import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
 
 interface AddQuestionModalProps {
   testId?: string;
@@ -328,7 +329,22 @@ export function AddQuestionModal({
 
           {/* Explanation */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">Explanation (Optional)</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-gray-700">Explanation (Optional)</label>
+              <GenerateExplanationButton
+                questionData={{
+                  question_text: form.question_text,
+                  question_type: form.question_type,
+                  options: form.options,
+                  correct_answer: form.correct_answer,
+                  statements: form.statements,
+                  matching_pairs: form.matching_pairs,
+                  zones: form.zones
+                }}
+                onGenerated={(exp) => setForm(prev => ({ ...prev, explanation: exp }))}
+                onError={(err) => setQuestionError(err)}
+              />
+            </div>
             <textarea
               rows={2}
               value={form.explanation}
