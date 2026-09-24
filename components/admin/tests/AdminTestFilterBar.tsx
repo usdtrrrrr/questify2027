@@ -14,7 +14,8 @@ import {
   Lock,
   Globe,
   SlidersHorizontal,
-  ArrowUpDown
+  ArrowUpDown,
+  ChevronDown
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -273,63 +274,83 @@ export function AdminTestFilterBar({
           {/* Creator Dropdown */}
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Creator:</span>
-            <select
-              value={creatorFilter}
-              onChange={(e) => onCreatorFilterChange(e.target.value as CreatorFilter)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="all">All Creators</option>
-              <option value="admin">Created by Admin</option>
-              <option value="educator">Educators / Custom</option>
-              <option value="system">System Defaults</option>
-            </select>
+            <div className="relative">
+              <select
+                value={creatorFilter}
+                onChange={(e) => onCreatorFilterChange(e.target.value as CreatorFilter)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="all">All Creators</option>
+                <option value="admin">Created by Admin</option>
+                <option value="educator">Educators / Custom</option>
+                <option value="system">System Defaults</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           {/* Access Control Dropdown */}
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Access:</span>
-            <select
-              value={accessFilter}
-              onChange={(e) => onAccessFilterChange(e.target.value as AccessFilter)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="all">All Access Types</option>
-              <option value="public">Public (No Passcode)</option>
-              <option value="protected">Passcode / Restricted</option>
-            </select>
+            <div className="relative">
+              <select
+                value={accessFilter}
+                onChange={(e) => onAccessFilterChange(e.target.value as AccessFilter)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="all">All Access Types</option>
+                <option value="public">Public (No Passcode)</option>
+                <option value="protected">Passcode / Restricted</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           {/* Difficulty Dropdown */}
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Difficulty:</span>
-            <select
-              value={difficultyFilter}
-              onChange={(e) => onDifficultyFilterChange(e.target.value as DifficultyFilter)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="all">All Difficulties</option>
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
+            <div className="relative">
+              <select
+                value={difficultyFilter}
+                onChange={(e) => onDifficultyFilterChange(e.target.value as DifficultyFilter)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="all">All Difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           {/* Category Dropdown (if categories exist) */}
           {availableCategories.length > 0 && (
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Category:</span>
-              <select
-                value={categoryFilter}
-                onChange={(e) => onCategoryFilterChange(e.target.value)}
-                className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer max-w-[160px] truncate"
-              >
-                <option value="">All Categories</option>
-                {availableCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => onCategoryFilterChange(e.target.value)}
+                  className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer max-w-[160px] truncate"
+                >
+                  <option value="">All Categories</option>
+                  {availableCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </div>
+              </div>
             </div>
           )}
 
@@ -337,18 +358,23 @@ export function AdminTestFilterBar({
           {availableTags.length > 0 && (
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Tag:</span>
-              <select
-                value={selectedTag}
-                onChange={(e) => onTagChange(e.target.value)}
-                className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer max-w-[130px] truncate"
-              >
-                <option value="">All Tags</option>
-                {availableTags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    #{tag}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedTag}
+                  onChange={(e) => onTagChange(e.target.value)}
+                  className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer max-w-[130px] truncate"
+                >
+                  <option value="">All Tags</option>
+                  {availableTags.map((tag) => (
+                    <option key={tag} value={tag}>
+                      #{tag}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -358,16 +384,21 @@ export function AdminTestFilterBar({
           {/* Sort By Dropdown */}
           <div className="flex items-center gap-1.5">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value as SortOption)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="newest">Recently Updated</option>
-              <option value="title_asc">Title (A to Z)</option>
-              <option value="questions_desc">Most Questions</option>
-              <option value="passing_desc">Passing Score %</option>
-            </select>
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => onSortByChange(e.target.value as SortOption)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="newest">Recently Updated</option>
+                <option value="title_asc">Title (A to Z)</option>
+                <option value="questions_desc">Most Questions</option>
+                <option value="passing_desc">Passing Score %</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           <div className="text-slate-500 font-medium whitespace-nowrap">

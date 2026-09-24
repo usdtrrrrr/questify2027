@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, ArrowUpDown } from 'lucide-react';
+import { Search, ArrowUpDown, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { SubmissionHistorySortOption } from '@/hooks/useSubmissionHistory';
 
@@ -85,18 +85,19 @@ export function HistoryFilterBar({
         </button>
 
         {/* Sort selector */}
-        <div className="flex items-center gap-1 bg-white border border-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-700">
-          <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
+        <div className="relative flex items-center bg-white border border-gray-300 pl-2.5 pr-7 py-1.5 rounded-lg text-xs font-semibold text-gray-700">
+          <ArrowUpDown className="w-3.5 h-3.5 text-gray-400 mr-1 shrink-0" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SubmissionHistorySortOption)}
-            className="bg-transparent outline-none cursor-pointer text-xs font-bold text-gray-700"
+            className="appearance-none bg-transparent outline-none cursor-pointer text-xs font-bold text-gray-700 pr-1"
           >
             <option value="date-desc">Mới nhất</option>
             <option value="date-asc">Cũ nhất</option>
             <option value="score-desc">Điểm cao nhất</option>
             <option value="score-asc">Điểm thấp nhất</option>
           </select>
+          <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2" />
         </div>
       </div>
     </div>

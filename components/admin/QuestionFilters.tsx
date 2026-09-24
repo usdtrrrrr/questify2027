@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Plus, Upload, X, RotateCcw, FileSpreadsheet } from 'lucide-react';
+import { Search, Plus, Upload, X, RotateCcw, FileSpreadsheet, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionFiltersProps {
@@ -93,39 +93,49 @@ export function QuestionFilters({
 
         {/* Filters Group */}
         <div className="flex gap-2 flex-wrap sm:flex-nowrap items-center">
-          <select
-            id="select-admin-question-test"
-            value={currentSelectedTest}
-            onChange={(e) => handleTestSelect(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[150px] max-w-[260px] truncate text-gray-800"
-          >
-            <option value="">{t('admin.allTests', undefined, 'All Tests')}</option>
-            {testOptions && testOptions.length > 0
-              ? testOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.title}
-                  </option>
-                ))
-              : availableLevels.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-          </select>
+          <div className="relative">
+            <select
+              id="select-admin-question-test"
+              value={currentSelectedTest}
+              onChange={(e) => handleTestSelect(e.target.value)}
+              className="appearance-none pl-3 pr-8 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[150px] max-w-[260px] truncate text-gray-800 cursor-pointer"
+            >
+              <option value="">{t('admin.allTests', undefined, 'All Tests')}</option>
+              {testOptions && testOptions.length > 0
+                ? testOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.title}
+                    </option>
+                  ))
+                : availableLevels.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {lvl}
+                    </option>
+                  ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+              <ChevronDown className="w-3.5 h-3.5" />
+            </div>
+          </div>
 
-          <select
-            id="select-admin-question-type"
-            value={selectedType}
-            onChange={(e) => onTypeChange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[130px] capitalize text-gray-800"
-          >
-            <option value="">{t('admin.allTypes')}</option>
-            {availableTypes.map((tItem) => (
-              <option key={tItem} value={tItem}>
-                {tItem.replace(/_/g, ' ')}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="select-admin-question-type"
+              value={selectedType}
+              onChange={(e) => onTypeChange(e.target.value)}
+              className="appearance-none pl-3 pr-8 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[130px] capitalize text-gray-800 cursor-pointer"
+            >
+              <option value="">{t('admin.allTypes')}</option>
+              {availableTypes.map((tItem) => (
+                <option key={tItem} value={tItem}>
+                  {tItem.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+              <ChevronDown className="w-3.5 h-3.5" />
+            </div>
+          </div>
 
           {hasActiveFilters && onResetFilters && (
             <button

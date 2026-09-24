@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, ChevronDown } from 'lucide-react';
 import { AnswerEditorData } from '@/lib/types';
 
 interface DragDropClassificationEditorProps {
@@ -182,17 +182,20 @@ export function DragDropClassificationEditor({ data, onChange }: DragDropClassif
                 placeholder={`Item text ${i + 1}`}
               />
               <div className="flex items-center gap-2 shrink-0">
-                <select
-                  value={item.correct_zone}
-                  onChange={(e) => handleItemZoneChange(i, e.target.value)}
-                  className="bg-white text-ink px-3 py-2.5 border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 rounded-xl outline-none transition-all duration-200 text-sm font-medium cursor-pointer"
-                >
-                  {zones.map((zone) => (
-                    <option key={zone.id} value={zone.id}>
-                      {zone.label || `Zone (${zone.id})`}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={item.correct_zone}
+                    onChange={(e) => handleItemZoneChange(i, e.target.value)}
+                    className="appearance-none bg-white text-ink pl-3 pr-8 py-2.5 border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 rounded-xl outline-none transition-all duration-200 text-sm font-medium cursor-pointer"
+                  >
+                    {zones.map((zone) => (
+                      <option key={zone.id} value={zone.id}>
+                        {zone.label || `Zone (${zone.id})`}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </div>
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(i)}

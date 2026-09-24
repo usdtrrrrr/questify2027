@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Trash2, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw } from 'lucide-react';
+import { Trash2, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface QuestionTableProps {
@@ -294,17 +294,22 @@ export function QuestionTable({
           {onLimitChange && (
             <div className="flex items-center gap-1.5 pl-3 border-l border-gray-300">
               <span className="text-gray-500">{isVi ? 'Số câu/trang:' : 'Per page:'}</span>
-              <select
-                id="select-questions-limit"
-                value={safeLimit}
-                onChange={(e) => onLimitChange(Number(e.target.value))}
-                className="px-2 py-1 border border-gray-300 rounded-lg bg-white text-gray-800 font-semibold focus:ring-2 focus:ring-[#4F46E5] outline-none cursor-pointer"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
+              <div className="relative">
+                <select
+                  id="select-questions-limit"
+                  value={safeLimit}
+                  onChange={(e) => onLimitChange(Number(e.target.value))}
+                  className="appearance-none pl-2 pr-6 py-1 border border-gray-300 rounded-lg bg-white text-gray-800 font-semibold focus:ring-2 focus:ring-[#4F46E5] outline-none cursor-pointer"
+                >
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                  <option value={100}>100</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-gray-400">
+                  <ChevronDown className="w-3 h-3" />
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, CheckCircle2, XCircle, Loader2, Save } from 'lucide-react';
+import { X, CheckCircle2, XCircle, Loader2, Save, ChevronDown } from 'lucide-react';
 import { AdminResultSummary } from '@/lib/repository';
 
 interface EditResultModalProps {
@@ -160,15 +160,20 @@ export function EditResultModal({
             <label className="block text-xs font-bold text-gray-700 mb-1">
               Pass / Fail Status Override
             </label>
-            <select
-              value={passOverride}
-              onChange={(e) => setPassOverride(e.target.value as any)}
-              className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-            >
-              <option value="auto">Automatic (Based on score ≥{threshold}%)</option>
-              <option value="pass">Force Pass (Override)</option>
-              <option value="fail">Force Fail (Override)</option>
-            </select>
+            <div className="relative">
+              <select
+                value={passOverride}
+                onChange={(e) => setPassOverride(e.target.value as any)}
+                className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+              >
+                <option value="auto">Automatic (Based on score ≥{threshold}%)</option>
+                <option value="pass">Force Pass (Override)</option>
+                <option value="fail">Force Fail (Override)</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
             <p className="text-[11px] text-gray-400 mt-1">
               Override allows you to mark students as passed/failed regardless of numeric score.
             </p>
@@ -179,14 +184,19 @@ export function EditResultModal({
             <label className="block text-xs font-bold text-gray-700 mb-1">
               Submission Mode
             </label>
-            <select
-              value={mode}
-              onChange={(e) => setMode(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-            >
-              <option value="test">Timed Assessment Exam</option>
-              <option value="train">Practice / Training Mode</option>
-            </select>
+            <div className="relative">
+              <select
+                value={mode}
+                onChange={(e) => setMode(e.target.value)}
+                className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+              >
+                <option value="test">Timed Assessment Exam</option>
+                <option value="train">Practice / Training Mode</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           {/* Admin Notes */}

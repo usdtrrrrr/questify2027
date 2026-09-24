@@ -21,7 +21,8 @@ import {
   FileQuestion,
   Search,
   Filter,
-  Info
+  Info,
+  ChevronDown
 } from 'lucide-react';
 import { TestDetailedStats, TestSubmissionSummary } from '@/lib/repository';
 
@@ -455,26 +456,32 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
             </div>
 
             {/* Mode filter */}
-            <select
-              value={modeFilter}
-              onChange={(e: any) => setModeFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-gray-50 border border-gray-200 text-gray-700 outline-none cursor-pointer"
-            >
-              <option value="all">All Modes</option>
-              <option value="test">Test Mode</option>
-              <option value="train">Train Mode</option>
-            </select>
+            <div className="relative">
+              <select
+                value={modeFilter}
+                onChange={(e: any) => setModeFilter(e.target.value)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 text-xs font-bold rounded-xl bg-gray-50 border border-gray-200 text-gray-700 outline-none cursor-pointer"
+              >
+                <option value="all">All Modes</option>
+                <option value="test">Test Mode</option>
+                <option value="train">Train Mode</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+            </div>
 
             {/* Status filter */}
-            <select
-              value={statusFilter}
-              onChange={(e: any) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-gray-50 border border-gray-200 text-gray-700 outline-none cursor-pointer"
-            >
-              <option value="all">All Results</option>
-              <option value="passed">Passed Only</option>
-              <option value="failed">Needs Review</option>
-            </select>
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e: any) => setStatusFilter(e.target.value)}
+                className="appearance-none pl-2.5 pr-7 py-1.5 text-xs font-bold rounded-xl bg-gray-50 border border-gray-200 text-gray-700 outline-none cursor-pointer"
+              >
+                <option value="all">All Results</option>
+                <option value="passed">Passed Only</option>
+                <option value="failed">Needs Review</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+            </div>
           </div>
         </div>
 

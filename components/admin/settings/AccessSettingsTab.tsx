@@ -1,6 +1,6 @@
 'use client';
 
-import { Users } from 'lucide-react';
+import { Users, ChevronDown } from 'lucide-react';
 import { SiteSettings } from '@/lib/types/settings';
 
 interface AccessSettingsTabProps {
@@ -51,14 +51,19 @@ export function AccessSettingsTab({ settings, setSettings }: AccessSettingsTabPr
 
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Default Role Assigned on Signup</label>
-            <select
-              value={settings.defaultUserRole}
-              onChange={(e) => setSettings({ ...settings, defaultUserRole: e.target.value as any })}
-              className="w-full text-xs font-semibold px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] outline-none cursor-pointer"
-            >
-              <option value="user">User / Student</option>
-              <option value="educator">Educator</option>
-            </select>
+            <div className="relative">
+              <select
+                value={settings.defaultUserRole}
+                onChange={(e) => setSettings({ ...settings, defaultUserRole: e.target.value as any })}
+                className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#4F46E5] outline-none cursor-pointer bg-white"
+              >
+                <option value="user">User / Student</option>
+                <option value="educator">Educator</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
         </div>
 

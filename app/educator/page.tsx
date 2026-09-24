@@ -18,7 +18,8 @@ import {
   Trash2,
   BarChart3,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  ChevronDown
 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
 import { useEducatorTests } from '@/hooks/useEducatorTests';
@@ -248,18 +249,19 @@ export default function EducatorDashboardPage() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-700">
+          <div className="relative flex items-center gap-2 bg-gray-50 border border-gray-200 pl-3 pr-7 py-2 rounded-xl text-xs font-bold text-gray-700">
             <ArrowUpDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
             <select
               value={sortBy}
               onChange={(e: any) => setSortBy(e.target.value)}
-              className="bg-transparent outline-none cursor-pointer font-bold text-xs"
+              className="appearance-none bg-transparent outline-none cursor-pointer font-bold text-xs pr-2"
             >
               <option value="newest">{t('educator.sortByRecent')}</option>
               <option value="submissions">{t('educator.totalSubmissions')}</option>
               <option value="questions">{t('educator.sortByQuestions')}</option>
               <option value="title">{t('educator.sortByTitle')}</option>
             </select>
+            <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2" />
           </div>
         </div>
       </div>

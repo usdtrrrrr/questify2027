@@ -707,18 +707,21 @@ export function SmartQuestionUploadModal({
                         </span>
                       )}
                     </div>
-                    <select
-                      value={mapping.question_text || ''}
-                      onChange={(e) => setMapping({ ...mapping, question_text: e.target.value })}
-                      className="w-full p-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none"
-                    >
-                      <option value="">-- Select CSV Column --</option>
-                      {rawHeaders.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={mapping.question_text || ''}
+                        onChange={(e) => setMapping({ ...mapping, question_text: e.target.value })}
+                        className="w-full appearance-none pl-2.5 pr-8 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+                      >
+                        <option value="">-- Select CSV Column --</option>
+                        {rawHeaders.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   {/* 2. Correct Answer */}
@@ -734,18 +737,21 @@ export function SmartQuestionUploadModal({
                         </span>
                       )}
                     </div>
-                    <select
-                      value={mapping.correct_answer || ''}
-                      onChange={(e) => setMapping({ ...mapping, correct_answer: e.target.value })}
-                      className="w-full p-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none"
-                    >
-                      <option value="">-- Select CSV Column (e.g. Answer, Key, Đáp án) --</option>
-                      {rawHeaders.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={mapping.correct_answer || ''}
+                        onChange={(e) => setMapping({ ...mapping, correct_answer: e.target.value })}
+                        className="w-full appearance-none pl-2.5 pr-8 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+                      >
+                        <option value="">-- Select CSV Column (e.g. Answer, Key, Đáp án) --</option>
+                        {rawHeaders.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
@@ -817,11 +823,11 @@ export function SmartQuestionUploadModal({
                       )}
                     </div>
                   ) : (
-                    <div>
+                    <div className="relative">
                       <select
                         value={mapping.options_single_column || ''}
                         onChange={(e) => setMapping({ ...mapping, options_single_column: e.target.value })}
-                        className="w-full p-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none"
+                        className="w-full appearance-none pl-2.5 pr-8 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:ring-1 focus:ring-primary outline-none cursor-pointer"
                       >
                         <option value="">-- Select Column holding delimited choices --</option>
                         {rawHeaders.map((h) => (
@@ -830,6 +836,7 @@ export function SmartQuestionUploadModal({
                           </option>
                         ))}
                       </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                     </div>
                   )}
                 </div>
@@ -839,52 +846,61 @@ export function SmartQuestionUploadModal({
                   {/* Explanation */}
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <label className="text-[11px] font-bold text-slate-700">Explanation / Rationale</label>
-                    <select
-                      value={mapping.explanation || ''}
-                      onChange={(e) => setMapping({ ...mapping, explanation: e.target.value })}
-                      className="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
-                    >
-                      <option value="">(None / Leave blank)</option>
-                      {rawHeaders.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={mapping.explanation || ''}
+                        onChange={(e) => setMapping({ ...mapping, explanation: e.target.value })}
+                        className="w-full appearance-none pl-2 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 cursor-pointer outline-none"
+                      >
+                        <option value="">(None / Leave blank)</option>
+                        {rawHeaders.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   {/* Question Type column if present */}
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <label className="text-[11px] font-bold text-slate-700">Question Type Column</label>
-                    <select
-                      value={mapping.question_type || ''}
-                      onChange={(e) => setMapping({ ...mapping, question_type: e.target.value })}
-                      className="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
-                    >
-                      <option value="">(Not in CSV - Use Auto-Infer)</option>
-                      {rawHeaders.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={mapping.question_type || ''}
+                        onChange={(e) => setMapping({ ...mapping, question_type: e.target.value })}
+                        className="w-full appearance-none pl-2 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 cursor-pointer outline-none"
+                      >
+                        <option value="">(Not in CSV - Use Auto-Infer)</option>
+                        {rawHeaders.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   {/* Difficulty column if present */}
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <label className="text-[11px] font-bold text-slate-700">Difficulty Column</label>
-                    <select
-                      value={mapping.difficulty || ''}
-                      onChange={(e) => setMapping({ ...mapping, difficulty: e.target.value })}
-                      className="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
-                    >
-                      <option value="">(Not in CSV - Use Default)</option>
-                      {rawHeaders.map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={mapping.difficulty || ''}
+                        onChange={(e) => setMapping({ ...mapping, difficulty: e.target.value })}
+                        className="w-full appearance-none pl-2 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 cursor-pointer outline-none"
+                      >
+                        <option value="">(Not in CSV - Use Default)</option>
+                        {rawHeaders.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -928,15 +944,18 @@ export function SmartQuestionUploadModal({
                       </label>
                       <div className="flex items-center gap-1.5 text-xs text-slate-600">
                         <span>Fallback:</span>
-                        <select
-                          value={strategies.defaultType}
-                          onChange={(e) => setStrategies({ ...strategies, defaultType: e.target.value })}
-                          className="p-1 rounded border border-slate-200 text-xs font-semibold bg-white"
-                        >
-                          <option value="single_choice">Single Choice</option>
-                          <option value="multiple_choice">Multiple Choice</option>
-                          <option value="multiple_true_false">True / False</option>
-                        </select>
+                        <div className="relative inline-flex items-center">
+                          <select
+                            value={strategies.defaultType}
+                            onChange={(e) => setStrategies({ ...strategies, defaultType: e.target.value })}
+                            className="appearance-none pl-2 pr-6 py-1 rounded border border-slate-200 text-xs font-semibold bg-white cursor-pointer outline-none"
+                          >
+                            <option value="single_choice">Single Choice</option>
+                            <option value="multiple_choice">Multiple Choice</option>
+                            <option value="multiple_true_false">True / False</option>
+                          </select>
+                          <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none absolute right-1.5" />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -981,15 +1000,18 @@ export function SmartQuestionUploadModal({
                     </p>
                     <div className="flex items-center gap-2 pt-1 text-xs">
                       <span className="text-slate-600 font-medium">Level:</span>
-                      <select
-                        value={strategies.defaultDifficulty}
-                        onChange={(e) => setStrategies({ ...strategies, defaultDifficulty: e.target.value })}
-                        className="p-1 rounded border border-slate-200 text-xs font-semibold bg-white"
-                      >
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
-                      </select>
+                      <div className="relative inline-flex items-center">
+                        <select
+                          value={strategies.defaultDifficulty}
+                          onChange={(e) => setStrategies({ ...strategies, defaultDifficulty: e.target.value })}
+                          className="appearance-none pl-2 pr-6 py-1 rounded border border-slate-200 text-xs font-semibold bg-white cursor-pointer outline-none"
+                        >
+                          <option value="easy">Easy</option>
+                          <option value="medium">Medium</option>
+                          <option value="hard">Hard</option>
+                        </select>
+                        <ChevronDown className="w-3 h-3 text-slate-400 pointer-events-none absolute right-1.5" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1002,18 +1024,21 @@ export function SmartQuestionUploadModal({
                     <span className="font-bold text-slate-800">Target Level / Test ID:</span>
                     <p className="text-[11px] text-slate-500">Associate imported questions with this test identifier.</p>
                   </div>
-                  <select
-                    value={selectedLevelId}
-                    onChange={(e) => setSelectedLevelId(e.target.value)}
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white font-mono text-xs"
-                  >
-                    {availableLevels.map((lvl) => (
-                      <option key={lvl} value={lvl}>
-                        {lvl}
-                      </option>
-                    ))}
-                    {availableLevels.length === 0 && <option value="level1_gm_1">level1_gm_1</option>}
-                  </select>
+                  <div className="relative inline-flex items-center">
+                    <select
+                      value={selectedLevelId}
+                      onChange={(e) => setSelectedLevelId(e.target.value)}
+                      className="appearance-none pl-2.5 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-xs cursor-pointer outline-none"
+                    >
+                      {availableLevels.map((lvl) => (
+                        <option key={lvl} value={lvl}>
+                          {lvl}
+                        </option>
+                      ))}
+                      {availableLevels.length === 0 && <option value="level1_gm_1">level1_gm_1</option>}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2" />
+                  </div>
                 </div>
               )}
 

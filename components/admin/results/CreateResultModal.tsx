@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Plus, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { X, Plus, CheckCircle2, XCircle, Loader2, ChevronDown } from 'lucide-react';
 
 interface CreateResultModalProps {
   isOpen: boolean;
@@ -176,20 +176,25 @@ export function CreateResultModal({
             </div>
 
             {selectedUserType === 'select' ? (
-              <select
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                disabled={loadingUsers}
-                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-                required
-              >
-                {loadingUsers && <option value="">Loading users...</option>}
-                {usersList.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} ({u.email})
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedUserId}
+                  onChange={(e) => setSelectedUserId(e.target.value)}
+                  disabled={loadingUsers}
+                  className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+                  required
+                >
+                  {loadingUsers && <option value="">Loading users...</option>}
+                  {usersList.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} ({u.email})
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </div>
+              </div>
             ) : (
               <input
                 type="text"
@@ -232,18 +237,23 @@ export function CreateResultModal({
             </div>
 
             {selectedTestType === 'select' ? (
-              <select
-                value={selectedLevelId}
-                onChange={(e) => setSelectedLevelId(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-                required
-              >
-                {availableTests.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title} ({t.id})
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedLevelId}
+                  onChange={(e) => setSelectedLevelId(e.target.value)}
+                  className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+                  required
+                >
+                  {availableTests.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title} ({t.id})
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </div>
+              </div>
             ) : (
               <input
                 type="text"
@@ -313,14 +323,19 @@ export function CreateResultModal({
               <label className="block text-xs font-bold text-gray-700 mb-1">
                 Assessment Mode
               </label>
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-              >
-                <option value="test">Timed Assessment</option>
-                <option value="train">Practice Mode</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value)}
+                  className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+                >
+                  <option value="test">Timed Assessment</option>
+                  <option value="train">Practice Mode</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </div>
+              </div>
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">
@@ -340,15 +355,20 @@ export function CreateResultModal({
             <label className="block text-xs font-bold text-gray-700 mb-1">
               Pass / Fail Override
             </label>
-            <select
-              value={passOverride}
-              onChange={(e) => setPassOverride(e.target.value as any)}
-              className="w-full px-3 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
-            >
-              <option value="auto">Automatic (Based on score ≥70%)</option>
-              <option value="pass">Force Pass</option>
-              <option value="fail">Force Fail</option>
-            </select>
+            <div className="relative">
+              <select
+                value={passOverride}
+                onChange={(e) => setPassOverride(e.target.value as any)}
+                className="w-full appearance-none pl-3 pr-8 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-xl focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 outline-none cursor-pointer"
+              >
+                <option value="auto">Automatic (Based on score ≥70%)</option>
+                <option value="pass">Force Pass</option>
+                <option value="fail">Force Fail</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
 
           {/* Admin Notes */}

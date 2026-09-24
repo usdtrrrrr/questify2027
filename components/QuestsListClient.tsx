@@ -9,7 +9,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
@@ -411,12 +411,12 @@ export function QuestsListClient({
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Category Filter */}
             {availableCategories.length > 0 && (
-              <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <div className="relative flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pl-3 pr-2 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Filter className="w-3.5 h-3.5 text-slate-400 mr-1 shrink-0" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-transparent outline-none cursor-pointer text-xs font-bold"
+                  className="appearance-none bg-transparent outline-none cursor-pointer text-xs font-bold pr-5"
                 >
                   <option value="all">Tất cả danh mục ({levels.length})</option>
                   {availableCategories.map((cat) => (
@@ -425,22 +425,24 @@ export function QuestsListClient({
                     </option>
                   ))}
                 </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2" />
               </div>
             )}
 
             {/* Sort Filter */}
-            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+            <div className="relative flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pl-3 pr-2 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 mr-1 shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent outline-none cursor-pointer text-xs font-bold"
+                className="appearance-none bg-transparent outline-none cursor-pointer text-xs font-bold pr-5"
               >
                 <option value="newest">Mới nhất</option>
                 <option value="title">Tên A-Z</option>
                 <option value="questions">Nhiều câu hỏi nhất</option>
                 <option value="duration">Thời gian làm bài</option>
               </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2" />
             </div>
 
             {isFiltered && (

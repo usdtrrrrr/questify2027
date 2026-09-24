@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap, Pencil } from 'lucide-react';
+import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap, Pencil, ChevronDown } from 'lucide-react';
 import { UserItem } from './types';
 import { getRoleBadgeStyle } from './UserRoleBadge';
 import { getStatusBadgeStyle } from './UserStatusBadge';
@@ -80,33 +80,35 @@ export function UserTable({
           </div>
 
           {/* Role Filter Dropdown */}
-          <div className="relative flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 border border-gray-300 rounded-xl">
+          <div className="relative flex items-center gap-1.5 bg-gray-50 pl-3 pr-7 py-1.5 border border-gray-300 rounded-xl">
             <Filter className="w-3.5 h-3.5 text-gray-500 shrink-0" />
             <select
               value={selectedRole}
               onChange={(e) => onRoleFilterChange(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer"
+              className="appearance-none bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer pr-1"
             >
               <option value="all">{t('admin.allRoles')}</option>
               <option value="user">{t('admin.studentsUsers')}</option>
               <option value="educator">{t('admin.educators')}</option>
               <option value="admin">{t('admin.admins')}</option>
             </select>
+            <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2" />
           </div>
 
           {/* Status Filter Dropdown */}
           {onStatusFilterChange && (
-            <div className="relative flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 border border-gray-300 rounded-xl">
+            <div className="relative flex items-center gap-1.5 bg-gray-50 pl-3 pr-7 py-1.5 border border-gray-300 rounded-xl">
               <select
                 value={selectedStatus}
                 onChange={(e) => onStatusFilterChange(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer"
+                className="appearance-none bg-transparent text-xs font-semibold text-gray-700 outline-none cursor-pointer pr-1"
               >
                 <option value="all">{t('admin.allStatuses')}</option>
                 <option value="active">{t('admin.activeOnly')}</option>
                 <option value="suspended">{t('admin.suspendedOnly')}</option>
                 <option value="inactive">{t('admin.inactiveOnly')}</option>
               </select>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2" />
             </div>
           )}
 

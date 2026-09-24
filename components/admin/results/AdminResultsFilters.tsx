@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Plus, Trash2, RefreshCw, X, Filter } from 'lucide-react';
+import { Search, Plus, Trash2, RefreshCw, X, Filter, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface AdminResultsFiltersProps {
@@ -126,52 +126,72 @@ export function AdminResultsFilters({
         </div>
 
         {/* Test Filter */}
-        <select
-          value={selectedTest}
-          onChange={(e) => onTestChange(e.target.value)}
-          className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer max-w-[200px] truncate"
-        >
-          <option value="all">{t('admin.allAssessmentsFilter')} ({availableTests.length})</option>
-          {availableTests.map((tItem) => (
-            <option key={tItem.id} value={tItem.id}>
-              {tItem.title}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            value={selectedTest}
+            onChange={(e) => onTestChange(e.target.value)}
+            className="appearance-none pl-3 pr-8 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer max-w-[200px] truncate"
+          >
+            <option value="all">{t('admin.allAssessmentsFilter')} ({availableTests.length})</option>
+            {availableTests.map((tItem) => (
+              <option key={tItem.id} value={tItem.id}>
+                {tItem.title}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+            <ChevronDown className="w-3.5 h-3.5" />
+          </div>
+        </div>
 
         {/* Mode Filter */}
-        <select
-          value={selectedMode}
-          onChange={(e) => onModeChange(e.target.value)}
-          className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer"
-        >
-          <option value="all">{t('admin.allModesFilter')}</option>
-          <option value="test">{t('admin.timedExams')}</option>
-          <option value="train">{t('admin.practiceRuns')}</option>
-        </select>
+        <div className="relative">
+          <select
+            value={selectedMode}
+            onChange={(e) => onModeChange(e.target.value)}
+            className="appearance-none pl-3 pr-8 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer"
+          >
+            <option value="all">{t('admin.allModesFilter')}</option>
+            <option value="test">{t('admin.timedExams')}</option>
+            <option value="train">{t('admin.practiceRuns')}</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+            <ChevronDown className="w-3.5 h-3.5" />
+          </div>
+        </div>
 
         {/* Status Filter */}
-        <select
-          value={selectedStatus}
-          onChange={(e) => onStatusChange(e.target.value)}
-          className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer"
-        >
-          <option value="all">{t('admin.allStatusesFilter')}</option>
-          <option value="passed">{t('admin.passedFilter')}</option>
-          <option value="failed">{t('admin.failedFilter')}</option>
-        </select>
+        <div className="relative">
+          <select
+            value={selectedStatus}
+            onChange={(e) => onStatusChange(e.target.value)}
+            className="appearance-none pl-3 pr-8 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer"
+          >
+            <option value="all">{t('admin.allStatusesFilter')}</option>
+            <option value="passed">{t('admin.passedFilter')}</option>
+            <option value="failed">{t('admin.failedFilter')}</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+            <ChevronDown className="w-3.5 h-3.5" />
+          </div>
+        </div>
 
         {/* Sort */}
-        <select
-          value={sortBy}
-          onChange={(e) => onSortChange(e.target.value)}
-          className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer ml-auto"
-        >
-          <option value="date-desc">{t('admin.newestFirst')}</option>
-          <option value="date-asc">{t('admin.oldestFirst')}</option>
-          <option value="score-desc">{t('admin.highestScoreFirst')}</option>
-          <option value="score-asc">{t('admin.lowestScoreFirst')}</option>
-        </select>
+        <div className="relative ml-auto">
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value)}
+            className="appearance-none pl-3 pr-8 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 font-semibold focus:outline-none focus:border-[#4F46E5] focus:bg-white cursor-pointer"
+          >
+            <option value="date-desc">{t('admin.newestFirst')}</option>
+            <option value="date-asc">{t('admin.oldestFirst')}</option>
+            <option value="score-desc">{t('admin.highestScoreFirst')}</option>
+            <option value="score-asc">{t('admin.lowestScoreFirst')}</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+            <ChevronDown className="w-3.5 h-3.5" />
+          </div>
+        </div>
 
         {/* Clear filters */}
         {hasActiveFilters && (
