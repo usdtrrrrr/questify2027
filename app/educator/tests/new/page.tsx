@@ -3,12 +3,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, X, ChevronDown, BookOpen, CheckSquare, Zap } from 'lucide-react';
+import { ArrowLeft, Plus, X, ChevronDown, BookOpen, CheckSquare, Zap, AlertCircle } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { AlertModal } from '@/components/shared/AlertModal';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
 export default function NewEducatorTestPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [formData, setFormData] = useState({
     title: '',
@@ -24,23 +27,52 @@ export default function NewEducatorTestPage() {
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [modeError, setModeError] = useState('');
+  const [alertModal, setAlertModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type?: 'warning' | 'error' | 'info' | 'success';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'warning'
+  });
 
   const handleModeToggle = (mode: 'train' | 'test' | 'perfect') => {
-    setFormData(prev => {
-      const current = prev.allowedModes || ['test'];
-      let updated: string[];
-      if (current.includes(mode)) {
-        updated = current.filter(m => m !== mode);
-        if (updated.length === 0) {
-          setError('Cần kích hoạt ít nhất một chế độ làm bài (Luyện tập, Thi hoặc Perfect Mode).');
-          return prev;
-        }
-      } else {
-        updated = [...current, mode];
-      }
-      setError('');
-      return { ...prev, allowedModes: updated };
-    });
+    const current = formData.allowedModes || ['test'];
+    const isCurrentlyChecked = current.includes(mode);
+
+    // Validation: prevent deselecting all modes
+    if (isCurrentlyChecked && current.length === 1) {
+      const warningMsg = t(
+        'educator.atLeastOneModeRequired',
+        undefined,
+        'At least one mode (Train, Test, or Perfect Mode) must be selected.'
+      );
+      setModeError(warningMsg);
+      setError(warningMsg);
+      setAlertModal({
+        isOpen: true,
+        title: t('common.warning', undefined, 'Warning'),
+        message: warningMsg,
+        type: 'warning'
+      });
+      return;
+    }
+
+    setModeError('');
+    setError('');
+
+    const updated = isCurrentlyChecked
+      ? current.filter(m => m !== mode)
+      : [...current, mode];
+
+    setFormData(prev => ({
+      ...prev,
+      allowedModes: updated
+    }));
   };
 
   const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -75,9 +107,27 @@ export default function NewEducatorTestPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setModeError('');
 
     if (!formData.title.trim()) {
       setError('Please enter a test title.');
+      return;
+    }
+
+    if (!formData.allowedModes || formData.allowedModes.length === 0) {
+      const warningMsg = t(
+        'educator.atLeastOneModeRequired',
+        undefined,
+        'At least one mode (Train, Test, or Perfect Mode) must be selected.'
+      );
+      setError(warningMsg);
+      setModeError(warningMsg);
+      setAlertModal({
+        isOpen: true,
+        title: t('common.warning', undefined, 'Warning'),
+        message: warningMsg,
+        type: 'warning'
+      });
       return;
     }
 
@@ -259,6 +309,12 @@ export default function NewEducatorTestPage() {
             <p className="text-xs text-slate-500 mt-0.5">
               Chọn các chế độ học sinh được phép sử dụng khi mở bài thi này (ít nhất 1 chế độ).
             </p>
+            {modeError && (
+              <div className="mt-2.5 p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                <span>{modeError}</span>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -380,6 +436,15 @@ export default function NewEducatorTestPage() {
           </button>
         </div>
       </form>
+
+      {/* Warning/Alert Modal */}
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal(prev => ({ ...prev, isOpen: false }))}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
     </div>
   );
 }
