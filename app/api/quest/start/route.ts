@@ -16,9 +16,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (mode !== 'train' && mode !== 'test') {
+    if (mode !== 'train' && mode !== 'test' && mode !== 'perfect') {
       return NextResponse.json(
-        { success: false, error: "Invalid mode. Allowed values are 'train' or 'test'" },
+        { success: false, error: "Invalid mode. Allowed values are 'train', 'test', or 'perfect'" },
         { status: 400 }
       );
     }

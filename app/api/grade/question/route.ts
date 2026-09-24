@@ -71,10 +71,10 @@ export async function POST(req: Request) {
       }
     }
 
-    // Verify that the server-recorded attempt is in 'train' mode
-    if (attempt.mode !== 'train') {
+    // Verify that the server-recorded attempt is in 'train' or 'perfect' mode
+    if (attempt.mode !== 'train' && attempt.mode !== 'perfect') {
       return NextResponse.json(
-        { success: false, error: "Single-question grading is only available in 'train' mode attempts." },
+        { success: false, error: "Single-question grading is only available in 'train' or 'perfect' mode attempts." },
         { status: 403 }
       );
     }
