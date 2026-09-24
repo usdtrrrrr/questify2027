@@ -71,6 +71,7 @@ export interface AdminResultsStats {
   avgScore: number;
   testModeCount: number;
   trainModeCount: number;
+  trendData?: any[];
 }
 
 export interface AdminResultsListResponse {

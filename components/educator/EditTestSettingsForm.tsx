@@ -37,7 +37,7 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
       const current = prev.allowedModes || ['test'];
       let updated: string[];
       if (current.includes(mode)) {
-        updated = current.filter(m => m !== mode);
+        updated = current.filter((m: string) => m !== mode);
         if (updated.length === 0) {
           setError('Cần kích hoạt ít nhất một chế độ làm bài (Luyện tập, Thi hoặc Perfect Mode).');
           return prev;
