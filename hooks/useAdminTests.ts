@@ -35,6 +35,16 @@ export function useAdminTests() {
   // Toast feedback state
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  // Alert Modal state
+  const [alertModal, setAlertModal] = useState<{
+    isOpen: boolean;
+    title?: string;
+    message: string;
+    type?: 'error' | 'warning' | 'info' | 'success';
+  } | null>(null);
+
+  const closeAlertModal = () => setAlertModal(null);
+
   // Manage Access Modal state
   const [accessModalTest, setAccessModalTest] = useState<{
     id: string;
@@ -122,7 +132,13 @@ export function useAdminTests() {
         });
 
         if (!res.ok) {
-          alert('Failed to update status');
+          const errData = await res.json().catch(() => ({}));
+          setAlertModal({
+            isOpen: true,
+            title: 'Error',
+            message: errData.error || 'Failed to update status',
+            type: 'error'
+          });
           fetchTests();
         }
       } catch (err) {
@@ -140,7 +156,12 @@ export function useAdminTests() {
       if (isChecked) {
         newModes = currentModes.filter((m) => m !== mode);
         if (newModes.length === 0) {
-          alert('At least one mode (Train, Test, or Perfect Mode) must be selected.');
+          setAlertModal({
+            isOpen: true,
+            title: 'Warning',
+            message: 'At least one mode (Train, Test, or Perfect Mode) must be selected.',
+            type: 'warning'
+          });
           return;
         }
       } else {
@@ -163,7 +184,12 @@ export function useAdminTests() {
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          alert(errData.error || 'Failed to update allowed modes');
+          setAlertModal({
+            isOpen: true,
+            title: 'Error',
+            message: errData.error || 'Failed to update allowed modes',
+            type: 'error'
+          });
           fetchTests();
         } else {
           adminClientCache.invalidatePrefix('educator:test');
@@ -286,6 +312,9 @@ export function useAdminTests() {
     handleDelete,
     openAccessModal,
     handleAllowedUsersUpdated,
-    handleAllowedGroupsUpdated
+    handleAllowedGroupsUpdated,
+    alertModal,
+    setAlertModal,
+    closeAlertModal
   };
 }

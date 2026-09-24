@@ -80,5 +80,9 @@ export const educator = {
     deletingQuestion: 'Đang xóa...',
     cancelBtn: 'Hủy',
     questionUpdatedSuccess: 'Đã cập nhật câu hỏi thành công!',
-    questionDeletedSuccess: 'Đã xóa câu hỏi khỏi đề thi.'
+    questionDeletedSuccess: 'Đã xóa câu hỏi khỏi đề thi.',
+    updatePublishStatusFailed: 'Không thể cập nhật trạng thái xuất bản.',
+    atLeastOneModeRequired: 'Phải chọn ít nhất một chế độ làm bài (Luyện tập, Kiểm tra hoặc Chế độ Tuyệt đối).',
+    updateAllowedModesFailed: 'Không thể cập nhật các chế độ cho phép.',
+    updateStatusFailed: 'Không thể cập nhật trạng thái.'
   };

@@ -35,6 +35,14 @@ export function useQuestionEditor(id: string) {
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [alertModal, setAlertModal] = useState<{
+    isOpen: boolean;
+    title?: string;
+    message: string;
+    type?: 'error' | 'warning' | 'info' | 'success';
+  } | null>(null);
+
+  const closeAlertModal = () => setAlertModal(null);
 
   const [formData, setFormData] = useState<QuestionFormData>(() => cachedInitial || ({
     question_text: '',
@@ -218,16 +226,34 @@ export function useQuestionEditor(id: string) {
           adminClientCache.invalidate(`admin:question:${id}`);
         }
         adminClientCache.invalidatePrefix('admin:questions');
-        alert('Question saved successfully!');
+        setAlertModal({
+          isOpen: true,
+          title: 'Success',
+          message: 'Question saved successfully!',
+          type: 'success'
+        });
         return true;
       } else {
-        const data = await res.json();
-        setError(data.error || 'Failed to save question');
+        const data = await res.json().catch(() => ({}));
+        const errMsg = data.error || 'Failed to save question';
+        setError(errMsg);
+        setAlertModal({
+          isOpen: true,
+          title: 'Error',
+          message: errMsg,
+          type: 'error'
+        });
         return false;
       }
     } catch (err) {
       console.error(err);
       setError('An error occurred while saving');
+      setAlertModal({
+        isOpen: true,
+        title: 'Error',
+        message: 'An error occurred while saving',
+        type: 'error'
+      });
       return false;
     } finally {
       setSaving(false);
@@ -244,6 +270,9 @@ export function useQuestionEditor(id: string) {
     setFormData,
     handleChange,
     handleSave,
-    refresh: fetchQuestion
+    refresh: fetchQuestion,
+    alertModal,
+    setAlertModal,
+    closeAlertModal
   };
 }

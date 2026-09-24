@@ -80,5 +80,9 @@ export const educator = {
     deletingQuestion: 'Deleting...',
     cancelBtn: 'Cancel',
     questionUpdatedSuccess: 'Question updated successfully!',
-    questionDeletedSuccess: 'Question removed from test.'
+    questionDeletedSuccess: 'Question removed from test.',
+    updatePublishStatusFailed: 'Failed to update published status.',
+    atLeastOneModeRequired: 'At least one mode (Train, Test, or Perfect Mode) must be selected.',
+    updateAllowedModesFailed: 'Failed to update allowed modes.',
+    updateStatusFailed: 'Failed to update status.'
   };

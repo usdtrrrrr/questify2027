@@ -31,5 +31,9 @@ export const common = {
   clearFilters: 'Xóa bộ lọc',
   filteredFrom: 'lọc từ',
   total: 'tổng số',
-  retry: 'Thử lại'
+  retry: 'Thử lại',
+  error: 'Lỗi',
+  warning: 'Cảnh báo',
+  notice: 'Thông báo',
+  success: 'Thành công'
 };

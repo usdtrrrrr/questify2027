@@ -5,6 +5,7 @@ import { ArrowLeft, Save, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { AnswerConfigurationEditor } from '@/components/AnswerConfigurationEditor';
 import { QuestionMetadataForm } from '@/components/admin/QuestionMetadataForm';
+import { AlertModal } from '@/components/shared/AlertModal';
 import { useQuestionEditor } from '@/hooks/useQuestionEditor';
 
 export default function EditQuestionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +17,9 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
     formData,
     setFormData,
     handleChange,
-    handleSave
+    handleSave,
+    alertModal,
+    closeAlertModal
   } = useQuestionEditor(id);
 
   if (loading) {
@@ -122,6 +125,17 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
           onChange={(updates) => setFormData(prev => ({ ...prev, ...updates }))}
         />
       </div>
+
+      {/* Alert / Feedback Modal */}
+      {alertModal && (
+        <AlertModal
+          isOpen={alertModal.isOpen}
+          title={alertModal.title}
+          message={alertModal.message}
+          type={alertModal.type || 'info'}
+          onClose={closeAlertModal}
+        />
+      )}
     </div>
   );
 }

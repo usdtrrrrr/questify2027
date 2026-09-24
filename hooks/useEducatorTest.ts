@@ -19,6 +19,14 @@ export function useEducatorTest(id: string) {
   const [questions, setQuestions] = useState<any[]>(() => cachedInitial?.questions || []);
   const [stats, setStats] = useState<any>(() => cachedInitial?.stats || null);
   const [error, setError] = useState('');
+  const [alertModal, setAlertModal] = useState<{
+    isOpen: boolean;
+    title?: string;
+    message: string;
+    type?: 'error' | 'warning' | 'info' | 'success';
+  } | null>(null);
+
+  const closeAlertModal = () => setAlertModal(null);
 
   const fetchTestData = useCallback(async () => {
     if (!id) return;
@@ -117,7 +125,13 @@ export function useEducatorTest(id: string) {
         body: JSON.stringify({ is_published: newStatus })
       });
       if (!res.ok) {
-        alert('Failed to update published status');
+        const errData = await res.json().catch(() => ({}));
+        setAlertModal({
+          isOpen: true,
+          title: 'Error',
+          message: errData.error || 'Failed to update published status',
+          type: 'error'
+        });
         fetchTestData();
       } else {
         adminClientCache.invalidate(`educator:test:${id}`);
@@ -140,7 +154,12 @@ export function useEducatorTest(id: string) {
     if (currentModes.includes(mode)) {
       newModes = currentModes.filter(m => m !== mode);
       if (newModes.length === 0) {
-        alert('At least one mode (Train, Test, or Perfect Mode) must be selected.');
+        setAlertModal({
+          isOpen: true,
+          title: 'Warning',
+          message: 'At least one mode (Train, Test, or Perfect Mode) must be selected.',
+          type: 'warning'
+        });
         return;
       }
     } else {
@@ -157,7 +176,12 @@ export function useEducatorTest(id: string) {
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        alert(errData.error || 'Failed to update allowed modes');
+        setAlertModal({
+          isOpen: true,
+          title: 'Error',
+          message: errData.error || 'Failed to update allowed modes',
+          type: 'error'
+        });
         fetchTestData();
       } else {
         adminClientCache.invalidate(`educator:test:${id}`);
@@ -285,6 +309,9 @@ export function useEducatorTest(id: string) {
     updateQuestionInList,
     deleteQuestionFromList,
     updateAllowedUsers,
-    updateAllowedGroups
+    updateAllowedGroups,
+    alertModal,
+    setAlertModal,
+    closeAlertModal
   };
 }

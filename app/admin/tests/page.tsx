@@ -15,6 +15,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
+import { AlertModal } from '@/components/shared/AlertModal';
 import { useAdminTests, AdminTestItem } from '@/hooks/useAdminTests';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AdminTestStatsBar } from '@/components/admin/tests/AdminTestStatsBar';
@@ -52,7 +53,9 @@ export default function AdminTestsPage() {
     handleDelete,
     openAccessModal,
     handleAllowedUsersUpdated,
-    handleAllowedGroupsUpdated
+    handleAllowedGroupsUpdated,
+    alertModal,
+    closeAlertModal
   } = useAdminTests();
 
   const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
@@ -567,6 +570,16 @@ export default function AdminTestsPage() {
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+      {/* Alert / Notification Feedback Modal */}
+      {alertModal && (
+        <AlertModal
+          isOpen={alertModal.isOpen}
+          title={alertModal.title}
+          message={alertModal.message}
+          type={alertModal.type || 'info'}
+          onClose={closeAlertModal}
+        />
       )}
     </div>
   );

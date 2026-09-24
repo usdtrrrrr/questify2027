@@ -33,6 +33,7 @@ import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
 import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
 import { CsvImportGuideModal } from '@/components/educator/CsvImportGuideModal';
 import { ManageAccessModal } from '@/components/shared/ManageAccessModal';
+import { AlertModal } from '@/components/shared/AlertModal';
 import { TestStatisticsView } from '@/components/educator/TestStatisticsView';
 import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm';
 
@@ -56,7 +57,9 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
     updateQuestionInList, 
     deleteQuestionFromList, 
     updateAllowedUsers, 
-    updateAllowedGroups 
+    updateAllowedGroups,
+    alertModal,
+    closeAlertModal
   } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -581,6 +584,17 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
           onAllowedUsersUpdated={updateAllowedUsers}
           onAllowedGroupsUpdated={updateAllowedGroups}
           apiEndpoint={`/api/educator/tests/${id}/access`}
+        />
+      )}
+
+      {/* Alert / Notification Feedback Modal */}
+      {alertModal && (
+        <AlertModal
+          isOpen={alertModal.isOpen}
+          title={alertModal.title}
+          message={alertModal.message}
+          type={alertModal.type || 'info'}
+          onClose={closeAlertModal}
         />
       )}
     </div>

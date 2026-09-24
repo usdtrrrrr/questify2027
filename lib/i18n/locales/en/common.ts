@@ -31,5 +31,9 @@ export const common = {
   clearFilters: 'Clear filters',
   filteredFrom: 'filtered from',
   total: 'total',
-  retry: 'Retry'
+  retry: 'Retry',
+  error: 'Error',
+  warning: 'Warning',
+  notice: 'Notification',
+  success: 'Success'
 };

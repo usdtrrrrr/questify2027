@@ -213,5 +213,7 @@ export const admin = {
   addTagBtn: 'Thêm Tag',
   quickTagSuggestions: 'Gợi ý nhanh:',
   noTagsYet: 'Chưa có tag nào được thêm. Nhập tag phía trên hoặc bấm vào gợi ý.',
-  jumpToTags: 'Quản lý Tags'
+  jumpToTags: 'Quản lý Tags',
+  questionSavedSuccess: 'Đã lưu câu hỏi thành công!',
+  questionSaveFailed: 'Không thể lưu câu hỏi.'
 };

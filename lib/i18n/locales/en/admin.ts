@@ -213,5 +213,7 @@ export const admin = {
   addTagBtn: 'Add Tag',
   quickTagSuggestions: 'Quick Suggestions:',
   noTagsYet: 'No tags added yet. Type a tag above or click a suggestion.',
-  jumpToTags: 'Manage Tags'
+  jumpToTags: 'Manage Tags',
+  questionSavedSuccess: 'Question saved successfully!',
+  questionSaveFailed: 'Failed to save question.'
 };
