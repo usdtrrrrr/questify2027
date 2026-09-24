@@ -237,6 +237,39 @@ export function useEducatorTest(id: string) {
     adminClientCache.invalidatePrefix('educator:tests');
   };
 
+  const updateQuestionInList = (updatedQuestion: any) => {
+    const qId = updatedQuestion._id || updatedQuestion.id;
+    setQuestions((prev) => {
+      const updated = prev.map((q) => (q._id === qId || q.id === qId ? { ...q, ...updatedQuestion } : q));
+      if (id) {
+        adminClientCache.set(`educator:test:${id}`, {
+          test,
+          questions: updated,
+          stats
+        });
+      }
+      return updated;
+    });
+    adminClientCache.invalidatePrefix('educator:tests');
+    adminClientCache.invalidatePrefix('admin:tests');
+  };
+
+  const deleteQuestionFromList = (questionId: string) => {
+    setQuestions((prev) => {
+      const updated = prev.filter((q) => q._id !== questionId && q.id !== questionId);
+      if (id) {
+        adminClientCache.set(`educator:test:${id}`, {
+          test,
+          questions: updated,
+          stats
+        });
+      }
+      return updated;
+    });
+    adminClientCache.invalidatePrefix('educator:tests');
+    adminClientCache.invalidatePrefix('admin:tests');
+  };
+
   return {
     loading,
     isRevalidating,
@@ -249,6 +282,8 @@ export function useEducatorTest(id: string) {
     toggleMode,
     addQuestionToList,
     addQuestionsToList,
+    updateQuestionInList,
+    deleteQuestionFromList,
     updateAllowedUsers,
     updateAllowedGroups
   };

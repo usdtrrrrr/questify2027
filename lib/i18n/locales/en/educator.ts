@@ -67,5 +67,18 @@ export const educator = {
     colOptionalBadge: 'Optional',
     copyExampleCsv: 'Copy Example CSV',
     copiedExampleCsv: 'Copied to clipboard!',
-    closeGuide: 'Close Guide'
+    closeGuide: 'Close Guide',
+    editQuestion: 'Edit Question',
+    deleteQuestion: 'Delete Question',
+    editQuestionModalTitle: 'Edit Question',
+    editQuestionModalSubtitle: 'Update question content, answer options, points, tags, and explanations.',
+    saveQuestionChanges: 'Save Changes',
+    savingQuestion: 'Saving...',
+    deleteQuestionTitle: 'Delete Question?',
+    deleteQuestionDesc: 'Are you sure you want to remove this question from this test? This action cannot be undone.',
+    deleteQuestionConfirm: 'Delete Question',
+    deletingQuestion: 'Deleting...',
+    cancelBtn: 'Cancel',
+    questionUpdatedSuccess: 'Question updated successfully!',
+    questionDeletedSuccess: 'Question removed from test.'
   };

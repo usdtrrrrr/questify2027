@@ -67,5 +67,18 @@ export const educator = {
     colOptionalBadge: 'Tùy chọn',
     copyExampleCsv: 'Sao chép CSV Mẫu',
     copiedExampleCsv: 'Đã sao chép vào bộ nhớ tạm!',
-    closeGuide: 'Đóng Hướng dẫn'
+    closeGuide: 'Đóng Hướng dẫn',
+    editQuestion: 'Chỉnh sửa Câu hỏi',
+    deleteQuestion: 'Xóa Câu hỏi',
+    editQuestionModalTitle: 'Chỉnh sửa Chi tiết Câu hỏi',
+    editQuestionModalSubtitle: 'Cập nhật nội dung câu hỏi, phương án đáp án, điểm số, thẻ phân loại và giải thích.',
+    saveQuestionChanges: 'Lưu Thay đổi',
+    savingQuestion: 'Đang lưu...',
+    deleteQuestionTitle: 'Xóa Câu hỏi này?',
+    deleteQuestionDesc: 'Bạn có chắc chắn muốn xóa câu hỏi này khỏi đề thi không? Hành động này không thể hoàn tác.',
+    deleteQuestionConfirm: 'Xóa Câu hỏi',
+    deletingQuestion: 'Đang xóa...',
+    cancelBtn: 'Hủy',
+    questionUpdatedSuccess: 'Đã cập nhật câu hỏi thành công!',
+    questionDeletedSuccess: 'Đã xóa câu hỏi khỏi đề thi.'
   };

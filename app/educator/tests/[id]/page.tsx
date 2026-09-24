@@ -20,10 +20,15 @@ import {
   ArrowLeftRight,
   ListOrdered,
   CheckSquare,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Edit3,
+  Trash2
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useEducatorTest } from '@/hooks/useEducatorTest';
 import { AddQuestionModal } from '@/components/educator/AddQuestionModal';
+import { EditQuestionModal } from '@/components/educator/EditQuestionModal';
+import { DeleteQuestionModal } from '@/components/educator/DeleteQuestionModal';
 import { ImportQuestionModal } from '@/components/educator/ImportQuestionModal';
 import { SmartQuestionUploadModal } from '@/components/educator/SmartQuestionUploadModal';
 import { CsvImportGuideModal } from '@/components/educator/CsvImportGuideModal';
@@ -34,14 +39,32 @@ import { EditTestSettingsForm } from '@/components/educator/EditTestSettingsForm
 export default function EducatorTestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const { t } = useLanguage();
   const { data: session } = useSession();
   const isAdmin = (session?.user as any)?.role === 'admin';
-  const { loading, test, questions, stats, error, refresh, togglePublish, toggleMode, addQuestionToList, addQuestionsToList, updateAllowedUsers, updateAllowedGroups } = useEducatorTest(id);
+  const { 
+    loading, 
+    test, 
+    questions, 
+    stats, 
+    error, 
+    refresh, 
+    togglePublish, 
+    toggleMode, 
+    addQuestionToList, 
+    addQuestionsToList, 
+    updateQuestionInList, 
+    deleteQuestionFromList, 
+    updateAllowedUsers, 
+    updateAllowedGroups 
+  } = useEducatorTest(id);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showSmartUploadModal, setShowSmartUploadModal] = useState(false);
   const [showCsvGuideModal, setShowCsvGuideModal] = useState(false);
   const [showAccessModal, setShowAccessModal] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState<any | null>(null);
+  const [deletingQuestion, setDeletingQuestion] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'stats' | 'questions' | 'settings'>('stats');
   const [copiedId, setCopiedId] = useState(false);
 
@@ -447,6 +470,28 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                         </p>
                       ) : null}
                     </div>
+
+                    {/* Question action buttons: Edit and Delete */}
+                    <div className="flex items-center gap-1.5 self-start shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditingQuestion(q)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-primary/10 text-slate-700 hover:text-primary font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
+                        title={t('educator.editQuestion', undefined, 'Edit Question')}
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>{t('educator.editQuestion', undefined, 'Edit')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingQuestion(q)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
+                        title={t('educator.deleteQuestion', undefined, 'Delete Question')}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{t('educator.deleteQuestion', undefined, 'Delete')}</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -462,6 +507,28 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onQuestionAdded={addQuestionToList}
+      />
+
+      {/* Edit Question Modal Component */}
+      <EditQuestionModal
+        isOpen={!!editingQuestion}
+        question={editingQuestion}
+        testId={id}
+        onClose={() => setEditingQuestion(null)}
+        onQuestionUpdated={(updated) => {
+          updateQuestionInList(updated);
+        }}
+      />
+
+      {/* Delete Question Modal Component */}
+      <DeleteQuestionModal
+        isOpen={!!deletingQuestion}
+        question={deletingQuestion}
+        testId={id}
+        onClose={() => setDeletingQuestion(null)}
+        onQuestionDeleted={(deletedId) => {
+          deleteQuestionFromList(deletedId);
+        }}
       />
 
       {/* Import Question Modal Component */}

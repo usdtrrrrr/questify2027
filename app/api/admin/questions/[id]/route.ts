@@ -17,7 +17,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: 'Question not found' }, { status: 404 });
     }
 
-    if (userRole !== 'admin' && question.createdBy !== userId && !question.isSharedToBank) {
+    let isTestOwner = false;
+    const testIdentifier = question.testId || (question as any).levelId;
+    if (testIdentifier) {
+      const associatedTest = await repository.getTestById(testIdentifier);
+      if (associatedTest && associatedTest.createdBy === userId) {
+        isTestOwner = true;
+      }
+    }
+
+    if (userRole !== 'admin' && question.createdBy !== userId && !question.isSharedToBank && !isTestOwner) {
       return NextResponse.json(
         { error: 'Forbidden. You do not have permission to access this question.' },
         { status: 403 }
@@ -46,9 +55,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: 'Question not found.' }, { status: 404 });
     }
 
-    if (userRole !== 'admin' && existing.createdBy !== userId) {
+    let isTestOwner = false;
+    const testIdentifier = existing.testId || (existing as any).levelId;
+    if (testIdentifier) {
+      const associatedTest = await repository.getTestById(testIdentifier);
+      if (associatedTest && associatedTest.createdBy === userId) {
+        isTestOwner = true;
+      }
+    }
+
+    if (userRole !== 'admin' && existing.createdBy !== userId && !isTestOwner) {
       return NextResponse.json(
-        { error: 'Forbidden. You can only edit questions created by yourself.' },
+        { error: 'Forbidden. You can only edit questions created by yourself or in your own tests.' },
         { status: 403 }
       );
     }
@@ -94,9 +112,18 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ error: 'Question not found.' }, { status: 404 });
     }
 
-    if (userRole !== 'admin' && existing.createdBy !== userId) {
+    let isTestOwner = false;
+    const testIdentifier = existing.testId || (existing as any).levelId;
+    if (testIdentifier) {
+      const associatedTest = await repository.getTestById(testIdentifier);
+      if (associatedTest && associatedTest.createdBy === userId) {
+        isTestOwner = true;
+      }
+    }
+
+    if (userRole !== 'admin' && existing.createdBy !== userId && !isTestOwner) {
       return NextResponse.json(
-        { error: 'Forbidden. You can only delete questions created by yourself.' },
+        { error: 'Forbidden. You can only delete questions created by yourself or in your own tests.' },
         { status: 403 }
       );
     }
