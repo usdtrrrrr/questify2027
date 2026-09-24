@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Save, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { AnswerConfigurationEditor } from '@/components/AnswerConfigurationEditor';
 import { QuestionMetadataForm } from '@/components/admin/QuestionMetadataForm';
@@ -74,6 +74,32 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
             <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-800 rounded-lg text-sm font-bold font-mono">
               {formData.testId || formData.levelId || 'None'}
             </span>
+          </div>
+          <div>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Tags</p>
+            {formData.tags && formData.tags.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {formData.tags.map((t) => (
+                  <span key={t} className="inline-flex items-center px-2.5 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-md text-xs font-bold">
+                    #{t}
+                  </span>
+                ))}
+                <a
+                  href="#question-tags-section"
+                  className="text-xs text-indigo-600 hover:text-indigo-800 font-bold underline ml-1 cursor-pointer"
+                >
+                  Edit Tags
+                </a>
+              </div>
+            ) : (
+              <a
+                href="#question-tags-section"
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Tag className="w-3 h-3 text-amber-600" />
+                <span>+ Add Tags</span>
+              </a>
+            )}
           </div>
           <div className="ml-auto text-right self-center text-xs text-gray-500 italic">
             Note: Question Type and Test assignment cannot be changed here.

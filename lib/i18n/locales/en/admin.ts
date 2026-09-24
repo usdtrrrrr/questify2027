@@ -206,5 +206,12 @@ export const admin = {
   cannotDemoteSelfDesc: 'You cannot change your own account role or status from this modal to prevent lockout.',
   shareToBankLabel: 'Share to Global Question Bank',
   shareToBankDesc: 'When enabled, this question will be visible in the Question Bank for all educators to import into their tests.',
-  sharedToBankBadge: 'Shared Bank'
+  sharedToBankBadge: 'Shared Bank',
+  questionTagsLabel: 'Question Tags',
+  questionTagsDesc: 'Categorize and label this question for easy filtering and searching in the Question Bank (Press Enter or comma to add).',
+  questionTagsPlaceholder: 'Type a tag (e.g. math, geometry, chapter-1, basic)...',
+  addTagBtn: 'Add Tag',
+  quickTagSuggestions: 'Quick Suggestions:',
+  noTagsYet: 'No tags added yet. Type a tag above or click a suggestion.',
+  jumpToTags: 'Manage Tags'
 };

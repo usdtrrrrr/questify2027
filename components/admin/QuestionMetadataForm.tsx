@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Globe, Tag, X } from 'lucide-react';
+import { ChevronDown, Globe, Plus, Tag, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export const CANONICAL_CATEGORIES = [
@@ -33,7 +33,7 @@ interface QuestionMetadataFormProps {
 }
 
 export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBankSharing = true }: QuestionMetadataFormProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [tagInput, setTagInput] = React.useState('');
 
   const handleAddTag = (rawTag?: string) => {
@@ -59,6 +59,10 @@ export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBan
       handleAddTag();
     }
   };
+
+  const quickSuggestions = locale === 'vi'
+    ? ['Toán', 'Tiếng Anh', 'Lý thuyết', 'Thực hành', 'Cơ bản', 'Nâng cao']
+    : ['Math', 'English', 'Theory', 'Practice', 'Basic', 'Advanced'];
 
   return (
     <div className="p-6 space-y-6">
@@ -106,16 +110,112 @@ export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBan
         </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-bold text-gray-700 mb-2">Image URL (Optional, required for Hotspot)</label>
-        <input
-          type="text"
-          name="image_url"
-          value={formData.image_url || ''}
-          onChange={onChange}
-          placeholder="https://example.com/image.png"
-          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
-        />
+      {/* Prominent Tags / Thẻ phân loại Section */}
+      <div
+        id="question-tags-section"
+        className="p-5 bg-gradient-to-br from-indigo-50/70 via-slate-50/50 to-indigo-50/30 border-2 border-indigo-200/80 rounded-2xl shadow-xs transition-all"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <label className="block text-sm font-bold text-slate-800 flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+              <Tag className="w-4 h-4" />
+            </div>
+            <span>{t('admin.questionTagsLabel', undefined, 'Question Tags')}</span>
+            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-indigo-100 text-indigo-700">
+              {formData.tags?.length || 0}
+            </span>
+          </label>
+          <span className="text-xs text-slate-500 leading-snug">
+            {t('admin.questionTagsDesc', undefined, 'Used for searching and filtering in Question Bank')}
+          </span>
+        </div>
+
+        {onTagsChange ? (
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  id="question-tags-input"
+                  name="questionTagsInput"
+                  type="text"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={handleTagKeyDown}
+                  placeholder={t('admin.questionTagsPlaceholder', undefined, 'Type a tag (e.g. math, geometry, chapter-1)...')}
+                  className="w-full px-4 py-2.5 border border-indigo-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white text-slate-800 placeholder-slate-400 shadow-2xs"
+                />
+              </div>
+              <button
+                type="button"
+                id="add-tag-button"
+                onClick={() => handleAddTag()}
+                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-2xs shrink-0 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t('admin.addTagBtn', undefined, 'Add Tag')}</span>
+              </button>
+            </div>
+
+            {/* Active Tags list */}
+            {formData.tags && formData.tags.length > 0 ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {formData.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold shadow-2xs group hover:border-indigo-300 transition-colors"
+                  >
+                    <Tag className="w-3 h-3 text-indigo-500" />
+                    <span>#{tag}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tag)}
+                      aria-label={`Remove tag ${tag}`}
+                      className="w-4 h-4 rounded-full hover:bg-red-50 hover:text-red-600 flex items-center justify-center text-indigo-400 transition-colors ml-0.5"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 italic py-1">
+                {t('admin.noTagsYet', undefined, 'No tags added yet. Type a tag above or click a suggestion below.')}
+              </p>
+            )}
+
+            {/* Quick Suggestions */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+              <span className="font-semibold text-slate-500 text-[11px]">{t('admin.quickTagSuggestions', undefined, 'Quick Suggestions:')}</span>
+              {quickSuggestions.map((sug) => {
+                const isAdded = formData.tags?.some(t => t.toLowerCase() === sug.toLowerCase());
+                if (isAdded) return null;
+                return (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => handleAddTag(sug)}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200/80 transition-colors text-xs font-medium cursor-pointer shadow-2xs inline-flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3 text-slate-400" />
+                    <span>{sug}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {formData.tags && formData.tags.length > 0 ? (
+              formData.tags.map(tag => (
+                <span key={tag} className="px-2.5 py-1 bg-white text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold">
+                  #{tag}
+                </span>
+              ))
+            ) : (
+              <span className="text-xs text-slate-400 italic">{t('admin.noTagsYet', undefined, 'No tags')}</span>
+            )}
+          </div>
+        )}
       </div>
 
       <div>
@@ -130,91 +230,16 @@ export function QuestionMetadataForm({ formData, onChange, onTagsChange, showBan
         />
       </div>
 
-      {/* Tags / Nhãn phân loại */}
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-bold text-gray-700 flex items-center gap-2">
-            <Tag className="w-4 h-4 text-indigo-600" />
-            <span>Tags / Thẻ phân loại</span>
-          </label>
-          <span className="text-xs text-gray-400">
-            Dùng để tìm kiếm và lọc trong Question Bank (Nhấn Enter hoặc dấu phẩy để thêm)
-          </span>
-        </div>
-
-        {onTagsChange ? (
-          <>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={handleTagKeyDown}
-                placeholder="Nhập tag (ví dụ: toan, hinh-hoc, chuong-1, co-ban)..."
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-gray-50 focus:bg-white"
-              />
-              <button
-                type="button"
-                onClick={() => handleAddTag()}
-                className="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-colors shrink-0"
-              >
-                + Thêm Tag
-              </button>
-            </div>
-
-            {/* Selected tags */}
-            {formData.tags && formData.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {formData.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-lg text-xs font-semibold"
-                  >
-                    #{tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="w-4 h-4 rounded-full hover:bg-indigo-200/80 flex items-center justify-center text-indigo-500 hover:text-indigo-900 transition-colors ml-0.5"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Quick Suggestions */}
-            <div className="flex flex-wrap items-center gap-1.5 mt-2.5 text-xs text-gray-500">
-              <span className="font-medium text-gray-400">Gợi ý nhanh:</span>
-              {['Toán', 'Tiếng Anh', 'Lý thuyết', 'Thực hành', 'Cơ bản', 'Nâng cao'].map((sug) => {
-                const isAdded = formData.tags?.some(t => t.toLowerCase() === sug.toLowerCase());
-                if (isAdded) return null;
-                return (
-                  <button
-                    key={sug}
-                    type="button"
-                    onClick={() => handleAddTag(sug)}
-                    className="px-2.5 py-0.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors text-xs"
-                  >
-                    +{sug}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {formData.tags && formData.tags.length > 0 ? (
-              formData.tags.map(tag => (
-                <span key={tag} className="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md text-xs font-medium">
-                  #{tag}
-                </span>
-              ))
-            ) : (
-              <span className="text-xs text-gray-400 italic">Chưa có tag nào</span>
-            )}
-          </div>
-        )}
+        <label className="block text-sm font-bold text-gray-700 mb-2">Image URL (Optional, required for Hotspot)</label>
+        <input
+          type="text"
+          name="image_url"
+          value={formData.image_url || ''}
+          onChange={onChange}
+          placeholder="https://example.com/image.png"
+          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
+        />
       </div>
 
       <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

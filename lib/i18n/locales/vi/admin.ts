@@ -206,5 +206,12 @@ export const admin = {
   cannotDemoteSelfDesc: 'Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình từ đây để tránh mất quyền truy cập.',
   shareToBankLabel: 'Chia sẻ vào Question Bank chung',
   shareToBankDesc: 'Khi bật, câu hỏi này sẽ xuất hiện trong Ngân hàng câu hỏi để tất cả giáo viên có thể tái sử dụng và import vào đề thi.',
-  sharedToBankBadge: 'Dùng chung'
+  sharedToBankBadge: 'Dùng chung',
+  questionTagsLabel: 'Thẻ phân loại câu hỏi (Tags)',
+  questionTagsDesc: 'Phân loại và gán nhãn câu hỏi giúp tìm kiếm, lọc nhanh trong Question Bank (Nhấn Enter hoặc dấu phẩy để thêm).',
+  questionTagsPlaceholder: 'Nhập tag (ví dụ: toan, hinh-hoc, chuong-1, co-ban)...',
+  addTagBtn: 'Thêm Tag',
+  quickTagSuggestions: 'Gợi ý nhanh:',
+  noTagsYet: 'Chưa có tag nào được thêm. Nhập tag phía trên hoặc bấm vào gợi ý.',
+  jumpToTags: 'Quản lý Tags'
 };
