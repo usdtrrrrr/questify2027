@@ -101,7 +101,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         const conflict = await testRepo.findConflictingTestByAccessCode(cleanAccessCode, id);
         if (conflict) {
           return NextResponse.json({
-            error: `Mã truy cập "${cleanAccessCode}" đã được sử dụng bởi đề thi "${conflict.title || conflict.id}". Vui lòng chọn một mã truy cập khác.`
+            error: 'Passcode đã được dùng, chọn mã khác'
           }, { status: 400 });
         }
       }

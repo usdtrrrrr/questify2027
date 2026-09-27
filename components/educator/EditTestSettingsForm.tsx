@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Save, X, CheckCircle2, ChevronDown, BookOpen, CheckSquare, Zap } from 'lucide-react';
+import { Save, X, CheckCircle2, ChevronDown, BookOpen, CheckSquare, Zap, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -30,6 +30,28 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
   const [showAllTags, setShowAllTags] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [generatingCode, setGeneratingCode] = useState(false);
+
+  const handleGenerateCode = async () => {
+    setGeneratingCode(true);
+    setError('');
+    try {
+      const res = await fetch('/api/tests/generate-passcode');
+      const data = await res.json();
+      if (data.passcode) {
+        setFormData(prev => ({ ...prev, accessCode: data.passcode }));
+      }
+    } catch {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      setFormData(prev => ({ ...prev, accessCode: code }));
+    } finally {
+      setGeneratingCode(false);
+    }
+  };
   const [successMessage, setSuccessMessage] = useState('');
 
   const handleModeToggle = (mode: 'train' | 'test' | 'perfect') => {
@@ -139,8 +161,9 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
       className={`bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6 ${className}`}
     >
       {error && (
-        <div className="p-4 bg-danger/10 border border-danger/20 text-danger rounded-xl text-sm font-semibold">
-          {error}
+        <div className="p-4 bg-danger/10 border border-danger/20 text-danger rounded-xl text-sm font-semibold flex items-center gap-2.5">
+          <AlertCircle className="w-5 h-5 shrink-0 text-danger" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -371,19 +394,35 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-ink mb-2">
-          Access Code / Mã truy cập bài thi
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-bold text-ink">
+            Access Code / Mã truy cập bài thi
+          </label>
+          <button
+            type="button"
+            onClick={handleGenerateCode}
+            disabled={generatingCode}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5 rounded-lg border border-primary/20 hover:border-primary/40 transition-colors cursor-pointer disabled:opacity-50"
+            title="Tự động tạo mã ngẫu nhiên chưa tồn tại"
+          >
+            {generatingCode ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            )}
+            <span>{generatingCode ? "Đang tạo..." : "Tạo mã ngẫu nhiên"}</span>
+          </button>
+        </div>
         <input
           type="text"
           name="accessCode"
           value={formData.accessCode}
           onChange={handleChange}
           placeholder="Để trống nếu là bài thi công khai (Public không cần mã)"
-          className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"
+          className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-mono font-bold uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"
         />
         <p className="mt-1.5 text-xs text-slate-500 font-medium">
-          Để trống nếu muốn bài thi hiển thị công khai (Public) cho tất cả học sinh. Nếu nhập mã, học sinh sẽ cần nhập mã này để làm bài.
+          Để trống nếu muốn bài thi hiển thị công khai (Public). Nếu nhập mã, học sinh sẽ cần nhập mã này để làm bài. Mỗi bài thi phải có passcode duy nhất.
         </p>
       </div>
 

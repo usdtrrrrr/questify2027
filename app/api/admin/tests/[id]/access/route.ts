@@ -34,7 +34,8 @@ export async function GET(
       allowedUserIds: rawAllowed,
       allowedGroups: groups,
       allowedGroupIds: rawAllowedGroups,
-      isRestricted: rawAllowed.length > 0 || rawAllowedGroups.length > 0
+      isRestricted: rawAllowed.length > 0 || rawAllowedGroups.length > 0,
+      accessCode: test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes[0]?.code) || ""
     });
   } catch (error) {
     console.error('GET Test Access Error:', error);
@@ -58,6 +59,28 @@ export async function PATCH(
     }
 
     const body = await req.json();
+
+    if (body.action === "updatePasscode" || body.accessCode !== undefined) {
+      const cleanAccessCode = typeof body.accessCode === "string" ? body.accessCode.trim().toUpperCase() : "";
+      if (cleanAccessCode) {
+        const conflict = await repository.findConflictingTestByAccessCode(cleanAccessCode, id);
+        if (conflict) {
+          return NextResponse.json({ error: "Passcode đã được dùng, chọn mã khác" }, { status: 400 });
+        }
+      }
+      await repository.updateTest(id, {
+        accessCode: cleanAccessCode,
+        accessCodes: cleanAccessCode ? [{ code: cleanAccessCode, name: "Default Access Code", createdAt: new Date() }] : [],
+        visibility: cleanAccessCode ? "code" : "public",
+        isPublic: !cleanAccessCode
+      });
+      return NextResponse.json({
+        success: true,
+        testId: test.id,
+        accessCode: cleanAccessCode,
+        isPublic: !cleanAccessCode
+      });
+    }
     const currentAllowed: string[] = Array.isArray(test.allowedUsers) ? [...test.allowedUsers] : [];
     let updatedAllowed: string[] = currentAllowed;
 

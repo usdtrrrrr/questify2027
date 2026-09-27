@@ -49,6 +49,7 @@ export function useQuizEngine(
   const [evaluations, setEvaluations] = useState<Record<string, SingleQuestionEvaluation>>({});
   const [isCheckingSingle, setIsCheckingSingle] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
+  const [streak, setStreak] = useState<number>(0);
 
   // Table of Contents / Flagging specific state
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -352,10 +353,12 @@ export function useQuizEngine(
       }
 
       if (response.ok && data.success) {
+        const isCorrect = !!data.correct;
+        setStreak(prev => isCorrect ? prev + 1 : 0);
         setEvaluations(prev => ({
           ...prev,
           [currentQ.id]: {
-            correct: !!data.correct,
+            correct: isCorrect,
             correctAnswer: data.correctAnswer,
             explanation: data.explanation || ''
           }
@@ -408,6 +411,7 @@ export function useQuizEngine(
 
       // If answer is incorrect, reset everything and reshuffle questions
       if (currentEval.correct === false) {
+        setStreak(0);
         setAnswers({});
         setEvaluations({});
         setCurrentIndex(0);
@@ -507,6 +511,8 @@ export function useQuizEngine(
         throw new Error(data.error || 'Failed to start new practice attempt');
       }
 
+      setStreak(0);
+      setStreak(0);
       setAnswers({});
       setEvaluations({});
       setCurrentIndex(0);
@@ -622,6 +628,7 @@ export function useQuizEngine(
     evaluations,
     isCheckingSingle,
     trainFinished,
+    streak,
     setTrainFinished,
     handleSelectMode,
     handleAnswerChange,

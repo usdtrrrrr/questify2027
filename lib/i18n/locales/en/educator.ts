@@ -89,5 +89,12 @@ export const educator = {
     generatingExplanation: 'Generating...',
     generateExplanationTooltip: 'Generate pedagogical explanation using Gemini AI based on question and correct answer',
     enterQuestionFirstAlert: 'Please enter the question text first before generating an explanation.',
-    generateExplanationFailed: 'Failed to generate explanation. Please try again.'
-  };
+    generateExplanationFailed: 'Failed to generate explanation. Please try again.',
+    passcodeInUse: "Passcode is already in use, please choose another code",
+    generatePasscode: "Generate Code",
+    generatePasscodeTooltip: "Generate a unique random access passcode",
+    generatingPasscode: "Generating...",
+    passcodeSavedSuccess: "Passcode updated successfully!",
+    managePasscode: "Passcode Access",
+    managePasscodeDesc: "Set a unique passcode required for students to unlock this test.",
+};

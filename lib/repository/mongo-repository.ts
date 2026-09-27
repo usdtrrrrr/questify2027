@@ -133,6 +133,10 @@ export class MongoQuestionRepository implements QuestionRepository {
     return this.testRepo.findConflictingTestByAccessCode(rawCode, excludeTestId);
   }
 
+  generateUniqueAccessCode(prefix?: string): Promise<string> {
+    return this.testRepo.generateUniqueAccessCode(prefix);
+  }
+
   // Users
   getUserById(id: string): Promise<UserSummary | null> {
     return this.userRepo.getUserById(id);

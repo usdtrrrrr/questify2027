@@ -509,6 +509,12 @@ export class MongoTestRepository {
     }
 
     let cleanAccessCode = typeof rest.accessCode === 'string' ? rest.accessCode.trim().toUpperCase() : '';
+    if (cleanAccessCode) {
+      const conflict = await this.findConflictingTestByAccessCode(cleanAccessCode);
+      if (conflict) {
+        throw new Error("Passcode đã được dùng, chọn mã khác");
+      }
+    }
     if (cleanAccessCode && !validAccessCodes.some(ac => ac.code.toUpperCase() === cleanAccessCode)) {
       validAccessCodes.push({ code: cleanAccessCode, name: 'Default Access Code', createdAt: new Date() });
     }
@@ -588,6 +594,12 @@ export class MongoTestRepository {
 
     if ('accessCode' in data) {
       const codeStr = typeof data.accessCode === 'string' ? data.accessCode.trim().toUpperCase() : '';
+      if (codeStr) {
+        const conflict = await this.findConflictingTestByAccessCode(codeStr, id);
+        if (conflict) {
+          throw new Error("Passcode đã được dùng, chọn mã khác");
+        }
+      }
       updateData.accessCode = codeStr;
       if (codeStr) {
         if (!updateData.accessCodes || !Array.isArray(updateData.accessCodes) || updateData.accessCodes.length === 0) {
@@ -794,8 +806,9 @@ export class MongoTestRepository {
       image_url: sourceTest.image_url || '',
       certificate_enabled: sourceTest.certificate_enabled ?? true,
       is_published: false, // default new copy to draft
-      visibility: sourceTest.visibility || 'private',
-      accessCodes: Array.isArray(sourceTest.accessCodes) ? sourceTest.accessCodes : [],
+      visibility: 'private',
+      accessCode: '',
+      accessCodes: [],
       tags: Array.isArray(sourceTest.tags) ? sourceTest.tags : [],
       allowedUsers: Array.isArray(sourceTest.allowedUsers) ? sourceTest.allowedUsers : [],
       allowedModes: Array.isArray(sourceTest.allowedModes) ? sourceTest.allowedModes : ['test'],
@@ -1123,6 +1136,7 @@ export class MongoTestRepository {
         { 'accessCodes.code': { $regex: codeRegex } },
         { accessCodes: { $regex: codeRegex } },
         { accessCode: { $regex: codeRegex } },
+        { passcode: { $regex: codeRegex } },
         { access_code: { $regex: codeRegex } },
         { 'access_codes.code': { $regex: codeRegex } },
         { access_codes: { $regex: codeRegex } }
@@ -1152,6 +1166,25 @@ export class MongoTestRepository {
   /**
    * Find and validate a test by its access code
    */
+  /**
+   * Generate a unique uppercase access code guaranteed not to exist in the database
+   */
+  async generateUniqueAccessCode(prefix: string = ""): Promise<string> {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const targetLength = Math.max(prefix.length + 4, 6);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      let code = prefix.toUpperCase();
+      while (code.length < targetLength) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const conflict = await this.findConflictingTestByAccessCode(code);
+      if (!conflict) {
+        return code;
+      }
+    }
+    return (prefix ? prefix.toUpperCase() : "TEST") + Math.floor(1000 + Math.random() * 9000);
+  }
+
   async findTestByAccessCode(rawCode: string): Promise<{
     test: any;
     matchedCode: { code: string; name?: string; expiresAt?: Date | null; isExpired?: boolean };

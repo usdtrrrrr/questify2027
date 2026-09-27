@@ -89,5 +89,12 @@ export const educator = {
     generatingExplanation: 'Đang tạo...',
     generateExplanationTooltip: 'Tự động tạo lời giải thích sư phạm chuẩn xác bằng Gemini AI dựa trên câu hỏi và đáp án đúng',
     enterQuestionFirstAlert: 'Vui lòng nhập nội dung câu hỏi trước khi tạo giải thích bằng AI.',
-    generateExplanationFailed: 'Không thể tạo giải thích bằng AI. Vui lòng thử lại.'
-  };
+    generateExplanationFailed: 'Không thể tạo giải thích bằng AI. Vui lòng thử lại.',
+    passcodeInUse: "Passcode đã được dùng, chọn mã khác",
+    generatePasscode: "Tạo mã ngẫu nhiên",
+    generatePasscodeTooltip: "Tự động tạo một mã truy cập ngẫu nhiên chưa tồn tại",
+    generatingPasscode: "Đang tạo...",
+    passcodeSavedSuccess: "Cập nhật mã truy cập thành công!",
+    managePasscode: "Mã truy cập bài thi",
+    managePasscodeDesc: "Thiết lập mã truy cập duy nhất mà học sinh phải nhập để mở đề thi.",
+};

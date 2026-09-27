@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       const conflict = await repository.findConflictingTestByAccessCode(cleanAccessCode);
       if (conflict) {
         return NextResponse.json({
-          error: `Mã truy cập "${cleanAccessCode}" đã được sử dụng bởi đề thi "${conflict.title || conflict.id}". Vui lòng chọn một mã truy cập khác.`
+          error: 'Passcode đã được dùng, chọn mã khác'
         }, { status: 400 });
       }
     }

@@ -30,7 +30,7 @@ interface AdminTestCompactCardProps {
   copiedCodeKey: string | null;
   onCopyId: (id: string) => void;
   copiedIdKey: string | null;
-  onOpenAccessModal: (test: AdminTestItem) => void;
+  onOpenAccessModal: (test: AdminTestItem, initialTab?: 'passcode' | 'users' | 'groups') => void;
   onRequestDelete: (test: { id: string; title: string }) => void;
 }
 
@@ -242,7 +242,7 @@ export function AdminTestCompactCard({
           </Link>
           <button
             type="button"
-            onClick={() => onOpenAccessModal(test)}
+            onClick={() => onOpenAccessModal(test, 'passcode')}
             className="p-2 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 rounded-xl transition-all cursor-pointer"
             title="Manage Access & Codes"
           >

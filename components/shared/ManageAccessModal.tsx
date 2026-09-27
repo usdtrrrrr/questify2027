@@ -16,9 +16,11 @@ import {
   ChevronDown, 
   ChevronUp, 
   PlusCircle,
-  BookOpen
+  BookOpen,
+  Key
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { PasscodeTabSection } from './PasscodeTabSection';
 
 interface AllowedUser {
   _id: string;
@@ -53,11 +55,15 @@ interface ManageAccessModalProps {
     allowedUsers?: string[];
     allowedGroupIds?: string[];
     allowedGroups?: string[];
+    accessCode?: string;
+    passcode?: string;
   };
   isOpen: boolean;
   onClose: () => void;
   onAllowedUsersUpdated?: (allowedUserIds: string[]) => void;
   onAllowedGroupsUpdated?: (allowedGroupIds: string[]) => void;
+  onPasscodeUpdated?: (newCode: string) => void;
+  initialTab?: "passcode" | "users" | "groups";
   apiEndpoint?: string; // e.g. /api/educator/tests/[id]/access or /api/admin/tests/[id]/access
 }
 
@@ -116,6 +122,9 @@ export function ManageAccessModal({
           }
           if (Array.isArray(data.allowedGroups)) {
             setAllowedGroups(data.allowedGroups);
+          }
+          if (typeof data.accessCode === "string") {
+            setCurrentPasscode(data.accessCode);
           }
           if (data.error) {
             setAccessError(data.error);

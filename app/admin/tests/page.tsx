@@ -52,6 +52,8 @@ export default function AdminTestsPage() {
     handleToggleMode: baseHandleToggleMode,
     handleDelete,
     openAccessModal,
+    accessModalInitialTab,
+    handlePasscodeUpdated,
     handleAllowedUsersUpdated,
     handleAllowedGroupsUpdated,
     alertModal,
@@ -510,6 +512,8 @@ export default function AdminTestsPage() {
           onClose={() => setAccessModalTest(null)}
           onAllowedUsersUpdated={handleAllowedUsersUpdated}
           onAllowedGroupsUpdated={handleAllowedGroupsUpdated}
+          onPasscodeUpdated={handlePasscodeUpdated}
+          initialTab={accessModalInitialTab}
           apiEndpoint={`/api/admin/tests/${accessModalTest._id || accessModalTest.id}/access`}
         />
       )}

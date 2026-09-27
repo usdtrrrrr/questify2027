@@ -50,6 +50,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     updateFields.allowedModes = Array.from(new Set(body.allowedModes));
   }
 
+  if (body.accessCode !== undefined) {
+    const cleanAccessCode = typeof body.accessCode === "string" ? body.accessCode.trim().toUpperCase() : "";
+    if (cleanAccessCode) {
+      const conflict = await repository.findConflictingTestByAccessCode(cleanAccessCode, id);
+      if (conflict) {
+        return NextResponse.json({ error: "Passcode đã được dùng, chọn mã khác" }, { status: 400 });
+      }
+    }
+    updateFields.accessCode = cleanAccessCode;
+    updateFields.accessCodes = cleanAccessCode ? [{ code: cleanAccessCode, name: "Default Access Code", createdAt: new Date() }] : [];
+    updateFields.visibility = cleanAccessCode ? "code" : "public";
+    updateFields.isPublic = !cleanAccessCode;
+  }
+
   try {
     const success = await repository.updateTest(id, updateFields);
     if (!success) {

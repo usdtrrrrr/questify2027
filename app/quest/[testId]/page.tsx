@@ -23,8 +23,10 @@ import {
   Zap,
   RefreshCw,
   WifiOff,
-  RotateCcw
+  RotateCcw,
+  Flame
 } from 'lucide-react';
+import { StreakFloatUp } from '@/components/quest/StreakFloatUp';
 import { useState, useEffect } from 'react';
 
 export default function QuestLevelPage({ params }: { params: Promise<{ testId: string }> }) {
@@ -35,6 +37,8 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
   const { t } = useLanguage();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [showFloatUp, setShowFloatUp] = useState(false);
+  const [floatUpTriggerKey, setFloatUpTriggerKey] = useState<number>(0);
 
   const {
     questions,
@@ -53,6 +57,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     showModePicker,
     evaluations,
     isCheckingSingle,
+    streak,
     trainFinished,
     handleSelectMode,
     handleAnswerChange,
@@ -75,6 +80,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setImgLoaded(false);
   }, [currentQId]);
+
+  const activeEval = currentQId ? evaluations[currentQId] : null;
+  useEffect(() => {
+    if (activeEval && activeEval.correct) {
+      setShowFloatUp(true);
+      setFloatUpTriggerKey(Date.now());
+    } else {
+      setShowFloatUp(false);
+    }
+  }, [activeEval]);
 
   if (loading) {
     return (
@@ -188,6 +203,13 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
 
   return (
     <div className="w-full max-w-5xl mx-auto self-center flex flex-col relative" id="quest-runner-container">
+      <StreakFloatUp
+        show={showFloatUp}
+        streak={streak}
+        points={10}
+        triggerKey={floatUpTriggerKey}
+        onAnimationEnd={() => setShowFloatUp(false)}
+      />
       <header className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Link href="/quests" className="text-xs font-bold text-primary hover:text-primary transition-colors flex items-center gap-1" id="exit-quest-btn">
@@ -206,6 +228,25 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
               <span className="px-2.5 py-0.5 bg-accent/10 border border-accent/20 text-accent text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
                 <Award className="w-3 h-3" /> {t('questRunner.modeTestBadge')}
               </span>
+            )}
+            {streak > 0 && (activeMode === 'train' || activeMode === 'perfect') && (
+              <div
+                id="runner-streak-badge"
+                className={`px-2.5 py-0.5 rounded-full text-xs font-black flex items-center gap-1.5 transition-all animate-in zoom-in-75 ${
+                  streak >= 4
+                    ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30 animate-pulse'
+                    : streak >= 2
+                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}
+                title={`${streak} câu đúng liên tiếp`}
+              >
+                <span>🔥</span>
+                <span>x{streak}</span>
+                {streak >= 3 && (
+                  <span className="text-[10px] tracking-wide font-extrabold uppercase">Streak</span>
+                )}
+              </div>
             )}
             <div className="text-xs font-bold text-primary/40 uppercase tracking-wider">
               TEST: {testId}
@@ -310,12 +351,25 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
                 </span>
               </div>
               <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+                {currentEval.correct && streak >= 2 && (
+                  <span
+                    id="explanation-streak-badge"
+                    className={`px-2.5 py-1 text-[11px] font-black rounded-lg flex items-center gap-1 animate-in zoom-in-90 ${
+                      streak >= 4
+                        ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-xs'
+                        : 'bg-amber-500/10 text-amber-600 border border-amber-500/30'
+                    }`}
+                  >
+                    <span>🔥</span>
+                    <span>x{streak}</span>
+                  </span>
+                )}
                 <span className={`px-2.5 py-1 text-[11px] font-black rounded-lg ${
                   currentEval.correct 
                     ? 'bg-success/10 text-success border border-success/30' 
                     : 'bg-slate-200 text-slate-700'
                 }`}>
-                  {currentEval.correct ? `+${currentQ.points || 10} pts` : '0 pts'}
+                  {currentEval.correct ? '+10 pts' : '0 pts'}
                 </span>
               </div>
             </div>

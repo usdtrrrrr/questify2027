@@ -32,7 +32,7 @@ interface AdminTestCardProps {
   copiedCodeKey: string | null;
   onCopyId: (id: string) => void;
   copiedIdKey: string | null;
-  onOpenAccessModal: (test: AdminTestItem) => void;
+  onOpenAccessModal: (test: AdminTestItem, initialTab?: 'passcode' | 'users' | 'groups') => void;
   onRequestDelete: (test: { id: string; title: string }) => void;
 }
 
@@ -232,7 +232,7 @@ export function AdminTestCard({
               </div>
               <button
                 type="button"
-                onClick={() => onOpenAccessModal(test)}
+                onClick={() => onOpenAccessModal(test, 'passcode')}
                 className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold hover:underline cursor-pointer shrink-0 ml-1"
               >
                 Configure
@@ -262,7 +262,7 @@ export function AdminTestCard({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onOpenAccessModal(test)}
+                  onClick={() => onOpenAccessModal(test, 'passcode')}
                   className="text-[10px] text-amber-700 hover:text-amber-900 font-bold hover:underline cursor-pointer ml-0.5"
                 >
                   Edit
@@ -277,7 +277,7 @@ export function AdminTestCard({
               </div>
               <button
                 type="button"
-                onClick={() => onOpenAccessModal(test)}
+                onClick={() => onOpenAccessModal(test, 'users')}
                 className="text-[10px] text-indigo-700 hover:text-indigo-900 font-bold hover:underline cursor-pointer shrink-0 ml-1"
               >
                 Manage

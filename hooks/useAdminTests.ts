@@ -46,6 +46,7 @@ export function useAdminTests() {
   const closeAlertModal = () => setAlertModal(null);
 
   // Manage Access Modal state
+  const [accessModalInitialTab, setAccessModalInitialTab] = useState<"passcode" | "users" | "groups">("passcode");
   const [accessModalTest, setAccessModalTest] = useState<{
     id: string;
     _id: string;
@@ -241,16 +242,37 @@ export function useAdminTests() {
     }
   }, [testToDelete]);
 
-  const openAccessModal = useCallback((test: any) => {
+  const openAccessModal = useCallback((test: any, initialTab?: "passcode" | "users" | "groups") => {
+    setAccessModalInitialTab(initialTab || "passcode");
     setAccessModalTest({
       id: test.id,
       _id: test._id,
       title: test.title || test.id,
       allowedUsers: test.allowedUsers,
       allowedGroupIds: test.allowedGroupIds || test.allowedGroups,
-      allowedGroups: test.allowedGroups || test.allowedGroupIds
+      allowedGroups: test.allowedGroups || test.allowedGroupIds,
+      accessCode: test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes[0]?.code) || ""
     });
   }, []);
+
+  const handlePasscodeUpdated = useCallback((newCode: string) => {
+    if (!accessModalTest) return;
+    setTests((prev) => {
+      const updated = prev.map((t) =>
+        t._id === accessModalTest._id || t.id === accessModalTest.id
+          ? {
+              ...t,
+              accessCode: newCode,
+              accessCodes: newCode ? [{ code: newCode, name: "Default Access Code" }] : [],
+              visibility: newCode ? "code" : "public",
+              isPublic: !newCode
+            }
+          : t
+      );
+      adminClientCache.set(CACHE_KEY, updated);
+      return updated;
+    });
+  }, [accessModalTest]);
 
   const handleAllowedUsersUpdated = useCallback(
     (allowedUserIds: string[]) => {
@@ -311,6 +333,8 @@ export function useAdminTests() {
     handleToggleMode,
     handleDelete,
     openAccessModal,
+    accessModalInitialTab,
+    handlePasscodeUpdated,
     handleAllowedUsersUpdated,
     handleAllowedGroupsUpdated,
     alertModal,
