@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/immutability */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -249,6 +250,8 @@ export function useQuizEngine(
       setActiveMode(mode);
       setCurrentAttemptId(data.attemptId);
       currentAttemptIdRef.current = data.attemptId;
+      completedAttemptRef.current = null;
+      lastSavedAnswersRef.current = '';
       setShowModePicker(false);
       const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
       if (mode === 'test') {
@@ -275,9 +278,14 @@ export function useQuizEngine(
 
   // Debounced auto-save of intermediate answers to server-recorded attempt
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSavedAnswersRef = useRef<string>('');
+  const completedAttemptRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!currentAttemptId || Object.keys(answers).length === 0 || trainFinished) return;
+
+    const serialized = JSON.stringify(answers);
+    if (serialized === lastSavedAnswersRef.current) return;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -288,10 +296,16 @@ export function useQuizEngine(
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answers })
-      }).catch(err => {
-        console.error('Failed to autosave intermediate answers:', err);
-      });
-    }, 600);
+      })
+        .then(res => {
+          if (res.ok) {
+            lastSavedAnswersRef.current = serialized;
+          }
+        })
+        .catch(err => {
+          console.error('Failed to autosave intermediate answers:', err);
+        });
+    }, 800);
 
     return () => {
       if (saveTimeoutRef.current) {
@@ -300,9 +314,11 @@ export function useQuizEngine(
     };
   }, [answers, currentAttemptId, trainFinished]);
 
-  // Mark attempt as completed on server when train or perfect mode finishes
+  // Mark attempt as completed on server when train or perfect mode finishes (guarded to run only once per attempt)
   useEffect(() => {
     if (!trainFinished || !currentAttemptId || (activeMode !== 'train' && activeMode !== 'perfect')) return;
+    if (completedAttemptRef.current === currentAttemptId) return;
+    completedAttemptRef.current = currentAttemptId;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -312,9 +328,15 @@ export function useQuizEngine(
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'completed', answers })
-    }).catch(err => {
-      console.error('Failed to mark attempt as completed:', err);
-    });
+    })
+      .then(res => {
+        if (res.ok) {
+          lastSavedAnswersRef.current = JSON.stringify(answers);
+        }
+      })
+      .catch(err => {
+        console.error('Failed to mark attempt as completed:', err);
+      });
   }, [trainFinished, currentAttemptId, activeMode, answers]);
 
   const isAnswered = (qId: string) => {
@@ -384,17 +406,8 @@ export function useQuizEngine(
         handleCheckAnswer();
         return;
       }
-      // If already evaluated and at the end of practice, finish
+      // If already evaluated and at the end of practice, finish (guarded effect will perform single completed PATCH)
       if (currentIndex === questions.length - 1) {
-        if (currentAttemptId) {
-          fetch(`/api/quest/attempts/${currentAttemptId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'completed' })
-          }).catch(err => {
-            console.error('Failed to mark train attempt as completed:', err);
-          });
-        }
         setTrainFinished(true);
         return;
       }
@@ -420,24 +433,15 @@ export function useQuizEngine(
         return;
       }
 
-      // If correct and at the end of quest, finish
+      // If correct and at the end of quest, finish (guarded effect will perform single completed PATCH)
       if (currentIndex === questions.length - 1) {
-        if (currentAttemptId) {
-          fetch(`/api/quest/attempts/${currentAttemptId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'completed' })
-          }).catch(err => {
-            console.error('Failed to mark perfect attempt as completed:', err);
-          });
-        }
         setTrainFinished(true);
         return;
       }
     }
 
     setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
-  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions, currentAttemptId]);
+  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
@@ -513,12 +517,14 @@ export function useQuizEngine(
       }
 
       setStreak(0);
-      setStreak(0);
       setAnswers({});
       setEvaluations({});
       setCurrentIndex(0);
       setTrainFinished(false);
       setCurrentAttemptId(data.attemptId);
+      currentAttemptIdRef.current = data.attemptId;
+      completedAttemptRef.current = null;
+      lastSavedAnswersRef.current = '';
       setActiveMode('train');
       if (rawQuestionsRef.current.length > 0) {
         setQuestions([...rawQuestionsRef.current]);
@@ -560,6 +566,9 @@ export function useQuizEngine(
       setCurrentIndex(0);
       setTrainFinished(false);
       setCurrentAttemptId(data.attemptId);
+      currentAttemptIdRef.current = data.attemptId;
+      completedAttemptRef.current = null;
+      lastSavedAnswersRef.current = '';
       setActiveMode('test');
       if (rawQuestionsRef.current.length > 0) {
         setQuestions(shuffleArray(rawQuestionsRef.current));

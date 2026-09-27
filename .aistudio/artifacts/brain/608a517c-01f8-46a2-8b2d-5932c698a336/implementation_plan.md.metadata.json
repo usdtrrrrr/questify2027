@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch (Part 1/2): Ẩn/vô hiệu hóa hoàn toàn tính năng đánh Flag và Bảng mục lục / Jump-to-question ở Perfect Mode, đảm bảo tính tuần tự nghiêm ngặt.",
-  "updatedAt":  "2026-09-27T06:07:49.162291022Z",
+  "summary":  "Kế hoạch điều tra và khắc phục lỗi lặp request PATCH cập nhật attempt (/api/quest/attempts/[attemptId]) trong hooks/useQuizEngine.ts.",
+  "updatedAt":  "2026-09-27T06:19:22.296960518Z",
   "requestFeedback":  true,
   "userFacing":  true
 }

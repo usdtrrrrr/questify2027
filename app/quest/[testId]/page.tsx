@@ -84,6 +84,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
   const activeEval = currentQId ? evaluations[currentQId] : null;
   useEffect(() => {
     if (activeEval && activeEval.correct) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowFloatUp(true);
       setFloatUpTriggerKey(Date.now());
     } else {

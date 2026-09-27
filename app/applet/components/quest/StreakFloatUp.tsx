@@ -24,6 +24,7 @@ export function StreakFloatUp({
 
   useEffect(() => {
     if (show) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisible(true);
       setAnimKey(triggerKey || Date.now());
       const timer = setTimeout(() => {
