@@ -23,6 +23,7 @@ export interface BaseQuestion {
   required?: boolean;
   createdBy?: string;
   isSharedToBank?: boolean;
+  correctAnswerHash?: string;
 }
 
 export interface HotspotZone {
@@ -121,11 +122,14 @@ export type Question =
   | SvgColoringQuestion
   | DragDropClassificationQuestion;
 
-/**
- * Strips sensitive answer keys and explanations from a question object before sending it to the client.
- * For matching questions, extracts the terms and server-side shuffled definitions.
- */
+import { extractQuestionCorrectAnswer } from '../question-types';
+import { computeAnswerHash } from '../answer-hash';
+
 export function stripAnswerKey(question: Question): Question {
+  // Extract raw correct answer and generate deterministic hash before stripping sensitive data
+  const rawCorrect = extractQuestionCorrectAnswer(question);
+  const correctAnswerHash = computeAnswerHash(question.question_type, rawCorrect);
+
   // Strip answer keys and pre-evaluation explanation so student cannot peek at solutions
   const { correct_answer, correctAnswer, explanation, ...rest } = question as any;
 
@@ -149,6 +153,7 @@ export function stripAnswerKey(question: Question): Question {
 
     return {
       ...rest,
+      correctAnswerHash,
       terms,
       shuffledDefinitions,
     } as MatchingQuestion;
@@ -169,6 +174,7 @@ export function stripAnswerKey(question: Question): Question {
 
     return {
       ...rest,
+      correctAnswerHash,
       options: shuffledOptions,
     } as OrderingQuestion;
   }
@@ -176,6 +182,7 @@ export function stripAnswerKey(question: Question): Question {
   if (question.question_type === 'hotspot') {
     return {
       ...rest,
+      correctAnswerHash,
       zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
     } as HotspotQuestion;
   }
@@ -188,6 +195,7 @@ export function stripAnswerKey(question: Question): Question {
     const { targets, distractors, ...safeRest } = rest;
     return {
       ...safeRest,
+      correctAnswerHash,
       zones: question.zones?.map(({ isCorrect, correctColor, ...zone }: any) => zone) || [],
       target_groups: question.target_groups?.map(({ isTarget, ...tg }: any) => tg) || [],
     } as SvgColoringQuestion;
@@ -196,11 +204,16 @@ export function stripAnswerKey(question: Question): Question {
   if (question.question_type === 'drag_drop_classification') {
     return {
       ...rest,
+      correctAnswerHash,
       classification_items: question.classification_items?.map(({ correct_zone, ...item }: any) => item) || [],
     } as DragDropClassificationQuestion;
   }
 
-  return rest as Question;
+  return {
+    ...rest,
+    correctAnswerHash,
+  } as Question;
 }
 
 export * from './settings';
+export * from '../answer-hash';

@@ -11,6 +11,12 @@ export interface AttemptRecord {
   status?: 'in_progress' | 'completed' | 'abandoned';
   answers?: Record<string, any>;
   testTitle?: string;
+  flagged?: boolean;
+  flaggedAt?: Date | string;
+  flaggedQuestionId?: string;
+  flagReason?: string;
+  clientClaimedCorrect?: boolean;
+  serverEvaluatedCorrect?: boolean;
   startedAt: Date | string;
   updatedAt?: Date | string;
   [key: string]: any;
@@ -195,6 +201,36 @@ export class MongoResultsRepository {
       $set: {
         status: 'completed',
         completedAt: now,
+        updatedAt: now
+      }
+    });
+    return res.matchedCount > 0;
+  }
+
+  /**
+   * Flag an attempt due to client-server evaluation mismatch or suspicious activity
+   */
+  async flagAttempt(
+    attemptId: string,
+    details: {
+      flaggedQuestionId: string;
+      clientClaimedCorrect?: boolean;
+      serverEvaluatedCorrect?: boolean;
+      reason?: string;
+    }
+  ): Promise<boolean> {
+    if (!attemptId || !attemptId.trim()) return false;
+    const { db } = await connectToDatabase();
+    const query = buildIdQuery(attemptId);
+    const now = new Date();
+    const res = await db.collection('attempts').updateOne(query, {
+      $set: {
+        flagged: true,
+        flaggedAt: now,
+        flaggedQuestionId: details.flaggedQuestionId,
+        flagReason: details.reason || 'CLIENT_SERVER_MISMATCH',
+        clientClaimedCorrect: details.clientClaimedCorrect,
+        serverEvaluatedCorrect: details.serverEvaluatedCorrect,
         updatedAt: now
       }
     });

@@ -16,7 +16,7 @@ import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
  */
 export async function POST(req: Request) {
   try {
-    const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer } = await req.json();
+    const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer, clientEvaluatedCorrect } = await req.json();
     const testId = inputTestId || legacyLevelId;
 
     if (!attemptId || !testId || !questionId) {
@@ -123,11 +123,28 @@ export async function POST(req: Request) {
     // Grade only this single question using shared grading logic
     const { correct, correctAnswer, explanation } = gradeSingleQuestion(question, answer);
 
+    // Cross-validation: Detect mismatch between client optimistic check and server ground-truth
+    let isMismatch = false;
+    if (typeof clientEvaluatedCorrect === 'boolean') {
+      if (clientEvaluatedCorrect !== correct) {
+        isMismatch = true;
+        await resultsRepo.flagAttempt(attemptId, {
+          flaggedQuestionId: questionId,
+          clientClaimedCorrect: clientEvaluatedCorrect,
+          serverEvaluatedCorrect: correct,
+          reason: clientEvaluatedCorrect && !correct
+            ? 'CLIENT_CLAIMED_CORRECT_BUT_SERVER_EVALUATED_FALSE'
+            : 'CLIENT_SERVER_EVALUATION_MISMATCH'
+        });
+      }
+    }
+
     return NextResponse.json({
       success: true,
       correct,
       correctAnswer,
-      explanation
+      explanation,
+      flagged: isMismatch
     });
   } catch (err: any) {
     console.error('Error in /api/grade/question:', err);

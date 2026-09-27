@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch điều tra và khắc phục lỗi lặp request PATCH cập nhật attempt (/api/quest/attempts/[attemptId]) trong hooks/useQuizEngine.ts.",
-  "updatedAt":  "2026-09-27T06:19:22.296960518Z",
+  "summary":  "Kế hoạch triển khai 3 phần: (1) Sinh correctAnswerHash phía backend, (2) Kiểm tra tức thì 0ms phía client và gửi ngầm async, (3) Xác thực chéo và flag attempt gian lận/sai lệch trên server.",
+  "updatedAt":  "2026-09-27T06:26:33.928436019Z",
   "requestFeedback":  true,
   "userFacing":  true
 }

@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
 import { getQuestData } from '@/app/quest/[testId]/actions';
+import { computeAnswerHash } from '@/lib/answer-hash';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -347,54 +348,57 @@ export function useQuizEngine(
     return true;
   };
 
-  const handleCheckAnswer = useCallback(async () => {
+  const handleCheckAnswer = useCallback(() => {
     const currentQ = questions[currentIndex];
-    if (!currentQ || isCheckingSingle || !currentAttemptId) return;
+    if (!currentQ || !currentAttemptId) return;
 
-    setIsCheckingSingle(true);
-    try {
-      const response = await fetch('/api/grade/question', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: currentAttemptId,
-          testId,
-          levelId: testId,
-          questionId: currentQ.id,
-          answer: answers[currentQ.id]
-        })
-      });
+    const submittedAns = answers[currentQ.id];
+    const clientHash = computeAnswerHash(currentQ.question_type, submittedAns);
+    const isCorrect = !!currentQ.correctAnswerHash && clientHash === currentQ.correctAnswerHash;
 
-      let data: any = {};
-      const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await response.json();
-      } else {
-        const text = await response.text();
-        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Server returned status ${response.status}`;
-        throw new Error(cleanMsg);
+    // 0ms INSTANT UI TRIGGER: Update streak, float-up badge and evaluation without blocking UI
+    setStreak(prev => isCorrect ? prev + 1 : 0);
+    setEvaluations(prev => ({
+      ...prev,
+      [currentQ.id]: {
+        correct: isCorrect,
+        correctAnswer: isCorrect ? submittedAns : null,
+        explanation: prev[currentQ.id]?.explanation || ''
       }
+    }));
 
-      if (response.ok && data.success) {
-        const isCorrect = !!data.correct;
-        setStreak(prev => isCorrect ? prev + 1 : 0);
-        setEvaluations(prev => ({
-          ...prev,
-          [currentQ.id]: {
-            correct: isCorrect,
-            correctAnswer: data.correctAnswer,
-            explanation: data.explanation || ''
+    // Non-blocking fire-and-forget background synchronization to official server endpoint
+    fetch('/api/grade/question', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attemptId: currentAttemptId,
+        testId,
+        levelId: testId,
+        questionId: currentQ.id,
+        answer: submittedAns,
+        clientEvaluatedCorrect: isCorrect
+      })
+    })
+      .then(async response => {
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.success) {
+            setEvaluations(prev => ({
+              ...prev,
+              [currentQ.id]: {
+                correct: isCorrect,
+                correctAnswer: data.correctAnswer,
+                explanation: data.explanation || ''
+              }
+            }));
           }
-        }));
-      } else {
-        console.error('Failed to grade single question:', data.error);
-      }
-    } catch (err) {
-      console.error('Error during single question check:', err);
-    } finally {
-      setIsCheckingSingle(false);
-    }
-  }, [currentIndex, isCheckingSingle, questions, testId, answers, currentAttemptId]);
+        }
+      })
+      .catch(err => {
+        console.error('Background question grading sync error:', err);
+      });
+  }, [currentIndex, questions, testId, answers, currentAttemptId]);
 
   const handleNext = useCallback(() => {
     if (activeMode === 'train') {
