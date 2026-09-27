@@ -50,6 +50,7 @@ export function EditQuestionModal({
 
   useEffect(() => {
     if (question && isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError('');
       setTagInput('');
       setForm({

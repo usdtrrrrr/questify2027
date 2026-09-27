@@ -1,3 +1,4 @@
+// components/admin/tests/AdminTestCard.tsx — Compact Admin Test Card component for assessment administration
 'use client';
 
 import React, { useState } from 'react';
