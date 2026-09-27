@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch chuẩn hóa quy tắc tính điểm cố định (+10 pts) và streak (chỉ áp dụng cho hiệu ứng visual feedback & badge).",
-  "updatedAt":  "2026-09-27T05:54:58.267125420Z",
+  "summary":  "Kế hoạch (Part 1/2): Ẩn/vô hiệu hóa hoàn toàn tính năng đánh Flag và Bảng mục lục / Jump-to-question ở Perfect Mode, đảm bảo tính tuần tự nghiêm ngặt.",
+  "updatedAt":  "2026-09-27T06:07:49.162291022Z",
   "requestFeedback":  true,
   "userFacing":  true
 }

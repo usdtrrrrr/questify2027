@@ -1,59 +1,41 @@
-# Implementation Plan: Chuẩn Hóa Streak & Điểm Cố Định (+10 pts)
+# Implementation Plan: (Part 1/2) Vô Hiệu Hóa & Ẩn Flag & Question Navigator ở Perfect Mode
 
-Quy tắc: **Streak (số câu đúng liên tiếp) CHỈ dùng để hiển thị hiệu ứng giao diện** (đếm streak, badge `🔥 x{streak}`, tăng cường độ animation Float-up theo chuỗi đúng liên tiếp). **Điểm mỗi câu đúng cố định là +10 pts, KHÔNG có streak bonus**. Khi trả lời sai, streak lập tức reset về 0 (chỉ ảnh hưởng hiệu ứng, không trừ hay ảnh hưởng điểm đã tích lũy).
-
----
-
-## 1. Nguyên Tắc & Quy Ước Thiết Kế
-
-1. **Điểm số (Scoring)**:
-   - Mỗi câu trả lời đúng được cộng cố định **+10 điểm** (`points = 10`).
-   - Tuyệt đối không có hệ số nhân điểm (multiplier) hoặc điểm cộng thưởng từ streak (`streak bonus = 0`).
-   - Tổng điểm bài thi = (Số câu đúng) × 10 (hoặc tổng điểm cố định của từng câu hỏi).
-
-2. **Streak & Hiệu Ứng (Visual Effects)**:
-   - **Tăng Streak**: Khi người dùng chọn đáp án và trả lời đúng, `streak` tăng thêm 1 (`streak = streak + 1`).
-   - **Reset Streak**: Khi người dùng trả lời sai, `streak` lập tức reset về 0 (`streak = 0`).
-   - **Khi bắt đầu / đổi chế độ / làm lại**: `streak` được khởi tạo bằng 0.
-   - **Hiệu ứng giao diện (UI Visuals)**:
-     - **Float-up Animation (`StreakFloatUp`)**: Hiển thị popup bay lên báo điểm cố định `+10 pts`. Cường độ hiệu ứng (độ phóng đại, hào quang, màu gradient, particle lửa, nhãn `ON FIRE! 🔥`) tăng dần theo các mốc streak (`x2`, `x3`, `x4+`).
-     - **Streak Badge trên Header / Explanation**: Hiển thị huy hiệu `🔥 x{streak}` cạnh điểm số và trên thanh điều hướng khi streak ≥ 2.
+Yêu cầu: Ở **Perfect Mode (Chế độ Hoàn Hảo)**, người dùng bắt buộc phải làm tuần tự từng câu hỏi một cách nghiêm ngặt. Do đó:
+- **Ẩn / Vô hiệu hóa tính năng Đánh Flag** câu hỏi.
+- **Ẩn / Vô hiệu hóa Bảng mục lục (Table of Contents / Question Navigator / Jump-to-question)** — không cho nhảy câu, không cho xem trước danh sách câu hỏi.
+- **Giữ nguyên Train Mode và Test Mode**: không thay đổi tính năng flag và bảng mục lục ở hai chế độ này.
+- **Không thay đổi cấu trúc dữ liệu ngầm**: Chỉ can thiệp ở tầng giao diện UI và chặn action trigger.
 
 ---
 
-## 2. Chi Tiết Các File & Thành Phần
+## 1. Phân Tích & Các Điểm Cần Sửa
 
-### A. Component `StreakFloatUp` (`components/quest/StreakFloatUp.tsx`)
-- Hiển thị thông báo nhận điểm `+10 pts` cố định.
-- Cung cấp 4 cấp độ trực quan theo streak:
-  - **Streak 1**: Badge xanh ngọc lục bảo tinh tế (`+10 pts`).
-  - **Streak 2**: Badge hổ phách + icon `🔥 x2` (`+10 pts`).
-  - **Streak 3**: Badge cam rực rỡ + icon `🔥 x3` (`+10 pts`).
-  - **Streak 4+**: Gradient đa sắc hoàng hôn đỏ cam rực lửa + hào quang ánh sáng + nhãn `ON FIRE! 🔥` (`+10 pts`).
+### A. Giao Diện Làm Bài (`app/quest/[testId]/page.tsx`)
+1. **Nút Menu Bảng Mục Lục (TOC / Sidebar Button)**:
+   - Hiện tại: Nút `<button onClick={() => setIsSidebarOpen(true)}><Menu className="w-4 h-4" /></button>` hiển thị ở header cho mọi chế độ.
+   - Thay đổi: Chỉ render nút này khi `activeMode !== 'perfect'`.
+2. **Nút Đánh Dấu Cờ (Flag Button)**:
+   - Hiện tại: Nút `<button onClick={() => toggleFlag(currentQ.id)}><Flag ... /></button>` hiển thị góc trên bên phải của card câu hỏi.
+   - Thay đổi: Chỉ render nút Flag khi `activeMode !== 'perfect'`.
+3. **Sidebar Bảng Mục Lục (`QuestSidebar`)**:
+   - Chỉ mở và render khi `isSidebarOpen && activeMode !== 'perfect'`.
+4. **Nút Quay Lại Câu Trước (Previous Button)**:
+   - Ở Perfect Mode, bắt buộc làm tuần tự tiến tới hoặc reset khi sai; vô hiệu hóa nút Prev khi `activeMode === 'perfect'` (`disabled={currentIndex === 0 || activeMode === 'perfect'}`).
 
-### B. Logic Quản Lý Trạng Thái Quiz Engine (`hooks/useQuizEngine.ts`)
-- Quản lý state `streak: number`.
-- Cập nhật streak khi chấm câu hỏi đơn lẻ (`handleCheckAnswer`):
-  - `isCorrect === true` $\rightarrow$ `setStreak(s => s + 1)`.
-  - `isCorrect === false` $\rightarrow$ `setStreak(0)`.
-- Reset `streak = 0` trong các hành động:
-  - Khi làm sai ở chế độ Hoàn Hảo (*Perfect Mode*).
-  - Khi chọn lại chế độ (*Mode Picker*).
-  - Khi bấm làm lại bài thực hành (*Restart Practice*).
-  - Khi chuyển từ luyện tập sang thi lấy điểm (*Start Graded Test*).
-
-### C. Giao Diện Làm Bài (`app/quest/[testId]/page.tsx`)
-- Header: Hiển thị badge `🔥 x{streak}` động cạnh huy hiệu chế độ khi `streak > 0`.
-- Thanh giải thích câu hỏi: Hiển thị badge `🔥 x{streak}` cạnh `+10 pts` cố định.
-- Tích hợp `StreakFloatUp` kích hoạt mỗi khi trả lời đúng một câu.
-
-### D. Server-Side Grading Logic & API Routes
-- Đảm bảo API chấm điểm (`/api/grade`, `/api/grade/question`) áp dụng điểm cố định cho từng câu đúng (mặc định 10 điểm), không tính toán hay lưu trữ điểm thưởng từ streak vào cơ sở dữ liệu.
+### B. Hook `useQuizEngine` (`hooks/useQuizEngine.ts`)
+- Bảo vệ `toggleFlag`: Nếu `activeMode === 'perfect'` thì bỏ qua không cập nhật state flagged (chặn action trigger).
+- Bảo vệ `setCurrentIndex`: Nếu có lời gọi gián tiếp nào trong Perfect Mode, đảm bảo không thể nhảy sang các câu tùy ý.
 
 ---
 
-## 3. Kế Hoạch Xác Minh & Kiểm Thử
-1. **Kiểm tra TypeScript & Build**: Đảm bảo toàn bộ project compile sạch sẽ không có lỗi kiểu dữ liệu.
-2. **Kiểm tra luồng Streak**:
-   - Trả lời đúng liên tiếp 3 câu $\rightarrow$ Streak hiển thị x1 $\rightarrow$ x2 $\rightarrow$ x3, điểm tăng đều +10 pts mỗi câu.
-   - Trả lời sai ở câu 4 $\rightarrow$ Streak về 0 ngay lập tức, điểm nhận 0 pts, tổng điểm trước đó không bị ảnh hưởng.
+## 2. Kế Hoạch Kiểm Thử & Xác Minh
+1. **Kiểm tra Perfect Mode**:
+   - Không có nút menu mở bảng mục lục trên header.
+   - Không có nút cờ đánh dấu flag trên câu hỏi.
+   - Không thể mở sidebar hay jump đến câu hỏi bất kỳ.
+   - Chỉ có thể trả lời câu hiện tại và bấm Tiếp tục (Next) hoặc Làm lại từ đầu (Reset) khi sai.
+2. **Kiểm tra Train Mode & Test Mode**:
+   - Nút Menu mở Bảng mục lục hoạt động bình thường, mở danh sách câu hỏi và nhảy câu chính xác.
+   - Nút Đánh dấu cờ (Flag) hoạt động bình thường, hiển thị cờ trên câu hỏi và trong bảng mục lục.
+3. **Kiểm tra Build & TypeScript**:
+   - Chạy kiểm tra TypeScript và Build để đảm bảo code sạch sẽ, không có lỗi runtime.
