@@ -251,13 +251,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
             <div className="text-xs font-bold text-primary/40 uppercase tracking-wider">
               TEST: {testId}
             </div>
-            <button 
-              onClick={() => setIsSidebarOpen(true)}
-              className="ml-2 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
-              title={t('quests.tableOfContents') || 'Table of Contents'}
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+            {activeMode !== 'perfect' && (
+              <button 
+                onClick={() => setIsSidebarOpen(true)}
+                className="ml-2 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
+                title={t('quests.tableOfContents') || 'Table of Contents'}
+                id="quest-toc-btn"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
         
@@ -287,17 +290,20 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
             <h3 className="text-2xl lg:text-3xl font-black text-ink whitespace-pre-wrap leading-tight flex-1">
               {currentQ.question_text}
             </h3>
-            <button
-              onClick={() => toggleFlag(currentQ.id)}
-              className={`p-2 rounded-xl border flex-shrink-0 transition-colors ${
-                flagged[currentQ.id] 
-                  ? 'bg-warning/20 border-warning text-warning-foreground' 
-                  : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-warning/10 hover:border-warning/30 hover:text-warning-foreground'
-              }`}
-              title={t('quests.flagForReview') || 'Flag for review'}
-            >
-              <Flag className={`w-5 h-5 ${flagged[currentQ.id] ? 'fill-current' : ''}`} />
-            </button>
+            {activeMode !== 'perfect' && (
+              <button
+                onClick={() => toggleFlag(currentQ.id)}
+                className={`p-2 rounded-xl border flex-shrink-0 transition-colors ${
+                  flagged[currentQ.id] 
+                    ? 'bg-warning/20 border-warning text-warning-foreground' 
+                    : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-warning/10 hover:border-warning/30 hover:text-warning-foreground'
+                }`}
+                title={t('quests.flagForReview') || 'Flag for review'}
+                id="quest-flag-btn"
+              >
+                <Flag className={`w-5 h-5 ${flagged[currentQ.id] ? 'fill-current' : ''}`} />
+              </button>
+            )}
           </div>
           
           {currentQ.image_url && 
@@ -382,18 +388,22 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
 
       <div className="fixed bottom-0 inset-x-0 bg-slate-50/80 backdrop-blur-lg border-t-2 border-primary/10 p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
         <div className="w-full max-w-5xl mx-auto flex items-center justify-between">
-          <button
-            onClick={handlePrev}
-            disabled={currentIndex === 0}
-            id="runner-prev-btn"
-            className={`px-6 py-4 font-black rounded-2xl transition-all ${
-              currentIndex === 0 
-                ? 'text-primary/40 bg-transparent cursor-not-allowed opacity-50' 
-                : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
-            }`}
-          >
-            ← {t('questRunner.prevQuestionBtn')}
-          </button>
+          {activeMode !== 'perfect' ? (
+            <button
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+              id="runner-prev-btn"
+              className={`px-6 py-4 font-black rounded-2xl transition-all ${
+                currentIndex === 0 
+                  ? 'text-primary/40 bg-transparent cursor-not-allowed opacity-50' 
+                  : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
+              }`}
+            >
+              ← {t('questRunner.prevQuestionBtn')}
+            </button>
+          ) : (
+            <div className="w-1" />
+          )}
           
           {activeMode === 'train' || activeMode === 'perfect' ? (
             /* Train/Perfect Mode Action Buttons */
@@ -492,17 +502,19 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         onSelectQuestion={(idx) => setCurrentIndex(idx)}
       />
 
-      {/* Table of Contents Sidebar */}
-      <QuestSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-        questions={questions}
-        currentIndex={currentIndex}
-        answers={answers}
-        flagged={flagged}
-        onSelect={(idx) => setCurrentIndex(idx)}
-        t={t}
-      />
+      {/* Table of Contents Sidebar (Train & Test modes only) */}
+      {activeMode !== 'perfect' && (
+        <QuestSidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          questions={questions}
+          currentIndex={currentIndex}
+          answers={answers}
+          flagged={flagged}
+          onSelect={(idx) => setCurrentIndex(idx)}
+          t={t}
+        />
+      )}
 
       {submitting && (
         <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-4 bg-ink/60 backdrop-blur-sm" id="quest-submitting-overlay">

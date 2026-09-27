@@ -63,8 +63,9 @@ export function useQuizEngine(
   }, []);
 
   const toggleFlag = useCallback((qId: string) => {
+    if (activeMode === 'perfect') return;
     setFlagged(prev => ({ ...prev, [qId]: !prev[qId] }));
-  }, []);
+  }, [activeMode]);
 
   useEffect(() => {
     let isMounted = true;
