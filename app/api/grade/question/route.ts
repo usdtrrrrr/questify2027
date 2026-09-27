@@ -97,14 +97,14 @@ export async function POST(req: Request) {
       );
     }
 
-    // Verify that the test allows 'train' mode
+    // Verify that the test allows the attempt's mode ('train' or 'perfect')
     const testAllowedModes = Array.isArray(test.allowedModes) && test.allowedModes.length > 0
       ? test.allowedModes
-      : ['test', 'train'];
+      : ['test', 'train', 'perfect'];
 
-    if (!testAllowedModes.includes('train')) {
+    if (!testAllowedModes.includes(attempt.mode)) {
       return NextResponse.json(
-        { success: false, error: 'Train mode is not enabled for this quest.' },
+        { success: false, error: `${attempt.mode === 'perfect' ? 'Perfect' : 'Train'} mode is not enabled for this quest.` },
         { status: 403 }
       );
     }

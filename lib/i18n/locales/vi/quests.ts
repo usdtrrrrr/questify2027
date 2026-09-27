@@ -46,6 +46,8 @@ export const quests = {
     inProgressBadge: 'Đang làm dở',
     practiceModeBadge: 'Luyện tập',
     testModeBadge: 'Kiểm tra tính điểm',
+    perfectResetNotice: 'Chế độ Hoàn Hảo: Trả lời sai! Nhấn tiếp tục sẽ reset về Câu 1 và xáo trộn lại câu hỏi.',
+    resetToStart: 'Bắt đầu lại từ Câu 1 (Xáo trộn)',
     perfectModeBadge: 'Chế độ Hoàn Hảo',
     discardAttempt: 'Hủy bài làm dở',
     progressLabel: 'Tiến độ',

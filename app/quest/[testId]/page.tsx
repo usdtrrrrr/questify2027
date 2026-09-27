@@ -22,7 +22,8 @@ import {
   Flag,
   Zap,
   RefreshCw,
-  WifiOff
+  WifiOff,
+  RotateCcw
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -276,6 +277,15 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
               </div>
             </div>
           )}
+          {activeMode === 'perfect' && currentEval && !currentEval.correct && (
+            <div
+              id="perfect-mode-reset-banner"
+              className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 font-bold flex items-center gap-2.5 animate-in fade-in"
+            >
+              <RotateCcw className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{t('quests.perfectResetNotice')}</span>
+            </div>
+          )}
 
           <div>
             <AnswerInput 
@@ -356,20 +366,37 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
               ) : isLast ? (
                 <button
                   type="button"
-                  id="train-finish-btn"
+                  id={activeMode === 'perfect' && !currentEval.correct ? 'perfect-reset-btn' : 'train-finish-btn'}
                   onClick={() => handleNext()}
-                  className="px-8 py-4 bg-success hover:bg-success/90 text-white font-black rounded-2xl transition-colors shadow-lg shadow-success/30 flex items-center gap-2 cursor-pointer"
+                  className={`px-8 py-4 ${activeMode === 'perfect' && !currentEval.correct ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-300' : 'bg-success hover:bg-success/90 shadow-success/30'} text-white font-black rounded-2xl transition-colors shadow-lg flex items-center gap-2 cursor-pointer`}
                 >
-                  {t('questRunner.finishPracticeBtn')}
+                  {activeMode === 'perfect' && !currentEval.correct ? (
+                    <>
+                      <RotateCcw className="w-5 h-5" />
+                      <span>{t('quests.resetToStart')}</span>
+                    </>
+                  ) : (
+                    <span>{t('questRunner.finishPracticeBtn')}</span>
+                  )}
                 </button>
               ) : (
                 <button
                   type="button"
-                  id="train-next-btn"
+                  id={activeMode === 'perfect' && !currentEval.correct ? 'perfect-reset-btn' : 'train-next-btn'}
                   onClick={handleNext}
-                  className="px-8 py-4 bg-primary text-white font-black rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 flex items-center gap-2 cursor-pointer"
+                  className={`px-8 py-4 ${activeMode === 'perfect' && !currentEval.correct ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-300' : 'bg-primary hover:bg-primary/90 shadow-primary/30'} text-white font-black rounded-2xl transition-colors shadow-lg flex items-center gap-2 cursor-pointer`}
                 >
-                  {t('questRunner.nextQuestionBtn')} <ArrowRight className="w-5 h-5" />
+                  {activeMode === 'perfect' && !currentEval.correct ? (
+                    <>
+                      <RotateCcw className="w-5 h-5" />
+                      <span>{t('quests.resetToStart')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{t('questRunner.nextQuestionBtn')}</span>
+                      <ArrowRight className="w-5 h-5" />
+                    </>
+                  )}
                 </button>
               )}
             </div>

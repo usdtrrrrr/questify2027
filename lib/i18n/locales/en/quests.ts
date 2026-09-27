@@ -46,6 +46,8 @@ export const quests = {
     inProgressBadge: 'In Progress',
     practiceModeBadge: 'Practice Mode',
     testModeBadge: 'Test Mode',
+    perfectResetNotice: 'Perfect Mode: Incorrect answer! Next will reset to Question 1 with reshuffled questions.',
+    resetToStart: 'Restart from Question 1 (Reshuffled)',
     perfectModeBadge: 'Perfect Mode',
     discardAttempt: 'Discard attempt',
     progressLabel: 'Progress',

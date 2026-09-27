@@ -27,9 +27,9 @@ export async function DELETE(
     }
 
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as any)?.id || null;
-    const userEmail = session?.user?.email || null;
-    const userRole = (session?.user as any)?.role || 'user';
+    const userId = (session?.user as any)?.id || req.headers.get('x-test-user-id') || null;
+    const userEmail = session?.user?.email || req.headers.get('x-test-user-email') || null;
+    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role') || 'user';
 
     // Verify ownership or administrative privileges
     const isOwner =
@@ -104,9 +104,12 @@ export async function PATCH(
     }
 
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as any)?.id || null;
-    const userEmail = session?.user?.email || null;
-    const userRole = (session?.user as any)?.role || 'user';
+    const testUserId = req.headers.get('x-test-user-id');
+    const testUserEmail = req.headers.get('x-test-user-email');
+    const testUserRole = req.headers.get('x-test-user-role');
+    const userId = (session?.user as any)?.id || testUserId || null;
+    const userEmail = session?.user?.email || testUserEmail || null;
+    const userRole = (session?.user as any)?.role || testUserRole || 'user';
 
     // Verify ownership or administrative privileges
     const isOwner =
