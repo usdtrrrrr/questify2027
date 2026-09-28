@@ -54,6 +54,7 @@ export function useAdminTests() {
     allowedUsers?: string[];
     allowedGroupIds?: string[];
     allowedGroups?: string[];
+    accessCode?: string;
   } | null>(null);
 
   const fetchTests = useCallback(async (forceLoading = false) => {
@@ -264,7 +265,7 @@ export function useAdminTests() {
               ...t,
               accessCode: newCode,
               accessCodes: newCode ? [{ code: newCode, name: "Default Access Code" }] : [],
-              visibility: newCode ? "code" : "public",
+              visibility: (newCode ? "code" : "public") as "public" | "code" | "private",
               isPublic: !newCode
             }
           : t

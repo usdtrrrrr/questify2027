@@ -20,7 +20,6 @@ import {
   Key
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { PasscodeTabSection } from './PasscodeTabSection';
 
 interface AllowedUser {
   _id: string;
@@ -122,9 +121,6 @@ export function ManageAccessModal({
           }
           if (Array.isArray(data.allowedGroups)) {
             setAllowedGroups(data.allowedGroups);
-          }
-          if (typeof data.accessCode === "string") {
-            setCurrentPasscode(data.accessCode);
           }
           if (data.error) {
             setAccessError(data.error);
