@@ -1,0 +1,186 @@
+id,question_text,question_type,options,correct_answer,order_group,image_url,metadata,required,explanation,category,tags,points,source
+lv1-ot2-q01,"Bạn cần tuân thủ các tiêu chuẩn đạo đức về cư xử để bảo vệ danh tiếng kỹ thuật số của bạn. Đâu là hành động đáp ứng được những yêu cầu trên?
+",single_choice,"[""Tuân thủ các điều khoản trong chính sách sử dụng được chấp nhận khi sử dụng wifi của nhà trường"",""Sử dụng hình ảnh thuộc phạm vi công cộng cho trang web của công ty bạn"",""Cải thiện phần kinh nghiệm làm việc trong sơ yếu lý lịch trực tuyến bằng cách liệt kê các nhiệm vụ bạn dự định hoàn thành"",""Đưa phiên bản đầy đủ của bài hát bạn yêu thích vào hồ sơ video cá nhân trên mạng xã hội""]","[""Sử dụng hình ảnh thuộc phạm vi công cộng cho trang web của công ty bạn""]",,,,FALSE,"• Khái niệm: Đạo đức kỹ thuật số yêu cầu tôn trọng bản quyền và tài sản trí tuệ của người khác.
+• Mục đích: Xây dựng và bảo vệ danh tiếng trực tuyến chuyên nghiệp.
+• Giải thích: Sử dụng hình ảnh thuộc phạm vi công cộng (Public Domain) là hợp pháp và không vi phạm bản quyền.",Digital Citizenship,,,
+lv1-ot2-q02,"Bạn đang thu thập thông tin trực tuyến cho một bài nghiên cứu. Bạn cần thu thập thông tin về từng nguồn để có thể tạo danh sách tham khảo sau này. 
+Đâu là 3 thông tin về mỗi trang web mà bạn cần lưu? (Chọn 3)
+",multiple_choice,"[""URL"",""Những nhận xét về tính xác thực của nội dung trang"",""Tác giả, nếu có"",""Nguồn nội dung trang"",""Tiêu đề trang"",""Mục đích của thông tin""]","[""URL"",""Tác giả, nếu có"",""Tiêu đề trang""]",,,,FALSE,"• Khái niệm: Trích dẫn tài liệu tham khảo cần các thông tin định danh chính xác.
+• Mục đích: Giúp người đọc dễ dàng tìm lại nguồn tài liệu gốc.
+• Giải thích: URL, Tên tác giả và Tiêu đề trang là 3 yếu tố cơ bản nhất để lập danh mục tham khảo chuẩn.",Information Management,,,
+lv1-ot2-q03,"Bạn đăng tải một bức ảnh hài hước và đáng xấu hổ của bạn bè lên mạng xã hội. Những thông tin đó sẽ tồn tại trên mạng internet trong vòng bao lâu?
+",single_choice,"[""Cho đến khi bạn của bạn xóa thông tin"",""24 giờ"",""07 năm"",""Vĩnh viễn, ngay cả sau khi bạn đã xóa thông tin""]","[""Vĩnh viễn, ngay cả sau khi bạn đã xóa thông tin""]",,,,FALSE,"• Khái niệm: Dấu chân kỹ thuật số (Digital Footprint) là những thông tin tồn tại lâu dài trên Internet.
+• Mục đích: Cảnh báo về hệ quả của việc chia sẻ thông tin cá nhân.
+• Giải thích: Dù bạn đã xóa bài đăng gốc, người khác có thể đã lưu lại hoặc chụp màn hình, khiến nó tồn tại vĩnh viễn.",Digital Citizenship,,,
+lv1-ot2-q04,"Hai hoạt động nào là ví dụ về bắt nạt trên mạng? (Chọn 2)
+",multiple_choice,"[""Tạo trang web để chế nhạo ai đó"",""Báo cáo người nào đó bạn không thích vì đăng tải nội dung không phù hợp"",""Hủy kết bạn với một người trên mạng xã hội sau khi họ đăng điều gì đó mà bạn không đồng tình"",""Đăng video đăng xấu hổ về một người nào đó""]","[""Tạo trang web để chế nhạo ai đó"",""Đăng video đăng xấu hổ về một người nào đó""]",,,,FALSE,"• Khái niệm: Bắt nạt trên mạng là hành vi sử dụng công nghệ để quấy rối hoặc bôi nhọ người khác.
+• Mục đích: Nhận diện các hành vi tiêu cực cần tránh.
+• Giải thích: Việc tạo trang web chế nhạo hoặc đăng video làm nhục đều là hành vi tấn công cá nhân có chủ đích.",Digital Citizenship,,,
+lv1-ot2-q05,"Hãy chọn cụm từ thích hợp vào khung điền sau:
+Đe dọa trực tuyến xảy ra khi một người hoặc nhiều người sử dụng từ ngữ hoặc hình ảnh có hại để làm tổn thương, xấu hổ hoặc ___________ người khác một cách cố ý, trực tuyến.
+",single_choice,"[""Doạ nạt (Intimidate)"",""Nâng cao (Uplift)"",""Khuyến khích (Encourage)"",""Thỏa mãn (Satisfy)""]","[""Doạ nạt (Intimidate)""]",,,,FALSE,"• Khái niệm: Đe dọa trực tuyến nhằm mục đích gây áp lực tâm lý.
+• Mục đích: Hiểu rõ bản chất của hành vi bạo lực mạng.
+• Giải thích: Từ ""Dọa nạt"" phản ánh chính xác hành động sử dụng từ ngữ, hình ảnh để làm tổn thương người khác.",Digital Citizenship,,,
+lv1-ot2-q06,"Một học sinh cùng trường với bạn vừa đăng bài thông báo rằng trường học đã bị phá hoại và giờ học sẽ bị lùi lại hai tiếng vào hôm sau. Bạn cần phải xác định xem liệu thông tin đó có chính xác hay không. Bạn nên làm gì?
+",single_choice,"[""Đăng lại thông tin, gửi thư cho bạn bè của bạn và hỏi xem có ai khác biết về việc giờ học bị lùi lại hay không"",""Nhắn mẹ của bạn kiểm tra vấn đề này và đặt báo thức muộn hơn hai tiếng so với ngày thường"",""Trả lời bài đăng gốc và hỏi người đăng đó về nguồn tin"",""Kiểm tra trang web của nhà trường và các trang web tin tức địa phương để biết thông tin chính thức""]","[""Kiểm tra trang web của nhà trường và các trang web tin tức địa phương để biết thông tin chính thức""]",,,,FALSE,"• Khái niệm: Xác minh tin tức (Fact-checking) là kỹ năng cần thiết khi tiếp nhận thông tin trên mạng.
+• Mục đích: Tránh lan truyền tin giả hoặc tin đồn thất thiệt.
+• Giải thích: Luôn phải đối chiếu thông tin với các nguồn chính thống như trang web của trường hoặc báo chí địa phương.",Digital Citizenship,,,
+lv1-ot2-q07," Bạn hãy chọn ĐÚNG hoặc SAI với các công cụ có thể giúp bảo vệ quyền riêng tư KỸ THUẬT SỐ của mình?
+",multiple_true_false,,"[""False"",""True"",""True""]","["" Trình chống phân mảnh đĩa "",""Chương trình quản lý mật khẩu "",""Tiện ích bổ sung chống theo dõi của trình duyệt""]",,,FALSE,"• Khái niệm: Quyền riêng tư kỹ thuật số cần các công cụ hỗ trợ như VPN, trình duyệt ẩn danh.
+• Mục đích: Đánh giá đúng các công cụ bảo vệ dữ liệu.
+• Giải thích: Cần nhận biết đúng phần mềm nào giúp ẩn danh và phần mềm nào có thể theo dõi người dùng.",Safety and Security,,,
+lv1-ot2-q08,"Đâu là nhân tố đóng góp vào danh tính số của bạn?
+",single_choice,"[""Dữ liệu được lưu trữ trên máy tính của bạn cho phép bạn đăng nhập vào một trang web bảo mật thông qua một tài khoản bảo mật."",""Tài liệu được lưu trữ trên máy tính của bạn."",""Thông tin bạn đăng tải trên các trang mạng xã hội, blog và diễn đàn."",""Tên người dùng và mật khẩu của bạn trong mỗi trang web hoặc dịch vụ bạn sử dụng.""]","[""Thông tin bạn đăng tải trên các trang mạng xã hội, blog và diễn đàn.""]",,,,FALSE,"• Khái niệm: Danh tính số (Digital Identity) là hình ảnh của bạn trên Internet.
+• Mục đích: Hiểu rõ nguồn gốc hình thành danh tính trực tuyến.
+• Giải thích: Mọi bài viết, bình luận và hình ảnh bạn chia sẻ công khai đều góp phần xây dựng danh tính số của bạn.",Digital Citizenship,,,
+lv1-ot2-q09,"Bạn đang biên soạn một nghiên cứu. Bạn cần thêm tài liệu tham khảo cho bài viết của mình. Với mỗi trường hợp, hãy chọn CÓ nếu bạn phải thêm nguồn tham khảo hoặc KHÔNG nếu không cần thiết
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""CÓ"",""KHÔNG"",""CÓ"",""CÓ""]","[""Bạn sử dụng ý tưởng từ một bài báo"",""Nội dung bạn viết hoàn toàn mới mẻ và riêng biệt"",""Bạn sao chép đoạn văn từ một trang web"",""Bạn diễn đạt lại nội dung từ một bài viết trên tạp chí""]",,,FALSE,"• Khái niệm: Trích dẫn là bắt buộc khi sử dụng ý tưởng hoặc dữ liệu của người khác.
+• Mục đích: Tránh lỗi đạo văn trong nghiên cứu.
+• Giải thích: Cần trích dẫn số liệu thống kê, câu trích dẫn trực tiếp, nhưng không cần trích dẫn các kiến thức phổ thông.",Content Creation,,,
+lv1-ot2-q10,Những thông tin về bạn được lưu trữ trực tuyến được gọi là dấu chân Kỹ Thuật Số. Với mỗi câu phát biểu chọn ĐÚNG hoặc SAI,multiple_true_false,,"[""False"",""False"",""True"",""True""]","[""Cập nhật trình duyệt 6 tháng một lần giúp xóa sạch dấu chân KỸ THUẬT SỐ của bạn"",""Nếu bạn sử dụng bộ lọc web, sẽ không thể truy vết những nhận xét trực tuyến ẩn danh mà bạn đăng tải"",""Các nhà tuyển dụng tiềm năng có thể tìm kiếm hình ảnh và thông điệp được các ứng viên dưới 18 tuổi đăng tải trên MXH"",""Những công ty mà bạn chia sẻ dữ liệu cá nhân để đổi lấy quyền dùng ứng dụng và dịch vụ không được phép cung cấp dữ liệu cho bất kỳ ai""]",,,FALSE,"• Khái niệm: Dấu chân kỹ thuật số bao gồm cả dữ liệu chủ động và bị động.
+• Mục đích: Nhận thức về việc dữ liệu cá nhân bị thu thập.
+• Giải thích: Nó không chỉ là những gì bạn đăng, mà còn là lịch sử duyệt web và dữ liệu vị trí bị ghi lại.",Digital Citizenship,,,
+lv1-ot2-q11,"Bạn đang thực hiện một dự án nghiên cứu và cần xác minh liệu một nguồn thông tin có thuộc phạm vi công cộng hay không. Với mỗi phát biểu , chọn ĐÚNG nếu đó là lý do khiến một tác phẩm bản quyền có thể rơi vào phạm vi công cộng và Sai nếu KHÔNG
+",multiple_true_false,,"[""True"",""False"",""True""]","[""Bản quyền đã hết hạn"",""Chủ sở hữu bản quyền không thực hiện quy trình gia hạn bản quyền"",""Chủ sở hữu bản quyền lựa chọn chuyển tác phẩm sang phạm vi công cộng""]",,,FALSE,"• Khái niệm: Tác phẩm thuộc phạm vi công cộng không bị ràng buộc bởi bản quyền.
+• Mục đích: Xác định khi nào có thể sử dụng tác phẩm miễn phí.
+• Giải thích: Tác phẩm hết hạn bản quyền hoặc được tác giả từ bỏ bản quyền sẽ thuộc phạm vi công cộng.",Digital Citizenship,,,
+lv1-ot2-q12,"Một số lợi ích của ẩn danh trực tuyến là gì? (Chọn 2)
+",multiple_choice,"[""Nó cho phép thảo luận và bày tỏ những ý tưởng không phổ biến"",""Nó cho phép mọi người sống thật và trung thực mà không sợ bị trả thù hoặc xấu hổ"",""Nó cho phép mọi người bắt nạt trên mạng mà không phải chịu trách nhiệm"",""Nó cho phép mọi người đánh giá người khác mà không bị ảnh hưởng""]","[""Nó cho phép mọi người sống thật và trung thực mà không sợ bị trả thù hoặc xấu hổ"",""Nó cho phép thảo luận và bày tỏ những ý tưởng không phổ biến""]",,,,FALSE,"• Khái niệm: Ẩn danh giúp che giấu danh tính thực trên mạng.
+• Mục đích: Khuyến khích sự tự do ngôn luận trong môi trường an toàn.
+• Giải thích: Người dùng có thể thoải mái chia sẻ quan điểm cá nhân mà không lo bị đánh giá hoặc trả đũa.",Digital Citizenship,,,
+lv1-ot2-q13,"Bạn cần thêm một tác phẩm nghệ thuật vào bài trình chiếu mà bạn đang làm cho lớp học của mình. Bạn KHÔNG có thời gian để xin giấy phép sử dụng tác phẩm nghệ thuật. Với mỗi câu phát biểu, hãy chọn ""CÓ"" nếu bạn có thể sử dụng tác phẩm nghệ thuật một cách hợp pháp mà không cần phải xin giấy phép, hoặc chọn ""KHÔNG"" nếu bạn không thể.	
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""KHÔNG"",""KHÔNG"",""CÓ""]","[""Tác giả là người quen của bạn"",""Các tác phẩm nghệ thuật được bản quyền bảo vệ"",""Chủ sở hữu bản quyền đã chuyển tác phẩm nghệ thuật sang phạm vi công cộng""]",,,FALSE,"• Khái niệm: Sử dụng hợp lý (Fair Use) và giấy phép mở cho phép dùng tác phẩm có điều kiện.
+• Mục đích: Tránh vi phạm bản quyền hình ảnh.
+• Giải thích: Chỉ có thể dùng tự do nếu tác phẩm đó thuộc phạm vi công cộng hoặc có giấy phép Creative Commons phù hợp.",Digital Citizenship,,,
+lv1-ot2-q14, Đâu là hai tác động tiêu cực của việc đăng tải ảnh meme hoặc bình luận xúc phạm lên MẠNG XÃ HỘI ?,multiple_choice,"[""Bạn có thể dễ dàng xác định một nhóm người có tín ngưỡng cụ thể."",""Hình ảnh hoặc bình luận đó thể hiện sự thông minh và kỹ năng nghệ thuật số của bạn."",""Hình ảnh hoặc bình luận đó sẽ tồn tại mãi ngay cả khi đã qua sự kiện tạo cảm hứng cho bạn đăng tải."",""Khi xem ảnh, những người khác nhau có thể suy diễn hình ảnh hoặc meme theo những cách khác nhau.""]","[""Hình ảnh hoặc bình luận đó sẽ tồn tại mãi ngay cả khi đã qua sự kiện tạo cảm hứng cho bạn đăng tải."",""Khi xem ảnh, những người khác nhau có thể suy diễn hình ảnh hoặc meme theo những cách khác nhau.""]",,,,FALSE,"• Khái niệm: Meme có tính lan truyền nhanh và khó kiểm soát.
+• Mục đích: Cân nhắc trước khi đăng tải nội dung nhạy cảm.
+• Giải thích: Nội dung sẽ lưu lại vĩnh viễn trên mạng và có thể bị người khác hiểu lầm, gây hậu quả nghiêm trọng.",Digital Citizenship,,,
+lv1-ot2-q15,"Bạn đang nghiên cứu thông tin trong một tài liệu dài. Với mỗi câu phát biểu, hãy chọn CÓ nếu bạn có thể sử dụng tính năng tìm kiếm để hoàn thành công việc hoặc chọn KHÔNG nếu bạn không thể
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""CÓ"",""KHÔNG"",""CÓ""]","[""Xác định một từ khoá hoặc cụm từ trong tài liệu"",""Thay đổi định dạng của tất cả các trích dẫn trong tài liệu của bạn"",""Xác định các trang có tài liệu tham khảo của một tác giả cụ thể""]",,,FALSE,"• Khái niệm: Tính năng Find (Ctrl+F) giúp định vị từ khóa nhanh chóng.
+• Mục đích: Tối ưu hóa thời gian đọc và tra cứu tài liệu.
+• Giải thích: Có thể dùng tính năng này để tìm từ hoặc cụm từ cụ thể, nhưng không thể tìm các khái niệm trừu tượng.",Information Management,,,
+lv1-ot2-q16,"Bạn đang biên soạn một nghiên cứu. Bạn thu thập thông tin từ nhiều nguồn khác nhau để đưa vào bài nghiên cứu của mình. Bạn cần đưa tài liệu gốc vào mục tài liệu tham khảo trong bài viết của bạn. Đây là hai lý do bạn nên đưa tài liệu gốc vào mục tài liệu tham khảo? (Chọn 2)
+",multiple_choice,"[""Điều này thể hiện sự tôn trọng đối với các tác giả của nghiên cứu mà bạn đang tham khảo"",""Điều này cung cấp khoản thanh toán tài chính cho những người thực hiện nghiên cứu"",""Điều này giúp người đọc tìm thấy nguồn thông tin ban đầu"",""Điều này thể hiện bài nghiên cứu là phẩm gốc của bạn""]","[""Điều này thể hiện sự tôn trọng đối với các tác giả của nghiên cứu mà bạn đang tham khảo"",""Điều này giúp người đọc tìm thấy nguồn thông tin ban đầu""]",,,,FALSE,"• Khái niệm: Danh mục tham khảo minh bạch hóa quá trình nghiên cứu.
+• Mục đích: Đảm bảo tính học thuật và độ tin cậy của bài viết.
+• Giải thích: Việc này vừa ghi nhận công sức của tác giả gốc, vừa hỗ trợ người đọc tra cứu thêm thông tin.",Content Creation,,,
+lv1-ot2-q17,"Một bạn nam trong lớp học nghệ thuật đăng tải hình ảnh khuôn mặt của bạn được dán lên mình một con lợn trên trang mạng xã hội. Bạn nên làm gì ?
+",single_choice,"[""Trả lời bài đăng ban đầu bằng một bình luận trung lập để bạn nam biết rằng bạn đã xem bài đăng và không trả đũa"",""Nói với bạn nam rằng bạn tò mò và muốn biết lý do tại sao cậu ấy đăng bức ảnh"",""Coi bài đăng là một lời chỉ trích gián tiếp về cân nặng của bạn và thực hiện chế độ ăn kiêng"",""Đăng hình ảnh khuôn mặt bạn nam đó dán trên một miếng thịt xông khói trên cùng trang mạng xã hội đó để xem cậu ấy sẽ làm gì tiếp theo""]","[""Trả lời bài đăng ban đầu bằng một bình luận trung lập để bạn nam biết rằng bạn đã xem bài đăng và không trả đũa""]",,,,FALSE,"• Khái niệm: Xử lý khủng hoảng truyền thông cá nhân cần sự bình tĩnh.
+• Mục đích: Ngăn chặn tình huống leo thang thành bắt nạt trên mạng.
+• Giải thích: Phản ứng trung lập cho thấy bạn không bị kích động và không tạo cơ hội cho kẻ trêu chọc tiếp tục.",Digital Citizenship,,,
+lv1-ot2-q18," Hãy chọn cụm từ thích hợp vào khung điền sau:
+Bản quyền cung cấp cho tác giả quyền hợp pháp độc quyền đối với __________.
+Chủ sở hữu có quyền kiểm soát người in, phân tích, phê bình tác phẩm của họ.
+",single_choice,"[""Sự sáng tạo (Creation)"",""Quyền sở hữu (Ownership)""]","[""Sự sáng tạo (Creation)""]",,,,FALSE,"• Khái niệm: Bản quyền (Copyright) bảo vệ các hình thức thể hiện ý tưởng gốc.
+• Mục đích: Khuyến khích sự sáng tạo và bảo vệ quyền lợi tác giả.
+• Giải thích: Bản quyền trao cho tác giả quyền kiểm soát cách thức tác phẩm sáng tạo của họ được sử dụng.",Digital Citizenship,,,
+lv1-ot2-q19,"Nội dung nào đúng với nội dung miền công cộng (Public Domain)? (Chọn 3)
+",multiple_choice,"[""Nó tự động trở thành miền công cộng 50-100 năm sau khi tác giả ban đầu qua đời"",""Nó thuộc sở hữu của công chúng chứ không phải của bất kỳ cá nhân hay công ty nào"",""Nó được bảo vệ bởi luật sở hữu trí tuệ"",""Nó có thể được mua để sở hữu sau 50 năm"",""Nó là miễn phí để sử dụng""]","[""Nó tự động trở thành miền công cộng 50-100 năm sau khi tác giả ban đầu qua đời"",""Nó thuộc sở hữu của công chúng chứ không phải của bất kỳ cá nhân hay công ty nào"",""Nó là miễn phí để sử dụng""]",,,,FALSE,"• Khái niệm: Tài sản thuộc miền công cộng là tài sản chung của nhân loại.
+• Mục đích: Hiểu rõ đặc tính của tài nguyên miễn phí.
+• Giải thích: Chúng không thuộc sở hữu riêng, miễn phí sử dụng và thường tự động chuyển sang trạng thái này sau khi tác giả mất một thời gian.",Digital Citizenship,,,
+lv1-ot2-q20,"Chọn ĐÚNG - SAI
+",multiple_true_false,,"[""True"",""True"",""False""]","[""Bản quyền tồn tại ngay sau khi một tác phẩm được tạo ra"",""Luật bản quyền bảo vệ quyền sao chép tác phẩm có bản quyền"",""Luật bản quyền chỉ bao gồm các tác phẩm nghệ thuật, chẳng hạn như tranh vẽ và tác phẩm điêu khắc""]",,,FALSE,"• Khái niệm: Đánh giá tính xác thực của thông tin trên mạng.
+• Mục đích: Lọc bỏ các thông tin sai lệch.
+• Giải thích: Cần kiểm tra nguồn gốc và độ tin cậy của trang web trước khi sử dụng dữ liệu.",Digital Citizenship,,,
+lv1-ot2-q21,"Đối với từng loại hình sử dụng nội dung, hãy chọn Có nếu giấy phép tài sản sáng tạo công cộng cho phép bạn sử dụng hoặc Không nếu không cho phép.
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""CÓ"",""KHÔNG"",""CÓ"",""CÓ""]","[""Trưng bày một áp phích trong đêm chiếu phim miễn phí tại trường học của bạn"",""Cho một bài thơ vào danh mục tác phẩm gốc của bạn"",""Biểu diễn một tác phẩm kịch cho phụ huynh trong chương trình tài năng của lớp"",""Trình bày hình ảnh cho các học sinh khác trong bài thuyết trình trước lớp""]",,,FALSE,"• Khái niệm: Giấy phép Creative Commons (CC) có các điều khoản sử dụng cụ thể.
+• Mục đích: Tuân thủ đúng quy định khi dùng tài nguyên chia sẻ.
+• Giải thích: Tùy thuộc vào loại giấy phép CC mà bạn có thể được phép sửa đổi, chia sẻ hoặc dùng cho mục đích thương mại.",Digital Citizenship,,,
+lv1-ot2-q22,"Với mỗi câu phát biểu về các hình ảnh được bảo vệ bởi giấy phép tài sản sáng tạo công cộng và không thuộc phạm vi công cộng, hãy chọn Đúng hoặc Sai.",multiple_true_false,,"[""True"",""False"",""True""]","[""Bạn có thể sử dụng hình ảnh miễn phí\t"",""Bạn có thể sử dụng hình ảnh vô điều kiện"",""Nếu sử dụng hình ảnh, bạn phải trích dẫn nguồn của hình ảnh đó""]",,,FALSE,"• Khái niệm: Hình ảnh có giấy phép CC vẫn thuộc bản quyền của tác giả.
+• Mục đích: Phân biệt giữa giấy phép mở và phạm vi công cộng.
+• Giải thích: Dù được chia sẻ miễn phí, bạn vẫn phải tuân thủ các điều kiện như ghi công tác giả (Attribution).",Digital Citizenship,,,
+lv1-ot2-q23,"Người dùng có thể thực hiện các bước nào để xác định tính hợp lệ của thông tin trực tuyến hay theo các cách khác? (Chọn 3)
+",multiple_choice,"[""Xác định thông tin đến từ đâu"",""Xác định xem tác giả có viết những cuốn sách nổi tiếng hay không"",""Xác định xem thông tin đã được cập nhật mới nhất hay chưa"",""Xác định tác giả và thẩm quyền của họ về chủ đề thông tin"",""Làm mất uy tín của các tác giả mà bạn bè của người dùng không tin tưởng""]","[""Xác định thông tin đến từ đâu"",""Xác định xem thông tin đã được cập nhật mới nhất hay chưa"",""Xác định tác giả và thẩm quyền của họ về chủ đề thông tin""]",,,,FALSE,"• Khái niệm: Đánh giá nguồn tin dựa trên các tiêu chí chuẩn.
+• Mục đích: Đảm bảo thông tin nghiên cứu là chính xác và khách quan.
+• Giải thích: Cần xem xét ai là người viết, họ có chuyên môn không, và thông tin có còn mang tính thời sự hay không.",Information Management,,,
+lv1-ot2-q24,"Bạn đang thực hiện một nghiên cứu trực tuyến. Bạn cần phải điều chỉnh cài đặt tìm kiếm để nhận được kết quả phù hợp hơn với đối tượng nghiên cứu của mình. Đây là hai kỹ thuật bạn nên sử dụng? (Chọn 2)
+",multiple_choice,"[""Đặt các cụm từ tìm kiếm đặt trong dấu ngoặc kép"",""Tìm kiếm các thuật ngữ chung chung"",""Đặt các cụm từ tìm kiếm quan trọng nhất trong dấu ngoặc vuông"",""Tìm kiếm các từ gốc và loại trừ hậu tố""]","[""Đặt các cụm từ tìm kiếm đặt trong dấu ngoặc kép"",""Tìm kiếm các từ gốc và loại trừ hậu tố""]",,,,FALSE,"• Khái niệm: Toán tử tìm kiếm giúp thu hẹp và lọc kết quả.
+• Mục đích: Tìm kiếm thông tin nhanh và chính xác hơn.
+• Giải thích: Dấu ngoặc kép buộc công cụ tìm đúng cụm từ chính xác, giúp loại bỏ các kết quả không liên quan.",Information Management,,,
+lv1-ot2-q25,"Bạn đang tìm kiếm thông tin trên các trang web về cách tự trồng rau. Thao tác tìm kiếm của bạn trả về một số trang kết quả. Bạn cần xác định kết quả nào liên quan đến tìm kiếm của bạn. Với mỗi mô tả về trang web, hãy chọn CÓ nếu trang web đó liên quan đến tìm kiếm của bạn hoặc KHÔNG nếu không phải.
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""KHÔNG"",""CÓ"",""KHÔNG""]","[""Một bài báo trên tạp chí lá cải viết về khu vườn của những người nổi tiếng"",""Một bài viết hướng dẫn do trường đại học danh tiếng xuất bản"",""Một trang web được tài trợ cho một cửa hàng trang trí nhà cửa có bán hạt giống""]",,,FALSE,"• Khái niệm: Phân tích kết quả tìm kiếm (SERP) để chọn trang phù hợp.
+• Mục đích: Tiết kiệm thời gian lọc thông tin.
+• Giải thích: Chỉ chọn các trang web cung cấp hướng dẫn thực tế về trồng trọt, bỏ qua các trang bán hàng không liên quan.",Information Management,,,
+lv1-ot2-q26,"Bạn đang thực hiện một dự án nghiên cứu . Bạn tìm thấy một bài báo trực tuyến dài chứa thông tin liên quan đến chủ đề nghiên cứu chính của bạn. Bạn có thể tìm thấy những thông tin nào trên trang web bằng cách sử dụng tính năng tìm kiếm của trình duyệt?
+",single_choice,"[""Danh sách các chủ đề phụ liên quan đến chủ đề nghiên cứu chính của bạn"",""Số lần bài báo để cập đến một chủ đề cụ thể"",""Đáp án chọn một câu hỏi thú vị liên quan đến chủ đề bài viết"",""Bình luận liên quan trên các trang mạng xã hội""]","[""Danh sách các chủ đề phụ liên quan đến chủ đề nghiên cứu chính của bạn""]",,,,FALSE,"• Khái niệm: Tìm kiếm trên trang (Ctrl+F) giúp quét nhanh nội dung văn bản.
+• Mục đích: Định vị nhanh các thông tin cần thiết trong bài viết dài.
+• Giải thích: Tính năng này giúp làm nổi bật các từ khóa liên quan đến chủ đề phụ đang nghiên cứu.",Information Management,,,
+lv1-ot2-q27," Người ta có thể sử dụng toán tử tìm kiếm nào để tìm kiếm các từ đồng nghĩa của một từ?
+",single_choice,"[""AND"",""Dấu ?"",""Dấu ~"",""Dấu *""]","[""Dấu ~""]",,,,FALSE,"• Khái niệm: Toán tử tìm kiếm nâng cao mở rộng phạm vi kết quả.
+• Mục đích: Tìm kiếm các khái niệm tương tự mà không cần nhập nhiều từ khóa.
+• Giải thích: Thêm dấu ngã (~) trước từ khóa sẽ yêu cầu công cụ tìm kiếm cả các từ đồng nghĩa của nó.",Information Management,,,
+lv1-ot2-q28,"Bạn đang tìm kiếm trên web để tổng hợp thông tin cho một bài nghiên cứu. Bạn cần xác định các trang web có khả năng chứa thông tin chính xác và trung lập cho nghiên cứu của bạn. Với mỗi cầu phát biểu, hãy chọn Có nếu trang web đáp ứng được các yêu cầu hoặc Không nếu không thể đáp ứng
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""KHÔNG"",""CÓ"",""CÓ""]","[""Trang web có lỗi sai chính tả"",""Nội dung trang web được viết một cách khách quan"",""Trang web bao gồm một danh sách các tài liệu tham khảo""]",,,FALSE,"• Khái niệm: Nguồn tin trung lập không mang tính thiên vị hoặc quảng cáo.
+• Mục đích: Đảm bảo bài nghiên cứu có cái nhìn khách quan.
+• Giải thích: Các trang web của chính phủ (.gov) hoặc tổ chức giáo dục (.edu) thường cung cấp thông tin đáng tin cậy hơn.",Information Management,,,
+lv1-ot2-q29,"Bạn đang đưa ra đề xuất, sửa chữa và nhận xét về bài nghiên cứu của một bạn học trong lớp.  Bạn đang thực hiện quy trình nào?
+",single_choice,"[""Bình duyệt"",""Đồng tác giả"",""Xác minh dữ liệu"",""Quy kết""]","[""Bình duyệt""]",,,,FALSE,"• Khái niệm: Bình duyệt là quá trình đánh giá chéo giữa các cá nhân cùng trình độ.
+• Mục đích: Nâng cao chất lượng bài viết thông qua góp ý khách quan.
+• Giải thích: Khi bạn đọc và nhận xét bài của bạn học, bạn đang thực hiện công việc bình duyệt.",Collaboration,,,
+lv1-ot2-q30,"Bạn cần tạo một bản sao chính xác của hệ điều hành Windows trên máy tính để đảm bảo rằng bạn có thể khôi phục máy tính, ứng dụng và tập tin về trạng thái hiện tại trong trường hợp gặp sự cố nghiêm trọng. Bạn nên làm gì? ***
+",single_choice,"[""Tạo hình ảnh hệ thống"",""Thiết lập trình sao lưu của Windows (Windows Backup)"",""Tạo một đĩa sửa hệ thống"",""Bật lịch sử tập tin""]","[""Thiết lập trình sao lưu của Windows (Windows Backup)""]",,,,FALSE,"• Khái niệm: Sao lưu hệ thống (System Backup) tạo ra bản sao toàn diện của ổ đĩa.
+• Mục đích: Phục hồi lại toàn bộ dữ liệu và cài đặt khi máy tính bị lỗi nặng.
+• Giải thích: Tính năng Windows Backup giúp tạo System Image để khôi phục trạng thái hoàn chỉnh.",Technology Foundations,,,
+lv1-ot2-q31,"Với mỗi câu phát biểu về quy tắc tạo bài trình chiếu cơ bản, hãy chọn ĐÚNG hoặc SAI.",multiple_true_false,,"[""True"",""False"",""True"",""False""]","[""Bạn nên giảm thiểu nội dung văn bản trong trình chiếu"",""Bạn chỉ có thể tạo bài trình chiếu Microsoft PowerPoint trên máy tính chạy Windows"",""Bạn có thể truy cập các bài thuyết trình Apple Keynote từ máy tính chạy Windows qua iCloud"",""Bạn nên để màu văn bản và màu nền của bài trình chiếu không quá tương phản""]",,,FALSE,"• Khái niệm: Thiết kế bài trình chiếu cần rõ ràng, dễ đọc và súc tích.
+• Mục đích: Truyền tải thông điệp hiệu quả đến khán giả.
+• Giải thích: Cần dùng font chữ lớn, ít chữ trên mỗi slide và sử dụng hình ảnh minh họa hợp lý.",Content Creation,,,
+lv1-ot2-q32,"Hãy chọn cụm từ thích hợp vào khẳng định sau:
+
+
+
+
+Chính tả và ngữ pháp(Spelling and Grammar) kém khiến một người trông giống ____ và những người khác sẽ không coi trọng chúng.
+",single_choice,"[""Không chuyên nghiệp"",""Chuyên nghiệp"",""Am hiểu về công nghệ"",""Chịu trách nhiệm""]","[""Không chuyên nghiệp""]",,,,FALSE,"• Khái niệm: Kỹ năng soạn thảo văn bản phản ánh tác phong làm việc.
+• Mục đích: Xây dựng hình ảnh cá nhân chỉn chu trong giao tiếp bằng văn bản.
+• Giải thích: Văn bản có nhiều lỗi chính tả sẽ khiến người đọc đánh giá thấp sự chuyên nghiệp của người viết.",Content Creation,,,
+lv1-ot2-q33,"Khi tham thảo một cuốn sách ,những yếu tố nào phải có trong phần trích dẫn (Citation)(Chọn 3)?",multiple_choice,"[""Tên sách (Book title)"",""Ngày xuất bản (Publication date)"",""Ngày bản quyền (Copyright date)"",""Tên tác giả (Author’s name)"",""Tên nhà xuất bản  (Publisher’s name)"",""Số chương(Chapter number)""]","[""Tên sách (Book title)"",""Ngày xuất bản (Publication date)"",""Tên tác giả (Author’s name)""]",,,,FALSE,"• Khái niệm: Trích dẫn chuẩn yêu cầu các thông tin định danh cơ bản của tài liệu.
+• Mục đích: Giúp người đọc xác minh nguồn gốc thông tin.
+• Giải thích: Ba yếu tố này là bắt buộc trong hầu hết các chuẩn trích dẫn học thuật (APA, MLA).",Content Creation,,,
+lv1-ot2-q34,"Bạn tên là Sam Grey. Bạn đang cập nhật dự án của trường và muốn lưu một phiên bản mới. Bạn cần đặt tên cho tập tin sao cho trong đó phải bao gồm tên tác giả, dễ đọc và hỗ trợ khả năng sử dụng trên web cũng như khả năng tương thích với nhiều nền tảng. bạn nên sử dụng tên tập tin như thế nào?
+",single_choice,"[""Sam Grey Project1-version3.docx"",""SamGreyv3.docx"",""Samgreyprojectoneversionthree15/04/2025.docx"",""SamGreyProject1v3.docx""]","[""SamGreyProject1v3.docx""]",,,,FALSE,"• Khái niệm: Quy ước đặt tên tập tin (Naming convention) cần rõ ràng và không chứa ký tự đặc biệt.
+• Mục đích: Tránh lỗi tương thích khi chia sẻ qua mạng hoặc các hệ điều hành khác.
+• Giải thích: Tên tập tin này ngắn gọn, có tên tác giả, phiên bản và không dùng khoảng trắng hay ký tự lạ.",Information Management,,,
+lv1-ot2-q35,"Giáo viên hướng dẫn bạn chỉnh sửa bài nghiên cứu của một người bạn cùng lớp. Đây là hai công cụ bạn nên sử dụng (Chọn 2)?
+",multiple_choice,"[""Trình soát chính tả"",""Nhận xét"",""Chế độ thiết kế"",""Ghi chú nội kết""]","[""Nhận xét"",""Trình soát chính tả""]",,,,FALSE,"• Khái niệm: Công cụ hỗ trợ soạn thảo giúp đánh giá và sửa lỗi văn bản.
+• Mục đích: Góp ý hiệu quả mà không làm hỏng văn bản gốc.
+• Giải thích: Tính năng Comment (Nhận xét) giúp để lại ghi chú, còn Spelling (Soát chính tả) giúp phát hiện lỗi từ vựng.",Collaboration,,,
+lv1-ot2-q36,"Bạn nhập một công thức nấu ăn vào tài liệu Microsoft Word để rồi chuyển đổi đoạn văn thành một danh sách đánh số như trong hình 1. Bạn cần tách đoạn văn thành từng mục danh sách đánh số như trong hình 2. Bạn sử dụng phím hoặc tổ hợp phím nào ở cuối mỗi câu?
+",single_choice,"[""Tab"",""Shift+Tab"",""Shift+Enter"",""Enter""]","[""Enter""]",,https://i.postimg.cc/9032qrZD/LV1OT2C36.png,,FALSE,"• Khái niệm: Phím Enter tạo một đoạn văn (Paragraph) mới trong trình soạn thảo.
+• Mục đích: Ngắt dòng và kích hoạt mục mới trong danh sách tự động.
+• Giải thích: Khi đang ở chế độ danh sách đánh số, nhấn Enter sẽ tự động tạo số thứ tự tiếp theo.",Content Creation,,,
+lv1-ot2-q37,"Máy chủ lưu trữ đám mây sử dụng những loại phòng thủ nào để bảo vệ dữ liệu của người dùng
+(chọn 2)?
+",multiple_choice,"[""Firewalls"",""Safety Nets"",""Malware"",""Encryption""]","[""Firewalls"",""Encryption""]",,,,FALSE,"• Khái niệm: Bảo mật đám mây sử dụng nhiều lớp rào cản kỹ thuật.
+• Mục đích: Ngăn chặn truy cập trái phép và bảo vệ dữ liệu khi truyền tải.
+• Giải thích: Tường lửa (Firewall) chặn các kết nối nguy hiểm, còn Mã hóa (Encryption) bảo vệ nội dung dữ liệu.",Safety and Security,,,
+lv1-ot2-q38,"Bạn cần xác định các quy ước đặt tên tập tin nhất quán cho hệ thống quản lý tập tin dùng chung để có thể hỗ trợ nhiều ứng dụng phần mềm và hệ điều hành. Với mỗi câu phát biểu , hãy chọn CÓ nếu quy ước đặt tên tệp giúp thực hiện được mục tiêu này hoặc KHÔNG nếu không thể
+",matrix_choice,"[""CÓ"",""KHÔNG""]","[""KHÔNG"",""KHÔNG"",""CÓ"",""CÓ""]","[""Chèn khoảng cách giữa các từ"",""Sử dụng tên tập tin dài, chi tiết"",""Đối với chuỗi tên tập tin bao gồm ngày tháng, hãy sử dụng định dạng MM DD YYYY"",""KHÔNG sử dụng ký tự đặc biệt ( ~ ! @ # $ % ^ & * ` ; < > ? , [] {} ‘ “và |""]",,,FALSE,"• Khái niệm: Đặt tên tập tin chuẩn giúp dễ quản lý và tìm kiếm.
+• Mục đích: Đảm bảo tính tương thích chéo giữa các hệ thống.
+• Giải thích: Tránh dùng khoảng trắng và ký tự đặc biệt, nên dùng dấu gạch dưới hoặc viết hoa chữ cái đầu (CamelCase).",Information Management,,,
+lv1-ot2-q39,"Những khía cạnh quan trọng của nghi thức giao tiếp bằng văn bản là gì (Chọn 3)?
+",multiple_choice,"[""Đúng giờ (Timelines)"",""Sự tôn trọng (Respect)"",""Từ viết tắt (Abbreviations)"",""Chính tả (Spelling)"",""Ngữ pháp (Grammar)""]","[""Sự tôn trọng (Respect)"",""Chính tả (Spelling)"",""Ngữ pháp (Grammar)""]",,,,FALSE,"• Khái niệm: Giao tiếp qua văn bản thiếu ngữ điệu nên cần sự chuẩn mực về từ ngữ.
+• Mục đích: Tránh hiểu lầm và thể hiện sự chuyên nghiệp.
+• Giải thích: Một văn bản tốt cần viết đúng chính tả, ngữ pháp và sử dụng ngôn từ lịch sự, tôn trọng người đọc.",Communication,,,
+lv1-ot2-q40,"Tham khảo hình ảnh bên dưới.  Người dùng có thể tìm thấy các tùy chọn để kết hợp các tài liệu trong nhóm nào dưới tab Review?
+",single_choice,"[""Changes"",""Proofing"",""Tracking"",""Compare""]","[""Compare""]",,,,FALSE,"• Khái niệm: Tính năng Compare (So sánh) trong Word giúp đối chiếu hai văn bản.
+• Mục đích: Tìm ra sự khác biệt hoặc gộp các thay đổi từ nhiều phiên bản.
+• Giải thích: Tùy chọn này nằm trong tab Review, rất hữu ích khi làm việc nhóm trên cùng một tài liệu.",Content Creation,,,
+lv1-ot2-q41,Lựa chọn tùy thuật ngữ cộng tác với mô tả tương ứng:,matrix_choice,"[""CHỈNH SỬA"",""ĐỒNG TÁC GIẢ""]","[""ĐỒNG TÁC GIẢ"",""ĐỒNG TÁC GIẢ"",""CHỈNH SỬA"",""CHỈNH SỬA""]","[""Tạo nền trang trình chiếu cho bài trình chiếu PowerPoint nhóm được lưu trên OneDrive"",""Chụp ảnh và chèn ảnh đó vào bài trình chiếu Google trang trình chiếu do bạn cùng lớp của bạn tạo nên\t"",""Soát lỗi tài liệu Google cho một người bạn cùng lớp"",""Sử dụng công cụ kiểm tra chính tả & ngữ pháp để lỗi trong tài liệu Word Online của cùng lớp\t""]",,,FALSE,"• Khái niệm: Phân biệt vai trò khi làm việc nhóm trên tài liệu.
+• Mục đích: Xác định quyền hạn của từng thành viên.
+• Giải thích: Đồng tác giả (Co-author) có quyền tạo và thay đổi nội dung, trong khi người chỉnh sửa (Editor) chủ yếu sửa lỗi và định dạng.",Collaboration,,,
+lv1-ot2-q42,"Chọn hình ảnh thích hợp với hướng trang tương ứng
+",matching,,"[""Khổ dọc|https://i.postimg.cc/nLPJ8Vp8/KHO-DOC.png"",""Khổ Ngang|https://i.postimg.cc/d0xYMQwP/KHO-NGANG.png""]","[""Khổ dọc|https://i.postimg.cc/nLPJ8Vp8/KHO-DOC.png"",""Khổ Ngang|https://i.postimg.cc/d0xYMQwP/KHO-NGANG.png""]",,,FALSE,"• Khái niệm: Hướng trang (Orientation) quyết định cách văn bản hiển thị trên giấy in.
+• Mục đích: Tối ưu hóa không gian trình bày cho từng loại nội dung.
+• Giải thích: Portrait (Khổ dọc) thích hợp cho văn bản thông thường, Landscape (Khổ ngang) phù hợp cho bảng biểu rộng.",Content Creation,,,
+lv1-ot2-q43,"Với mỗi câu phát biểu về cách thức in tài liệu, hãy chọn Đúng hoặc Sai.
+",multiple_true_false,"[""Col 1"",""Col 2""]","[""True"",""True"",""False"",""True""]","[""In hai mặt Duplex cho phép in nội dung tập tin trên cả hai mặt giấy"",""Bạn có thể thay đổi lề của tài liệu trong phần cài đặt in"",""Bạn chỉ có thể thay đổi khổ giấy từ tùy chọn thiết lập trang"",""Để duy trì định dạng của tập tin khi phân phối tài liệu theo hình thức điện tử, hãy in tài liệu thành tập tin PDF""]",,,FALSE,"• Khái niệm: Tùy chọn in ấn cho phép tùy biến trang in.
+• Mục đích: Tiết kiệm giấy và in đúng phần nội dung cần thiết.
+• Giải thích: Có thể chọn in một mặt, hai mặt, in trang chẵn/lẻ hoặc chỉ in vùng văn bản đang bôi đen.",Technology Foundations,,,
+lv1-ot2-q44,Bạn chụp ảnh kỷ yếu cho trường bằng điện thoại. Bạn chụp hơn 50 bức ảnh mỗi ngày. Bạn cần sử dụng phương pháp nhanh nhất và đáng tin cậy nhất để sao lưu các bức ảnh và xóa chúng khỏi điện thoại mỗi ngày. Bạn nên làm gì?,single_choice,"[""Tải ảnh xuống ổ flash USB"",""Đồng bộ hóa điện thoại của bạn với dịch vụ lưu trữ đám mây"",""Chỉ xóa những ảnh bạn không muốn sử dụng"",""Gửi ảnh qua email cho giáo viên của bạn""]","[""Đồng bộ hóa điện thoại của bạn với dịch vụ lưu trữ đám mây""]",,,,FALSE,"• Khái niệm: Đồng bộ hóa (Sync) tự động tải dữ liệu lên máy chủ từ xa.
+• Mục đích: Đảm bảo an toàn dữ liệu và giải phóng bộ nhớ thiết bị.
+• Giải thích: Việc đồng bộ lên đám mây diễn ra tự động qua Wi-Fi, tiết kiệm thời gian hơn so với cắm cáp chép ra máy tính.",Information Management,,,
+lv1-ot2-q45,"Hãy chọn cụm từ thích hợp vào khẳng định sau:
+Một bản sao carbon (CC) được gửi ____ có nghĩa là người nhận hoặc những người nhận ở dòng To sẽ thấy rằng một bản sao đã được gửi và nó đã được gửi cho ai.?
+
+",single_choice,"[""Công khai (Publicly)"",""Riêng tư (Privately)"",""Cố ý (Intentionally)"",""Tình lặng (Statically)""]","[""Công khai (Publicly)""]",,,,FALSE,"• Khái niệm: CC (Carbon Copy) trong email dùng để gửi bản sao cho những người liên quan.
+• Mục đích: Thông báo công khai cho nhiều người cùng biết thông tin.
+• Giải thích: Những người nằm trong mục To và CC đều có thể nhìn thấy địa chỉ email của nhau.",Communication,,,
