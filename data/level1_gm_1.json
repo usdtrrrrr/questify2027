@@ -1,12 +1,14 @@
 [
   {
     "id": "GM010101",
-    "question_text": "Ghép nối tên và các định nghĩa\n",
+    "question_text": "Ghép nối tên và các định nghĩa",
     "question_type": "matching",
-    "explanation": "• Câu hỏi yêu cầu ghép nối các thuật ngữ hệ điều hành với định nghĩa tương ứng.\n• Driver giúp hệ điều hành giao tiếp với phần cứng, Boot là quá trình khởi động.\n• Access Token chứa thông tin xác thực, Daemon chạy ngầm hỗ trợ đa nhiệm, và Open Source là phần mềm mã nguồn mở miễn phí.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Câu hỏi yêu cầu ghép nối các thuật ngữ hệ điều hành với định nghĩa tương ứng.\n• Driver giúp hệ điều hành giao tiếp với phần cứng, Boot là quá trình khởi động.\n• Access Token chứa thông tin xác thực, Daemon chạy ngầm hỗ trợ đa nhiệm, và Open Source là phần mềm mã nguồn mở miễn phí.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [],
     "correct_answer": [
       "Driver|Một chương trình phần mềm nho nhỏ cho phép hệ điều hành và thiết bị giao tiếp với nhau",
@@ -14,16 +16,19 @@
       "Access Token|Chứa thông tin xác thực bảo mật cho một phiên đăng nhập và xác định người dung và các đặc quyền của người dùng",
       "Daemon|Bắt đầu thời gian khởi động và chạy như một quy trình nền để hỗ trợ đa nhiệm",
       "Open Source|Bất kì ai cũng có thể lấy mã nguồn và sửa đổi phần mềm miễn phí."
-    ]
+    ],
+    "correctAnswerHash": "76836c1d3b0455e76492395d96024b4f94386d1a4dff0953d90336e0e6cc6602"
   },
   {
     "id": "GM010102",
-    "question_text": "Chọn đúng hoặc sai cho mỗi phát biểu\n",
+    "question_text": "Chọn đúng hoặc sai cho mỗi phát biểu",
     "question_type": "multiple_true_false",
-    "explanation": "• Cần xác định tính đúng sai của các phát biểu về máy tính.\n• Dựa vào kiến thức cơ bản về hệ điều hành và phần cứng để đánh giá.\n• Các đáp án True/False phản ánh chính xác đặc điểm của từng khái niệm được nhắc đến.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Cần xác định tính đúng sai của các phát biểu về máy tính.\n• Dựa vào kiến thức cơ bản về hệ điều hành và phần cứng để đánh giá.\n• Các đáp án True/False phản ánh chính xác đặc điểm của từng khái niệm được nhắc đến.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Trình duyệt web là Internet",
       "Trình duyệt web là công cụ tìm kiếm (Search Engines)",
@@ -39,16 +44,19 @@
       "False",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "4a015535722863595407f8a41661e911ebf7d47a29df06abcbb564dfa755d1a5"
   },
   {
     "id": "GM010103",
-    "question_text": " Bạn vừa đăng ký tài khoản Google. Tài khoản của bạn sử dụng đăng nhập một lần SSO.\n Ba lợi ích của đăng nhập một lần.\n",
+    "question_text": "Bạn vừa đăng ký tài khoản Google. Tài khoản của bạn sử dụng đăng nhập một lần SSO.\n Ba lợi ích của đăng nhập một lần.",
     "question_type": "multiple_choice",
-    "explanation": "• SSO (Single Sign-On) cho phép người dùng đăng nhập một lần để truy cập nhiều dịch vụ.\n• Lợi ích chính là giảm số lượng mật khẩu cần nhớ và quản lý quyền truy cập tập trung.\n• Nó cũng giúp tăng cường bảo mật khi kết hợp với các biện pháp xác thực mạnh.",
     "category": "Safety and Security",
     "points": 10,
     "required": false,
+    "explanation": "• SSO (Single Sign-On) cho phép người dùng đăng nhập một lần để truy cập nhiều dịch vụ.\n• Lợi ích chính là giảm số lượng mật khẩu cần nhớ và quản lý quyền truy cập tập trung.\n• Nó cũng giúp tăng cường bảo mật khi kết hợp với các biện pháp xác thực mạnh.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Bạn có bảo mật mạnh mẽ hơn.",
       "Bạn chỉ cần nhớ một tập hợp các chi tiết đăng nhập.",
@@ -61,32 +69,38 @@
       "Bạn chỉ cần nhớ một tập hợp các chi tiết đăng nhập.",
       "Bạn có bảo mật mạnh mẽ hơn.",
       "Sau khi đăng nhập, bạn có thể truy cập email bộ nhớ tài liệu, ứng dụng và các trang web khác của  mình với toàn quyền truy cập."
-    ]
+    ],
+    "correctAnswerHash": "91e06cd50c200c6f75427301f2deff0e318936bd0a39880a8f31be720ea2fd81"
   },
   {
     "id": "GM010104",
-    "question_text": " Ghép từng khái niệm về ứng dụng phần mềm với định nghĩa của nó\n",
+    "question_text": "Ghép từng khái niệm về ứng dụng phần mềm với định nghĩa của nó",
     "question_type": "matching",
-    "explanation": "• Câu hỏi phân biệt các loại phần mềm khác nhau.\n• Application đa chức năng, App thường đơn chức năng.\n• Web-based chạy trên đám mây, còn Desktop phải cài đặt cục bộ trên máy.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Câu hỏi phân biệt các loại phần mềm khác nhau.\n• Application đa chức năng, App thường đơn chức năng.\n• Web-based chạy trên đám mây, còn Desktop phải cài đặt cục bộ trên máy.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [],
     "correct_answer": [
       "Application|Được thiết kế để thực hiện nhiều chức năng khác nhau",
       "App|Được thiết kế cho một  mục đích duy nhất",
       "Web-based Applications|Chạy từ đám mây",
       "Desktop Application|Phải được cài đặt lên máy tính trước khi nó có thể chạy"
-    ]
+    ],
+    "correctAnswerHash": "8d44e140783a953c43fa483054321dc3026032d236dcf5af2ecc98259e2e1eaa"
   },
   {
     "id": "GM010105",
     "question_text": "Phát biểu liên quan đến phần mềm mã nguồn mở và độc quyền. Chọn Đúng hoặc Sai:",
     "question_type": "multiple_true_false",
-    "explanation": "• Mã nguồn mở cho phép người dùng tự do xem và sửa đổi mã nguồn.\n• Phần mềm độc quyền thuộc sở hữu của một cá nhân hoặc tổ chức và bị hạn chế quyền sửa đổi.\n• Các đáp án đúng/sai phản ánh đúng bản quyền và quyền hạn của từng loại phần mềm.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Mã nguồn mở cho phép người dùng tự do xem và sửa đổi mã nguồn.\n• Phần mềm độc quyền thuộc sở hữu của một cá nhân hoặc tổ chức và bị hạn chế quyền sửa đổi.\n• Các đáp án đúng/sai phản ánh đúng bản quyền và quyền hạn của từng loại phần mềm.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Mã nguồn mở đề cập đến mà nguồn có sẵn cho mọi người truy cập và sửa đổi",
       "Phần mềm độc quyền đề cập đến phần mềm được sở hữu bởi một cá nhân hoặc công ty đã phát triển nó",
@@ -106,16 +120,19 @@
       "False",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "6acadc0fd463d29c03fe4a0a55bf76a5241e24d0ec0c14bcf7489076a4f7709b"
   },
   {
     "id": "GM010106",
-    "question_text": "Bạn chụp rất nhiều ảnh và cần thêm dung lượng lưu trữ dữ liệu trên máy tính của mình. Bạn chọn thiết bị lưu trữ nào ? (Chọn 3)\n",
+    "question_text": "Bạn chụp rất nhiều ảnh và cần thêm dung lượng lưu trữ dữ liệu trên máy tính của mình. Bạn chọn thiết bị lưu trữ nào ? (Chọn 3)",
     "question_type": "multiple_choice",
-    "explanation": "• HDD, SSD và USB là các thiết bị lưu trữ dữ liệu không bay hơi.\n• RAM và ROM là bộ nhớ trong, không dùng để lưu trữ dữ liệu cá nhân lâu dài.\n• Do đó, HDD, SSD và USB là các lựa chọn chính xác để tăng dung lượng lưu trữ.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• HDD, SSD và USB là các thiết bị lưu trữ dữ liệu không bay hơi.\n• RAM và ROM là bộ nhớ trong, không dùng để lưu trữ dữ liệu cá nhân lâu dài.\n• Do đó, HDD, SSD và USB là các lựa chọn chính xác để tăng dung lượng lưu trữ.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Hard Disk Drive (HDD)",
       "Flash ROM",
@@ -128,16 +145,19 @@
       "Hard Disk Drive (HDD)",
       "Solid State Drive (SSD)",
       "USB Flash Drive"
-    ]
+    ],
+    "correctAnswerHash": "43c543e7b4ad7485d0e28d71af96b51cd1eaf5e0b9ab8701ae5fc6eb94e76fa8"
   },
   {
     "id": "GM010107",
-    "question_text": " Đối với mỗi phát biểu liên quan đến hệ điều hành thiết bị di động, hãy chọn Đúng hoặc Sai:\n",
+    "question_text": "Đối với mỗi phát biểu liên quan đến hệ điều hành thiết bị di động, hãy chọn Đúng hoặc Sai:",
     "question_type": "multiple_true_false",
-    "explanation": "• Hệ điều hành di động được thiết kế riêng cho điện thoại thông minh và máy tính bảng.\n• Chúng quản lý tài nguyên và cung cấp giao diện người dùng cảm ứng.\n• Các phát biểu đúng mô tả chính xác tính năng của hệ điều hành di động.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Hệ điều hành di động được thiết kế riêng cho điện thoại thông minh và máy tính bảng.\n• Chúng quản lý tài nguyên và cung cấp giao diện người dùng cảm ứng.\n• Các phát biểu đúng mô tả chính xác tính năng của hệ điều hành di động.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Hệ điều hành cài trên khoảng 70% thiết bị di động trên thế giới là Android",
       "IOS có nhiều ứng dụng hơn cho Android",
@@ -153,16 +173,19 @@
       "False",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "a2be42bd303c6ac98e157bc17de925bbfa0895bc99ee1e88d133a86f1d1c25e5"
   },
   {
     "id": "GM010108",
-    "question_text": "Có ba Hệ điều hành máy tính để bàn chính: Windows, MacOS, và Linux. Các Hệ điều hành này có các chức năng chính gì ? (Chọn 3)\n",
+    "question_text": "Có ba Hệ điều hành máy tính để bàn chính: Windows, MacOS, và Linux. Các Hệ điều hành này có các chức năng chính gì ? (Chọn 3)",
     "question_type": "multiple_choice",
-    "explanation": "• Hệ điều hành là phần mềm nền tảng quản lý phần cứng và phần mềm.\n• Chức năng chính bao gồm cung cấp giao diện người dùng và quản lý tài nguyên (CPU, RAM).\n• Nó cũng cung cấp các dịch vụ cần thiết cho phần mềm ứng dụng hoạt động.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Hệ điều hành là phần mềm nền tảng quản lý phần cứng và phần mềm.\n• Chức năng chính bao gồm cung cấp giao diện người dùng và quản lý tài nguyên (CPU, RAM).\n• Nó cũng cung cấp các dịch vụ cần thiết cho phần mềm ứng dụng hoạt động.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Cung cấp giao diện người dùng",
       "Cung cấp dịch vụ cho phần mềm ứng dụng",
@@ -175,16 +198,19 @@
       "Cung cấp giao diện người dùng",
       "Cung cấp dịch vụ cho phần mềm ứng dụng",
       "Quản lý tài nguyên, chẳng hạn như CPU, bộ nhớ, ỗ đĩa và thiết bị ngoại vi"
-    ]
+    ],
+    "correctAnswerHash": "4cf9c8c9a2108d910227e1941f3a4fbee67e514677b760ba0a287600870d81d0"
   },
   {
     "id": "GM010109",
-    "question_text": "Bạn đang gặp khó khăn khi gửi và nhận thông tin. Làm cách nào có thể xác định xem thiết bị của mình có kết nối internet hay không?\n",
+    "question_text": "Bạn đang gặp khó khăn khi gửi và nhận thông tin. Làm cách nào có thể xác định xem thiết bị của mình có kết nối internet hay không?",
     "question_type": "single_choice",
-    "explanation": "• Mở trình duyệt và truy cập một trang web là cách nhanh nhất để kiểm tra kết nối.\n• Nếu trang web tải thành công, thiết bị đã được kết nối internet.\n• Các phương pháp khác như gửi tin nhắn có thể phụ thuộc vào dịch vụ mạng di động.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Mở trình duyệt và truy cập một trang web là cách nhanh nhất để kiểm tra kết nối.\n• Nếu trang web tải thành công, thiết bị đã được kết nối internet.\n• Các phương pháp khác như gửi tin nhắn có thể phụ thuộc vào dịch vụ mạng di động.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Mở trình duyệt",
       "Hãy thử gửi một tin nhắn",
@@ -193,16 +219,19 @@
     ],
     "correct_answer": [
       "Mở trình duyệt"
-    ]
+    ],
+    "correctAnswerHash": "001b9d35718a1b21287e4b9af73bce62785ea0994400e021370e42222b1ce569"
   },
   {
     "id": "GM010110",
-    "question_text": " Các bước khắc phục sự cố Internet\n",
+    "question_text": "Các bước khắc phục sự cố Internet",
     "question_type": "ordering",
-    "explanation": "• Quy trình khắc phục sự cố mạng đi từ kiểm tra vật lý đến phần mềm.\n• Bắt đầu bằng kiểm tra cáp/phần cứng, sau đó dùng các lệnh mạng như ipconfig và ping.\n• Cuối cùng, liên hệ ISP hoặc quét virus nếu các bước trên không giải quyết được.",
     "category": "Technology Basics",
     "points": 10,
     "required": false,
+    "explanation": "• Quy trình khắc phục sự cố mạng đi từ kiểm tra vật lý đến phần mềm.\n• Bắt đầu bằng kiểm tra cáp/phần cứng, sau đó dùng các lệnh mạng như ipconfig và ping.\n• Cuối cùng, liên hệ ISP hoặc quét virus nếu các bước trên không giải quyết được.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Kiểm tra phần cứng",
       "Sử dụng ipconfig",
@@ -218,16 +247,19 @@
       "Thực hiện kiểm tra DNS",
       "Liên hệ với ISP",
       "Kiểm tra tính năng bảo vệ chống virus và phần mềm độc hại"
-    ]
+    ],
+    "correctAnswerHash": "5599c461873b86bae3c8a75db2188d3bec1f37d28ee0a4e58a13637f199660df"
   },
   {
     "id": "GM010111",
-    "question_text": " Bạn vừa mở một tài khoản facebook.  Một trong những người bạn của bạn tuyên bố rằng cô ấy đã bị đánh cắp danh tính của mình trên một trang mạng xã hội và không muốn điều đó xảy ra với mình.\nBạn nên thực hiện 3 biện pháp phòng ngừa nào để bảo vệ dữ liệu cá nhân của mình khi trực tuyến?\n",
+    "question_text": "Bạn vừa mở một tài khoản facebook.  Một trong những người bạn của bạn tuyên bố rằng cô ấy đã bị đánh cắp danh tính của mình trên một trang mạng xã hội và không muốn điều đó xảy ra với mình.\nBạn nên thực hiện 3 biện pháp phòng ngừa nào để bảo vệ dữ liệu cá nhân của mình khi trực tuyến?",
     "question_type": "multiple_choice",
-    "explanation": "• Thông tin cá nhân nhạy cảm như năm sinh, địa chỉ, số điện thoại có thể bị kẻ gian lợi dụng.\n• Hạn chế chia sẻ công khai các thông tin này giúp ngăn chặn đánh cắp danh tính.\n• Luôn kiểm tra thiết lập quyền riêng tư trên các trang mạng xã hội.",
     "category": "Safety and Security",
     "points": 10,
     "required": false,
+    "explanation": "• Thông tin cá nhân nhạy cảm như năm sinh, địa chỉ, số điện thoại có thể bị kẻ gian lợi dụng.\n• Hạn chế chia sẻ công khai các thông tin này giúp ngăn chặn đánh cắp danh tính.\n• Luôn kiểm tra thiết lập quyền riêng tư trên các trang mạng xã hội.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Đừng công khai năm sinh của bạn",
       "Không đăng bất kỳ ảnh nào của bạn",
@@ -240,16 +272,19 @@
       "Đừng công khai năm sinh của bạn",
       "Không đăng địa chỉ đường phố của bạn",
       "Nếu trang web yêu cầu số điện thoại của bạn hãy đảm bảo rằng nó sẽ được giữ kín"
-    ]
+    ],
+    "correctAnswerHash": "612a84d861d0b479b99e6d88b87c98625e0e21f820739711cfba8ba158730713"
   },
   {
     "id": "GM010112",
-    "question_text": " Giáo viên đã cảnh báo bạn về việc bảo vệ danh tính trực tuyến của bạn. Ba hoạt động nào giúp xác định danh tính kỹ thuật số của bạn?\nChọn 3",
+    "question_text": "Giáo viên đã cảnh báo bạn về việc bảo vệ danh tính trực tuyến của bạn. Ba hoạt động nào giúp xác định danh tính kỹ thuật số của bạn?\nChọn 3",
     "question_type": "multiple_choice",
-    "explanation": "• Danh tính kỹ thuật số được hình thành từ mọi hoạt động của bạn trên internet.\n• Bao gồm thông tin trên hồ sơ cá nhân, các bài đăng, bình luận và nội dung bạn chia sẻ.\n• Những thông tin này tạo nên hình ảnh trực tuyến của bạn trong mắt người khác.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": false,
+    "explanation": "• Danh tính kỹ thuật số được hình thành từ mọi hoạt động của bạn trên internet.\n• Bao gồm thông tin trên hồ sơ cá nhân, các bài đăng, bình luận và nội dung bạn chia sẻ.\n• Những thông tin này tạo nên hình ảnh trực tuyến của bạn trong mắt người khác.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Có nhiều tài khoản email",
       "Chỉ đăng từ điện thoại không bao giờ đăng nhập từ máy tính",
@@ -262,16 +297,19 @@
       "Phương tiện được đăng bởi những người khác, mà bạn chia sẻ với bạn bè của mình",
       "Nhận xét bạn đăng hoặc tweet",
       "Hồ sơ của bạn (Your profile)"
-    ]
+    ],
+    "correctAnswerHash": "23039d509c79cb52c1ab5823ab8d1d49f9a790c2d9ad95997488ae0f969a4b76"
   },
   {
     "id": "GM010113",
-    "question_text": "Tại sao bạn nên tránh đăng ảnh hạ nhục, quấy rối mọi người hoặc ủng hộ những ý tưởng tiêu cực như tự sát hoặc khủng bố trực tuyến?\n",
+    "question_text": "Tại sao bạn nên tránh đăng ảnh hạ nhục, quấy rối mọi người hoặc ủng hộ những ý tưởng tiêu cực như tự sát hoặc khủng bố trực tuyến?",
     "question_type": "single_choice",
-    "explanation": "• Mọi nội dung bạn đăng tải đều góp phần xây dựng danh tính kỹ thuật số của bạn.\n• Đăng nội dung tiêu cực, hạ nhục người khác sẽ để lại ấn tượng xấu và hậu quả lâu dài.\n• Internet lưu trữ thông tin vĩnh viễn, do đó cần cẩn trọng với mọi phát ngôn.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": false,
+    "explanation": "• Mọi nội dung bạn đăng tải đều góp phần xây dựng danh tính kỹ thuật số của bạn.\n• Đăng nội dung tiêu cực, hạ nhục người khác sẽ để lại ấn tượng xấu và hậu quả lâu dài.\n• Internet lưu trữ thông tin vĩnh viễn, do đó cần cẩn trọng với mọi phát ngôn.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Bạn có thể bị phạt",
       "Bạn có thể chọc giận nhầm người",
@@ -280,16 +318,19 @@
     ],
     "correct_answer": [
       "Danh tính trực tuyến của bạn được hình thành bởi những gì bạn đăng"
-    ]
+    ],
+    "correctAnswerHash": "c717169cda86e166cb8c920a7a3e3660bf3ca5dd806b37d468ed6a2bc3ad2a16"
   },
   {
     "id": "GM010114",
     "question_text": "Một bài đăng trên Facebook đưa ra một số câu nói đang được rất nhiều người chia sẻ. Làm thế nào bạn có thể xác định liệu các câu nói đó là đúng?",
     "question_type": "single_choice",
-    "explanation": "• Thông tin trên mạng xã hội thường chưa được kiểm chứng và dễ bị sai lệch.\n• Cần đối chiếu thông tin với các nguồn tin cậy và tìm kiếm bản gốc để xác minh.\n• Không nên tin tưởng mù quáng vào số lượng lượt chia sẻ hay bình luận.",
     "category": "Information Management",
     "points": 10,
     "required": false,
+    "explanation": "• Thông tin trên mạng xã hội thường chưa được kiểm chứng và dễ bị sai lệch.\n• Cần đối chiếu thông tin với các nguồn tin cậy và tìm kiếm bản gốc để xác minh.\n• Không nên tin tưởng mù quáng vào số lượng lượt chia sẻ hay bình luận.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Tìm kiếm thông tin trực tuyến và cố gắng tìm tài nguyên gốc của nó",
       "Tất cả mọi thứ được đăng trên internet là sự thật",
@@ -298,17 +339,21 @@
     ],
     "correct_answer": [
       "Tìm kiếm thông tin trực tuyến và cố gắng tìm tài nguyên gốc của nó"
-    ]
+    ],
+    "correctAnswerHash": "89b1281b694260743e4d53821b09e3d060c751783770628752747fa58a5012fc"
   },
   {
     "id": "GM010115",
-    "question_text": "Bạn đã thu thập thông tin từ trang web để trích dẫn, nhưng nó thiếu một số thông tin.\nBạn cần thêm thông tin gì vào cuối trích dẫn sau trang web sau?\n\tTrích dẫn: Dịch vụ Công viên Quốc gia, tháng 3 năm 2020, Công viên Quốc gia Yellowstone: Động đất, truy cập ngày 1 tháng 7 năm 2020 từ trang web Công viên Quốc gia Yellowstone.\n",
+    "question_text": "Bạn đã thu thập thông tin từ trang web để trích dẫn, nhưng nó thiếu một số thông tin.\nBạn cần thêm thông tin gì vào cuối trích dẫn sau trang web sau?\n\tTrích dẫn: Dịch vụ Công viên Quốc gia, tháng 3 năm 2020, Công viên Quốc gia Yellowstone: Động đất, truy cập ngày 1 tháng 7 năm 2020 từ trang web Công viên Quốc gia Yellowstone.",
     "question_type": "hotspot",
-    "explanation": "• Trích dẫn nguồn từ internet cần đầy đủ thông tin để người đọc có thể kiểm chứng.\n• Tuyên bố truy cập bao gồm URL và ngày truy cập là rất quan trọng đối với nguồn web.\n• Điều này giúp xác định phiên bản của trang web tại thời điểm bạn lấy thông tin.",
     "category": "Content Creation",
     "points": 10,
-    "image_url": "https://i.postimg.cc/dQ8DdG9D/LV1GM1C15.png",
     "required": false,
+    "explanation": "• Trích dẫn nguồn từ internet cần đầy đủ thông tin để người đọc có thể kiểm chứng.\n• Tuyên bố truy cập bao gồm URL và ngày truy cập là rất quan trọng đối với nguồn web.\n• Điều này giúp xác định phiên bản của trang web tại thời điểm bạn lấy thông tin.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "image_url": "https://i.postimg.cc/dQ8DdG9D/LV1GM1C15.png",
+    "options": [],
     "zones": [
       {
         "id": "zone_1777445044309",
@@ -374,17 +419,21 @@
         "isCorrect": false
       }
     ],
-    "options": [],
-    "correct_answer": []
+    "correct_answer": [
+      "zone_1777445044309"
+    ],
+    "correctAnswerHash": "614e53ca8729e001e3ffa495741235b8f06dd57f953c34a5699f985a8b9eec6b"
   },
   {
     "id": "GM010116",
-    "question_text": "Hãy chọn Đúng hoặc Sai cho mỗi phát biểu sau\n",
+    "question_text": "Hãy chọn Đúng hoặc Sai cho mỗi phát biểu sau",
     "question_type": "multiple_true_false",
-    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên kiến thức tin học cơ bản.\n• Các đáp án True/False phản ánh đúng hoặc sai bản chất của vấn đề được nêu.\n• Đọc kỹ từng phát biểu để đưa ra lựa chọn chính xác.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": false,
+    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên kiến thức tin học cơ bản.\n• Các đáp án True/False phản ánh đúng hoặc sai bản chất của vấn đề được nêu.\n• Đọc kỹ từng phát biểu để đưa ra lựa chọn chính xác.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Hộp tìm kiếm ở góc trên bên phải của Windows Explorer (PC) hoặc Finder (MacOS) có thể tìm thấy nội dung bên trong tập tin ",
       "Internet Explorer (PC) hoặc Safari (MacOS) có thể tìm kiếm nội dung trong tập tin chưa được mở trên ổ cứng của bạn",
@@ -398,17 +447,21 @@
       "True",
       "False",
       "False"
-    ]
+    ],
+    "correctAnswerHash": "7e9d34a571f8ee141c480fdd166f4a76b827d33d1c4ea3fb5b9c94d149b6c8a6"
   },
   {
     "id": "GM010117",
-    "question_text": "Bạn đang chỉnh sửa một tài liệu mà bạn đã viết trước đó. Bây giờ bạn muốn lưu các thay đổi của mình. Nhấp vào tính năng sẽ lưu các thay đổi bạn đã thực hiện đối với tài liệu này.\n",
+    "question_text": "Bạn đang chỉnh sửa một tài liệu mà bạn đã viết trước đó. Bây giờ bạn muốn lưu các thay đổi của mình. Nhấp vào tính năng sẽ lưu các thay đổi bạn đã thực hiện đối với tài liệu này.",
     "question_type": "hotspot",
-    "explanation": "• Để lưu các thay đổi trên tài liệu, bạn cần sử dụng tính năng Save.\n• Nút Save thường có biểu tượng đĩa mềm hoặc nằm trong menu File.\n• Việc lưu thường xuyên giúp tránh mất dữ liệu khi có sự cố.",
     "category": "Content Creation",
     "points": 10,
-    "image_url": "https://i.postimg.cc/T2rhmncY/LV1GM1C17.png",
     "required": false,
+    "explanation": "• Để lưu các thay đổi trên tài liệu, bạn cần sử dụng tính năng Save.\n• Nút Save thường có biểu tượng đĩa mềm hoặc nằm trong menu File.\n• Việc lưu thường xuyên giúp tránh mất dữ liệu khi có sự cố.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "image_url": "https://i.postimg.cc/T2rhmncY/LV1GM1C17.png",
+    "options": [],
     "zones": [
       {
         "id": "zone_1776998044793",
@@ -420,17 +473,21 @@
         "isCorrect": true
       }
     ],
-    "options": [],
-    "correct_answer": []
+    "correct_answer": [
+      "zone_1776998044793"
+    ],
+    "correctAnswerHash": "a83d6b325d5e85b744638a397bac79921de51e8fcab9f8858564b52279f26da1"
   },
   {
     "id": "GM010118",
-    "question_text": "Cách tốt nhất để xác định vị trí tham khảo và ghi công các nguồn trực tuyến là gì?\n",
+    "question_text": "Cách tốt nhất để xác định vị trí tham khảo và ghi công các nguồn trực tuyến là gì?",
     "question_type": "single_choice",
-    "explanation": "• Công cụ tìm kiếm (như Google, Bing) là phương tiện hiệu quả nhất để tìm kiếm thông tin trên internet.\n• Chúng lập chỉ mục hàng tỷ trang web, giúp bạn nhanh chóng tìm thấy các nguồn tài liệu cần thiết.\n• Các thư viện hay mạng xã hội có phạm vi tìm kiếm hạn chế hơn.",
     "category": "Content Creation",
     "points": 10,
     "required": false,
+    "explanation": "• Công cụ tìm kiếm (như Google, Bing) là phương tiện hiệu quả nhất để tìm kiếm thông tin trên internet.\n• Chúng lập chỉ mục hàng tỷ trang web, giúp bạn nhanh chóng tìm thấy các nguồn tài liệu cần thiết.\n• Các thư viện hay mạng xã hội có phạm vi tìm kiếm hạn chế hơn.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Tài liệu nghiên cứu của người khác",
       "Thư viện trường học (School library)",
@@ -439,16 +496,19 @@
     ],
     "correct_answer": [
       "Công cụ tìm kiếm (Search engines)"
-    ]
+    ],
+    "correctAnswerHash": "40faba6b7dcb46d92533f6456998276eaf552ec6c5f36ebf4ac6be9df282f9f1"
   },
   {
     "id": "GM010119",
-    "question_text": " Khi trích dẫn thông tin được xuất bản trên web, bạn nên bao gồm một tuyên bố truy cập cho biết khi nào và ở đâu trên web mà bạn đã truy cập thông tin.\nBạn nên đưa ba mục nào trong tuyên bố truy cập trích dẫn của mình? (Chọn ba)\n",
+    "question_text": "Khi trích dẫn thông tin được xuất bản trên web, bạn nên bao gồm một tuyên bố truy cập cho biết khi nào và ở đâu trên web mà bạn đã truy cập thông tin.\nBạn nên đưa ba mục nào trong tuyên bố truy cập trích dẫn của mình? (Chọn ba)",
     "question_type": "multiple_choice",
-    "explanation": "• Tuyên bố truy cập cho biết chính xác vị trí và thời điểm bạn lấy thông tin.\n• URL cung cấp địa chỉ trực tiếp đến trang web.\n• Ngày truy cập rất quan trọng vì nội dung trang web có thể thay đổi theo thời gian.",
     "category": "Content Creation",
     "points": 10,
     "required": false,
+    "explanation": "• Tuyên bố truy cập cho biết chính xác vị trí và thời điểm bạn lấy thông tin.\n• URL cung cấp địa chỉ trực tiếp đến trang web.\n• Ngày truy cập rất quan trọng vì nội dung trang web có thể thay đổi theo thời gian.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Tên của trang web",
       "Tên tác giả hoặc tổ chức",
@@ -463,16 +523,18 @@
       "Ngày bạn truy cập trang web",
       "Tên của trang web"
     ],
-    "order_group": []
+    "correctAnswerHash": "87583b2aad227ad71ce224c28bb1c1959f94b6a0c5b45ac5203db19fe8a6da88"
   },
   {
     "id": "GM010120",
     "question_text": "Bạn vừa nhận được một điện thoại thông minh mới và muốn đảm bảo rằng mọi tập tin cá nhân sẽ không bị mất nếu điện thoại của bạn bị mất hoặc hỏng.Bạn quyết định bật tính năng tự động sao lưu bằng dịch vụ đám mây đi kèm với điện thoại của mình. Bạn nên thường xuyên sao lưu mục nào trên điện thoại thông minh của mình?\nChọn 3",
     "question_type": "multiple_choice",
-    "explanation": "• Dữ liệu cá nhân như tin nhắn, hình ảnh và danh bạ là những thông tin quan trọng và khó khôi phục nhất.\n• Hệ điều hành và ứng dụng có thể dễ dàng tải lại từ cửa hàng ứng dụng.\n• Sao lưu thường xuyên giúp bảo vệ dữ liệu cá nhân khỏi mất mát do hỏng hóc thiết bị.",
     "category": "Information Management",
     "points": 10,
     "required": false,
+    "explanation": "• Dữ liệu cá nhân như tin nhắn, hình ảnh và danh bạ là những thông tin quan trọng và khó khôi phục nhất.\n• Hệ điều hành và ứng dụng có thể dễ dàng tải lại từ cửa hàng ứng dụng.\n• Sao lưu thường xuyên giúp bảo vệ dữ liệu cá nhân khỏi mất mát do hỏng hóc thiết bị.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Hệ điều hành",
       "Ứng dụng",
@@ -485,16 +547,19 @@
       "Các tin nhắn",
       "Hình ảnh",
       "Danh bạ liên hệ"
-    ]
+    ],
+    "correctAnswerHash": "9abfd4f4260e63814d8171d79b3643ade8f5168677ad615c3efc5f09b0e6ee2a"
   },
   {
     "id": "GM010121",
     "question_text": "Hai thông số nào thường dùng cài đặt khi in? Chọn 2",
     "question_type": "multiple_choice",
-    "explanation": "• Khi in tài liệu hoặc bài thuyết trình, bạn có thể tùy chỉnh bố cục in để tiết kiệm giấy.\n• Tùy chọn in nhiều trang trình chiếu hoặc nhiều trang tài liệu trên một tờ giấy là rất phổ biến.\n• Các tùy chọn này giúp tối ưu hóa việc sử dụng giấy và mực in.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
+    "explanation": "• Khi in tài liệu hoặc bài thuyết trình, bạn có thể tùy chỉnh bố cục in để tiết kiệm giấy.\n• Tùy chọn in nhiều trang trình chiếu hoặc nhiều trang tài liệu trên một tờ giấy là rất phổ biến.\n• Các tùy chọn này giúp tối ưu hóa việc sử dụng giấy và mực in.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "In trong suốt",
       "In hai dòng cùng một lúc",
@@ -506,16 +571,18 @@
       "Số trang trình chiếu Slide trên mỗi trang",
       "In bao nhiêu trang trên mỗi tờ"
     ],
-    "order_group": []
+    "correctAnswerHash": "9f2f2a3ea622bb3ce763284763f8d067ac405e1d3140b16bf329447188d6c9d1"
   },
   {
     "id": "GM010122",
     "question_text": "Lựa chọn nào là hai phương pháp in? (Chọn hai)",
     "question_type": "multiple_choice",
-    "explanation": "• In không chỉ giới hạn ở việc xuất ra giấy vật lý.\n• \"In đến PDF\" (Print to PDF) là một phương pháp lưu tài liệu dưới dạng tệp PDF điện tử.\n• In trực tiếp từ trình duyệt web cũng là một phương pháp phổ biến để xuất thông tin trực tuyến.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
+    "explanation": "• In không chỉ giới hạn ở việc xuất ra giấy vật lý.\n• \"In đến PDF\" (Print to PDF) là một phương pháp lưu tài liệu dưới dạng tệp PDF điện tử.\n• In trực tiếp từ trình duyệt web cũng là một phương pháp phổ biến để xuất thông tin trực tuyến.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "In đến một tập tin PDF",
       "In từ web",
@@ -527,24 +594,19 @@
       "In đến một tập tin PDF",
       "In từ web"
     ],
-    "order_group": []
+    "correctAnswerHash": "2132d58682e390e70da1085da9bd8901dbf77b9266b716e4ee8d9253f435f7dc"
   },
   {
     "id": "GM010123",
     "question_text": "Chọn Đúng hoặc Sai cho mỗi phát biểu sau:",
     "question_type": "multiple_true_false",
-    "explanation": "• Các phát biểu kiểm tra kiến thức về các thao tác và khái niệm máy tính cơ bản.\n• Đáp án phản ánh tính chính xác của từng nhận định được đưa ra.\n• Cần hiểu rõ chức năng của từng thành phần để đánh giá đúng/sai.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
-    "statements": [
-      "Facebook là trang web truyền thông xã hội phổ biến nhất để đăng và chia sẻ nội dung",
-      "Không có yêu cầu về độ tuổi tối thiểu để có tài khoản trên YouTube",
-      "Instagram chỉ khả dụng cho người dùng IOS của Apple",
-      "WeChat đã được mô tả là \"ứng dụng cho mọi thứ\" của Trung Quốc",
-      "Trong Snapchat, hình ảnh và tin nhắn chỉ khả dụng trong một thời gian ngắn trước khi không thể truy cập được",
-      "Bạn chỉ có thể chia sẻ trên Pinterest nếu bạn tải lên một hình ảnh."
-    ],
+    "explanation": "• Các phát biểu kiểm tra kiến thức về các thao tác và khái niệm máy tính cơ bản.\n• Đáp án phản ánh tính chính xác của từng nhận định được đưa ra.\n• Cần hiểu rõ chức năng của từng thành phần để đánh giá đúng/sai.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "statements": [],
     "options": [
       "True",
       "False"
@@ -556,16 +618,19 @@
       "True",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "8457e539409cd3fb7237ed34bfd7f1310debb994a099e6c396ca351f78127c17"
   },
   {
     "id": "GM010124",
     "question_text": "Bạn vừa tạo một tài khoản mới trên một trang mạng xã hội. Bạn phải cân nhắc điều gì trước khi đăng và chia sẻ trên một trang mạng xã hội? (Chọn hai)",
     "question_type": "multiple_choice",
-    "explanation": "• Mỗi nền tảng mạng xã hội có các điều khoản dịch vụ và độ tuổi tối thiểu khác nhau.\n• Người dùng phải tuân thủ các nguyên tắc cộng đồng riêng biệt của từng trang web.\n• Không phải mọi nội dung đều được phép đăng tải tự do trên tất cả các nền tảng.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Mỗi nền tảng mạng xã hội có các điều khoản dịch vụ và độ tuổi tối thiểu khác nhau.\n• Người dùng phải tuân thủ các nguyên tắc cộng đồng riêng biệt của từng trang web.\n• Không phải mọi nội dung đều được phép đăng tải tự do trên tất cả các nền tảng.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Yêu cầu về độ tuổi tối thiểu có thể khác nhau trên mỗi trang mạng xã hội",
       "Yêu cầu độ tuổi tối thiểu trên tất cả các trang mạng xã hội là 13 tuổi",
@@ -577,16 +642,18 @@
       "Yêu cầu về độ tuổi tối thiểu có thể khác nhau trên mỗi trang mạng xã hội",
       "Mỗi trang mạng xã hội đều có những nguyên tắc riêng mà bạn phải tuân theo"
     ],
-    "order_group": []
+    "correctAnswerHash": "4dba764146ffa274aaaefb99d2941ae4623b97455037a460b1cd01dd7e7ba90c"
   },
   {
     "id": "GM010125",
     "question_text": "Câu nào sau đây chứng tỏ việc sử dụng ngôn ngữ hòa nhập (không phân biệt giới tính)?",
     "question_type": "single_choice",
-    "explanation": "• Ngôn ngữ hòa nhập tránh sử dụng các từ ngữ phân biệt giới tính hoặc chỉ hướng tới một nhóm cụ thể.\n• \"Mọi người\" là một từ trung tính, bao hàm tất cả các đối tượng tham gia.\n• Các từ như \"bros\", \"các bạn gái\", \"guys\" mang tính phân biệt giới tính hoặc thân mật quá mức.",
     "category": "Communication",
     "points": 10,
     "required": true,
+    "explanation": "• Ngôn ngữ hòa nhập tránh sử dụng các từ ngữ phân biệt giới tính hoặc chỉ hướng tới một nhóm cụ thể.\n• \"Mọi người\" là một từ trung tính, bao hàm tất cả các đối tượng tham gia.\n• Các từ như \"bros\", \"các bạn gái\", \"guys\" mang tính phân biệt giới tính hoặc thân mật quá mức.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Hey, bros! Where are we meeting? Này, anh em (bros)! Chúng ta gặp nhau ở đâu?",
       "Này, các bạn gái! Chúng ta gặp nhau ở đâu?",
@@ -596,16 +663,18 @@
     "correct_answer": [
       "Xin chào mọi người! Chúng ta gặp nhau ở đâu?"
     ],
-    "order_group": []
+    "correctAnswerHash": "aac1b72882f2d4f07f979644e1c058cfc0c381ce559e004b2ed89d1b94704838"
   },
   {
     "id": "GM010126",
     "question_text": "Ghép phản hồi email với phát biểu thích hợp",
     "question_type": "matching",
-    "explanation": "• Các tính năng email phục vụ các mục đích gửi và phản hồi khác nhau.\n• Reply gửi lại cho người gửi, Reply All gửi cho tất cả mọi người trong luồng.\n• Cc dùng để đồng kính gửi, Bcc dùng để gửi ẩn danh sách người nhận.",
     "category": "Communication",
     "points": 10,
     "required": true,
+    "explanation": "• Các tính năng email phục vụ các mục đích gửi và phản hồi khác nhau.\n• Reply gửi lại cho người gửi, Reply All gửi cho tất cả mọi người trong luồng.\n• Cc dùng để đồng kính gửi, Bcc dùng để gửi ẩn danh sách người nhận.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [],
     "correct_answer": [
       "Reply|Được sử dụng khi bạn chỉ trả lời người gửi email.",
@@ -614,16 +683,19 @@
       "Reply All|Được sử dụng khi tất cả người nhận email gốc cần xem phản hồi của bạn.",
       "To|Được sử dụng khi bạn soạn email và gửi email đến người nhận.",
       "Cc|Được sử dụng khi bạn muốn đưa sếp của mình vào phản hồi email của đồng nghiệp"
-    ]
+    ],
+    "correctAnswerHash": "0b80518e99664345704138ecfc09affc53927de64c2769197e7bc7cb96829ba4"
   },
   {
     "id": "GM010127",
     "question_text": "Chọn Đúng hoặc Sai mỗi phát biểu sau:",
     "question_type": "multiple_true_false",
-    "explanation": "• Đánh giá tính chính xác của các phát biểu về giao tiếp và an toàn trực tuyến.\n• Các đáp án được xác định dựa trên các nguyên tắc cơ bản về bảo mật và nghi thức mạng.\n• Hiểu rõ các khái niệm này giúp giao tiếp an toàn và hiệu quả hơn.",
     "category": "Communication",
     "points": 10,
     "required": true,
+    "explanation": "• Đánh giá tính chính xác của các phát biểu về giao tiếp và an toàn trực tuyến.\n• Các đáp án được xác định dựa trên các nguyên tắc cơ bản về bảo mật và nghi thức mạng.\n• Hiểu rõ các khái niệm này giúp giao tiếp an toàn và hiệu quả hơn.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Cộng tác kỹ thuật số giúp tiết kiệm chi phí đi lại",
       "Cộng tác kỹ thuật số là cách tốt nhất để hình thành tình bạn thân thiết",
@@ -639,16 +711,19 @@
       "False",
       "True",
       "False"
-    ]
+    ],
+    "correctAnswerHash": "1af30e2f93361ac811943c7af1ab7dd49990da0a0ef8ed0d58e6c501ba437f0e"
   },
   {
     "id": "GM010128",
     "question_text": "Phát biểu nào nói về truyền thông đồng bộ và truyền thông không đồng bộ là đúng? Chọn 2",
     "question_type": "multiple_choice",
-    "explanation": "• Truyền thông đồng bộ diễn ra theo thời gian thực, yêu cầu các bên tham gia cùng lúc (ví dụ: gọi điện).\n• Truyền thông không đồng bộ cho phép phản hồi sau một khoảng thời gian (ví dụ: email, tin nhắn).\n• Cả hai phương pháp đều có ưu điểm riêng và được sử dụng rộng rãi.",
     "category": "Communication",
     "points": 10,
     "required": true,
+    "explanation": "• Truyền thông đồng bộ diễn ra theo thời gian thực, yêu cầu các bên tham gia cùng lúc (ví dụ: gọi điện).\n• Truyền thông không đồng bộ cho phép phản hồi sau một khoảng thời gian (ví dụ: email, tin nhắn).\n• Cả hai phương pháp đều có ưu điểm riêng và được sử dụng rộng rãi.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Truyền thông đồng bộ là công nghệ cũ và không còn được sử dụng",
       "Truyền thông không đồng bộ không sử dụng đồng bộ thời gian thực, chẳng hạn như email hoặc nhắn tin",
@@ -660,16 +735,18 @@
       "Truyền thông không đồng bộ không sử dụng đồng bộ thời gian thực, chẳng hạn như email hoặc nhắn tin",
       "Truyền thông đồng bộ trong thời gian thực, chẳng hạn như một cuộc gọi điện thoại"
     ],
-    "order_group": []
+    "correctAnswerHash": "b1d4b6e3c32ceef8ea28a2706c91892d16ed02b38d9a81849d20a2f723033528"
   },
   {
     "id": "GM010129",
     "question_text": "Ghép tên với các định nghĩa tương ứng.",
     "question_type": "matching",
-    "explanation": "• Câu hỏi yêu cầu phân biệt các loại phần mềm độc hại phổ biến.\n• Ransomware tống tiền, Trojan giả mạo phần mềm hợp pháp, Virus tự sao chép.\n• Spyware đánh cắp thông tin, Phishing lừa đảo người dùng cung cấp dữ liệu nhạy cảm.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
+    "explanation": "• Câu hỏi yêu cầu phân biệt các loại phần mềm độc hại phổ biến.\n• Ransomware tống tiền, Trojan giả mạo phần mềm hợp pháp, Virus tự sao chép.\n• Spyware đánh cắp thông tin, Phishing lừa đảo người dùng cung cấp dữ liệu nhạy cảm.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [],
     "correct_answer": [
       "Ransomware|Khóa máy tính của bạn cho đến khi thu được một khoản tiền thanh toán",
@@ -678,16 +755,19 @@
       "Spyware|Được cài đặt trên máy tính mà chủ sở hữu không biết để thu thập thông tin cá nhân của chủ sở hữu",
       "Virus|Một chương trình máy tính độc hại tự tái tạo bằng cách sao chép chính nó sang một chương trình khác",
       "Phishing|Cố gắng đánh lừa ai đó chia sẻ thông tin nhạy cảm như mật khẩu và số thẻ tín dụng"
-    ]
+    ],
+    "correctAnswerHash": "b0fa84d044fdb35b70304f7db84390261b5363eac9d1b36a5ad320e8ddb3b99a"
   },
   {
     "id": "GM010130",
     "question_text": "Bạn có một chiếc điện thoại thông minh. Bạn bè của bạn đã phát hiện ra một ứng dụng có thể hiển thị trên bản đồ nơi đặt điện thoại thông minh của bạn. Họ muốn bạn tải xuống cùng một ứng dụng để họ có thể biết vị trí của bạn mọi lúc. >>> Ứng dụng có thể lập bản đồ vị trí điện thoại thông minh của bạn sử dụng công nghệ nào?",
     "question_type": "single_choice",
-    "explanation": "• Navigation Tracking (Theo dõi điều hướng) sử dụng GPS và dữ liệu mạng để xác định vị trí thiết bị.\n• Tính năng này cho phép các ứng dụng bản đồ hiển thị vị trí của bạn theo thời gian thực.\n• Nó cũng tiềm ẩn rủi ro về quyền riêng tư nếu bị lạm dụng.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
+    "explanation": "• Navigation Tracking (Theo dõi điều hướng) sử dụng GPS và dữ liệu mạng để xác định vị trí thiết bị.\n• Tính năng này cho phép các ứng dụng bản đồ hiển thị vị trí của bạn theo thời gian thực.\n• Nó cũng tiềm ẩn rủi ro về quyền riêng tư nếu bị lạm dụng.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Navigation Tracking",
       "Spyware",
@@ -697,16 +777,18 @@
     "correct_answer": [
       "Navigation Tracking"
     ],
-    "order_group": []
+    "correctAnswerHash": "8efe3ab9c2b91e7f2f146f9b0650082bbbf83b99ef749d6d2a3f5773d417f595"
   },
   {
     "id": "GM010131",
     "question_text": "Bạn có một chiếc điện thoại thông minh. Trong buổi học hôm nay, bạn đã học về các vấn đề bảo mật cá nhân liên quan đến tính năng theo dõi điều hướng. Hai hoạt động trực tuyến phổ biến nào cho biết khả năng bảo mật cá nhân của bạn bằng cách theo dõi điều hướng ? Chọn 2",
     "question_type": "multiple_choice",
-    "explanation": "• Đăng ảnh có gắn thẻ địa lý (geotag) vô tình tiết lộ vị trí hiện tại của bạn.\n• Việc \"check-in\" trên mạng xã hội công khai trực tiếp nơi bạn đang ở.\n• Những hành động này có thể gây rủi ro về an ninh cá nhân nếu bị kẻ xấu theo dõi.",
     "category": "Safety and Security",
     "points": 10,
     "required": true,
+    "explanation": "• Đăng ảnh có gắn thẻ địa lý (geotag) vô tình tiết lộ vị trí hiện tại của bạn.\n• Việc \"check-in\" trên mạng xã hội công khai trực tiếp nơi bạn đang ở.\n• Những hành động này có thể gây rủi ro về an ninh cá nhân nếu bị kẻ xấu theo dõi.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Đăng lên Blog",
       "Chơi trò chơi trực tuyến",
@@ -718,16 +800,18 @@
       "Đăng thông tin vị trí với một bức ảnh tự sướng vừa chụp",
       "Check in vị trí thực của bạn trên các trang mạng xã hội"
     ],
-    "order_group": []
+    "correctAnswerHash": "f7ed51ef6534b9749a26a1bd2111cb1d537c1b4ccff447376b7c3c13ee7bba73"
   },
   {
     "id": "GM010132",
     "question_text": "Một trong những giáo viên của bạn nói rằng bạn nên thay đổi cài đặt trình duyệt của mình để sử dụng chế độ duyệt web ở chế độ riêng tư. Lợi ích của duyệt web ở chế độ riêng tư là gì?",
     "question_type": "single_choice",
-    "explanation": "• Chế độ duyệt web ẩn danh/riêng tư ngăn trình duyệt lưu lại lịch sử truy cập, cookie và dữ liệu biểu mẫu.\n• Tính năng này giúp bảo vệ quyền riêng tư khi sử dụng máy tính chung.\n• Tuy nhiên, nó không ẩn hoạt động của bạn khỏi nhà cung cấp dịch vụ mạng hoặc trang web bạn truy cập.",
     "category": "Safety and Security",
     "points": 10,
     "required": true,
+    "explanation": "• Chế độ duyệt web ẩn danh/riêng tư ngăn trình duyệt lưu lại lịch sử truy cập, cookie và dữ liệu biểu mẫu.\n• Tính năng này giúp bảo vệ quyền riêng tư khi sử dụng máy tính chung.\n• Tuy nhiên, nó không ẩn hoạt động của bạn khỏi nhà cung cấp dịch vụ mạng hoặc trang web bạn truy cập.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Không thể nhìn thấy các gói tin được gửi nhận qua mạng trường học của bạn",
       "Tên của bạn được giữ kín",
@@ -737,17 +821,20 @@
     "correct_answer": [
       "Không có lịch sử, cookie, mật khẩu hoặc tệp tạm thời nào được ghi lại trên máy tính"
     ],
-    "order_group": []
+    "correctAnswerHash": "2a4cc05cca32644a68e982963842d750ed2591417ee873436084b7bd6308167c"
   },
   {
     "id": "GM010133",
     "question_text": "Bạn nghi ngờ mật khẩu yêu thích của mình đã bị xâm phạm trên một trong các trang mạng xã hội của bạn. Bạn sử dụng cùng một mật khẩu trên nhiều trang web, bao gồm cả trang web ngân hàng của bạn, vì vậy bạn muốn đặt lại mật khẩu của mình. Nhấp vào tính năng nào để đặt lại mật khẩu của mình?",
     "question_type": "hotspot",
-    "explanation": "• Khi nghi ngờ mật khẩu bị lộ, việc đầu tiên cần làm là thay đổi mật khẩu ngay lập tức.\n• Hầu hết các trang web đều có tính năng \"Quên mật khẩu\" hoặc \"Đặt lại mật khẩu\" ở màn hình đăng nhập.\n• Không nên sử dụng chung một mật khẩu cho nhiều tài khoản quan trọng.",
     "category": "Safety and Security",
     "points": 10,
-    "image_url": "https://i.postimg.cc/XNwXF9gv/LV1GM1C33.png",
     "required": true,
+    "explanation": "• Khi nghi ngờ mật khẩu bị lộ, việc đầu tiên cần làm là thay đổi mật khẩu ngay lập tức.\n• Hầu hết các trang web đều có tính năng \"Quên mật khẩu\" hoặc \"Đặt lại mật khẩu\" ở màn hình đăng nhập.\n• Không nên sử dụng chung một mật khẩu cho nhiều tài khoản quan trọng.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "image_url": "https://i.postimg.cc/XNwXF9gv/LV1GM1C33.png",
+    "options": [],
     "zones": [
       {
         "id": "zone_1777445112324",
@@ -795,21 +882,22 @@
         "isCorrect": false
       }
     ],
-    "options": [],
     "correct_answer": [
-      "Reset Password Zone"
+      "zone_1777445112324"
     ],
-    "order_group": []
+    "correctAnswerHash": "185c04c67bf604657d04c1d1b820e147a262767019d2f38706c25ed42502e291"
   },
   {
     "id": "GM010134",
     "question_text": "Quan sát hình ảnh. Chọn phát biểu Đúng hoặc Sai trong phát biểu dưới đây:",
     "question_type": "multiple_true_false",
-    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên thông tin từ hình ảnh được cung cấp.\n• Cần quan sát kỹ các chi tiết trong hình ảnh để đối chiếu với từng nhận định.\n• Các đáp án True/False phản ánh sự phù hợp giữa phát biểu và hình ảnh.",
     "category": "Safety and Security",
     "points": 10,
-    "image_url": "https://i.postimg.cc/mZQhM7SZ/LV1GM1C34.png",
     "required": true,
+    "explanation": "• Đánh giá tính chính xác của các phát biểu dựa trên thông tin từ hình ảnh được cung cấp.\n• Cần quan sát kỹ các chi tiết trong hình ảnh để đối chiếu với từng nhận định.\n• Các đáp án True/False phản ánh sự phù hợp giữa phát biểu và hình ảnh.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "image_url": "https://i.postimg.cc/mZQhM7SZ/LV1GM1C34.png",
     "statements": [
       "Hình ảnh A là một USB-C thường được sử dụng trên các thiết bị mới hơn",
       "Hình ảnh B là một micro USB thường được sử dụng trên điện thoại, tai nghe, thiết bị bluetooth và pin dự phòng",
@@ -827,17 +915,20 @@
       "False",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "50fd754bf2addcc0ececb46b872e3a8a949d5087e48412e15ab44c37a0334ca8"
   },
   {
     "id": "GM010135",
     "question_text": "Quan sát hình ảnh. Chọn phát biểu Đúng hoặc Sai phù hợp với hình ảnh:",
     "question_type": "multiple_true_false",
-    "explanation": "• Tương tự câu trên, cần phân tích hình ảnh để xác định tính đúng sai của các phát biểu.\n• Hình ảnh có thể chứa các thông tin về giao diện phần mềm hoặc tình huống cụ thể.\n• Đọc kỹ và so sánh để đưa ra kết luận chính xác.",
     "category": "Safety and Security",
     "points": 10,
-    "image_url": "https://i.postimg.cc/3rgWp2ZR/LV1GM1C35.png",
     "required": true,
+    "explanation": "• Tương tự câu trên, cần phân tích hình ảnh để xác định tính đúng sai của các phát biểu.\n• Hình ảnh có thể chứa các thông tin về giao diện phần mềm hoặc tình huống cụ thể.\n• Đọc kỹ và so sánh để đưa ra kết luận chính xác.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
+    "image_url": "https://i.postimg.cc/3rgWp2ZR/LV1GM1C35.png",
     "statements": [
       "Hình ảnh A là một ổ đĩa thể rắn (SSD)",
       "Hình ảnh B là bộ nhớ",
@@ -851,16 +942,19 @@
       "False",
       "True",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "b8d2dc03dce9409fd6febc0b5b92c5bf6fd29302c077e0aa093ac0acc791c8e2"
   },
   {
     "id": "GM010136",
     "question_text": "Điều nào sau đây sẽ là đặc điểm của cơ sở hạ tầng mạng tốt nhất cho trường học?",
     "question_type": "single_choice",
-    "explanation": "• Mạng trường học cần có khả năng mở rộng linh hoạt (scalability) để đáp ứng số lượng học sinh và thiết bị ngày càng tăng.\n• Một cơ sở hạ tầng tốt cho phép thêm mới thiết bị mà không làm giảm hiệu suất mạng.\n• Các chính sách bảo mật và kiểm soát truy cập vẫn là bắt buộc.",
     "category": "Technology Basics",
     "points": 10,
     "required": true,
+    "explanation": "• Mạng trường học cần có khả năng mở rộng linh hoạt (scalability) để đáp ứng số lượng học sinh và thiết bị ngày càng tăng.\n• Một cơ sở hạ tầng tốt cho phép thêm mới thiết bị mà không làm giảm hiệu suất mạng.\n• Các chính sách bảo mật và kiểm soát truy cập vẫn là bắt buộc.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Chính sách sử dụng được chấp nhận (Acceptable Use Policy) là không bắt buộc",
       "Hỗ trợ đăng nhập ẩn danh",
@@ -870,16 +964,18 @@
     "correct_answer": [
       "Dễ dàng mở rộng mạng lưới khi số lượng học sinh tăng"
     ],
-    "order_group": []
+    "correctAnswerHash": "41efe8d7cc5912bc0a28eb79fd393920a0af48429428c19e57a5c26b7bd7368a"
   },
   {
     "id": "GM010137",
     "question_text": "Dấu chân kỹ thuật số của bạn là gì?",
     "question_type": "single_choice",
-    "explanation": "• Dấu chân kỹ thuật số là tổng hợp tất cả dữ liệu bạn để lại trên internet.\n• Bao gồm mọi thứ bạn chủ động đăng tải như bài viết, hình ảnh, và bình luận.\n• Nó cũng bao gồm dữ liệu thụ động như lịch sử duyệt web và địa chỉ IP.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Dấu chân kỹ thuật số là tổng hợp tất cả dữ liệu bạn để lại trên internet.\n• Bao gồm mọi thứ bạn chủ động đăng tải như bài viết, hình ảnh, và bình luận.\n• Nó cũng bao gồm dữ liệu thụ động như lịch sử duyệt web và địa chỉ IP.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "﻿﻿Chữ ký số",
       "﻿﻿Nhận xét, hình ảnh và thông tin khác mà bạn đăng trực tuyến",
@@ -889,16 +985,18 @@
     "correct_answer": [
       "﻿﻿Nhận xét, hình ảnh và thông tin khác mà bạn đăng trực tuyến"
     ],
-    "order_group": []
+    "correctAnswerHash": "d124d7d59cd063dd7143c3a3d66559e9cfe74c623fad67a22da4eefa8af291de"
   },
   {
     "id": "GM010138",
-    "question_text": "Tại sao bạn nên tránh đăng hình chế \\\"meme\\\" xúc phạm người khác lên",
+    "question_text": "Tại sao bạn nên tránh đăng hình chế \"meme\" xúc phạm người khác lên",
     "question_type": "single_choice",
-    "explanation": "• Internet lưu trữ thông tin vô thời hạn; nội dung đã đăng rất khó để xóa bỏ hoàn toàn.\n• Đăng nội dung xúc phạm có thể gây tổn thương cho người khác và ảnh hưởng xấu đến danh tiếng của chính bạn.\n• Dấu chân kỹ thuật số tiêu cực có thể cản trở cơ hội học tập và việc làm trong tương lai.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Internet lưu trữ thông tin vô thời hạn; nội dung đã đăng rất khó để xóa bỏ hoàn toàn.\n• Đăng nội dung xúc phạm có thể gây tổn thương cho người khác và ảnh hưởng xấu đến danh tiếng của chính bạn.\n• Dấu chân kỹ thuật số tiêu cực có thể cản trở cơ hội học tập và việc làm trong tương lai.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Nó vi phạm bản quyền",
       "Không phải ai cũng chia sẻ khiếu hài hước của bạn",
@@ -908,16 +1006,18 @@
     "correct_answer": [
       "Các tác động tiêu cực vẫn tồn tại vĩnh viễn trên mạng"
     ],
-    "order_group": []
+    "correctAnswerHash": "f2b97a7be44246b7599e4b8ec34dff6b8b16862f6aa81d17507616d5e8582f2e"
   },
   {
     "id": "GM010139",
     "question_text": "Bạn phải trích dẫn tài liệu tham khảo trong trường hợp nào. Đối với mỗi tình huống, hãy chọn Đúng nếu bạn phải thêm tham chiếu hoặc Sai nếu bạn không cần thêm.",
     "question_type": "multiple_true_false",
-    "explanation": "• Khi sử dụng ý tưởng, trích dẫn trực tiếp hoặc số liệu từ nguồn khác, bạn bắt buộc phải trích dẫn.\n• Các kiến thức chung, phổ thông không cần phải trích dẫn.\n• Việc trích dẫn đúng cách giúp tránh đạo văn và tôn trọng bản quyền tác giả.",
     "category": "Content Creation",
     "points": 10,
     "required": true,
+    "explanation": "• Khi sử dụng ý tưởng, trích dẫn trực tiếp hoặc số liệu từ nguồn khác, bạn bắt buộc phải trích dẫn.\n• Các kiến thức chung, phổ thông không cần phải trích dẫn.\n• Việc trích dẫn đúng cách giúp tránh đạo văn và tôn trọng bản quyền tác giả.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Bạn đang viết ý kiến của bạn",
       "Bạn sao chép một đoạn từ một trang web",
@@ -933,16 +1033,19 @@
       "True",
       "False",
       "True"
-    ]
+    ],
+    "correctAnswerHash": "46671f87e3a41d03cf75e2037085428e63c7eb9bfaf809dd99bad8c12fe1ac26"
   },
   {
     "id": "GM010140",
     "question_text": "Đối với mỗi tuyên bố về bản quyền, hãy chọn Đúng nếu bạn có thể sử dụng hợp pháp tác phẩm sáng tạo mà không được cấp phép hoặc Sai nếu không thể.",
     "question_type": "multiple_true_false",
-    "explanation": "• Luật bản quyền bảo vệ các tác phẩm sáng tạo khỏi việc sao chép và phân phối trái phép.\n• Khái niệm \"Sử dụng hợp lý\" (Fair Use) cho phép sử dụng một phần nhỏ tác phẩm cho mục đích giáo dục, bình luận mà không cần xin phép.\n• Đánh giá tính đúng/sai dựa trên các nguyên tắc cơ bản của luật bản quyền.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Luật bản quyền bảo vệ các tác phẩm sáng tạo khỏi việc sao chép và phân phối trái phép.\n• Khái niệm \"Sử dụng hợp lý\" (Fair Use) cho phép sử dụng một phần nhỏ tác phẩm cho mục đích giáo dục, bình luận mà không cần xin phép.\n• Đánh giá tính đúng/sai dựa trên các nguyên tắc cơ bản của luật bản quyền.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "statements": [
       "Hình ảnh từ một cuốn sách bạn muốn sử dụng đã được xuất bản vào năm 1992",
       "Một bức ảnh bạn muốn sử dụng đã được tạo ra cách đây 100 năm bởi một nhiếp ảnh gia đã qua đời 10 năm sau đó",
@@ -956,16 +1059,19 @@
       "False",
       "True",
       "False"
-    ]
+    ],
+    "correctAnswerHash": "63221c8ba1c7950921bb0dc83c9aacc3c76656622e171419636d7d0ad1e3af42"
   },
   {
     "id": "GM010141",
     "question_text": "Điều nào sau đây được phép với Giấy phép CC-BY Creative Commons?",
     "question_type": "single_choice",
-    "explanation": "• Giấy phép Creative Commons CC-BY cho phép người khác phân phối, phối trộn và xây dựng dựa trên tác phẩm của bạn.\n• Điều kiện duy nhất là phải ghi công (attribution) cho tác giả gốc.\n• Việc sử dụng ảnh trong lớp học hoàn toàn hợp lệ dưới giấy phép này nếu có ghi công.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Giấy phép Creative Commons CC-BY cho phép người khác phân phối, phối trộn và xây dựng dựa trên tác phẩm của bạn.\n• Điều kiện duy nhất là phải ghi công (attribution) cho tác giả gốc.\n• Việc sử dụng ảnh trong lớp học hoàn toàn hợp lệ dưới giấy phép này nếu có ghi công.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Tham gia vào tác phẩm nghệ thuật của người khác như của chính bạn trong một cuộc thi nghệ thuật",
       "Viết ý kiến của riêng bạn và gửi nó lên blog cộng đồng",
@@ -975,16 +1081,18 @@
     "correct_answer": [
       "Hiển thị một bức ảnh trong một buổi thuyết trình trong lớp học mà không được phép của nhiếp ảnh gia"
     ],
-    "order_group": []
+    "correctAnswerHash": "9ef78219b26604379068abbb9d4688d4f8de1622b41f80e5faa97618577ebf6b"
   },
   {
     "id": "GM010142",
     "question_text": "Phát biểu nào sau đây là một ví dụ về ngôn ngữ viết tắt và tiếng lóng “textspeak”?",
     "question_type": "single_choice",
-    "explanation": "• Textspeak là ngôn ngữ viết tắt, tiếng lóng thường được sử dụng trong tin nhắn văn bản để gõ nhanh hơn.\n• \"R U coming 2\" là viết tắt của \"Are you coming too?\".\n• Loại ngôn ngữ này không phù hợp trong giao tiếp chính thức hoặc email công việc.",
     "category": "Communication",
     "points": 10,
     "required": true,
+    "explanation": "• Textspeak là ngôn ngữ viết tắt, tiếng lóng thường được sử dụng trong tin nhắn văn bản để gõ nhanh hơn.\n• \"R U coming 2\" là viết tắt của \"Are you coming too?\".\n• Loại ngôn ngữ này không phù hợp trong giao tiếp chính thức hoặc email công việc.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "R U coming 2",
       "Gửi một văn bản nhanh thay vì một email dài",
@@ -994,16 +1102,18 @@
     "correct_answer": [
       "R U coming 2"
     ],
-    "order_group": []
+    "correctAnswerHash": "13d578220b4def4165d1a61959e36ad0565a7415eca1d71f4a50a2aaf4af5081"
   },
   {
     "id": "GM010143",
     "question_text": "Đại dịch tạm thời đóng cửa trường học của bạn, vì vậy các bài học của bạn được giảng dạy trực tuyến…..Bạn tham gia các buổi học từ thiết bị máy tính của bạn ở nhà. Bạn phải tuân thủ theo các tiêu chuẩn nghi thức kỹ thuật số thích hợp trong các lớp video này. Điều nào sau đây thể hiện nghi thức kỹ thuật số thích hợp, cho việc cộng tác bằng hình ảnh?",
     "question_type": "single_choice",
-    "explanation": "• Trong các cuộc họp hoặc lớp học trực tuyến, việc giao tiếp bằng mắt (nhìn vào camera/màn hình) thể hiện sự tôn trọng và tập trung.\n• Giới thiệu bản thân trước khi nói giúp mọi người dễ dàng nhận biết ai đang phát biểu.\n• Tuân thủ các nghi thức này giúp môi trường học tập trực tuyến chuyên nghiệp hơn.",
     "category": "Collaboration",
     "points": 10,
     "required": true,
+    "explanation": "• Trong các cuộc họp hoặc lớp học trực tuyến, việc giao tiếp bằng mắt (nhìn vào camera/màn hình) thể hiện sự tôn trọng và tập trung.\n• Giới thiệu bản thân trước khi nói giúp mọi người dễ dàng nhận biết ai đang phát biểu.\n• Tuân thủ các nghi thức này giúp môi trường học tập trực tuyến chuyên nghiệp hơn.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Không sử dụng tất cả các chữ cái viết hoa khi đến lượt bạn nói vì nó giống như la hét",
       "Khi đến lượt bạn phát biểu, hãy giới thiệu bản thân và nhìn vào hình ảnh trên màn hình của người mà bạn đang nói chuyện",
@@ -1013,16 +1123,18 @@
     "correct_answer": [
       "Khi đến lượt bạn phát biểu, hãy giới thiệu bản thân và nhìn vào hình ảnh trên màn hình của người mà bạn đang nói chuyện"
     ],
-    "order_group": []
+    "correctAnswerHash": "f1b380be757e150dff24c8ccae313ba1a47a4a0f43a34992a0d32c9b69cbd763"
   },
   {
     "id": "GM010144",
     "question_text": "Khởi đầu một năm học mới. Bạn đã hướng dẫn tạo một mật khẩu mới để sử dụng với tài khoản của mình trên mạng của trường. Nội dung nào sau đây nên được sử dụng trong mật khẩu mới của bạn?",
     "question_type": "single_choice",
-    "explanation": "• Một mật khẩu mạnh cần có độ dài tối thiểu (thường là 8 ký tự) và độ phức tạp cao.\n• Việc kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt giúp chống lại các cuộc tấn công dò mật khẩu.\n• Tránh sử dụng các thông tin cá nhân dễ đoán như tên, ngày sinh làm mật khẩu.",
     "category": "Safety and Security",
     "points": 10,
     "required": true,
+    "explanation": "• Một mật khẩu mạnh cần có độ dài tối thiểu (thường là 8 ký tự) và độ phức tạp cao.\n• Việc kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt giúp chống lại các cuộc tấn công dò mật khẩu.\n• Tránh sử dụng các thông tin cá nhân dễ đoán như tên, ngày sinh làm mật khẩu.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Tên của người bạn thân nhất hiện tại của bạn, để bạn sẽ không quên họ",
       "Linh vật (Mascot) của đội thể thao yêu thích của bạn để dễ nhớ",
@@ -1032,16 +1144,18 @@
     "correct_answer": [
       "Ít nhất 8 ký tự số, bao gồm ký hiệu, và một kết hợp của chữ hoa và chữ thường"
     ],
-    "order_group": []
+    "correctAnswerHash": "47464c9cfe65cb4aff93b6ebe7483a352e35777d601e6fcd68bce1a5429ba2a7"
   },
   {
     "id": "GM010145",
     "question_text": "Trường hợp nào sau đây là ví dụ về đe dọa trực tuyến?",
     "question_type": "single_choice",
-    "explanation": "• Bắt nạt hoặc đe dọa trực tuyến (cyberbullying) bao gồm việc sử dụng công nghệ để quấy rối, đe dọa hoặc bôi nhọ người khác.\n• Việc chiếm đoạt tài khoản và mạo danh người khác để đăng nội dung xấu là một hình thức đe dọa trực tuyến nghiêm trọng.\n• Các hành động bày tỏ quan điểm cá nhân một cách hợp pháp không bị coi là đe dọa.",
     "category": "Digital Citizenship",
     "points": 10,
     "required": true,
+    "explanation": "• Bắt nạt hoặc đe dọa trực tuyến (cyberbullying) bao gồm việc sử dụng công nghệ để quấy rối, đe dọa hoặc bôi nhọ người khác.\n• Việc chiếm đoạt tài khoản và mạo danh người khác để đăng nội dung xấu là một hình thức đe dọa trực tuyến nghiêm trọng.\n• Các hành động bày tỏ quan điểm cá nhân một cách hợp pháp không bị coi là đe dọa.",
+    "levelId": "level1_gm_1",
+    "testId": "test_mukvsmjpzgb",
     "options": [
       "Đăng các bài hát của nghệ sĩ yêu thích của bạn trực tuyến và tính phí bạn bè của bạn, để tải chúng xuống.",
       "Viết một bài báo quan điểm về các yêu cầu không công bằng đối với hoạt động thử của đội cổ vũ và gửi lên trang web tin tức của trường bạn.",
@@ -1051,6 +1165,6 @@
     "correct_answer": [
       "Đánh cắp mật khẩu của ai đó và giả làm người đó khi đăng tweet hoặc đăng nội dung trực tuyến."
     ],
-    "order_group": []
+    "correctAnswerHash": "49dc5afb533449568f821a1e43c5e45157a63bd806e7d6d32cba08107371bd3e"
   }
 ]
