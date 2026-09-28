@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch thay thế phần SHA-256 tự viết tay bằng crypto.subtle.digest trên Client và module crypto trên Server, cập nhật async/await tại client callers và cung cấp bằng chứng so khớp chuỗi hex cùng kết quả build sạch.",
-  "updatedAt":  "2026-09-28T01:11:54.113464029Z",
+  "summary":  "Kế hoạch triển khai Part 3/3 - Xác thực chéo: Cập nhật endpoint grade/question nhận clientResult, tự động flag attempt khi phát hiện sai lệch (không báo cho user), cập nhật schema AttemptRecord, loại bỏ attempt bị flag khỏi kết quả/leaderboard chính thức, và cung cấp bằng chứng JSON thật của 1 attempt bị flag và 1 attempt bình thường.",
+  "updatedAt":  "2026-09-28T01:44:53.112900532Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
