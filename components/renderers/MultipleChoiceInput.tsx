@@ -55,8 +55,9 @@ export function MultipleChoiceInput({
         {t('questions.selectAllThatApply')}
       </div>
       {options.map((opt, idx) => {
-        const isSelected = selectedList.includes(opt);
-        const isCorrect = isEvaluated && correctAnswersSet.has(String(opt).trim());
+        const optText = typeof opt === 'string' ? opt : (opt as any)?.text ?? String(opt);
+        const isSelected = selectedList.includes(optText);
+        const isCorrect = isEvaluated && correctAnswersSet.has(String(optText).trim());
         const isUserWrong = isEvaluated && isSelected && !isCorrect;
 
         let cardClasses = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ';
@@ -94,7 +95,7 @@ export function MultipleChoiceInput({
             key={idx}
             type="button"
             disabled={isInputDisabled}
-            onClick={() => handleToggle(opt)}
+            onClick={() => handleToggle(optText)}
             id={`multiple-choice-option-${question.id}-${idx}`}
             className={cardClasses}
           >
@@ -110,7 +111,7 @@ export function MultipleChoiceInput({
                   isSelected && <Check className="w-4 h-4 stroke-[3]" />
                 )}
               </div>
-              <span className={textClasses}>{opt}</span>
+              <span className={textClasses}>{optText}</span>
             </div>
 
             {/* Badges for evaluated state */}

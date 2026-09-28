@@ -279,7 +279,47 @@ export function evaluateQuestionAnswer(question: any, submitted: unknown): boole
       return isSetEqual(submitted as unknown[], correctAns as unknown[]);
 
     case 'multiple_true_false':
-    case 'matrix_choice':
+    case 'matrix_choice': {
+      const statements: string[] = Array.isArray(question?.statements) ? question.statements : [];
+      const correctList: any[] = Array.isArray(correctAns) ? correctAns : [];
+
+      // If submitted is Record<statementText, string>
+      if (typeof submitted === 'object' && submitted !== null && !Array.isArray(submitted)) {
+        const subObj = submitted as Record<string, any>;
+        if (statements.length > 0 && correctList.length > 0) {
+          return statements.every((stmt, idx) => {
+            const userVal = String(subObj[stmt] ?? subObj[String(stmt).trim()] ?? '').trim().toLowerCase();
+            const targetVal = String(correctList[idx] ?? '').trim().toLowerCase();
+            return userVal !== '' && userVal === targetVal;
+          });
+        }
+      }
+
+      // If submitted is array of statement|value pairs, e.g. ["Statement 1|True", "Statement 2|False"]
+      if (
+        Array.isArray(submitted) &&
+        submitted.length > 0 &&
+        typeof submitted[0] === 'string' &&
+        submitted[0].includes('|')
+      ) {
+        const subMap = new Map<string, string>();
+        submitted.forEach(item => {
+          const [s, ...rest] = String(item).split('|');
+          subMap.set(s.trim().toLowerCase(), rest.join('|').trim().toLowerCase());
+        });
+        if (statements.length > 0 && correctList.length > 0) {
+          return statements.every((stmt, idx) => {
+            const userVal = subMap.get(String(stmt).trim().toLowerCase()) ?? '';
+            const targetVal = String(correctList[idx] ?? '').trim().toLowerCase();
+            return userVal !== '' && userVal === targetVal;
+          });
+        }
+      }
+
+      // Fallback: array index-based comparison
+      return isArrayEqual(submitted as unknown[], correctAns as unknown[]);
+    }
+
     case 'ordering':
       return isArrayEqual(submitted as unknown[], correctAns as unknown[]);
 
@@ -408,9 +448,29 @@ export function isAnswerComplete(question?: Question | any, answer?: unknown): b
 
     case 'multiple_true_false':
     case 'matrix_choice': {
-      if (!Array.isArray(answer)) return false;
       const statements = Array.isArray(question.statements) ? question.statements : [];
-      if (statements.length > 0) {
+      if (statements.length === 0) return false;
+
+      if (typeof answer === 'object' && answer !== null && !Array.isArray(answer)) {
+        const obj = answer as Record<string, any>;
+        return statements.every(stmt => {
+          const val = obj[stmt] ?? obj[String(stmt).trim()];
+          return val !== null && val !== undefined && String(val).trim() !== '';
+        });
+      }
+
+      if (Array.isArray(answer)) {
+        if (answer.length > 0 && typeof answer[0] === 'string' && answer[0].includes('|')) {
+          const subMap = new Map<string, string>();
+          answer.forEach(item => {
+            const [s, ...rest] = String(item).split('|');
+            subMap.set(s.trim().toLowerCase(), rest.join('|').trim());
+          });
+          return statements.every(stmt => {
+            const v = subMap.get(String(stmt).trim().toLowerCase());
+            return v !== null && v !== undefined && String(v).trim() !== '';
+          });
+        }
         return (
           answer.length >= statements.length &&
           statements.every((_, idx) => {
@@ -419,7 +479,7 @@ export function isAnswerComplete(question?: Question | any, answer?: unknown): b
           })
         );
       }
-      return answer.length > 0 && answer.every(v => v !== null && v !== undefined && String(v).trim() !== '');
+      return false;
     }
 
     case 'matching': {

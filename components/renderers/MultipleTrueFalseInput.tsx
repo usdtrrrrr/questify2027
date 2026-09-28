@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Check, X } from 'lucide-react';
 import { MultipleTrueFalseQuestion } from '@/lib/types';
 
@@ -12,7 +13,7 @@ export interface MultipleTrueFalseEvaluation {
 interface MultipleTrueFalseInputProps {
   question: MultipleTrueFalseQuestion;
   value: unknown;
-  onChange: (val: (string | null)[]) => void;
+  onChange: (val: Record<string, string>) => void;
   evaluation?: MultipleTrueFalseEvaluation | null;
   disabled?: boolean;
 }
@@ -24,41 +25,74 @@ export function MultipleTrueFalseInput({
   evaluation,
   disabled
 }: MultipleTrueFalseInputProps) {
-  const statements = question.statements || [];
+  const statements = useMemo(() => question.statements || [], [question.statements]);
   const optionsList = Array.isArray(question.options) && question.options.length > 0
     ? question.options
     : ['True', 'False'];
 
-  const currentValueArr: (string | null)[] = Array.isArray(value) 
-    ? value 
-    : new Array(statements.length).fill(null);
-
   const isEvaluated = Boolean(evaluation);
   const isInputDisabled = disabled || isEvaluated;
 
-  const correctAnswersArr = isEvaluated && Array.isArray(evaluation?.correctAnswer)
-    ? evaluation!.correctAnswer
-    : [];
+  // Normalized map of user's selected answers by statement text
+  const currentMap: Record<string, string> = useMemo(() => {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      return value as Record<string, string>;
+    }
+    if (Array.isArray(value)) {
+      const map: Record<string, string> = {};
+      statements.forEach((stmt, idx) => {
+        if (value[idx] !== null && value[idx] !== undefined) {
+          map[String(stmt).trim()] = String(value[idx]);
+        }
+      });
+      return map;
+    }
+    return {};
+  }, [value, statements]);
 
-  const handleToggle = (index: number, val: string) => {
+  // Normalized map of correct answers by statement text
+  const correctMap: Record<string, string> = useMemo(() => {
+    if (!evaluation) return {};
+    const raw = evaluation.correctAnswer;
+    if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
+      const map: Record<string, string> = {};
+      Object.entries(raw as Record<string, any>).forEach(([k, v]) => {
+        map[k.trim()] = String(v ?? '');
+      });
+      return map;
+    }
+    if (Array.isArray(raw)) {
+      const map: Record<string, string> = {};
+      const originalStatements = Array.isArray(question.statements) ? question.statements : statements;
+      originalStatements.forEach((stmt, idx) => {
+        if (raw[idx] !== null && raw[idx] !== undefined) {
+          map[String(stmt).trim()] = String(raw[idx]);
+        }
+      });
+      return map;
+    }
+    return {};
+  }, [evaluation, question.statements, statements]);
+
+  const handleToggle = (stmtText: string, val: string) => {
     if (isInputDisabled) return;
-    const newArr = [...currentValueArr];
-    while (newArr.length < statements.length) newArr.push(null);
-    newArr[index] = val;
-    onChange(newArr);
+    const cleanKey = stmtText.trim();
+    const updated = { ...currentMap, [cleanKey]: val };
+    onChange(updated);
   };
 
   return (
     <div className="flex flex-col gap-4 w-full" id={`matrix-choice-container-${question.id}`}>
       {statements.map((stmt, idx) => {
-        const currentVal = currentValueArr[idx];
-        const correctVal = correctAnswersArr[idx];
+        const stmtKey = String(stmt).trim();
+        const currentVal = currentMap[stmtKey];
+        const correctVal = correctMap[stmtKey];
         const isStatementCorrect = isEvaluated && correctVal !== undefined && 
           String(currentVal ?? '').trim().toLowerCase() === String(correctVal ?? '').trim().toLowerCase();
 
         return (
           <div 
-            key={idx} 
+            key={stmtKey || idx} 
             id={`matrix-row-${question.id}-${idx}`}
             className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-2 transition-all gap-4 ${
               isEvaluated 
@@ -113,7 +147,7 @@ export function MultipleTrueFalseInput({
                     key={optIdx}
                     type="button"
                     disabled={isInputDisabled}
-                    onClick={() => handleToggle(idx, optLabel)}
+                    onClick={() => handleToggle(stmtKey, optLabel)}
                     id={`matrix-btn-${question.id}-${idx}-${optIdx}`}
                     className={btnClasses}
                   >
@@ -130,4 +164,3 @@ export function MultipleTrueFalseInput({
     </div>
   );
 }
-

@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Trash2 } from 'lucide-react';
-import { AnswerEditorData } from '@/lib/types';
+import { Trash2, Pin } from 'lucide-react';
+import { AnswerEditorData, QuestionOption } from '@/lib/types';
+import { isPinnedOption, isAutoPinnedText } from '@/lib/shuffle-options';
 
 interface ChoiceEditorProps {
   data: AnswerEditorData;
@@ -10,38 +11,64 @@ interface ChoiceEditorProps {
 }
 
 export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
-  const handleOptionChange = (index: number, value: string) => {
-    const oldVal = data.options[index];
-    const newOptions = [...data.options];
-    newOptions[index] = value;
+  const options = (data.options || []) as (string | QuestionOption)[];
 
-    let newCorrect = [...data.correct_answer];
+  const handleOptionChange = (index: number, value: string) => {
+    const current = options[index];
+    const oldVal = typeof current === 'string' ? current : current?.text ?? '';
+    const newOptions = [...options];
+
+    if (typeof current === 'object' && current !== null) {
+      newOptions[index] = { ...current, text: value };
+    } else {
+      newOptions[index] = value;
+    }
+
+    let newCorrect = [...(data.correct_answer || [])];
     if (newCorrect.includes(oldVal)) {
       newCorrect = newCorrect.map(c => (c === oldVal ? value : c));
     }
     onChange({ options: newOptions, correct_answer: newCorrect });
   };
 
+  const handleTogglePinned = (index: number) => {
+    const current = options[index];
+    const newOptions = [...options];
+    const isCurrentlyPinned = typeof current === 'object' && current !== null
+      ? Boolean(current.pinned)
+      : isAutoPinnedText(String(current || ''));
+
+    if (typeof current === 'object' && current !== null) {
+      newOptions[index] = { ...current, pinned: !isCurrentlyPinned };
+    } else {
+      newOptions[index] = { text: String(current || ''), pinned: !isCurrentlyPinned };
+    }
+
+    onChange({ options: newOptions });
+  };
+
   const handleAddOption = () => {
-    const newOpt = `Option ${data.options.length + 1}`;
-    onChange({ options: [...data.options, newOpt] });
+    const newOpt = `Option ${options.length + 1}`;
+    onChange({ options: [...options, newOpt] });
   };
 
   const handleRemoveOption = (index: number) => {
-    const removedOpt = data.options[index];
-    const newOptions = data.options.filter((_, i) => i !== index);
-    const newCorrect = data.correct_answer.filter(c => c !== removedOpt);
+    const current = options[index];
+    const removedOpt = typeof current === 'string' ? current : current?.text ?? '';
+    const newOptions = options.filter((_, i) => i !== index);
+    const newCorrect = (data.correct_answer || []).filter(c => c !== removedOpt);
     onChange({ options: newOptions, correct_answer: newCorrect });
   };
 
-  const handleToggleCorrectOption = (opt: string) => {
+  const handleToggleCorrectOption = (optText: string) => {
     if (data.question_type === 'single_choice') {
-      onChange({ correct_answer: [opt] });
+      onChange({ correct_answer: [optText] });
     } else {
-      if (data.correct_answer.includes(opt)) {
-        onChange({ correct_answer: data.correct_answer.filter(c => c !== opt) });
+      const correctList = data.correct_answer || [];
+      if (correctList.includes(optText)) {
+        onChange({ correct_answer: correctList.filter(c => c !== optText) });
       } else {
-        onChange({ correct_answer: [...data.correct_answer, opt] });
+        onChange({ correct_answer: [...correctList, optText] });
       }
     }
   };
@@ -61,33 +88,61 @@ export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
         </button>
       </div>
 
-      {data.options.length === 0 && (
+      {options.length === 0 && (
         <p className="text-sm text-slate-500 italic">No options added yet. Click &quot;+ Add Option&quot; to add one.</p>
       )}
 
-      {data.options.map((opt, i) => {
-        const isCorrect = data.correct_answer.includes(opt);
+      {options.map((opt, i) => {
+        const optText = typeof opt === 'string' ? opt : opt?.text ?? '';
+        const isExplicitPinned = typeof opt === 'object' && opt !== null ? Boolean(opt.pinned) : false;
+        const isAutoPinned = isAutoPinnedText(optText);
+        const isPinned = isExplicitPinned || isAutoPinned;
+        const isCorrect = (data.correct_answer || []).includes(optText);
 
         return (
           <div 
             key={i} 
-            className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200"
+            className={`flex items-center gap-3 bg-white p-2 rounded-2xl border transition-all duration-200 ${
+              isPinned ? 'border-primary/40 bg-primary/5 shadow-xs' : 'border-slate-200/90 shadow-sm hover:shadow-md hover:border-primary/30'
+            }`}
           >
             <input
               type={isRadio ? 'radio' : 'checkbox'}
               name="correct_answer_choice"
               checked={isCorrect}
-              onChange={() => handleToggleCorrectOption(opt)}
+              onChange={() => handleToggleCorrectOption(optText)}
               className="w-5 h-5 text-primary focus:ring-primary rounded border-slate-300 cursor-pointer ml-1 transition-all duration-200"
               title="Mark as correct answer"
             />
             <input
               type="text"
-              value={opt}
+              value={optText}
               onChange={(e) => handleOptionChange(i, e.target.value)}
               className="flex-1 bg-slate-50/50 focus:bg-white text-ink px-4 py-2.5 border border-transparent focus:border-primary rounded-xl outline-none transition-all duration-200 text-sm font-medium"
               placeholder={`Option ${i + 1}`}
             />
+            
+            {/* Pinned toggle button */}
+            <button
+              type="button"
+              onClick={() => handleTogglePinned(i)}
+              className={`p-2 rounded-xl transition-all duration-200 cursor-pointer flex items-center gap-1 text-xs font-bold ${
+                isPinned
+                  ? 'bg-primary/15 text-primary ring-1 ring-primary/30 hover:bg-primary/20'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+              }`}
+              title={
+                isAutoPinned
+                  ? 'Tự động ghim ở cuối (theo nội dung: Tất cả đáp án/Cả A và B)'
+                  : isPinned
+                  ? 'Ghim ở cuối danh sách (Đã bật)'
+                  : 'Ghim ở cuối danh sách (Tắt)'
+              }
+            >
+              <Pin className={`w-4 h-4 ${isPinned ? 'rotate-45 fill-primary' : ''}`} />
+              {isPinned && <span className="hidden sm:inline text-[11px]">Pinned</span>}
+            </button>
+
             <button 
               type="button"
               onClick={() => handleRemoveOption(i)}

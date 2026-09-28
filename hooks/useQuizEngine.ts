@@ -1,12 +1,13 @@
 'use client';
 /* eslint-disable react-hooks/immutability */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
 import { getQuestData } from '@/app/quest/[testId]/actions';
 import { computeAnswerHashClient } from '@/lib/answer-hash';
 import { isAnswerComplete } from '@/lib/question-types';
+import { shuffleQuestionOptions, generateQuestionSeed } from '@/lib/shuffle-options';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -53,6 +54,20 @@ export function useQuizEngine(
   const [isCheckingSingle, setIsCheckingSingle] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
   const [streak, setStreak] = useState<number>(0);
+  const [perfectResetCount, setPerfectResetCount] = useState<number>(0);
+
+  // Deterministic seeded shuffling of options, statements, and definitions
+  const displayedQuestions = useMemo(() => {
+    if (!currentAttemptId || questions.length === 0) return questions;
+    return questions.map(q => {
+      const seed = generateQuestionSeed(
+        currentAttemptId,
+        q.id,
+        activeMode === 'perfect' ? perfectResetCount : 0
+      );
+      return shuffleQuestionOptions(q, seed);
+    });
+  }, [questions, currentAttemptId, activeMode, perfectResetCount]);
 
   // Table of Contents / Flagging specific state
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -342,13 +357,13 @@ export function useQuizEngine(
   }, [trainFinished, currentAttemptId, activeMode, answers]);
 
   const isAnswered = useCallback((qId: string) => {
-    const q = questions.find(item => item.id === qId);
+    const q = displayedQuestions.find(item => item.id === qId);
     if (!q) return false;
     return isAnswerComplete(q, answers[qId]);
-  }, [questions, answers]);
+  }, [displayedQuestions, answers]);
 
   const handleCheckAnswer = useCallback(async () => {
-    const currentQ = questions[currentIndex];
+    const currentQ = displayedQuestions[currentIndex];
     if (!currentQ || !currentAttemptId) return;
 
     const submittedAns = answers[currentQ.id];
@@ -405,11 +420,11 @@ export function useQuizEngine(
       .catch(err => {
         console.error('Background question grading sync error:', err);
       });
-  }, [currentIndex, questions, testId, answers, currentAttemptId]);
+  }, [currentIndex, displayedQuestions, testId, answers, currentAttemptId]);
 
   const handleNext = useCallback(() => {
     if (activeMode === 'train') {
-      const currentQ = questions[currentIndex];
+      const currentQ = displayedQuestions[currentIndex];
       const currentEval = currentQ ? evaluations[currentQ.id] : null;
 
       // If not yet evaluated in train mode, check it first
@@ -421,14 +436,14 @@ export function useQuizEngine(
         return;
       }
       // If already evaluated and at the end of practice, finish (guarded effect will perform single completed PATCH)
-      if (currentIndex === questions.length - 1) {
+      if (currentIndex === displayedQuestions.length - 1) {
         setTrainFinished(true);
         return;
       }
     }
 
     if (activeMode === 'perfect') {
-      const currentQ = questions[currentIndex];
+      const currentQ = displayedQuestions[currentIndex];
       const currentEval = currentQ ? evaluations[currentQ.id] : null;
 
       // If not yet evaluated in perfect mode, check it first
@@ -446,19 +461,20 @@ export function useQuizEngine(
         setAnswers({});
         setEvaluations({});
         setCurrentIndex(0);
+        setPerfectResetCount(prev => prev + 1);
         setQuestions(shuffleArray(rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions));
         return;
       }
 
       // If correct and at the end of quest, finish (guarded effect will perform single completed PATCH)
-      if (currentIndex === questions.length - 1) {
+      if (currentIndex === displayedQuestions.length - 1) {
         setTrainFinished(true);
         return;
       }
     }
 
-    setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
-  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions, answers]);
+    setCurrentIndex(prev => prev < displayedQuestions.length - 1 ? prev + 1 : prev);
+  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, displayedQuestions, answers, questions]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
@@ -634,10 +650,12 @@ export function useQuizEngine(
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentIndex, questions.length, loading, submitting, showModal, showModePicker, trainFinished, activeMode, handlePrev, handleNext, requestSubmit]);
+  }, [currentIndex, displayedQuestions.length, questions.length, loading, submitting, showModal, showModePicker, trainFinished, activeMode, handlePrev, handleNext, requestSubmit]);
 
   return {
-    questions,
+    questions: displayedQuestions,
+    rawQuestions: questions,
+    perfectResetCount,
     testTitle,
     allowedModes,
     activeMode,

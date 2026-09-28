@@ -41,8 +41,9 @@ export function SingleChoiceInput({
   return (
     <div className="flex flex-col gap-3 w-full" id={`single-choice-container-${question.id}`}>
       {options.map((opt, idx) => {
-        const isSelected = selectedValue === opt;
-        const isCorrect = isEvaluated && String(opt).trim() === correctOption;
+        const optText = typeof opt === 'string' ? opt : (opt as any)?.text ?? String(opt);
+        const isSelected = selectedValue === optText;
+        const isCorrect = isEvaluated && String(optText).trim() === correctOption;
         const isUserWrong = isEvaluated && isSelected && !isCorrect;
 
         let cardClasses = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ';
@@ -80,7 +81,7 @@ export function SingleChoiceInput({
             key={idx}
             type="button"
             disabled={isInputDisabled}
-            onClick={() => !isInputDisabled && onChange([opt])}
+            onClick={() => !isInputDisabled && onChange([optText])}
             id={`single-choice-option-${question.id}-${idx}`}
             className={cardClasses}
           >
@@ -96,7 +97,7 @@ export function SingleChoiceInput({
                   isSelected && <div className="w-2 h-2 rounded-full bg-white" />
                 )}
               </div>
-              <span className={textClasses}>{opt}</span>
+              <span className={textClasses}>{optText}</span>
             </div>
 
             {/* Badges for evaluated state */}

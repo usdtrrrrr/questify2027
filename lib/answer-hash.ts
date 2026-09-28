@@ -42,7 +42,22 @@ export function normalizeAnswerForHash(questionType: string, answer: unknown): s
     }
 
     case 'multiple_true_false':
-    case 'matrix_choice':
+    case 'matrix_choice': {
+      if (typeof answer === 'object' && answer !== null && !Array.isArray(answer)) {
+        return Object.entries(answer as Record<string, unknown>)
+          .map(([k, v]) => `${k.trim()}:${String(v ?? '').trim()}`)
+          .sort()
+          .join(';;');
+      }
+      if (Array.isArray(answer)) {
+        if (answer.length > 0 && typeof answer[0] === 'string' && answer[0].includes('|')) {
+          return answer.map(item => String(item).trim()).sort().join(';;');
+        }
+        return answer.map(item => String(item).trim()).join(';;');
+      }
+      return String(answer ?? '').trim();
+    }
+
     case 'ordering': {
       // Order-dependent: maintain exact position
       if (!Array.isArray(answer)) {

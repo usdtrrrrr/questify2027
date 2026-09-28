@@ -55,10 +55,16 @@ export interface SvgColoringQuestion extends BaseQuestion {
   correct_answer?: string[];
 }
 
+export interface QuestionOption {
+  id?: string;
+  text: string;
+  pinned?: boolean;
+}
+
 export interface AnswerEditorData {
   question_type: string;
   image_url?: string;
-  options: string[];
+  options: (string | QuestionOption)[];
   correct_answer: string[];
   statements: string[];
   matching_pairs: { sideA: string; sideB: string }[];
@@ -90,13 +96,13 @@ export interface MultipleTrueFalseQuestion extends BaseQuestion {
 
 export interface MultipleChoiceQuestion extends BaseQuestion {
   question_type: 'multiple_choice';
-  options: string[];
+  options: (string | QuestionOption)[];
   correct_answer?: string[]; // multiple-select subset
 }
 
 export interface SingleChoiceQuestion extends BaseQuestion {
   question_type: 'single_choice';
-  options: string[];
+  options: (string | QuestionOption)[];
   correct_answer?: string[]; // single-select one-element array
 }
 
@@ -127,7 +133,18 @@ import { computeAnswerHash } from '../answer-hash';
 
 export function stripAnswerKey(question: Question): Question {
   // Extract raw correct answer and generate deterministic hash before stripping sensitive data
-  const rawCorrect = extractQuestionCorrectAnswer(question);
+  let rawCorrect = extractQuestionCorrectAnswer(question);
+  if (
+    (question.question_type === 'multiple_true_false' || question.question_type === 'matrix_choice') &&
+    Array.isArray(question.statements) &&
+    Array.isArray(rawCorrect)
+  ) {
+    const stmtMap: Record<string, string> = {};
+    question.statements.forEach((s, idx) => {
+      stmtMap[String(s).trim()] = String(rawCorrect[idx] ?? '').trim();
+    });
+    rawCorrect = stmtMap;
+  }
   const correctAnswerHash = computeAnswerHash(question.question_type, rawCorrect);
 
   // Strip answer keys and pre-evaluation explanation so student cannot peek at solutions
@@ -217,3 +234,4 @@ export function stripAnswerKey(question: Question): Question {
 
 export * from './settings';
 export * from '../answer-hash';
+export * from '../shuffle-options';

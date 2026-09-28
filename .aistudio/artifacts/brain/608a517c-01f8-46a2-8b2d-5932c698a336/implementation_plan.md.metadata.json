@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch bổ sung excludeFlagged vào AdminResultsFilter, đồng bộ type kiểm tra mọi nơi và xác thực build sạch 0 lỗi theo quy tắc RULES.md.",
-  "updatedAt":  "2026-09-28T02:16:52.359435421Z",
+  "summary":  "Kế hoạch triển khai xáo đáp án có seed dùng chung (Part 1/2 và Part 2/2) cho các loại câu hỏi, tích hợp reset Perfect Mode, nút ghim Pinned trong Question Editor và chuyển đổi so khớp True/False từ index sang text.",
+  "updatedAt":  "2026-09-28T02:40:54.695182396Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
