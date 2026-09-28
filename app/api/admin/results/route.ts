@@ -14,10 +14,12 @@ export async function GET(req: Request) {
   const sort = (searchParams.get('sort') || 'date-desc') as 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
   const page = parseInt(searchParams.get('page') || '1', 10);
   const limit = parseInt(searchParams.get('limit') || '10', 10);
+  const excludeFlaggedParam = searchParams.get('excludeFlagged');
+  const excludeFlagged = excludeFlaggedParam !== null ? excludeFlaggedParam !== 'false' : undefined;
 
   try {
     const data = await resultsRepo.listResultsAdmin(
-      { search, testId: testIdParam, levelId: testIdParam, mode, status, sort },
+      { search, testId: testIdParam, levelId: testIdParam, mode, status, sort, excludeFlagged },
       page,
       limit
     );

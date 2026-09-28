@@ -1,53 +1,43 @@
-# Implementation Plan: Part 3/3 - Xác thực chéo & Flagging trên Server
+# Implementation Plan: Bổ sung excludeFlagged vào AdminResultsFilter & Sửa Lỗi Build
 
-Kế hoạch triển khai cơ chế xác thực chéo (cross-validation) trong `grade/question`, tự động đánh dấu cờ gian lận/sai lệch mà không tiết lộ cho người dùng:
-
----
-
-## 1. Mục tiêu & Luồng hoạt động
-- **Client**: Khi người dùng kiểm tra câu hỏi ở Train/Perfect mode, Client gửi kèm `clientResult: isCorrect` (boolean) trong body request tới `/api/grade/question`.
-- **Server (`/api/grade/question`)**:
-  - Chấm câu hỏi độc lập từ ground-truth database (`gradeSingleQuestion`).
-  - So sánh `clientResult` với kết quả server `correct`.
-  - Nếu có sự khác biệt (`clientResult !== correct`): Server âm thầm gọi `resultsRepo.flagAttempt(...)` để lưu `flagged: true`, `flaggedAt`, `flaggedQuestionId`, `clientResult`, `serverResult`, `flagReason`.
-  - **Bảo mật**: Server **không** gửi trường `flagged` về cho client để không đánh động user.
-- **Loại bỏ khỏi kết quả chính thức**:
-  - Khi lưu `resultDoc` ở `/api/grade`, nếu attempt đã bị `flagged: true` thì kết quả cũng được đánh dấu `flagged: true`.
-  - Các hàm truy vấn kết quả cá nhân và bảng xếp hạng (`getResultsByUser`, các bộ lọc kết quả) sẽ tự động loại bỏ các bản ghi có `flagged: true`.
-- **Bằng chứng**: Chạy script test tạo ra 1 attempt bình thường và 1 attempt giả lập mismatch, in JSON thực tế lấy từ MongoDB.
+## 1. Mục tiêu & Nguyên nhân
+- **Nguyên nhân lỗi build**:
+  - Tại `lib/repository/results-repository.ts:603`, code kiểm tra `if (filter?.excludeFlagged !== false)`.
+  - Tuy nhiên, interface `AdminResultsFilter` (tại `lib/repository/results-repository.ts:70`) chưa khai báo trường `excludeFlagged?: boolean`.
+  - TypeScript compiler báo lỗi property `excludeFlagged` does not exist on type `AdminResultsFilter`.
+- **Yêu cầu**:
+  - Bổ sung `excludeFlagged?: boolean` vào `AdminResultsFilter`.
+  - Giữ mặc định loại bỏ attempt flagged, chỉ khi truyền `excludeFlagged: false` mới hiển thị.
+  - Hỗ trợ tham số `excludeFlagged` tại `app/api/admin/results/route.ts` (khi admin truyền `?excludeFlagged=false`).
+  - Grep kiểm tra mọi nơi khác sử dụng `excludeFlagged` và `isOfficial` để đảm bảo type khớp, không còn lỗi tương tự.
+  - Không thay đổi logic khác.
+  - Bằng chứng: paste `npm run build` output sạch 0 lỗi, và kết quả grep.
 
 ---
 
-## 2. Các file sẽ chỉnh sửa
+## 2. Các bước triển khai chi tiết
 
-### 1. `lib/repository/results-repository.ts`
-- Cập nhật interface `AttemptRecord`: bổ sung `clientResult?: boolean`, `serverResult?: boolean`.
-- Cập nhật hàm `flagAttempt`:
+### Bước 1: Cập nhật `AdminResultsFilter` trong `lib/repository/results-repository.ts`
+- Thêm thuộc tính `excludeFlagged?: boolean;` vào `interface AdminResultsFilter`.
+- Đảm bảo logic truy vấn tại line 603 giữ nguyên:
   ```typescript
-  async flagAttempt(attemptId: string, details: {
-    flaggedQuestionId: string;
-    clientResult?: boolean;
-    serverResult?: boolean;
-    reason?: string;
-  }): Promise<boolean>
+  if (filter?.excludeFlagged !== false) {
+    resultsQuery.flagged = { $ne: true };
+    resultsQuery.isOfficial = { $ne: false };
+  }
   ```
-- Cập nhật `getResultsByUser`: lọc loại trừ kết quả có cờ `{ flagged: { $ne: true } }`.
 
-### 2. `app/api/grade/question/route.ts`
-- Nhận `clientResult` (và giữ `clientEvaluatedCorrect` làm fallback tương thích).
-- So sánh `effectiveClientResult !== correct`.
-- Nếu mismatch: gọi `resultsRepo.flagAttempt(...)`.
-- Trả về response sạch `{ success: true, correct, correctAnswer, explanation }` mà **không** có trường `flagged`.
+### Bước 2: Cập nhật endpoint `app/api/admin/results/route.ts`
+- Đọc tham số `searchParams.get('excludeFlagged')`:
+  ```typescript
+  const excludeFlaggedParam = searchParams.get('excludeFlagged');
+  const excludeFlagged = excludeFlaggedParam !== null ? excludeFlaggedParam !== 'false' : undefined;
+  ```
+- Truyền `excludeFlagged` vào đối tượng filter của `listResultsAdmin`.
 
-### 3. `app/api/grade/route.ts`
-- Khi lưu `resultDoc`, sao chép trạng thái `flagged: attemptRecord?.flagged === true` và thông tin `flaggedAt`, `flaggedQuestionId`, `flagReason`.
+### Bước 3: Rà soát toàn bộ dự án qua Grep
+- Chạy grep kiểm tra `excludeFlagged` và `isOfficial` trên toàn bộ codebase để đảm bảo tính nhất quán về kiểu dữ liệu.
 
-### 4. `hooks/useQuizEngine.ts`
-- Đảm bảo trong `handleCheckAnswer`, body gửi đi có trường `clientResult: isCorrect` (cùng `clientEvaluatedCorrect: isCorrect`).
-
----
-
-## 3. Bằng chứng nghiệm thu (Literal Evidence)
-- Chạy script kiểm thử `scripts/verify-cross-validation-flag.ts` kết nối MongoDB thật.
-- In ra JSON thực tế của 1 attempt bình thường và 1 attempt bị flag khi có mismatch.
-- Chạy `npm run lint` để đảm bảo codebase không có lỗi.
+### Bước 4: Kiểm tra & Xác thực Build (Literal Evidence)
+- Chạy `npm run build` xác nhận không còn lỗi type hay compile error nào (0 lỗi).
+- Cung cấp kết quả output thật của `npm run build` và kết quả grep.

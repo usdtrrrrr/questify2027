@@ -74,6 +74,7 @@ export interface AdminResultsFilter {
   mode?: string;
   status?: 'passed' | 'failed' | 'all';
   sort?: 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc';
+  excludeFlagged?: boolean;
 }
 
 export interface AdminResultsStats {
