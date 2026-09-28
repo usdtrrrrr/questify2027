@@ -91,6 +91,7 @@ export async function POST(req: Request) {
     let resultId: string | null = null;
 
     try {
+      const isAttemptFlagged = attemptRecord?.flagged === true;
       const resultDoc = {
         attemptId: attemptId || null,
         mode: attemptRecord?.mode || 'test',
@@ -101,7 +102,14 @@ export async function POST(req: Request) {
         maxPossibleScore: result.maxPossibleScore,
         categoryScores: result.categoryScores,
         questionResults: result.questionResults,
-        submittedAt: new Date()
+        submittedAt: new Date(),
+        flagged: isAttemptFlagged,
+        isOfficial: !isAttemptFlagged,
+        ...(isAttemptFlagged ? {
+          flaggedAt: attemptRecord.flaggedAt || new Date(),
+          flaggedQuestionId: attemptRecord.flaggedQuestionId,
+          flagReason: attemptRecord.flagReason || 'CLIENT_SERVER_MISMATCH'
+        } : {})
       };
       
       resultId = await resultsRepo.createResult(resultDoc);

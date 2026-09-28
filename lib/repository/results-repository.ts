@@ -16,7 +16,9 @@ export interface AttemptRecord {
   flaggedQuestionId?: string;
   flagReason?: string;
   clientClaimedCorrect?: boolean;
+  clientResult?: boolean;
   serverEvaluatedCorrect?: boolean;
+  isOfficial?: boolean;
   startedAt: Date | string;
   updatedAt?: Date | string;
   [key: string]: any;
@@ -33,6 +35,11 @@ export interface ResultRecord {
   categoryScores?: any;
   questionResults?: any;
   submittedAt?: Date | string;
+  flagged?: boolean;
+  flaggedAt?: Date | string;
+  flaggedQuestionId?: string;
+  flagReason?: string;
+  isOfficial?: boolean;
   notes?: string;
   isPassedOverride?: boolean;
   [key: string]: any;
@@ -215,6 +222,7 @@ export class MongoResultsRepository {
     details: {
       flaggedQuestionId: string;
       clientClaimedCorrect?: boolean;
+      clientResult?: boolean;
       serverEvaluatedCorrect?: boolean;
       reason?: string;
     }
@@ -223,14 +231,17 @@ export class MongoResultsRepository {
     const { db } = await connectToDatabase();
     const query = buildIdQuery(attemptId);
     const now = new Date();
+    const clientOutcome = details.clientResult !== undefined ? details.clientResult : details.clientClaimedCorrect;
     const res = await db.collection('attempts').updateOne(query, {
       $set: {
         flagged: true,
         flaggedAt: now,
         flaggedQuestionId: details.flaggedQuestionId,
         flagReason: details.reason || 'CLIENT_SERVER_MISMATCH',
-        clientClaimedCorrect: details.clientClaimedCorrect,
+        clientClaimedCorrect: clientOutcome,
+        clientResult: clientOutcome,
         serverEvaluatedCorrect: details.serverEvaluatedCorrect,
+        isOfficial: false,
         updatedAt: now
       }
     });
@@ -527,6 +538,22 @@ export class MongoResultsRepository {
   }
 
   /**
+   * Retrieve official leaderboard rankings for a test (flagged attempts are strictly excluded)
+   */
+  async getOfficialLeaderboard(testId: string, limit = 50): Promise<any[]> {
+    const { db } = await connectToDatabase();
+    return db.collection('results')
+      .find({
+        $or: [{ testId }, { levelId: testId }],
+        flagged: { $ne: true },
+        isOfficial: { $ne: false }
+      })
+      .sort({ totalScore: -1, submittedAt: 1 })
+      .limit(limit)
+      .toArray();
+  }
+
+  /**
    * List results for Admin with search, filters, metrics and pagination
    */
   async listResultsAdmin(
@@ -571,8 +598,12 @@ export class MongoResultsRepository {
       if (u.username) userMap[u.username] = info;
     }
 
-    // 3. Query all results with base filters
+    // 3. Query all results with base filters (strictly exclude flagged submissions by default)
     const resultsQuery: any = {};
+    if (filter?.excludeFlagged !== false) {
+      resultsQuery.flagged = { $ne: true };
+      resultsQuery.isOfficial = { $ne: false };
+    }
 
     const targetFilterTestId = filter?.testId || filter?.levelId;
     if (targetFilterTestId && targetFilterTestId !== 'all') {

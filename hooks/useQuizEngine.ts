@@ -377,6 +377,7 @@ export function useQuizEngine(
         levelId: testId,
         questionId: currentQ.id,
         answer: submittedAns,
+        clientResult: isCorrect,
         clientEvaluatedCorrect: isCorrect
       })
     })

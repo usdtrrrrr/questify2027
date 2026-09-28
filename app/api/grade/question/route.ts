@@ -16,8 +16,9 @@ import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
  */
 export async function POST(req: Request) {
   try {
-    const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer, clientEvaluatedCorrect } = await req.json();
+    const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer, clientResult, clientEvaluatedCorrect } = await req.json();
     const testId = inputTestId || legacyLevelId;
+    const clientOutcome = typeof clientResult === 'boolean' ? clientResult : (typeof clientEvaluatedCorrect === 'boolean' ? clientEvaluatedCorrect : null);
 
     if (!attemptId || !testId || !questionId) {
       return NextResponse.json(
@@ -124,27 +125,26 @@ export async function POST(req: Request) {
     const { correct, correctAnswer, explanation } = gradeSingleQuestion(question, answer);
 
     // Cross-validation: Detect mismatch between client optimistic check and server ground-truth
-    let isMismatch = false;
-    if (typeof clientEvaluatedCorrect === 'boolean') {
-      if (clientEvaluatedCorrect !== correct) {
-        isMismatch = true;
+    if (typeof clientOutcome === 'boolean') {
+      if (clientOutcome !== correct) {
         await resultsRepo.flagAttempt(attemptId, {
           flaggedQuestionId: questionId,
-          clientClaimedCorrect: clientEvaluatedCorrect,
+          clientResult: clientOutcome,
+          clientClaimedCorrect: clientOutcome,
           serverEvaluatedCorrect: correct,
-          reason: clientEvaluatedCorrect && !correct
+          reason: clientOutcome && !correct
             ? 'CLIENT_CLAIMED_CORRECT_BUT_SERVER_EVALUATED_FALSE'
             : 'CLIENT_SERVER_EVALUATION_MISMATCH'
         });
       }
     }
 
+    // Return official evaluation to client without revealing flagging status to user
     return NextResponse.json({
       success: true,
       correct,
       correctAnswer,
-      explanation,
-      flagged: isMismatch
+      explanation
     });
   } catch (err: any) {
     console.error('Error in /api/grade/question:', err);
