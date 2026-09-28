@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
 import { getQuestData } from '@/app/quest/[testId]/actions';
 import { computeAnswerHashClient } from '@/lib/answer-hash';
+import { isAnswerComplete } from '@/lib/question-types';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -340,19 +341,24 @@ export function useQuizEngine(
       });
   }, [trainFinished, currentAttemptId, activeMode, answers]);
 
-  const isAnswered = (qId: string) => {
-    const val = answers[qId];
-    if (val === undefined || val === null) return false;
-    if (typeof val === 'string' && val.trim() === '') return false;
-    if (Array.isArray(val) && val.length === 0) return false;
-    return true;
-  };
+  const isAnswered = useCallback((qId: string) => {
+    const q = questions.find(item => item.id === qId);
+    if (!q) return false;
+    return isAnswerComplete(q, answers[qId]);
+  }, [questions, answers]);
 
   const handleCheckAnswer = useCallback(async () => {
     const currentQ = questions[currentIndex];
     if (!currentQ || !currentAttemptId) return;
 
     const submittedAns = answers[currentQ.id];
+
+    // GUARD: Block check answer if answer is incomplete or missing in Train / Perfect mode
+    // Prevents hashing, server grading requests, false failures, and Perfect mode resets
+    if (!isAnswerComplete(currentQ, submittedAns)) {
+      return;
+    }
+
     const clientHash = await computeAnswerHashClient(currentQ.question_type, submittedAns);
     const isCorrect = !!currentQ.correctAnswerHash && clientHash === currentQ.correctAnswerHash;
 
@@ -408,6 +414,9 @@ export function useQuizEngine(
 
       // If not yet evaluated in train mode, check it first
       if (!currentEval) {
+        if (!currentQ || !isAnswerComplete(currentQ, answers[currentQ.id])) {
+          return;
+        }
         handleCheckAnswer();
         return;
       }
@@ -424,6 +433,9 @@ export function useQuizEngine(
 
       // If not yet evaluated in perfect mode, check it first
       if (!currentEval) {
+        if (!currentQ || !isAnswerComplete(currentQ, answers[currentQ.id])) {
+          return;
+        }
         handleCheckAnswer();
         return;
       }
@@ -446,7 +458,7 @@ export function useQuizEngine(
     }
 
     setCurrentIndex(prev => prev < questions.length - 1 ? prev + 1 : prev);
-  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions]);
+  }, [activeMode, currentIndex, evaluations, handleCheckAnswer, questions, answers]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);

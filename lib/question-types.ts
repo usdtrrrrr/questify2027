@@ -383,3 +383,161 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
     classification_items: classificationItems
   };
 }
+
+/**
+ * Checks whether an answer is fully and completely provided for a given question type.
+ * Used to guard answer checking in Train and Perfect modes.
+ */
+export function isAnswerComplete(question?: Question | any, answer?: unknown): boolean {
+  if (!question || answer === undefined || answer === null) return false;
+
+  const normType = normalizeQuestionType(question.question_type);
+
+  switch (normType) {
+    case 'single_choice': {
+      if (Array.isArray(answer)) {
+        return answer.length > 0 && answer[0] !== null && answer[0] !== undefined && String(answer[0]).trim() !== '';
+      }
+      return typeof answer === 'string' && answer.trim() !== '';
+    }
+
+    case 'multiple_choice': {
+      if (!Array.isArray(answer)) return false;
+      return answer.filter(v => v !== null && v !== undefined && String(v).trim() !== '').length >= 1;
+    }
+
+    case 'multiple_true_false':
+    case 'matrix_choice': {
+      if (!Array.isArray(answer)) return false;
+      const statements = Array.isArray(question.statements) ? question.statements : [];
+      if (statements.length > 0) {
+        return (
+          answer.length >= statements.length &&
+          statements.every((_, idx) => {
+            const val = answer[idx];
+            return val !== null && val !== undefined && String(val).trim() !== '';
+          })
+        );
+      }
+      return answer.length > 0 && answer.every(v => v !== null && v !== undefined && String(v).trim() !== '');
+    }
+
+    case 'matching': {
+      const terms: string[] = Array.isArray(question.terms)
+        ? question.terms
+        : Array.isArray(question.matching_pairs)
+        ? question.matching_pairs.map((p: any) => p.term || p[0]).filter(Boolean)
+        : [];
+
+      const pairedTerms = new Set<string>();
+      if (Array.isArray(answer)) {
+        answer.forEach(p => {
+          const parts = String(p).split('|');
+          if (parts.length >= 2 && parts[0].trim() && parts.slice(1).join('|').trim()) {
+            pairedTerms.add(parts[0].trim());
+          }
+        });
+      }
+
+      if (terms.length > 0) {
+        return terms.length <= pairedTerms.size && terms.every(t => pairedTerms.has(String(t).trim()));
+      }
+      return Array.isArray(answer) && answer.length > 0 && pairedTerms.size === answer.length;
+    }
+
+    case 'drag_drop_classification': {
+      const items: any[] = Array.isArray(question.classification_items) ? question.classification_items : [];
+      const placedIds = new Set<string>();
+
+      if (answer && typeof answer === 'object') {
+        if (Array.isArray(answer)) {
+          answer.forEach(it => {
+            if (typeof it === 'string' && it.includes('->')) {
+              const [itemId, zoneId] = it.split('->');
+              if (itemId.trim() && zoneId.trim()) placedIds.add(itemId.trim());
+            } else if (it !== null && it !== undefined) {
+              placedIds.add(String(it).trim());
+            }
+          });
+        } else {
+          // Record<zoneId, string[]> or Record<itemId, zoneId>
+          const obj = answer as Record<string, any>;
+          const values = Object.values(obj);
+          const hasArrayValues = values.some(v => Array.isArray(v));
+
+          if (hasArrayValues) {
+            // Record<zoneId, string[]>
+            values.forEach(val => {
+              if (Array.isArray(val)) {
+                val.forEach(id => {
+                  if (id !== null && id !== undefined && String(id).trim() !== '') {
+                    placedIds.add(String(id).trim());
+                  }
+                });
+              }
+            });
+          } else {
+            // Record<itemId, zoneId>
+            Object.entries(obj).forEach(([itemId, zoneId]) => {
+              if (
+                zoneId !== null &&
+                zoneId !== undefined &&
+                String(zoneId).trim() !== '' &&
+                String(zoneId).trim() !== 'null' &&
+                String(zoneId).trim() !== 'undefined'
+              ) {
+                placedIds.add(String(itemId).trim());
+              }
+            });
+          }
+        }
+      }
+
+      if (items.length > 0) {
+        return items.length <= placedIds.size && items.every(it => placedIds.has(String(it.id || it).trim()));
+      }
+      return placedIds.size > 0;
+    }
+
+    case 'ordering': {
+      if (!Array.isArray(answer)) return false;
+      const opts = Array.isArray(question.options) ? question.options : [];
+      if (opts.length > 0) {
+        return answer.length === opts.length && answer.every(v => v !== null && v !== undefined && String(v).trim() !== '');
+      }
+      return answer.length > 0;
+    }
+
+    case 'hotspot': {
+      if (!Array.isArray(answer)) return false;
+      return answer.length >= 1;
+    }
+
+    case 'svg_coloring': {
+      if (Array.isArray(answer)) {
+        return answer.filter(v => v !== null && v !== undefined && String(v).trim() !== '').length >= 1;
+      }
+      if (answer && typeof answer === 'object') {
+        const obj = answer as any;
+        if (obj.pathColors && typeof obj.pathColors === 'object') {
+          return Object.values(obj.pathColors).some(col => {
+            const c = String(col || '').trim().toLowerCase();
+            return c && c !== '#ffffff' && c !== 'white' && c !== 'transparent';
+          });
+        }
+        if (Array.isArray(obj.coloredPathIds)) {
+          return obj.coloredPathIds.length >= 1;
+        }
+      }
+      return false;
+    }
+
+    default: {
+      if (Array.isArray(answer)) return answer.length > 0;
+      if (typeof answer === 'string') return answer.trim() !== '';
+      if (typeof answer === 'object') return Object.keys(answer).length > 0;
+      return true;
+    }
+  }
+}
+
