@@ -64,7 +64,7 @@ export interface QuestionOption {
 export interface AnswerEditorData {
   question_type: string;
   image_url?: string;
-  options: (string | QuestionOption)[];
+  options: QuestionOption[];
   correct_answer: string[];
   statements: string[];
   matching_pairs: { sideA: string; sideB: string }[];
@@ -140,8 +140,9 @@ export function stripAnswerKey(question: Question): Question {
     Array.isArray(rawCorrect)
   ) {
     const stmtMap: Record<string, string> = {};
+    const correctArr = rawCorrect as unknown[];
     question.statements.forEach((s, idx) => {
-      stmtMap[String(s).trim()] = String(rawCorrect[idx] ?? '').trim();
+      stmtMap[String(s).trim()] = String(correctArr[idx] ?? '').trim();
     });
     rawCorrect = stmtMap;
   }

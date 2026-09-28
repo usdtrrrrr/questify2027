@@ -5,6 +5,8 @@ import { ChevronDown, Globe, Plus, Tag, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
 
+import { QuestionOption } from '@/lib/types';
+
 export const CANONICAL_CATEGORIES = [
   'Collaboration',
   'Communication',
@@ -33,7 +35,7 @@ interface QuestionMetadataFormProps {
   showBankSharing?: boolean;
   answerData?: {
     question_type?: string;
-    options?: string[];
+    options?: (string | QuestionOption)[];
     correct_answer?: string[];
     statements?: string[];
     matching_pairs?: { sideA: string; sideB: string }[];

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Plus, X, ChevronDown, Tag } from 'lucide-react';
-import { HotspotZone, AnswerEditorData } from '@/lib/types';
+import { HotspotZone, AnswerEditorData, QuestionOption } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
 import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
@@ -48,7 +48,12 @@ export function AddQuestionModal({
     required: false,
     tags: [] as string[],
     question_type: 'single_choice',
-    options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
+    options: [
+      { text: 'Option 1', pinned: false },
+      { text: 'Option 2', pinned: false },
+      { text: 'Option 3', pinned: false },
+      { text: 'Option 4', pinned: false }
+    ] as QuestionOption[],
     correct_answer: ['Option 1'] as string[],
     statements: ['Statement 1', 'Statement 2'],
     matching_pairs: [

@@ -1,4 +1,4 @@
-import { HotspotZone } from '@/lib/types';
+import { HotspotZone, QuestionOption } from '@/lib/types';
 
 export interface QuestionValidationInput {
   question_text?: string;
@@ -12,7 +12,7 @@ export interface QuestionValidationInput {
   tags?: string[] | string;
   question_type?: string;
   type?: string;
-  options?: string[];
+  options?: (string | QuestionOption)[];
   correct_answer?: string[] | string;
   statements?: string[];
   matching_pairs?: { sideA: string; sideB: string }[];
@@ -35,7 +35,7 @@ export interface QuestionValidationResult {
     tags?: string[];
     question_type: string;
     type: string;
-    options: string[];
+    options: (string | QuestionOption)[];
     correct_answer: string[];
     statements?: string[];
     zones?: HotspotZone[];
@@ -98,19 +98,37 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     if (rawOptions.length < 2) {
       return { error: 'Please provide at least 2 options.' };
     }
-    if (rawOptions.some(opt => !String(opt).trim())) {
-      return { error: 'Option text cannot be empty.' };
+
+    const normalizedOptions: (string | QuestionOption)[] = [];
+    const optionTexts: string[] = [];
+
+    for (const rawOpt of rawOptions) {
+      const text = (typeof rawOpt === 'string' ? rawOpt : rawOpt?.text ?? '').trim();
+      if (!text) {
+        return { error: 'Option text cannot be empty.' };
+      }
+      optionTexts.push(text);
+      if (typeof rawOpt === 'object' && rawOpt !== null && rawOpt.pinned) {
+        normalizedOptions.push({
+          ...(rawOpt.id ? { id: rawOpt.id } : {}),
+          text,
+          pinned: true
+        });
+      } else {
+        // Unpinned option: normalize back to plain string to keep backward compatibility with existing DB data
+        normalizedOptions.push(text);
+      }
     }
+
     if (rawCorrect.length === 0) {
       return { error: 'Please select at least one correct answer.' };
     }
-    const trimmedOptions = rawOptions.map(opt => String(opt).trim());
     const trimmedCorrect = rawCorrect.map(ans => String(ans).trim());
-    const invalidAnswers = trimmedCorrect.filter(ans => !trimmedOptions.includes(ans));
+    const invalidAnswers = trimmedCorrect.filter(ans => !optionTexts.includes(ans));
     if (invalidAnswers.length > 0) {
       return { error: 'One or more selected correct answers are not in the options list.' };
     }
-    payload.options = trimmedOptions;
+    payload.options = normalizedOptions;
     payload.correct_answer = trimmedCorrect;
   } else if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
     if (rawStatements.length === 0) {
@@ -125,11 +143,16 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     // Pull custom labels from existing data.options if present, falling back to ["True", "False"] (or ["Đúng", "Sai"] for matrix_choice)
     let opt1 = 'True';
     let opt2 = 'False';
-    if (rawOptions.length >= 2 && rawOptions[0] && rawOptions[1] && String(rawOptions[0]).trim() && String(rawOptions[1]).trim()) {
-      opt1 = String(rawOptions[0]).trim();
-      opt2 = String(rawOptions[1]).trim();
-    } else if (rawOptions.length === 1 && rawOptions[0] && String(rawOptions[0]).trim()) {
-      opt1 = String(rawOptions[0]).trim();
+    const opt0 = rawOptions[0];
+    const opt0Text = (typeof opt0 === 'object' && opt0 !== null ? opt0.text : opt0);
+    const opt1Item = rawOptions[1];
+    const opt1Text = (typeof opt1Item === 'object' && opt1Item !== null ? opt1Item.text : opt1Item);
+
+    if (rawOptions.length >= 2 && opt0Text && opt1Text && String(opt0Text).trim() && String(opt1Text).trim()) {
+      opt1 = String(opt0Text).trim();
+      opt2 = String(opt1Text).trim();
+    } else if (rawOptions.length === 1 && opt0Text && String(opt0Text).trim()) {
+      opt1 = String(opt0Text).trim();
       opt2 = opt1.toLowerCase() === 'đúng' ? 'Sai' : 'False';
     } else if (qType === 'matrix_choice') {
       opt1 = 'Đúng';
@@ -188,10 +211,10 @@ export function validateAndFormatQuestion(data: QuestionValidationInput): Questi
     if (items.length < 2) {
       return { error: 'Ordering questions require at least 2 items.' };
     }
-    if (items.some(item => !String(item).trim())) {
+    const trimmedItems = items.map(item => (typeof item === 'string' ? item : item?.text ?? '').trim());
+    if (trimmedItems.some(item => !item)) {
       return { error: 'Ordering items cannot be empty.' };
     }
-    const trimmedItems = items.map(item => String(item).trim());
     payload.options = trimmedItems;
     payload.correct_answer = trimmedItems;
   } else if (qType === 'hotspot') {

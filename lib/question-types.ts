@@ -1,4 +1,4 @@
-import type { Question, HotspotZone } from './types';
+import type { Question, HotspotZone, QuestionOption } from './types';
 
 export type QuestionTypeId =
   | 'single_choice'
@@ -221,7 +221,7 @@ export function evaluateDragDropClassification(submitted: unknown, question?: Qu
   });
 }
 
-export function extractQuestionCorrectAnswer(question: any): unknown {
+export function extractQuestionCorrectAnswer(question: any): any {
   const norm = normalizeQuestionType(question?.question_type || question?.type);
 
   if (norm === 'drag_drop_classification') {
@@ -336,7 +336,11 @@ export function evaluateQuestionAnswer(question: any, submitted: unknown): boole
 
 export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
   const norm = normalizeQuestionType(type);
-  let opts = Array.isArray(prevForm?.options) ? [...prevForm.options] : [];
+  let rawOpts: any[] = Array.isArray(prevForm?.options) ? [...prevForm.options] : [];
+  let opts: QuestionOption[] = rawOpts.map((opt: any) => {
+    if (typeof opt === 'string') return { text: opt, pinned: false };
+    return { id: opt?.id, text: opt?.text ?? '', pinned: Boolean(opt?.pinned) };
+  });
   let correct = Array.isArray(prevForm?.correct_answer) ? [...prevForm.correct_answer] : [];
   let statements = Array.isArray(prevForm?.statements) ? [...prevForm.statements] : [];
   let pairs = Array.isArray(prevForm?.matching_pairs) ? [...prevForm.matching_pairs] : [];
@@ -346,12 +350,26 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
 
   switch (norm) {
     case 'single_choice':
-      if (opts.length < 2) opts = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-      correct = [opts[0]];
+      if (opts.length < 2) {
+        opts = [
+          { text: 'Option 1', pinned: false },
+          { text: 'Option 2', pinned: false },
+          { text: 'Option 3', pinned: false },
+          { text: 'Option 4', pinned: false }
+        ];
+      }
+      correct = [opts[0].text];
       break;
     case 'multiple_choice':
-      if (opts.length < 2) opts = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-      if (correct.length === 0) correct = [opts[0]];
+      if (opts.length < 2) {
+        opts = [
+          { text: 'Option 1', pinned: false },
+          { text: 'Option 2', pinned: false },
+          { text: 'Option 3', pinned: false },
+          { text: 'Option 4', pinned: false }
+        ];
+      }
+      if (correct.length === 0) correct = [opts[0].text];
       break;
     case 'multiple_true_false':
       if (statements.length === 0) statements = ['Statement 1', 'Statement 2'];
@@ -359,10 +377,13 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
       break;
     case 'matrix_choice':
       if (statements.length === 0) statements = ['Statement 1', 'Statement 2'];
-      if (opts.length < 2 || !opts[0] || !opts[1]) {
-        opts = ['Đúng', 'Sai'];
+      if (opts.length < 2 || !opts[0]?.text || !opts[1]?.text) {
+        opts = [
+          { text: 'Đúng', pinned: false },
+          { text: 'Sai', pinned: false }
+        ];
       }
-      correct = statements.map(() => opts[0] || 'Đúng');
+      correct = statements.map(() => opts[0].text || 'Đúng');
       break;
     case 'matching':
       if (pairs.length === 0) {
@@ -373,8 +394,14 @@ export function getDefaultQuestionFormByType(type: string, prevForm?: any) {
       }
       break;
     case 'ordering':
-      if (opts.length < 2) opts = ['Step 1', 'Step 2', 'Step 3'];
-      correct = opts;
+      if (opts.length < 2) {
+        opts = [
+          { text: 'Step 1', pinned: false },
+          { text: 'Step 2', pinned: false },
+          { text: 'Step 3', pinned: false }
+        ];
+      }
+      correct = opts.map(o => o.text);
       break;
     case 'hotspot':
       if (zones.length === 0) {
@@ -453,7 +480,7 @@ export function isAnswerComplete(question?: Question | any, answer?: unknown): b
 
       if (typeof answer === 'object' && answer !== null && !Array.isArray(answer)) {
         const obj = answer as Record<string, any>;
-        return statements.every(stmt => {
+        return statements.every((stmt: any) => {
           const val = obj[stmt] ?? obj[String(stmt).trim()];
           return val !== null && val !== undefined && String(val).trim() !== '';
         });
@@ -466,14 +493,14 @@ export function isAnswerComplete(question?: Question | any, answer?: unknown): b
             const [s, ...rest] = String(item).split('|');
             subMap.set(s.trim().toLowerCase(), rest.join('|').trim());
           });
-          return statements.every(stmt => {
+          return statements.every((stmt: any) => {
             const v = subMap.get(String(stmt).trim().toLowerCase());
             return v !== null && v !== undefined && String(v).trim() !== '';
           });
         }
         return (
           answer.length >= statements.length &&
-          statements.every((_, idx) => {
+          statements.every((_: any, idx: number) => {
             const val = answer[idx];
             return val !== null && val !== undefined && String(val).trim() !== '';
           })

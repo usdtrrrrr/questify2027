@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { HotspotZone } from '@/lib/types';
+import { HotspotZone, QuestionOption } from '@/lib/types';
 import { validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { adminClientCache } from '@/lib/cache/adminClientCache';
 
@@ -18,7 +18,7 @@ export interface QuestionFormData {
   question_type: string;
   levelId: string;
   testId?: string;
-  options: string[];
+  options: QuestionOption[];
   correct_answer: string[];
   statements: string[];
   matching_pairs: { sideA: string; sideB: string }[];
@@ -67,16 +67,31 @@ export function useQuestionEditor(id: string) {
 
   const mapQuestionData = useCallback((question: any): QuestionFormData => {
     const qType = question.question_type || 'Unknown';
-    let opts = question.options || [];
+    let rawOpts: any[] = question.options || [];
+    let opts: QuestionOption[] = rawOpts.map((opt: any) => {
+      if (typeof opt === 'string') {
+        return { text: opt, pinned: false };
+      }
+      return {
+        id: opt?.id,
+        text: String(opt?.text ?? ''),
+        pinned: Boolean(opt?.pinned)
+      };
+    });
+
     if (['multiple_true_false', 'matrix_choice'].includes(qType)) {
       const defaultOpt1 = qType === 'matrix_choice' ? 'Đúng' : 'True';
       const defaultOpt2 = qType === 'matrix_choice' ? 'Sai' : 'False';
-      if (opts.length === 0) opts = [defaultOpt1, defaultOpt2];
-      else if (opts.length === 1) opts = [opts[0], defaultOpt2];
-      else if (opts.length > 2) opts = opts.slice(0, 2);
+      if (opts.length === 0) {
+        opts = [{ text: defaultOpt1, pinned: false }, { text: defaultOpt2, pinned: false }];
+      } else if (opts.length === 1) {
+        opts = [opts[0], { text: defaultOpt2, pinned: false }];
+      } else if (opts.length > 2) {
+        opts = opts.slice(0, 2);
+      }
     } else if (qType === 'ordering') {
       if (opts.length === 0 && Array.isArray(question.correct_answer) && question.correct_answer.length > 0) {
-        opts = question.correct_answer;
+        opts = question.correct_answer.map((ans: string) => ({ text: ans, pinned: false }));
       }
     }
 

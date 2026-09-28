@@ -79,7 +79,7 @@ export async function POST(req: Request) {
 
     const optionsSummary =
       Array.isArray(options) && options.length > 0
-        ? `Answer Choices Available:\n${options.map((opt: string, i: number) => `${i + 1}. ${opt}`).join('\n')}`
+        ? `Answer Choices Available:\n${options.map((opt: any, i: number) => `${i + 1}. ${typeof opt === 'object' && opt !== null ? (opt.text ?? '') : opt}`).join('\n')}`
         : '';
 
     const isVietnamese = locale === 'vi' || /[\u00C0-\u024F\u1EA0-\u1EF9]/.test(question_text);

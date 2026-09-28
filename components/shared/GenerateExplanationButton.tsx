@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { QuestionOption } from '@/lib/types';
 
 export interface GenerateExplanationButtonProps {
   questionData: {
     question_text: string;
     question_type?: string;
-    options?: string[];
+    options?: (string | QuestionOption)[];
     correct_answer?: string[];
     statements?: string[];
     matching_pairs?: { sideA: string; sideB: string }[];

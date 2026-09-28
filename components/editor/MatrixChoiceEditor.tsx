@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Trash2 } from 'lucide-react';
-import { AnswerEditorData } from '@/lib/types';
+import { AnswerEditorData, QuestionOption } from '@/lib/types';
 
 interface MatrixChoiceEditorProps {
   data: AnswerEditorData;
@@ -10,6 +10,11 @@ interface MatrixChoiceEditorProps {
 }
 
 export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) {
+  const rawOpt1 = data.options?.[0];
+  const opt1 = (typeof rawOpt1 === 'object' && rawOpt1 !== null ? rawOpt1.text : rawOpt1) || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
+  const rawOpt2 = data.options?.[1];
+  const opt2 = (typeof rawOpt2 === 'object' && rawOpt2 !== null ? rawOpt2.text : rawOpt2) || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
+
   const handleStatementChange = (index: number, text: string) => {
     const newStatements = [...data.statements];
     newStatements[index] = text;
@@ -17,8 +22,6 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
   };
 
   const handleStatementTruthToggle = (index: number, isOpt1: boolean) => {
-    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
-    const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
     const newAnswers = [...data.correct_answer];
     while (newAnswers.length < data.statements.length) {
       newAnswers.push(opt1);
@@ -28,7 +31,6 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
   };
 
   const handleAddStatement = () => {
-    const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
     const newStatements = [...data.statements, `Statement ${data.statements.length + 1}`];
     const newAnswers = [...data.correct_answer];
     while (newAnswers.length < data.statements.length) {
@@ -53,9 +55,12 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
           <div className="flex items-center gap-2">
             <input
               type="text"
-              value={data.options?.[0] || 'Đúng'}
+              value={opt1}
               onChange={(e) => {
-                const newOpts = [e.target.value, data.options?.[1] || 'Sai'];
+                const newOpts: QuestionOption[] = [
+                  { text: e.target.value, pinned: false },
+                  { text: opt2, pinned: false }
+                ];
                 onChange({ options: newOpts });
               }}
               placeholder="Option 1 (e.g. Đúng)"
@@ -64,9 +69,12 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
             <span className="text-slate-500 text-xs font-bold">/</span>
             <input
               type="text"
-              value={data.options?.[1] || 'Sai'}
+              value={opt2}
               onChange={(e) => {
-                const newOpts = [data.options?.[0] || 'Đúng', e.target.value];
+                const newOpts: QuestionOption[] = [
+                  { text: opt1, pinned: false },
+                  { text: e.target.value, pinned: false }
+                ];
                 onChange({ options: newOpts });
               }}
               placeholder="Option 2 (e.g. Sai)"
@@ -92,8 +100,6 @@ export function MatrixChoiceEditor({ data, onChange }: MatrixChoiceEditorProps) 
       )}
 
       {data.statements.map((stmt, i) => {
-        const opt1 = data.options?.[0] || (data.question_type === 'matrix_choice' ? 'Đúng' : 'True');
-        const opt2 = data.options?.[1] || (data.question_type === 'matrix_choice' ? 'Sai' : 'False');
         const currentAnswer = data.correct_answer[i] || opt1;
         const isOpt1Selected = currentAnswer === opt1 || 
           (opt1.toLowerCase() === 'true' && currentAnswer.toLowerCase() === 'true') ||

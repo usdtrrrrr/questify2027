@@ -433,10 +433,11 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                       {/* Quick Preview of answers/zones */}
                       {q.question_type === 'single_choice' || q.question_type === 'multiple_choice' ? (
                         <div className="flex flex-wrap gap-1.5 pt-1">
-                          {q.options?.map((opt: string, optIdx: number) => {
+                          {q.options?.map((opt: any, optIdx: number) => {
+                            const optText = typeof opt === 'string' ? opt : (opt?.text ?? '');
                             const isCorrect = Array.isArray(q.correct_answer) 
-                              ? q.correct_answer.includes(opt) 
-                              : q.correct_answer === opt;
+                              ? q.correct_answer.includes(optText) 
+                              : q.correct_answer === optText;
                             return (
                               <span
                                 key={optIdx}
@@ -446,7 +447,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                                     : 'bg-slate-100 text-slate-500'
                                 }`}
                               >
-                                {opt}
+                                {optText}
                               </span>
                             );
                           })}
@@ -469,7 +470,7 @@ export default function EducatorTestDetailsPage({ params }: { params: Promise<{ 
                       ) : q.question_type === 'multiple_true_false' || q.question_type === 'matrix_choice' ? (
                         <p className="text-xs text-primary font-medium flex items-center gap-1.5">
                           <CheckSquare className="w-3.5 h-3.5" />
-                          <span>Statements: {q.statements?.length || 0} evaluations ({q.options?.[0] || 'Đúng'} / {q.options?.[1] || 'Sai'})</span>
+                          <span>Statements: {q.statements?.length || 0} evaluations ({(typeof q.options?.[0] === 'object' ? q.options?.[0]?.text : q.options?.[0]) || 'Đúng'} / {(typeof q.options?.[1] === 'object' ? q.options?.[1]?.text : q.options?.[1]) || 'Sai'})</span>
                         </p>
                       ) : null}
                     </div>

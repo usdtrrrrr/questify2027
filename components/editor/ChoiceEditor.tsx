@@ -11,18 +11,18 @@ interface ChoiceEditorProps {
 }
 
 export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
-  const options = (data.options || []) as (string | QuestionOption)[];
+  const options = (data.options || []) as QuestionOption[];
 
   const handleOptionChange = (index: number, value: string) => {
     const current = options[index];
     const oldVal = typeof current === 'string' ? current : current?.text ?? '';
-    const newOptions = [...options];
-
-    if (typeof current === 'object' && current !== null) {
-      newOptions[index] = { ...current, text: value };
-    } else {
-      newOptions[index] = value;
-    }
+    const newOptions: QuestionOption[] = options.map((opt, idx) => {
+      const optObj = typeof opt === 'string' ? { text: opt, pinned: false } : { ...opt };
+      if (idx === index) {
+        return { ...optObj, text: value };
+      }
+      return optObj;
+    });
 
     let newCorrect = [...(data.correct_answer || [])];
     if (newCorrect.includes(oldVal)) {
@@ -33,29 +33,34 @@ export function ChoiceEditor({ data, onChange }: ChoiceEditorProps) {
 
   const handleTogglePinned = (index: number) => {
     const current = options[index];
-    const newOptions = [...options];
-    const isCurrentlyPinned = typeof current === 'object' && current !== null
-      ? Boolean(current.pinned)
-      : isAutoPinnedText(String(current || ''));
+    const optObj = typeof current === 'string' ? { text: current, pinned: false } : { ...current };
+    const isCurrentlyPinned = Boolean(optObj.pinned) || isAutoPinnedText(optObj.text || '');
 
-    if (typeof current === 'object' && current !== null) {
-      newOptions[index] = { ...current, pinned: !isCurrentlyPinned };
-    } else {
-      newOptions[index] = { text: String(current || ''), pinned: !isCurrentlyPinned };
-    }
+    const newOptions: QuestionOption[] = options.map((opt, idx) => {
+      const obj = typeof opt === 'string' ? { text: opt, pinned: false } : { ...opt };
+      if (idx === index) {
+        return { ...obj, pinned: !isCurrentlyPinned };
+      }
+      return obj;
+    });
 
     onChange({ options: newOptions });
   };
 
   const handleAddOption = () => {
-    const newOpt = `Option ${options.length + 1}`;
-    onChange({ options: [...options, newOpt] });
+    const newOpt: QuestionOption = { text: `Option ${options.length + 1}`, pinned: false };
+    const normalizedExisting: QuestionOption[] = options.map(opt =>
+      typeof opt === 'string' ? { text: opt, pinned: false } : opt
+    );
+    onChange({ options: [...normalizedExisting, newOpt] });
   };
 
   const handleRemoveOption = (index: number) => {
     const current = options[index];
     const removedOpt = typeof current === 'string' ? current : current?.text ?? '';
-    const newOptions = options.filter((_, i) => i !== index);
+    const newOptions: QuestionOption[] = options.filter((_, i) => i !== index).map(opt =>
+      typeof opt === 'string' ? { text: opt, pinned: false } : opt
+    );
     const newCorrect = (data.correct_answer || []).filter(c => c !== removedOpt);
     onChange({ options: newOptions, correct_answer: newCorrect });
   };

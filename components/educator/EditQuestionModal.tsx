@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, ChevronDown, Tag, Plus, Save } from 'lucide-react';
-import { HotspotZone } from '@/lib/types';
+import { HotspotZone, AnswerEditorData, QuestionOption } from '@/lib/types';
 import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/components/AnswerConfigurationEditor';
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
 import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
@@ -38,7 +38,12 @@ export function EditQuestionModal({
     required: false,
     tags: [] as string[],
     question_type: 'single_choice',
-    options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
+    options: [
+      { text: 'Option 1', pinned: false },
+      { text: 'Option 2', pinned: false },
+      { text: 'Option 3', pinned: false },
+      { text: 'Option 4', pinned: false }
+    ] as QuestionOption[],
     correct_answer: ['Option 1'] as any,
     statements: ['Statement 1', 'Statement 2'],
     matching_pairs: [
@@ -53,6 +58,18 @@ export function EditQuestionModal({
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setError('');
       setTagInput('');
+      const rawOpts = Array.isArray(question.options) ? question.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+      const normalizedOpts: QuestionOption[] = rawOpts.map((opt: any) => {
+        if (typeof opt === 'string') {
+          return { text: opt, pinned: false };
+        }
+        return {
+          id: opt?.id,
+          text: String(opt?.text ?? ''),
+          pinned: Boolean(opt?.pinned)
+        };
+      });
+
       setForm({
         question_text: question.question_text || question.text || '',
         category: question.category || 'Technology Basics',
@@ -62,7 +79,7 @@ export function EditQuestionModal({
         required: !!question.required,
         tags: Array.isArray(question.tags) ? [...question.tags] : [],
         question_type: question.question_type || question.type || 'single_choice',
-        options: Array.isArray(question.options) ? [...question.options] : ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
+        options: normalizedOpts,
         correct_answer: question.correct_answer !== undefined ? question.correct_answer : ['Option 1'],
         statements: Array.isArray(question.statements) ? [...question.statements] : ['Statement 1', 'Statement 2'],
         matching_pairs: Array.isArray(question.matching_pairs) ? [...question.matching_pairs] : [
@@ -355,7 +372,7 @@ export function EditQuestionModal({
               Answer Configuration & Correct Solution
             </h3>
             <AnswerConfigurationEditor
-              data={form}
+              data={form as AnswerEditorData}
               onChange={(updatedData) => setForm((prev) => ({ ...prev, ...updatedData }))}
             />
           </div>
