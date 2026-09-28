@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
 import { getQuestData } from '@/app/quest/[testId]/actions';
-import { computeAnswerHash } from '@/lib/answer-hash';
+import { computeAnswerHashClient } from '@/lib/answer-hash';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -348,12 +348,12 @@ export function useQuizEngine(
     return true;
   };
 
-  const handleCheckAnswer = useCallback(() => {
+  const handleCheckAnswer = useCallback(async () => {
     const currentQ = questions[currentIndex];
     if (!currentQ || !currentAttemptId) return;
 
     const submittedAns = answers[currentQ.id];
-    const clientHash = computeAnswerHash(currentQ.question_type, submittedAns);
+    const clientHash = await computeAnswerHashClient(currentQ.question_type, submittedAns);
     const isCorrect = !!currentQ.correctAnswerHash && clientHash === currentQ.correctAnswerHash;
 
     // 0ms INSTANT UI TRIGGER: Update streak, float-up badge and evaluation without blocking UI

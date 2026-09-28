@@ -1,96 +1,7 @@
-// lib/answer-hash.ts — Canonical normalization & synchronous SHA-256 hashing for instant client-side grading
+// lib/answer-hash.ts — Canonical normalization with Node.js crypto (server) and Web Crypto API (client)
 import { normalizeQuestionType } from './question-types';
 
 export const ANSWER_SALT = 'questify_salt_2026_v1';
-
-/**
- * Pure TypeScript synchronous SHA-256 implementation for zero-latency cross-platform hashing
- */
-function sha256Sync(ascii: string): string {
-  function rightRotate(value: number, amount: number): number {
-    return (value >>> amount) | (value << (32 - amount));
-  }
-
-  const mathPow = Math.pow;
-  const maxWord = mathPow(2, 32);
-  let lengthProperty = 'length';
-  let i = 0;
-  let j = 0;
-
-  let result = '';
-  const words: number[] = [];
-  const asciiBitLength = ascii[lengthProperty as any] * 8;
-
-  const hash: number[] = [];
-  const k: number[] = [];
-  let primeCounter = 0;
-
-  const isComposite: Record<number, boolean> = {};
-  for (let candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (i = 0; i < 300; i += candidate) {
-        isComposite[i] = true;
-      }
-      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-    }
-  }
-
-  ascii += '\x80';
-  while ((ascii[lengthProperty as any] % 64) - 56) ascii += '\x00';
-  for (i = 0; i < ascii[lengthProperty as any]; i++) {
-    j = ascii.charCodeAt(i);
-    if (j >> 8) return '';
-    words[i >> 2] |= j << (((3 - i) % 4) * 8);
-  }
-  words[words[lengthProperty as any]] = (asciiBitLength / maxWord) | 0;
-  words[words[lengthProperty as any]] = asciiBitLength;
-
-  for (j = 0; j < words[lengthProperty as any]; ) {
-    const w = words.slice(j, (j += 16));
-    const oldHash = hash.slice(0);
-
-    for (i = 0; i < 64; i++) {
-      const w15 = w[i - 15];
-      const w2 = w[i - 2];
-
-      const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
-      const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
-      w[i] =
-        i < 16
-          ? w[i]
-          : (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-
-      const s1h = rightRotate(hash[4], 6) ^ rightRotate(hash[4], 11) ^ rightRotate(hash[4], 25);
-      const ch = (hash[4] & hash[5]) ^ (~hash[4] & hash[6]);
-      const temp1 = (hash[7] + s1h + ch + k[i] + w[i]) | 0;
-      const s0h = rightRotate(hash[0], 2) ^ rightRotate(hash[0], 13) ^ rightRotate(hash[0], 22);
-      const maj = (hash[0] & hash[1]) ^ (hash[0] & hash[2]) ^ (hash[1] & hash[2]);
-      const temp2 = (s0h + maj) | 0;
-
-      hash[7] = hash[6];
-      hash[6] = hash[5];
-      hash[5] = hash[4];
-      hash[4] = (hash[3] + temp1) | 0;
-      hash[3] = hash[2];
-      hash[2] = hash[1];
-      hash[1] = hash[0];
-      hash[0] = (temp1 + temp2) | 0;
-    }
-
-    for (i = 0; i < 8; i++) {
-      hash[i] = (hash[i] + oldHash[i]) | 0;
-    }
-  }
-
-  for (i = 0; i < 8; i++) {
-    for (j = 3; j >= 0; j--) {
-      const b = (hash[i] >> (8 * j)) & 255;
-      result += (b < 16 ? '0' : '') + b.toString(16);
-    }
-  }
-  return result;
-}
 
 /**
  * Canonically normalizes any answer structure (primitives, arrays, objects) into a stable deterministic string
@@ -189,10 +100,54 @@ export function normalizeAnswerForHash(questionType: string, answer: unknown): s
 }
 
 /**
- * Computes deterministic SHA-256 hash of the normalized answer combined with server salt
+ * Server-side SHA-256 hash calculation using Node.js crypto module (synchronous)
  */
-export function computeAnswerHash(questionType: string, answer: unknown): string {
+export function computeAnswerHashServer(questionType: string, answer: unknown): string {
   const normalized = normalizeAnswerForHash(questionType, answer);
   const payload = `${normalized}::${ANSWER_SALT}`;
-  return sha256Sync(payload);
+
+  // Safe runtime access to Node's crypto module in server environments
+  let nodeCrypto: any = null;
+  if (typeof window === 'undefined') {
+    try {
+      nodeCrypto = require('crypto');
+    } catch {
+      nodeCrypto = null;
+    }
+  }
+
+  if (nodeCrypto && typeof nodeCrypto.createHash === 'function') {
+    return nodeCrypto.createHash('sha256').update(payload).digest('hex');
+  }
+
+  throw new Error('Node crypto module is not available in the current environment');
+}
+
+/**
+ * Server-side default alias for computeAnswerHashServer
+ */
+export const computeAnswerHash = computeAnswerHashServer;
+
+/**
+ * Client-side SHA-256 hash calculation using standard Web Crypto API (crypto.subtle.digest)
+ */
+export async function computeAnswerHashClient(questionType: string, answer: unknown): Promise<string> {
+  const normalized = normalizeAnswerForHash(questionType, answer);
+  const payload = `${normalized}::${ANSWER_SALT}`;
+
+  const encoder = new TextEncoder();
+  const data = encoder.encode(payload);
+
+  const subtle =
+    typeof window !== 'undefined' && window.crypto && window.crypto.subtle
+      ? window.crypto.subtle
+      : globalThis.crypto?.subtle;
+
+  if (!subtle) {
+    throw new Error('Web Crypto API (crypto.subtle) is not available in the current environment');
+  }
+
+  const hashBuffer = await subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }

@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch triển khai 3 phần: (1) Sinh correctAnswerHash phía backend, (2) Kiểm tra tức thì 0ms phía client và gửi ngầm async, (3) Xác thực chéo và flag attempt gian lận/sai lệch trên server.",
-  "updatedAt":  "2026-09-27T06:26:33.928436019Z",
+  "summary":  "Kế hoạch thay thế phần SHA-256 tự viết tay bằng crypto.subtle.digest trên Client và module crypto trên Server, cập nhật async/await tại client callers và cung cấp bằng chứng so khớp chuỗi hex cùng kết quả build sạch.",
+  "updatedAt":  "2026-09-28T01:11:54.113464029Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
