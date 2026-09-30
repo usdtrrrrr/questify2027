@@ -26,13 +26,13 @@ export function CommonResultHeader({
   mode,
   variant = 'light'
 }: CommonResultHeaderProps) {
-  const { t, language } = useLanguage();
+  const { t, locale } = useLanguage();
 
-  const formattedDuration = formatDurationHuman(durationSeconds, language);
+  const formattedDuration = formatDurationHuman(durationSeconds, locale);
   const formattedStartedAt = formatVietnamDateTime(startedAt);
   const formattedCompletedAt = formatVietnamDateTime(completedAt || (startedAt ? new Date() : null));
 
-  const candidateDisplayName = userName?.trim() || (language === 'vi' ? 'Học viên' : 'Student');
+  const candidateDisplayName = userName?.trim() || (locale === 'vi' ? 'Học viên' : 'Student');
 
   if (variant === 'dark') {
     return (

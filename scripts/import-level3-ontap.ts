@@ -133,7 +133,7 @@ async function run() {
       skip_empty_lines: true,
       relax_quotes: true,
       relax_column_count: true
-    });
+    }) as any[];
 
     const importBatchId = `batch_${cfg.filename.replace('.csv', '')}_${Date.now()}`;
     const totalLines = records.length;
@@ -286,7 +286,7 @@ async function run() {
       }
 
       // Compute Answer Hash
-      const hash = computeAnswerHashServer(questionDoc);
+      const hash = computeAnswerHashServer(questionDoc.question_type, questionDoc.correct_answer);
       questionDoc.correctAnswerHash = hash;
 
       // Upsert into DB

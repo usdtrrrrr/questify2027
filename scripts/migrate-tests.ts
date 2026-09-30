@@ -23,7 +23,7 @@ async function migrate() {
   const records = parse(fileContent, {
     columns: true,
     skip_empty_lines: true
-  });
+  }) as any[];
 
   const docs = records.map((record: any) => {
     const tagsSet = new Set<string>();

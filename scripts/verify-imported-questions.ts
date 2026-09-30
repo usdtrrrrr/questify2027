@@ -35,33 +35,27 @@ async function verify() {
 
     // Verify grading
     let correctSubmission: any = null;
+    const anyQ = q as any;
     switch (normType) {
       case 'matching':
-        correctSubmission = q.correct_answer;
+        correctSubmission = anyQ.correct_answer;
         break;
       case 'multiple_true_false':
       case 'matrix_choice': {
         const tfObj: Record<string, string> = {};
-        (q.statements || []).forEach((stmt: string, idx: number) => {
-          tfObj[stmt] = (q.correct_answer as string[])?.[idx] || '';
+        (anyQ.statements || []).forEach((stmt: string, idx: number) => {
+          tfObj[stmt] = (anyQ.correct_answer as string[])?.[idx] || '';
         });
         correctSubmission = tfObj;
         break;
       }
       case 'multiple_choice':
-        correctSubmission = q.correct_answer;
-        break;
       case 'single_choice':
-        correctSubmission = q.correct_answer;
-        break;
       case 'ordering':
-        correctSubmission = q.correct_answer;
-        break;
       case 'hotspot':
-        correctSubmission = q.correct_answer;
-        break;
       default:
-        correctSubmission = q.correct_answer;
+        correctSubmission = anyQ.correct_answer;
+        break;
     }
 
     const isCorrect = evaluateQuestionAnswer(q, correctSubmission);

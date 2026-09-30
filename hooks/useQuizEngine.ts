@@ -28,6 +28,15 @@ export function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
+export function shuffleQuestionsAndOptions(questionsList: Question[]): Question[] {
+  return shuffleArray(questionsList).map(q => {
+    if ((q.question_type === 'single_choice' || q.question_type === 'multiple_choice') && Array.isArray(q.options)) {
+      return { ...q, options: shuffleArray(q.options) };
+    }
+    return { ...q };
+  });
+}
+
 export function useQuizEngine(
   testId: string,
   queryAttemptId: string | null,
@@ -590,7 +599,7 @@ export function useQuizEngine(
         setEvaluations({});
         setCurrentIndex(0);
         setPerfectResetCount(prev => prev + 1);
-        setQuestions(shuffleArray(rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions));
+        setQuestions(shuffleQuestionsAndOptions(rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions));
         return;
       }
 
