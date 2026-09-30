@@ -131,8 +131,8 @@ export async function PATCH(
       updated = await resultsRepo.updateAttemptAnswers(attemptId, answers);
     }
 
-    if (status === 'completed') {
-      const completed = await resultsRepo.markAttemptCompleted(attemptId);
+    if (status === 'completed' || body?.totalTimeSeconds !== undefined || body?.bestStreak !== undefined || body?.resetCount !== undefined || body?.finalScore !== undefined) {
+      const completed = await resultsRepo.markAttemptCompleted(attemptId, body);
       updated = updated && completed;
     }
 

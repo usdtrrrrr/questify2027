@@ -4,10 +4,11 @@ import { gradeAnswers } from '@/lib/grading';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { testRepo, resultsRepo } from '@/lib/repository';
+import { parseDurationMinutes } from '@/lib/utils/duration-formatter';
 
 export async function POST(req: Request) {
   try {
-    const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code } = await req.json();
+    const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code, totalTimeSeconds } = await req.json();
     const testId = inputTestId || legacyLevelId;
     
     if (!testId || !answers) {
@@ -84,6 +85,23 @@ export async function POST(req: Request) {
           );
         }
       }
+
+      // Server-side Deadline Enforcement for Test Mode (strictly calculated from attempt.startedAt)
+      const mode = attemptRecord.mode || 'test';
+      if (mode === 'test' && attemptRecord.startedAt) {
+        const durationMinutes = parseDurationMinutes(test?.duration);
+        const startTimeMs = new Date(attemptRecord.startedAt).getTime();
+        if (!isNaN(startTimeMs)) {
+          const deadlineMs = startTimeMs + durationMinutes * 60 * 1000;
+          const GRACE_PERIOD_MS = 5000; // Allow 5 seconds maximum network latency
+          if (Date.now() > deadlineMs + GRACE_PERIOD_MS) {
+            return NextResponse.json(
+              { success: false, error: 'Test time limit exceeded. Submission rejected by server.' },
+              { status: 400 }
+            );
+          }
+        }
+      }
     }
     
     const result = await gradeAnswers(testId, answers);
@@ -103,6 +121,7 @@ export async function POST(req: Request) {
         categoryScores: result.categoryScores,
         questionResults: result.questionResults,
         submittedAt: new Date(),
+        totalTimeSeconds: typeof totalTimeSeconds === 'number' ? totalTimeSeconds : attemptRecord?.totalTimeSeconds,
         flagged: isAttemptFlagged,
         isOfficial: !isAttemptFlagged,
         ...(isAttemptFlagged ? {
@@ -116,7 +135,10 @@ export async function POST(req: Request) {
 
       // Mark the attempt as completed to close the session and remove it from Dashboard
       if (attemptId) {
-        await resultsRepo.markAttemptCompleted(attemptId);
+        await resultsRepo.markAttemptCompleted(attemptId, {
+          totalTimeSeconds: typeof totalTimeSeconds === 'number' ? totalTimeSeconds : attemptRecord?.totalTimeSeconds,
+          resetCount: attemptRecord?.resetCount
+        });
       }
     } catch (dbErr) {
       console.error('Failed to persist result or update attempt in MongoDB:', dbErr);

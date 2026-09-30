@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { AnswerInput } from '@/components/AnswerInput';
 import { useQuizEngine } from '@/hooks/useQuizEngine';
 import { QuestModePicker } from '@/components/quest/QuestModePicker';
-import { QuestTrainSummary } from '@/components/quest/QuestTrainSummary';
+import { TrainModeResult } from '@/components/quest/TrainModeResult';
+import { PerfectModeResult } from '@/components/quest/PerfectModeResult';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { QuestSidebar } from '@/components/quest/QuestSidebar';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -58,6 +59,11 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     evaluations,
     isCheckingSingle,
     streak,
+    bestStreak,
+    firstTryResults,
+    wrongByQuestion,
+    totalTimeSeconds,
+    perfectResetCount,
     trainFinished,
     handleSelectMode,
     handleAnswerChange,
@@ -68,6 +74,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     handleSubmit,
     requestSubmit,
     handleRestartPractice,
+    handlePracticeWrongOnly,
     handleStartGradedTestFromTrain,
     flagged,
     toggleFlag,
@@ -178,15 +185,32 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     );
   }
 
-  if ((activeMode === 'train' || activeMode === 'perfect') && trainFinished) {
+  if (activeMode === 'train' && trainFinished) {
     return (
-      <QuestTrainSummary
+      <TrainModeResult
         testId={testId}
         testTitle={testTitle}
         questions={questions}
         evaluations={evaluations}
-        onRestartPractice={handleRestartPractice}
-        onStartGradedTest={handleStartGradedTestFromTrain}
+        firstTryResults={firstTryResults}
+        bestStreak={bestStreak}
+        totalTimeSeconds={totalTimeSeconds}
+        onRestartAll={handleRestartPractice}
+        onPracticeWrongOnly={handlePracticeWrongOnly}
+      />
+    );
+  }
+
+  if (activeMode === 'perfect' && trainFinished) {
+    return (
+      <PerfectModeResult
+        testId={testId}
+        testTitle={testTitle}
+        questions={questions}
+        totalTimeSeconds={totalTimeSeconds}
+        resetCount={perfectResetCount}
+        wrongByQuestion={wrongByQuestion}
+        onRetryToBeatRecord={handleRestartPractice}
       />
     );
   }

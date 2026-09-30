@@ -49,12 +49,17 @@ export function useQuizEngine(
   const [showModal, setShowModal] = useState(false);
   const [showModePicker, setShowModePicker] = useState(false);
 
-  // Train Mode specific states
+  // Train & Perfect Mode specific states
   const [evaluations, setEvaluations] = useState<Record<string, SingleQuestionEvaluation>>({});
   const [isCheckingSingle, setIsCheckingSingle] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
   const [streak, setStreak] = useState<number>(0);
+  const [bestStreak, setBestStreak] = useState<number>(0);
+  const [firstTryResults, setFirstTryResults] = useState<Record<string, boolean>>({});
   const [perfectResetCount, setPerfectResetCount] = useState<number>(0);
+  const [wrongByQuestion, setWrongByQuestion] = useState<Record<string, number>>({});
+  const [totalTimeSeconds, setTotalTimeSeconds] = useState<number>(0);
+  const [startedAtTime, setStartedAtTime] = useState<Date | null>(null);
 
   // Deterministic seeded shuffling of options, statements, and definitions
   const displayedQuestions = useMemo(() => {
@@ -331,6 +336,51 @@ export function useQuizEngine(
     };
   }, [answers, currentAttemptId, trainFinished]);
 
+  // Stopwatch timer for Train and Perfect mode (runs continuously across resets)
+  useEffect(() => {
+    if (loading || trainFinished || (activeMode !== 'train' && activeMode !== 'perfect')) return;
+
+    const timer = setInterval(() => {
+      setTotalTimeSeconds(prev => prev + 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [loading, trainFinished, activeMode]);
+
+  // Autosave intermediate answers for in-progress attempts
+  useEffect(() => {
+    if (!currentAttemptId || Object.keys(answers).length === 0 || trainFinished) return;
+
+    const serialized = JSON.stringify(answers);
+    if (serialized === lastSavedAnswersRef.current) return;
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    saveTimeoutRef.current = setTimeout(() => {
+      fetch(`/api/quest/attempts/${encodeURIComponent(currentAttemptId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers })
+      })
+        .then(res => {
+          if (res.ok) {
+            lastSavedAnswersRef.current = serialized;
+          }
+        })
+        .catch(err => {
+          console.error('Failed to autosave intermediate answers:', err);
+        });
+    }, 800);
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [answers, currentAttemptId, trainFinished]);
+
   // Mark attempt as completed on server when train or perfect mode finishes (guarded to run only once per attempt)
   useEffect(() => {
     if (!trainFinished || !currentAttemptId || (activeMode !== 'train' && activeMode !== 'perfect')) return;
@@ -341,10 +391,32 @@ export function useQuizEngine(
       clearTimeout(saveTimeoutRef.current);
     }
 
+    const totalQuestions = displayedQuestions.length;
+    const correctCount = Object.values(evaluations).filter(e => e.correct).length;
+    const firstTryCorrectCount = Object.values(firstTryResults).filter(v => v === true).length;
+    const firstTryIncorrectCount = Object.values(firstTryResults).filter(v => v === false).length;
+
+    const payload: Record<string, any> = {
+      status: 'completed',
+      answers,
+      totalTimeSeconds
+    };
+
+    if (activeMode === 'train') {
+      payload.finalScore = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+      payload.bestStreak = bestStreak || correctCount;
+      payload.firstTryCorrect = firstTryCorrectCount;
+      payload.firstTryIncorrect = firstTryIncorrectCount;
+    } else if (activeMode === 'perfect') {
+      payload.finalScore = 100;
+      payload.resetCount = perfectResetCount;
+      payload.wrongByQuestion = wrongByQuestion;
+    }
+
     fetch(`/api/quest/attempts/${encodeURIComponent(currentAttemptId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'completed', answers })
+      body: JSON.stringify(payload)
     })
       .then(res => {
         if (res.ok) {
@@ -354,7 +426,7 @@ export function useQuizEngine(
       .catch(err => {
         console.error('Failed to mark attempt as completed:', err);
       });
-  }, [trainFinished, currentAttemptId, activeMode, answers]);
+  }, [trainFinished, currentAttemptId, activeMode, answers, evaluations, firstTryResults, bestStreak, totalTimeSeconds, perfectResetCount, wrongByQuestion, displayedQuestions.length]);
 
   const isAnswered = useCallback((qId: string) => {
     const q = displayedQuestions.find(item => item.id === qId);
@@ -369,7 +441,6 @@ export function useQuizEngine(
     const submittedAns = answers[currentQ.id];
 
     // GUARD: Block check answer if answer is incomplete or missing in Train / Perfect mode
-    // Prevents hashing, server grading requests, false failures, and Perfect mode resets
     if (!isAnswerComplete(currentQ, submittedAns)) {
       return;
     }
@@ -377,8 +448,29 @@ export function useQuizEngine(
     const clientHash = await computeAnswerHashClient(currentQ.question_type, submittedAns);
     const isCorrect = !!currentQ.correctAnswerHash && clientHash === currentQ.correctAnswerHash;
 
-    // 0ms INSTANT UI TRIGGER: Update streak, float-up badge and evaluation without blocking UI
-    setStreak(prev => isCorrect ? prev + 1 : 0);
+    // Track first-try results
+    setFirstTryResults(prev => {
+      if (prev[currentQ.id] === undefined) {
+        return { ...prev, [currentQ.id]: isCorrect };
+      }
+      return prev;
+    });
+
+    // In Perfect mode, track question causing reset
+    if (activeMode === 'perfect' && !isCorrect) {
+      setWrongByQuestion(prev => ({
+        ...prev,
+        [currentQ.id]: (prev[currentQ.id] || 0) + 1
+      }));
+    }
+
+    // 0ms INSTANT UI TRIGGER: Update streak & bestStreak without blocking UI
+    setStreak(prev => {
+      const next = isCorrect ? prev + 1 : 0;
+      setBestStreak(b => Math.max(b, next));
+      return next;
+    });
+
     setEvaluations(prev => ({
       ...prev,
       [currentQ.id]: {
@@ -420,7 +512,7 @@ export function useQuizEngine(
       .catch(err => {
         console.error('Background question grading sync error:', err);
       });
-  }, [currentIndex, displayedQuestions, testId, answers, currentAttemptId]);
+  }, [currentIndex, displayedQuestions, testId, answers, currentAttemptId, activeMode]);
 
   const handleNext = useCallback(() => {
     if (activeMode === 'train') {
@@ -435,7 +527,7 @@ export function useQuizEngine(
         handleCheckAnswer();
         return;
       }
-      // If already evaluated and at the end of practice, finish (guarded effect will perform single completed PATCH)
+      // If already evaluated and at the end of practice, finish
       if (currentIndex === displayedQuestions.length - 1) {
         setTrainFinished(true);
         return;
@@ -455,7 +547,7 @@ export function useQuizEngine(
         return;
       }
 
-      // If answer is incorrect, reset everything and reshuffle questions
+      // If answer is incorrect, reset question set & answers, keep timer running
       if (currentEval.correct === false) {
         setStreak(0);
         setAnswers({});
@@ -466,7 +558,7 @@ export function useQuizEngine(
         return;
       }
 
-      // If correct and at the end of quest, finish (guarded effect will perform single completed PATCH)
+      // If correct and at the end of quest, finish
       if (currentIndex === displayedQuestions.length - 1) {
         setTrainFinished(true);
         return;
@@ -491,7 +583,8 @@ export function useQuizEngine(
         body: JSON.stringify({
           testId,
           answers,
-          attemptId: currentAttemptId
+          attemptId: currentAttemptId,
+          totalTimeSeconds
         })
       });
       
@@ -521,19 +614,34 @@ export function useQuizEngine(
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  }, [testId, answers, currentAttemptId, router]);
+  }, [testId, answers, currentAttemptId, totalTimeSeconds, router]);
 
   const requestSubmit = useCallback(() => {
     setShowModal(true);
   }, []);
 
+  const handlePracticeWrongOnly = useCallback((wrongQuestionIds: string[]) => {
+    if (wrongQuestionIds.length === 0) return;
+    const pool = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
+    const filtered = pool.filter(q => wrongQuestionIds.includes(q.id));
+    if (filtered.length > 0) {
+      setQuestions([...filtered]);
+      setAnswers({});
+      setEvaluations({});
+      setCurrentIndex(0);
+      setTrainFinished(false);
+      setStreak(0);
+    }
+  }, [questions]);
+
   const handleRestartPractice = async () => {
     try {
       setLoading(true);
+      const targetMode = activeMode || 'train';
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId, levelId: testId, mode: 'train', code: providedCode })
+        body: JSON.stringify({ testId, levelId: testId, mode: targetMode, code: providedCode })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -546,10 +654,15 @@ export function useQuizEngine(
       }
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to start new practice attempt');
+        throw new Error(data.error || 'Failed to start new attempt');
       }
 
       setStreak(0);
+      setBestStreak(0);
+      setFirstTryResults({});
+      setWrongByQuestion({});
+      setPerfectResetCount(0);
+      setTotalTimeSeconds(0);
       setAnswers({});
       setEvaluations({});
       setCurrentIndex(0);
@@ -558,9 +671,9 @@ export function useQuizEngine(
       currentAttemptIdRef.current = data.attemptId;
       completedAttemptRef.current = null;
       lastSavedAnswersRef.current = '';
-      setActiveMode('train');
+      setActiveMode(targetMode);
       if (rawQuestionsRef.current.length > 0) {
-        setQuestions([...rawQuestionsRef.current]);
+        setQuestions(targetMode === 'train' ? [...rawQuestionsRef.current] : shuffleArray(rawQuestionsRef.current));
       }
       const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
       router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}`);
@@ -674,6 +787,10 @@ export function useQuizEngine(
     isCheckingSingle,
     trainFinished,
     streak,
+    bestStreak,
+    firstTryResults,
+    wrongByQuestion,
+    totalTimeSeconds,
     setTrainFinished,
     handleSelectMode,
     handleAnswerChange,
@@ -684,6 +801,7 @@ export function useQuizEngine(
     handleSubmit,
     requestSubmit,
     handleRestartPractice,
+    handlePracticeWrongOnly,
     handleStartGradedTestFromTrain,
     flagged,
     toggleFlag,

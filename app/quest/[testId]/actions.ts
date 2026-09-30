@@ -20,6 +20,8 @@ export interface QuestDataResult {
   questions: Question[];
   allowedModes: string[];
   testTitle: string;
+  duration?: string;
+  durationMinutes?: number;
   attempt?: QuestAttemptData | null;
 }
 
@@ -115,6 +117,7 @@ export async function getQuestData(
     questions,
     allowedModes,
     testTitle: test?.title || testId,
+    duration: test?.duration || '45m',
     attempt: attemptData
   };
 }

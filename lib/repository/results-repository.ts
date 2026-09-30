@@ -198,19 +198,36 @@ export class MongoResultsRepository {
   }
 
   /**
-   * Mark an attempt as completed once final assessment is submitted
+   * Mark an attempt as completed once final assessment or practice is finished
    */
-  async markAttemptCompleted(attemptId: string): Promise<boolean> {
+  async markAttemptCompleted(attemptId: string, metadata?: { 
+    totalTimeSeconds?: number; 
+    resetCount?: number; 
+    bestStreak?: number; 
+    finalScore?: number; 
+    firstTryCorrect?: number; 
+    firstTryIncorrect?: number; 
+    wrongByQuestion?: Record<string, number>;
+    [key: string]: any 
+  }): Promise<boolean> {
     if (!attemptId || !attemptId.trim()) return false;
     const { db } = await connectToDatabase();
     const query = buildIdQuery(attemptId);
     const now = new Date();
-    const res = await db.collection('attempts').updateOne(query, {
-      $set: {
-        status: 'completed',
-        completedAt: now,
-        updatedAt: now
+    const updateDoc: any = {
+      status: 'completed',
+      completedAt: now,
+      updatedAt: now
+    };
+    if (metadata && typeof metadata === 'object') {
+      for (const [key, value] of Object.entries(metadata)) {
+        if (key !== 'status' && key !== '_id' && key !== 'id' && value !== undefined) {
+          updateDoc[key] = value;
+        }
       }
+    }
+    const res = await db.collection('attempts').updateOne(query, {
+      $set: updateDoc
     });
     return res.matchedCount > 0;
   }

@@ -1,52 +1,74 @@
-# Implementation Plan: Xáo đáp án có Seed & Tích hợp Perfect Mode, Pinned Options
-
-## 1. Mục tiêu & Yêu cầu nghiệp vụ
-- **Part 1/2**:
-  - Viết hàm xáo có seed dùng chung `shuffleQuestionOptions(question, seed)` đặt trong `lib/shuffle-options.ts`.
-  - Công thức seed: `seed = attemptId + questionId + (resetCount > 0 ? '_reset_' + resetCount : '')`.
-  - Áp dụng cho: `single_choice`, `multiple_choice`, `multiple_true_false` (xáo dòng statements), và `matching` (chỉ xáo cột phải `shuffledDefinitions`).
-  - Bỏ qua: `ordering`, `hotspot`, `svg_coloring`, `drag_drop_classification`.
-  - Phương án có `pinned: true` hoặc nội dung dạng "Tất cả đáp án trên", "Cả A và B", "All of the above" luôn luôn ở cuối danh sách.
-  - Áp dụng cho cả 3 chế độ (`train`, `perfect`, `test`).
-  - Kiểm tra và đổi việc so đáp án theo index sang id/text (đặc biệt là True/False) để `correctAnswerHash` và chấm điểm server không bị lệch thứ tự.
-- **Part 2/2**:
-  - Tích hợp hàm xáo vào `useQuizEngine.ts` và các renderer câu hỏi.
-  - Perfect Mode: mỗi lần reset về câu 1, tăng biến đếm reset `perfectResetCount` để đổi seed, giúp xáo lại thứ tự khác lần trước.
-  - Bổ sung trường `pinned` vào schema option và thêm nút bật/tắt ghim (Pin) trong form soạn câu hỏi `ChoiceEditor.tsx` cho Admin/Educator.
-  - Đảm bảo `correctAnswerHash` và `handleCheckAnswer` chấm đúng 100% sau khi xáo.
+# Kế hoạch Triển khai: Hoàn thiện Hệ thống Timer cho Test Mode, Train Mode & Perfect Mode
 
 ---
 
-## 2. Các bước thực hiện chi tiết
+## 1. Hiện trạng Hệ thống Timer hiện có trong Codebase
 
-### Bước 1: Tạo module xáo đáp án có seed (`lib/shuffle-options.ts`)
-- Tạo bộ sinh số giả ngẫu nhiên có seed (Mulberry32 PRNG kết hợp FNV-1a hash).
-- Triển khai thuật toán Fisher-Yates shuffle có seed: cùng seed luôn trả về cùng thứ tự 100%.
-- Nhận diện phương án cần ghim (`isOptionPinned`):
-  - Kiểm tra cờ `opt.pinned === true` hoặc `pinned_options.includes(text)`.
-  - Regex nhận diện nội dung: `/(tất cả|cả [a-d]|all of the above|none of the above|cả hai|cả 2 đáp án)/i`.
-- Xáo riêng các phương án không ghim, sau đó nối các phương án ghim vào cuối danh sách.
+### A. Phân tích hiện trạng từng Mode
+1. **Hook chính (`hooks/useQuizEngine.ts`)**:
+   - Hiện chưa có hook tính giờ chuyên biệt hoặc timer độc lập gắn với `startedAt` từ server attempt.
+   - Khi refresh trang hoặc mở lại tab mới, trạng thái đồng hồ chưa được đồng bộ từ `startedAt` được lưu trong DB `attempts`.
+2. **Giao diện Runner (`app/quest/[testId]/page.tsx`)**:
+   - Header hiển thị badge các chế độ (`Train`, `Perfect`, `Test`) và thanh tiến độ, nhưng chưa có widget đồng hồ đếm ngược/đếm xuôi trực quan.
+   - Chưa có cơ chế cảnh báo thị giác khi dưới 2 phút (< 120s) và chưa có listener kích hoạt `auto-submit` khi đồng hồ về 00:00.
+3. **Backend chấm bài & Hạn chót (`app/api/grade/route.ts`)**:
+   - Chưa kiểm tra hạn chót nộp bài (`startedAt + timeLimitMinutes + 5s grace period`) ở server-side để chặn các lượt submit quá giờ.
+4. **Chế độ Perfect Mode**:
+   - Chưa đo thời gian tích lũy `totalTimeSeconds` xuyên suốt các lần reset và chưa hiển thị tổng thời gian hoàn thành tại màn hình kết quả Perfect Mode.
+5. **Nhãn thời lượng trên thẻ đề thi (`AdminTestCard`, `QuestCard`, v.v.)**:
+   - Xuất hiện chuỗi `"40mm"`, `"15mm"` do nối chuỗi thủ công `${test.duration}m` khi chuỗi gốc đã chứa ký tự `'m'`.
 
-### Bước 2: Chuyển đổi so khớp True/False từ Index sang Statement Text
-- Cập nhật `MultipleTrueFalseInput.tsx`: Lưu trữ câu trả lời theo cấu trúc mapping `Record<statementText, value>` thay vì mảng index vị trí hiển thị.
-- Cập nhật `lib/question-types.ts`:
-  - `extractQuestionCorrectAnswer`: Tạo mapping `{ [statement]: correctVal }`.
-  - `evaluateQuestionAnswer`: Đối chiếu từng statement theo nội dung text, độc lập hoàn toàn với vị trí dòng hiển thị.
-- Cập nhật `lib/answer-hash.ts`: Sắp xếp các key statement theo thứ tự chữ cái trước khi băm chuỗi hex. Nhờ đó, cả Client và Server đều tạo ra hash giống hệt nhau dù câu hỏi được xáo như thế nào.
+---
 
-### Bước 3: Thêm tính năng Pinned Option vào Question Editor
-- Cập nhật `lib/types/index.ts`: Bổ sung `pinned_options?: string[]` và interface `QuestionOption`.
-- Cập nhật `components/editor/ChoiceEditor.tsx`: Thêm nút icon `Pin` cạnh mỗi phương án để Educator/Admin dễ dàng ghim phương án xuống cuối.
+## 2. Thiết kế Kiến trúc & Giải pháp Đề xuất
 
-### Bước 4: Tích hợp vào `useQuizEngine.ts` & Perfect Mode Reshuffle
-- Thêm state `perfectResetCount` trong `useQuizEngine.ts`.
-- Khi câu hỏi được tải về hoặc khi reset Perfect mode: áp dụng `shuffleQuestionOptions(q, seed)` để sinh ra danh sách câu hỏi xáo vị trí.
-- Khi làm sai ở Perfect Mode và reset về câu 1: tăng `perfectResetCount` -> đổi seed -> các phương án tự động xáo lại thứ tự mới.
+### Part 1: Test Mode — Server-Anchored Countdown Timer
+- **Cơ chế tính giờ**:
+  - Hạn chót ($Deadline$) = `new Date(attempt.startedAt).getTime() + timeLimitMinutes * 60 * 1000`.
+  - Thời gian còn lại ($RemainingSeconds$) = `Math.max(0, Math.floor((deadline - Date.now()) / 1000))`.
+  - Đồng bộ liên tục mỗi giây qua `setInterval`. Khi người dùng refresh trang hoặc mở tab mới, timer tự tính toán lại theo mốc $Deadline$ cố định từ server, không bị mất hoặc reset thời gian.
+- **Cảnh báo thị giác (Under 2 Minutes Warning)**:
+  - Khi $RemainingSeconds < 120$: Badge chuyển sang màu đỏ rực rỡ (`bg-red-500/10 text-red-600 border-red-500/30`), kèm hiệu ứng nhấp nháy cảnh báo (`animate-pulse`) và icon đồng hồ cảnh báo.
+- **Tự động Nộp bài (Auto-Submit on Expiry)**:
+  - Khi $RemainingSeconds \le 0$: Kích hoạt tức thì `handleSubmit(true)` nộp toàn bộ đáp án hiện có lên `/api/grade`.
+- **Server-Side Deadline Enforcement (`/api/grade/route.ts`)**:
+  - Server lấy `attempt.startedAt` và `test.duration` từ MongoDB.
+  - Cho phép độ trễ mạng tối đa **5 giây** ($Grace Period = 5000ms$).
+  - Nếu `now > deadline + 5000ms`: Từ chối nộp bài với mã lỗi `400/403` (`Test submission time limit exceeded`).
 
-### Bước 5: Kiểm thử & Cung cấp bằng chứng nghiệm thu (Literal Evidence)
-- Chạy test kiểm chứng:
-  1. Cùng 1 seed chạy 2 lần cho ra cùng thứ tự.
-  2. Hai lượt reset Perfect Mode khác nhau cho ra thứ tự đáp án khác nhau.
-  3. Phương án ghim (pinned) luôn ở cuối cùng.
-  4. Response chấm điểm `/api/grade/question` và client hash trả về `correct: true` chuẩn xác khi chọn đúng phương án đã bị xáo.
-- Chạy `npm run lint` xác nhận 0 lỗi.
+---
+
+### Part 2: Train Mode & Perfect Mode — Stopwatch Count-Up & i18n Duration Label
+- **Train Mode**:
+  - Stopwatch đếm lên từ 0 (`00:00`), phong cách hiển thị trung tính nhẹ nhàng (Slate/Indigo badge), không giới hạn thời gian, không auto-submit.
+- **Perfect Mode**:
+  - Stopwatch đếm lên liên tục, lưu giữ tổng thời gian `totalTimeSeconds` chạy xuyên suốt cả các lần reset câu hỏi.
+  - Khi hoàn thành bài thi với 100% điểm: Lưu `totalTimeSeconds` và `resetCount` vào bản ghi `attempts`, đồng thời hiển thị huy hiệu vinh danh thời gian tại `PerfectModeResult`.
+- **Chuẩn hóa nhãn thời lượng đề thi (i18n Duration Format)**:
+  - Xây dựng hàm tiện ích `formatTestDuration(duration, locale)`:
+    - Tiếng Việt (`vi`): `"40 phút"`, `"15 phút"`, `"45 phút"`
+    - Tiếng Anh (`en`): `"40m"`, `"15m"`, `"45m"`
+  - Loại bỏ hoàn toàn lỗi hiển thị `"40mm"` / `"15mm"`.
+
+---
+
+## 3. Danh sách File Tạo Mới & Chỉnh Sửa
+
+1. `hooks/useQuestTimer.ts` *(Tạo mới)*: Hook quản lý timer đa chế độ (Countdown cho Test Mode, Stopwatch cho Train/Perfect Mode, lưu persistent time).
+2. `components/quest/QuestTimer.tsx` *(Tạo mới)*: Component hiển thị đồng hồ chuẩn tokens, hỗ trợ badge cảnh báo nhấp nháy đỏ khi dưới 2 phút.
+3. `lib/utils/duration-formatter.ts` *(Tạo mới)*: Hàm format thời lượng đề thi theo i18n (`vi` -> `phút`, `en` -> `m`).
+4. `hooks/useQuizEngine.ts` *(Chỉnh sửa)*: Tích hợp `useQuestTimer`, xử lý auto-submit khi hết giờ, truyền `totalTimeSeconds` cho Perfect Mode.
+5. `app/quest/[testId]/page.tsx` *(Chỉnh sửa)*: Render `QuestTimer` trên thanh Header, kết nối sự kiện hết giờ.
+6. `components/quest/QuestTrainSummary.tsx` & Result views *(Chỉnh sửa)*: Hiển thị `totalTimeSeconds` cho Perfect Mode.
+7. `app/api/grade/route.ts` *(Chỉnh sửa)*: Bổ sung logic kiểm tra deadline + 5s grace period ở server.
+8. `components/quests/QuestCard.tsx`, `components/admin/tests/AdminTestCard.tsx`, `components/educator/EducatorTestCard.tsx` *(Chỉnh sửa)*: Áp dụng `formatTestDuration`.
+
+---
+
+## 4. Kế hoạch Kiểm thử & Bằng chứng Nghiệm thu
+1. **Kiểm thử Countdown & Refresh Test Mode**: Tạo bài thi Test Mode, ghi nhận countdown đếm chuẩn, refresh trang kiểm tra đồng hồ giữ nguyên thời gian thực.
+2. **Kiểm thử Cảnh báo dưới 2 phút**: Test trường hợp thời gian còn dưới 120 giây -> xác minh badge màu đỏ nhấp nháy.
+3. **Kiểm thử Auto-Submit khi hết giờ**: Giả lập timer về 0 -> kiểm tra log Network tự động gửi request nộp bài thành công.
+4. **Kiểm thử Server Deadline Rejection**: Gửi request submit sau hạn chót + 5 giây -> xác nhận server từ chối `400`.
+5. **Kiểm thử Perfect Mode Stopwatch**: Chạy bài thi Perfect, reset sai 1 lần -> xác nhận stopwatch tiếp tục đếm cộng dồn và lưu `totalTimeSeconds`.
+6. **Kiểm thử Nhãn i18n**: Kiểm tra hiển thị thẻ đề thi ở 2 ngôn ngữ `vi` ("45 phút") và `en` ("45m").

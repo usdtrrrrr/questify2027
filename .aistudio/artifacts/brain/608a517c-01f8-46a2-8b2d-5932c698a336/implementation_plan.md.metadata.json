@@ -1,6 +1,6 @@
 {
-  "summary":  "Kế hoạch triển khai xáo đáp án có seed dùng chung (Part 1/2 và Part 2/2) cho các loại câu hỏi, tích hợp reset Perfect Mode, nút ghim Pinned trong Question Editor và chuyển đổi so khớp True/False từ index sang text.",
-  "updatedAt":  "2026-09-28T02:40:54.695182396Z",
+  "summary":  "Implementation plan for comprehensive Timer overhaul across Test Mode (server-anchored countdown, under-2-min warning pulse, auto-submit on expiry, server-enforced deadline rejection with 5s grace window), Train Mode & Perfect Mode (stopwatch count-up, persistent elapsed timer across resets, totalTimeSeconds persistence & display), and Test Card duration label i18n normalization.",
+  "updatedAt":  "2026-09-28T11:57:40.738974690Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
