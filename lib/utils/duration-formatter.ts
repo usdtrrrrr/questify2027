@@ -51,3 +51,36 @@ export function formatSecondsToTime(totalSeconds: number): string {
   }
   return `${mm}:${ss}`;
 }
+
+/**
+ * Standard alias for formatSecondsToTime
+ */
+export const formatDurationMMSS = formatSecondsToTime;
+
+/**
+ * Human-readable duration in "X phút Y giây" (vi) or "Xm Ys" (en)
+ */
+export function formatDurationHuman(
+  totalSeconds: number | undefined | null,
+  locale: string = 'vi'
+): string {
+  if (totalSeconds === undefined || totalSeconds === null || isNaN(totalSeconds)) {
+    return locale === 'en' ? '0s' : '0 giây';
+  }
+  const sec = Math.max(0, Math.floor(totalSeconds));
+  const minutes = Math.floor(sec / 60);
+  const remainingSec = sec % 60;
+
+  if (locale === 'en') {
+    if (minutes > 0) {
+      return remainingSec > 0 ? `${minutes}m ${remainingSec}s` : `${minutes}m`;
+    }
+    return `${remainingSec}s`;
+  }
+
+  // Vietnamese default: "X phút Y giây"
+  if (minutes > 0) {
+    return remainingSec > 0 ? `${minutes} phút ${remainingSec} giây` : `${minutes} phút`;
+  }
+  return `${remainingSec} giây`;
+}

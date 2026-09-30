@@ -10,6 +10,8 @@ import { TrainModeResult } from '@/components/quest/TrainModeResult';
 import { PerfectModeResult } from '@/components/quest/PerfectModeResult';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { QuestSidebar } from '@/components/quest/QuestSidebar';
+import { QuestTimer } from '@/components/quest/QuestTimer';
+import { useSession } from 'next-auth/react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { 
   BookOpen, 
@@ -78,8 +80,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     handleStartGradedTestFromTrain,
     flagged,
     toggleFlag,
-    retryInitQuest
+    retryInitQuest,
+    timerFormattedTime,
+    timerIsUnderTwoMinutes,
+    timerIsExpired,
+    startedAtTime,
+    completedAtTime
   } = useQuizEngine(testId, queryAttemptId, code);
+
+  const { data: session } = useSession();
+  const userName = session?.user?.name || (session?.user as any)?.username || session?.user?.email || null;
 
   const currentQId = questions[currentIndex]?.id;
 
@@ -195,6 +205,9 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         firstTryResults={firstTryResults}
         bestStreak={bestStreak}
         totalTimeSeconds={totalTimeSeconds}
+        userName={userName}
+        startedAt={startedAtTime}
+        completedAt={completedAtTime}
         onRestartAll={handleRestartPractice}
         onPracticeWrongOnly={handlePracticeWrongOnly}
       />
@@ -210,6 +223,9 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         totalTimeSeconds={totalTimeSeconds}
         resetCount={perfectResetCount}
         wrongByQuestion={wrongByQuestion}
+        userName={userName}
+        startedAt={startedAtTime}
+        completedAt={completedAtTime}
         onRetryToBeatRecord={handleRestartPractice}
       />
     );
@@ -252,6 +268,22 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
             ) : (
               <span className="px-2.5 py-0.5 bg-accent/10 border border-accent/20 text-accent text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1" id="test-mode-pill">
                 <Award className="w-3 h-3" /> {t('questRunner.modeTestBadge')}
+              </span>
+            )}
+            {activeMode && (
+              <QuestTimer
+                formattedTime={timerFormattedTime}
+                mode={activeMode}
+                isUnderTwoMinutes={timerIsUnderTwoMinutes}
+                isExpired={timerIsExpired}
+              />
+            )}
+            {activeMode === 'perfect' && perfectResetCount > 0 && (
+              <span
+                id="perfect-reset-badge"
+                className="px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[11px] font-bold tracking-tight shadow-xs animate-in zoom-in-75"
+              >
+                Reset: x{perfectResetCount}
               </span>
             )}
             {streak > 0 && (activeMode === 'train' || activeMode === 'perfect') && (

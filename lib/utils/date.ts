@@ -49,3 +49,24 @@ export function formatDateParts(dateInput?: Date | string): { relative: string; 
 
   return { relative, full };
 }
+
+/**
+ * Formats date and time strictly in Vietnam timezone (Asia/Ho_Chi_Minh - UTC+7)
+ * Output format: DD/MM/YYYY, HH:mm:ss
+ */
+export function formatVietnamDateTime(dateInput?: Date | string | null): string {
+  if (!dateInput) return '—';
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '—';
+
+  return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).format(d);
+}

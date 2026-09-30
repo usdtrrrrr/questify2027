@@ -1,82 +1,111 @@
 /**
  * @file page.tsx
  * @description Server component rendering the Quests catalog page. 
- * Handles authentication checks, fetches accessible levels, and renders the QuestsListClient. 
- * Uses semantic design tokens for UI scalability.
+ * Handles authentication checks, fetches accessible levels, and renders QuestsListClient.
+ * Features a prominent Access Code entry bar right below the hero and integrates QuickSignInCard.
  */
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { repository, testRepo, resultsRepo, groupRepo } from '@/lib/repository';
-import { Compass, Lock, LogIn, UserPlus, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Compass, Lock, LogIn, UserPlus, ShieldCheck, Sparkles, CheckCircle2, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { QuestsListClient } from '@/components/QuestsListClient';
 import { AccessCodeInput } from '@/components/quests/AccessCodeInput';
+import { QuickSignInCard } from '@/components/home/QuickSignInCard';
 
 export const dynamic = 'force-dynamic';
 
 export default async function QuestsPage() {
   const session = await getServerSession(authOptions);
 
-  // 1. If not logged in, show the Please Log In view
+  // 1. If not logged in, show the Catalog Hero with QuickSignInCard + Prominent Access Code Bar
   if (!session?.user) {
     return (
-      <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-8 pb-12" id="unauthenticated-quests-page">
-        {/* Notice Hero Banner */}
-        <div className="bg-gradient-to-r from-ink to-primary/80 rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-2xl border border-primary/40 text-center">
+      <div className="w-full max-w-6xl mx-auto self-center flex flex-col gap-8 pb-12" id="unauthenticated-quests-page">
+        {/* Notice Hero Banner with Integrated QuickSignInCard */}
+        <div className="bg-gradient-to-r from-ink via-primary/95 to-primary/80 rounded-3xl p-6 sm:p-10 lg:p-12 text-white relative overflow-hidden shadow-2xl border border-primary/40">
           <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/20 rounded-full blur-3xl pointer-events-none"></div>
           <div className="absolute -bottom-16 -left-16 w-80 h-80 bg-accent/20 rounded-full blur-3xl pointer-events-none"></div>
 
-          <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
-            <div className="w-16 h-16 bg-accent/10 border border-accent/30 rounded-2xl flex items-center justify-center mb-6 text-accent shadow-inner">
-              <Lock className="w-8 h-8" />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column: Headlines & Call to actions */}
+            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
+                <Compass className="w-3.5 h-3.5 text-accent" />
+                <span>Knowledge Quests &amp; Assessments</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.15] mb-5" id="please-login-title">
+                Digital Skills Quests Catalog
+              </h1>
+
+              <p className="text-white/80 text-sm sm:text-base lg:text-lg leading-relaxed mb-6 max-w-xl">
+                Khám phá và tham gia các bài đánh giá năng lực số, rèn luyện kỹ năng thực hành qua các thử thách tương tác và nhận báo cáo năng lực chi tiết.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto mb-6">
+                <Link
+                  href="/signin?callbackUrl=/quests"
+                  id="quest-login-btn"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent hover:bg-accent/90 text-ink font-black text-sm rounded-xl shadow-lg hover:shadow-accent/20 transition-all cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Đăng nhập tài khoản
+                </Link>
+                <Link
+                  href="/signup?callbackUrl=/quests"
+                  id="quest-signup-btn"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-xl border border-white/20 transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  Đăng ký miễn phí
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-white/70">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-accent" /> Đánh giá bảo mật
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-accent" /> 3 chế độ học tập
+                </span>
+              </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/10 backdrop-blur-md rounded-full text-white/80 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10">
-              <Compass className="w-3.5 h-3.5 text-accent" />
-              Knowledge Quests &amp; Assessments
+            {/* Right Column: Quick Sign-In Form Card */}
+            <div className="lg:col-span-5 w-full max-w-md mx-auto lg:max-w-none">
+              <QuickSignInCard />
             </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4" id="please-login-title">
-              Please Log In to View Quests
-            </h1>
-
-            <p className="text-white/80 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
-              Assessment tests, question sets, and practice modules are tailored to your account. Please sign in with your email or username to access your assigned tests.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
-              <Link
-                href="/signin?callbackUrl=/quests"
-                id="quest-login-btn"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-accent hover:bg-accent/90 text-ink font-black text-sm rounded-xl shadow-lg hover:shadow-accent/20 transition-all cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                Sign In to Your Account
-              </Link>
-              <Link
-                href="/signup?callbackUrl=/quests"
-                id="quest-signup-btn"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-xl border border-white/20 transition-all cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4" />
-                Create Free Account
-              </Link>
-            </div>
-
-            {/* Access Code Entry Divider & Form for Guests */}
-            <div className="w-full max-w-md my-6 flex items-center gap-3">
-              <div className="h-px flex-1 bg-white/20" />
-              <span className="text-xs uppercase tracking-wider text-white/70 font-bold whitespace-nowrap">
-                Hoặc vào thẳng bài thi
-              </span>
-              <div className="h-px flex-1 bg-white/20" />
-            </div>
-
-            <AccessCodeInput className="max-w-md mx-auto w-full" />
           </div>
         </div>
 
-        {/* Informational Guidance */}
+        {/* Prominent Access Code Bar Right Below Hero */}
+        <div 
+          id="hero-access-code-bar" 
+          className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-md transition-all"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+                <KeyRound className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-base sm:text-lg font-black text-ink dark:text-slate-100 flex items-center gap-2">
+                  Bạn có mã bài thi? (Access Code)
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  Nhập mã bài thi được cấp bởi giáo viên hoặc ban tổ chức để vào làm bài ngay mà không cần chờ đợi.
+                </p>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-auto lg:min-w-[360px]">
+              <AccessCodeInput />
+            </div>
+          </div>
+        </div>
+
+        {/* Informational Guidance Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col gap-2">
             <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-1">
@@ -92,9 +121,9 @@ export default async function QuestsPage() {
             <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-1">
               <Sparkles className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-ink text-base">Train &amp; Test Modes</h3>
+            <h3 className="font-bold text-ink text-base">Train, Test &amp; Perfect Modes</h3>
             <p className="text-slate-500 text-xs leading-relaxed">
-              Engage with questions in practice training with instant explanations, or take official timed assessment evaluations.
+              Engage with questions in practice training with instant explanations, take timed tests, or achieve flawless 100% runs.
             </p>
           </div>
 
@@ -157,7 +186,7 @@ export default async function QuestsPage() {
 
   return (
     <div className="w-full max-w-6xl mx-auto self-center flex flex-col gap-8 pb-12" id="authenticated-quests-page">
-      {/* Header */}
+      {/* Header Hero */}
       <div className="bg-gradient-to-r from-primary to-primary/80 rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-xl border border-primary/50">
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 right-10 w-48 h-48 bg-accent/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -195,6 +224,32 @@ export default async function QuestsPage() {
         </div>
       </div>
 
+      {/* Prominent Access Code Bar Right Below Hero */}
+      <div 
+        id="hero-access-code-bar" 
+        className="p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-all"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              <KeyRound className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-black text-ink dark:text-slate-100 flex items-center gap-2">
+                Bạn có mã bài thi? (Access Code)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Nhập mã bài thi được cấp để vào phòng thi và bắt đầu làm bài ngay.
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full lg:w-auto lg:min-w-[360px]">
+            <AccessCodeInput />
+          </div>
+        </div>
+      </div>
+
       {/* Quests List Client */}
       <QuestsListClient
         levels={accessibleLevels}
@@ -205,4 +260,3 @@ export default async function QuestsPage() {
     </div>
   );
 }
-

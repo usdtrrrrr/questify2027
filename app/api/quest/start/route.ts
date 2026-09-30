@@ -85,7 +85,8 @@ export async function POST(req: Request) {
       attemptId: attempt.attemptId,
       testId: attempt.testId,
       levelId: attempt.levelId,
-      mode: attempt.mode
+      mode: attempt.mode,
+      startedAt: attempt.startedAt ? new Date(attempt.startedAt).toISOString() : new Date().toISOString()
     });
   } catch (err: any) {
     console.error('Error starting quest attempt:', err);

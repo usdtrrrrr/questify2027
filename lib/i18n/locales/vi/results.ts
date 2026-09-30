@@ -56,5 +56,14 @@ export const results = {
   firstTryWin: 'Đỉnh cao! Hoàn thành ngay lần đầu',
   causedResets: '{count} lần reset',
   retryBreakRecord: 'Thử lại để phá kỷ lục',
-  backToList: 'Về danh sách bài thi'
+  backToList: 'Về danh sách bài thi',
+
+  // Common Result Header
+  summaryInformation: 'Thông tin chung',
+  candidateName: 'Thí sinh',
+  testName: 'Bài kiểm tra',
+  startTime: 'Bắt đầu',
+  completionTime: 'Hoàn thành',
+  duration: 'Thời gian làm bài',
+  vietnamTimezone: 'Giờ Việt Nam (ICT)'
 };

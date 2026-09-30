@@ -56,5 +56,14 @@ export const results = {
   firstTryWin: 'Flawless! Won on 1st run',
   causedResets: '{count} reset{plural}',
   retryBreakRecord: 'Try Again to Beat Record',
-  backToList: 'Back to Quest List'
+  backToList: 'Back to Quest List',
+
+  // Common Result Header
+  summaryInformation: 'General Information',
+  candidateName: 'Candidate',
+  testName: 'Assessment',
+  startTime: 'Started',
+  completionTime: 'Completed',
+  duration: 'Duration',
+  vietnamTimezone: 'Vietnam Time (ICT)'
 };

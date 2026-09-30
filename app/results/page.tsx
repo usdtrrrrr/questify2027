@@ -100,7 +100,17 @@ function ResultsContent() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-8 py-6 px-4 sm:px-6" id="results-page-container">
+    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-6 py-6 px-4 sm:px-6" id="results-page-container">
+      <CommonResultHeader 
+        testTitle={result.testTitle || result.testId || 'Assessment'}
+        userName={result.userName}
+        startedAt={result.startedAt}
+        completedAt={result.submittedAt}
+        durationSeconds={result.totalTimeSeconds || 0}
+        mode="test"
+        variant="light"
+      />
+
       <ResultsHeader 
         totalScore={result.totalScore} 
         maxPossibleScore={result.maxPossibleScore} 

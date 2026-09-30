@@ -14,6 +14,10 @@ export interface QuestAttemptData {
   startedAt: string;
   testId: string;
   levelId: string;
+  totalTimeSeconds?: number;
+  resetCount?: number;
+  wrongByQuestion?: Record<string, number>;
+  bestStreak?: number;
 }
 
 export interface QuestDataResult {
@@ -103,7 +107,11 @@ export async function getQuestData(
       answers: attempt.answers || {},
       startedAt: attempt.startedAt ? new Date(attempt.startedAt).toISOString() : new Date().toISOString(),
       testId: attempt.testId || attempt.levelId,
-      levelId: attempt.levelId || attempt.testId
+      levelId: attempt.levelId || attempt.testId,
+      totalTimeSeconds: typeof attempt.totalTimeSeconds === 'number' ? attempt.totalTimeSeconds : undefined,
+      resetCount: typeof attempt.resetCount === 'number' ? attempt.resetCount : undefined,
+      wrongByQuestion: attempt.wrongByQuestion || undefined,
+      bestStreak: typeof attempt.bestStreak === 'number' ? attempt.bestStreak : undefined
     };
   }
 

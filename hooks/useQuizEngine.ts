@@ -8,6 +8,7 @@ import { getQuestData } from '@/app/quest/[testId]/actions';
 import { computeAnswerHashClient } from '@/lib/answer-hash';
 import { isAnswerComplete } from '@/lib/question-types';
 import { shuffleQuestionOptions, generateQuestionSeed } from '@/lib/shuffle-options';
+import { useQuestTimer } from './useQuestTimer';
 
 export interface SingleQuestionEvaluation {
   correct: boolean;
@@ -60,6 +61,22 @@ export function useQuizEngine(
   const [wrongByQuestion, setWrongByQuestion] = useState<Record<string, number>>({});
   const [totalTimeSeconds, setTotalTimeSeconds] = useState<number>(0);
   const [startedAtTime, setStartedAtTime] = useState<Date | null>(null);
+  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(null);
+  const [testDuration, setTestDuration] = useState<string>('45m');
+
+  const handleSubmitRef = useRef<() => void>(() => {});
+
+  const questTimer = useQuestTimer({
+    mode: activeMode,
+    startedAt: startedAtTime,
+    rawDuration: testDuration,
+    onTimeExpired: useCallback(() => {
+      if (activeMode === 'test' && !submitting && !trainFinished) {
+        handleSubmitRef.current();
+      }
+    }, [activeMode, submitting, trainFinished]),
+    isCompleted: trainFinished || submitting
+  });
 
   // Deterministic seeded shuffling of options, statements, and definitions
   const displayedQuestions = useMemo(() => {
@@ -117,6 +134,25 @@ export function useQuizEngine(
           setCurrentAttemptId(resolvedAttemptId);
           currentAttemptIdRef.current = resolvedAttemptId;
           setShowModePicker(false);
+
+          if (data.attempt?.startedAt) {
+            setStartedAtTime(new Date(data.attempt.startedAt));
+          }
+          if (data.duration) {
+            setTestDuration(data.duration);
+          }
+          if (typeof data.attempt?.totalTimeSeconds === 'number') {
+            setTotalTimeSeconds(data.attempt.totalTimeSeconds);
+          }
+          if (typeof data.attempt?.resetCount === 'number') {
+            setPerfectResetCount(data.attempt.resetCount);
+          }
+          if (data.attempt?.wrongByQuestion && typeof data.attempt.wrongByQuestion === 'object') {
+            setWrongByQuestion(data.attempt.wrongByQuestion);
+          }
+          if (typeof data.attempt?.bestStreak === 'number') {
+            setBestStreak(data.attempt.bestStreak);
+          }
 
           if (data.attempt?.answers && typeof data.attempt.answers === 'object') {
             setAnswers(data.attempt.answers);
@@ -576,7 +612,9 @@ export function useQuizEngine(
     setShowModal(false);
     setSubmitting(true);
     setSubmitError(null);
+    setCompletedAtTime(new Date());
     try {
+      const effectiveTotalTime = questTimer.totalTimeSeconds || totalTimeSeconds;
       const response = await fetch('/api/grade', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -584,7 +622,7 @@ export function useQuizEngine(
           testId,
           answers,
           attemptId: currentAttemptId,
-          totalTimeSeconds
+          totalTimeSeconds: effectiveTotalTime
         })
       });
       
@@ -614,7 +652,11 @@ export function useQuizEngine(
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  }, [testId, answers, currentAttemptId, totalTimeSeconds, router]);
+  }, [testId, answers, currentAttemptId, questTimer.totalTimeSeconds, totalTimeSeconds, router]);
+
+  useEffect(() => {
+    handleSubmitRef.current = handleSubmit;
+  }, [handleSubmit]);
 
   const requestSubmit = useCallback(() => {
     setShowModal(true);
@@ -805,6 +847,11 @@ export function useQuizEngine(
     handleStartGradedTestFromTrain,
     flagged,
     toggleFlag,
-    retryInitQuest
+    retryInitQuest,
+    timerFormattedTime: questTimer.formattedTime,
+    timerIsUnderTwoMinutes: questTimer.isUnderTwoMinutes,
+    timerIsExpired: questTimer.isExpired,
+    startedAtTime,
+    completedAtTime
   };
 }

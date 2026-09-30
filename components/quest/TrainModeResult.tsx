@@ -20,6 +20,7 @@ import { Question } from '@/lib/types';
 import { SingleQuestionEvaluation } from '@/hooks/useQuizEngine';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { formatDurationMMSS } from '@/lib/utils/duration-formatter';
+import { CommonResultHeader } from '@/components/results/CommonResultHeader';
 
 export interface TrainModeResultProps {
   testId: string;
@@ -29,6 +30,9 @@ export interface TrainModeResultProps {
   firstTryResults?: Record<string, boolean>; // true = first try correct, false = first try wrong
   bestStreak: number;
   totalTimeSeconds: number;
+  userName?: string | null;
+  startedAt?: Date | string | null;
+  completedAt?: Date | string | null;
   onRestartAll: () => void;
   onPracticeWrongOnly: (wrongQuestionIds: string[]) => void;
 }
@@ -41,6 +45,9 @@ export function TrainModeResult({
   firstTryResults = {},
   bestStreak,
   totalTimeSeconds,
+  userName,
+  startedAt,
+  completedAt,
   onRestartAll,
   onPracticeWrongOnly
 }: TrainModeResultProps) {
@@ -94,6 +101,17 @@ export function TrainModeResult({
           <span className="text-primary font-semibold">{t('quests.practiceTrain')}</span>
         </div>
       </div>
+
+      {/* Common Result Header */}
+      <CommonResultHeader 
+        testTitle={testTitle || testId}
+        userName={userName}
+        startedAt={startedAt}
+        completedAt={completedAt}
+        durationSeconds={totalTimeSeconds || 0}
+        mode="train"
+        variant="light"
+      />
 
       {/* Hero Card with Warm, Encouraging Tone */}
       <div className="bg-gradient-to-br from-emerald-50/80 via-teal-50/40 to-sky-50/70 border border-emerald-200/80 rounded-3xl p-8 sm:p-10 shadow-xs mb-8">

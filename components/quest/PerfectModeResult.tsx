@@ -18,6 +18,7 @@ import {
 import { Question } from '@/lib/types';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { formatDurationMMSS } from '@/lib/utils/duration-formatter';
+import { CommonResultHeader } from '@/components/results/CommonResultHeader';
 
 export interface PerfectModeResultProps {
   testId: string;
@@ -26,6 +27,9 @@ export interface PerfectModeResultProps {
   totalTimeSeconds: number;
   resetCount: number;
   wrongByQuestion: Record<string, number>;
+  userName?: string | null;
+  startedAt?: Date | string | null;
+  completedAt?: Date | string | null;
   onRetryToBeatRecord: () => void;
 }
 
@@ -36,6 +40,9 @@ export function PerfectModeResult({
   totalTimeSeconds,
   resetCount,
   wrongByQuestion = {},
+  userName,
+  startedAt,
+  completedAt,
   onRetryToBeatRecord
 }: PerfectModeResultProps) {
   const { t } = useLanguage();
@@ -74,6 +81,17 @@ export function PerfectModeResult({
           <span className="text-amber-400 font-bold uppercase tracking-wider">Perfect Mode</span>
         </div>
       </div>
+
+      {/* Common Result Header (Dark Luxury Variant) */}
+      <CommonResultHeader 
+        testTitle={testTitle || testId}
+        userName={userName}
+        startedAt={startedAt}
+        completedAt={completedAt}
+        durationSeconds={totalTimeSeconds || 0}
+        mode="perfect"
+        variant="dark"
+      />
 
       {/* Main Luxury Dark Hero Container */}
       <div className="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-950 to-black border-2 border-amber-500/40 rounded-3xl p-8 sm:p-12 shadow-2xl shadow-amber-500/10 text-center">

@@ -57,6 +57,32 @@ export async function GET(
 
     const resolvedTestId = resultDoc.levelId || resultDoc.testId || '';
 
+    let attemptDoc: any = null;
+    if (resultDoc.attemptId) {
+      attemptDoc = await repository.getAttemptById(resultDoc.attemptId);
+    }
+
+    const testDoc = await repository.getTestById(resolvedTestId);
+    const testTitle = testDoc?.title || resultDoc.testTitle || resolvedTestId;
+
+    let userName = (session?.user as any)?.name || (session?.user as any)?.username || null;
+    if (!userName && resultDoc.userId && resultDoc.userId !== 'anonymous') {
+      const user = await repository.getUserById(resultDoc.userId);
+      userName = user?.name || user?.username || user?.email || null;
+    }
+
+    let calculatedDurationSeconds = resultDoc.totalTimeSeconds;
+    if (typeof calculatedDurationSeconds !== 'number') {
+      if (attemptDoc?.startedAt && resultDoc.submittedAt) {
+        calculatedDurationSeconds = Math.max(
+          0,
+          Math.floor((new Date(resultDoc.submittedAt).getTime() - new Date(attemptDoc.startedAt).getTime()) / 1000)
+        );
+      } else {
+        calculatedDurationSeconds = 0;
+      }
+    }
+
     return NextResponse.json({
       _id: resultDoc._id.toString(),
       totalScore: resultDoc.totalScore ?? 0,
@@ -65,7 +91,12 @@ export async function GET(
       questionResults: resultDoc.questionResults || [],
       levelId: resolvedTestId,
       testId: resolvedTestId,
-      submittedAt: resultDoc.submittedAt || null
+      testTitle,
+      userName: userName || (resultDoc.userId === 'anonymous' ? 'Anonymous Candidate' : resultDoc.userId),
+      startedAt: attemptDoc?.startedAt || null,
+      submittedAt: resultDoc.submittedAt || null,
+      totalTimeSeconds: calculatedDurationSeconds,
+      mode: resultDoc.mode || 'test'
     });
   } catch (error) {
     console.error('Error in GET /api/results/[id]:', error);
