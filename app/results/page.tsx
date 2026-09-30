@@ -10,7 +10,8 @@ import {
   QuestionReviewSection,
   ResultsActionButtons,
   ResultsStatusState,
-  ResultsSuspenseFallback
+  ResultsSuspenseFallback,
+  CommonResultHeader
 } from '@/components/results';
 
 function ResultsContent() {

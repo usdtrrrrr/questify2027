@@ -25,6 +25,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { TestDetailedStats, TestSubmissionSummary } from '@/lib/repository';
+import { QuestionAnalyticsTable } from './QuestionAnalyticsTable';
 
 interface TestStatisticsViewProps {
   test: {
@@ -430,6 +431,9 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
           </div>
         </div>
       </div>
+
+      {/* Question Error Analytics Table */}
+      <QuestionAnalyticsTable testId={test.id || (test as any)._id} />
 
       {/* Recent Submissions Log Table */}
       <div className="bg-white rounded-3xl border border-gray-200 shadow-xs overflow-hidden">

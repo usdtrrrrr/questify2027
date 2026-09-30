@@ -116,7 +116,7 @@ export class MongoResultsRepository {
     levelId?: string;
     mode: 'train' | 'test' | 'perfect';
     startedAt?: Date;
-  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string }> {
+  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string; startedAt: Date }> {
     const { db } = await connectToDatabase();
     const effectiveTestId = (data.testId || data.levelId || '').trim();
     const now = data.startedAt || new Date();
@@ -139,7 +139,8 @@ export class MongoResultsRepository {
       attemptId: idStr,
       testId: effectiveTestId,
       levelId: effectiveTestId,
-      mode: data.mode
+      mode: data.mode,
+      startedAt: now
     };
   }
 

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { repository } from '@/lib/repository';
+import { repository, resultsRepo } from '@/lib/repository';
 
 export async function GET(
   req: Request,
@@ -59,7 +59,7 @@ export async function GET(
 
     let attemptDoc: any = null;
     if (resultDoc.attemptId) {
-      attemptDoc = await repository.getAttemptById(resultDoc.attemptId);
+      attemptDoc = await resultsRepo.getAttemptById(resultDoc.attemptId);
     }
 
     const testDoc = await repository.getTestById(resolvedTestId);
@@ -68,7 +68,7 @@ export async function GET(
     let userName = (session?.user as any)?.name || (session?.user as any)?.username || null;
     if (!userName && resultDoc.userId && resultDoc.userId !== 'anonymous') {
       const user = await repository.getUserById(resultDoc.userId);
-      userName = user?.name || user?.username || user?.email || null;
+      userName = user?.displayName || user?.username || user?.email || null;
     }
 
     let calculatedDurationSeconds = resultDoc.totalTimeSeconds;
