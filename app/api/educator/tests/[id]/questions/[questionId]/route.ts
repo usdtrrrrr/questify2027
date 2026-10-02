@@ -69,7 +69,14 @@ export async function PATCH(
       return NextResponse.json({ error: 'Question not found.' }, { status: 404 });
     }
 
-    const validation = validateAndFormatQuestion(body);
+    const merged = {
+      ...existing,
+      ...body,
+      question_text: body.question_text || body.text || existing.question_text || existing.text || '',
+      text: body.text || body.question_text || existing.text || existing.question_text || '',
+    };
+
+    const validation = validateAndFormatQuestion(merged);
     if (validation.error || !validation.payload) {
       return NextResponse.json(
         { error: validation.error || 'Invalid question data.' },
@@ -100,6 +107,13 @@ export async function PATCH(
     console.error('Error updating question for educator test:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
+}
+
+export async function PUT(
+  req: Request,
+  ctx: { params: Promise<{ id: string; questionId: string }> }
+) {
+  return PATCH(req, ctx);
 }
 
 export async function DELETE(

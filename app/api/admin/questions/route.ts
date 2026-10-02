@@ -11,11 +11,12 @@ export async function GET(req: Request) {
   const search = searchParams.get('search') || '';
   const testIdParam = searchParams.get('testId') || searchParams.get('levelId') || '';
   const type = searchParams.get('type') || '';
+  const explanationStatus = searchParams.get('explanationStatus') || '';
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '10', 10) || 10));
 
   try {
-    const result = await repository.listQuestionsAdmin({ search, testId: testIdParam, levelId: testIdParam, type }, page, limit);
+    const result = await repository.listQuestionsAdmin({ search, testId: testIdParam, levelId: testIdParam, type, explanationStatus }, page, limit);
     const tests = await repository.listTests();
     const testTitleMap = new Map<string, string>();
     tests.forEach((t) => {

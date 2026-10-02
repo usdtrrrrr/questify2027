@@ -31,6 +31,7 @@ export default function AdminQuestionsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedTestId, setSelectedTestId] = useState('');
   const [selectedType, setSelectedType] = useState('');
+  const [selectedExplanationStatus, setSelectedExplanationStatus] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [totalPages, setTotalPages] = useState(() => cachedInitial?.pages || 1);
@@ -66,6 +67,7 @@ export default function AdminQuestionsPage() {
     if (debouncedSearch) params.append('search', debouncedSearch);
     if (selectedTestId) params.append('testId', selectedTestId);
     if (selectedType) params.append('type', selectedType);
+    if (selectedExplanationStatus) params.append('explanationStatus', selectedExplanationStatus);
 
     const cacheKey = `admin:questions:${params.toString()}`;
     const cachedEntry = adminClientCache.getData<CachedQuestionsData>(cacheKey);
@@ -124,14 +126,16 @@ export default function AdminQuestionsPage() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, page, limit, selectedTestId, selectedType, refreshTrigger]);
+  }, [debouncedSearch, page, limit, selectedTestId, selectedType, selectedExplanationStatus, refreshTrigger]);
 
   const handleResetFilters = () => {
     setSearchTerm('');
     setDebouncedSearch('');
     setSelectedTestId('');
     setSelectedType('');
+    setSelectedExplanationStatus('');
     setPage(1);
+    adminClientCache.invalidatePrefix('admin:questions');
   };
 
   const handleTestIdChange = (level: string) => {
@@ -169,6 +173,13 @@ export default function AdminQuestionsPage() {
     }
   };
 
+  const handleExplanationUpdated = (updatedQuestion: any) => {
+    setQuestions((prev) =>
+      prev.map((q) => (q._id === updatedQuestion._id || q.id === updatedQuestion.id ? { ...q, explanation: updatedQuestion.explanation } : q))
+    );
+    adminClientCache.invalidatePrefix('admin:questions');
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-full">
       <QuestionFilters
@@ -178,6 +189,11 @@ export default function AdminQuestionsPage() {
         onTestChange={handleTestIdChange}
         selectedType={selectedType}
         onTypeChange={handleTypeChange}
+        selectedExplanationStatus={selectedExplanationStatus}
+        onExplanationStatusChange={(status) => {
+          setSelectedExplanationStatus(status);
+          setPage(1);
+        }}
         availableLevels={availableLevels}
         availableTypes={availableTypes}
         testOptions={testOptions}
@@ -198,6 +214,7 @@ export default function AdminQuestionsPage() {
         onPageChange={setPage}
         onLimitChange={handleLimitChange}
         onDeleteQuestion={handleDeleteQuestion}
+        onExplanationUpdated={handleExplanationUpdated}
         testOptions={testOptions}
         onResetFilters={handleResetFilters}
       />

@@ -97,4 +97,13 @@ export const educator = {
     passcodeSavedSuccess: "Cập nhật mã truy cập thành công!",
     managePasscode: "Mã truy cập bài thi",
     managePasscodeDesc: "Thiết lập mã truy cập duy nhất mà học sinh phải nhập để mở đề thi.",
+    explanationStatus: "Trạng thái lời giải",
+    allExplanations: "Tất cả lời giải",
+    hasExplanation: "Đã có giải thích",
+    missingExplanation: "Thiếu giải thích",
+    fillExplanation: "Điền giải thích",
+    editExplanation: "Sửa lời giải",
+    allQuestionsFilter: "Tất cả câu hỏi",
+    withExplanationFilter: "Đã có giải thích",
+    missingExplanationFilter: "Chưa có giải thích"
 };

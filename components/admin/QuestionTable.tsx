@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Trash2, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw, ChevronDown } from 'lucide-react';
+import { Trash2, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RotateCcw, ChevronDown, CheckCircle2, AlertCircle, BookOpen, Lightbulb } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { EditExplanationModal } from '@/components/modals/EditExplanationModal';
 
 interface QuestionTableProps {
   questions: any[];
@@ -15,6 +16,7 @@ interface QuestionTableProps {
   onPageChange: (newPage: number) => void;
   onLimitChange?: (newLimit: number) => void;
   onDeleteQuestion: (deletedId: string) => void;
+  onExplanationUpdated?: (updatedQuestion: any) => void;
   testOptions?: Array<{ id: string; title: string }>;
   onResetFilters?: () => void;
 }
@@ -29,12 +31,14 @@ export function QuestionTable({
   onPageChange,
   onLimitChange,
   onDeleteQuestion,
+  onExplanationUpdated,
   testOptions,
   onResetFilters,
 }: QuestionTableProps) {
   const { t, locale } = useLanguage();
   const isVi = locale === 'vi';
   const [questionToDelete, setQuestionToDelete] = useState<{ id: string; text: string } | null>(null);
+  const [editingExplanationQuestion, setEditingExplanationQuestion] = useState<any | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -120,6 +124,7 @@ export function QuestionTable({
               <th className="px-4 py-3.5 font-bold w-1/3">{t('admin.colQuestion')}</th>
               <th className="px-3 py-3.5 font-bold">{t('admin.colType')}</th>
               <th className="px-4 py-3.5 font-bold">{t('admin.colTest', undefined, 'Test')}</th>
+              <th className="px-3 py-3.5 font-bold">{t('admin.explanationStatus') || 'Giải thích'}</th>
               <th className="px-3 py-3.5 font-bold text-center">{t('admin.colPoints')}</th>
               <th className="px-3 py-3.5 font-bold text-right">{t('admin.actions')}</th>
             </tr>
@@ -127,7 +132,7 @@ export function QuestionTable({
           <tbody className="divide-y divide-gray-100">
             {loading && questions.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-16 text-center text-gray-400">
+                <td colSpan={6} className="px-6 py-16 text-center text-gray-400">
                   <div className="flex flex-col justify-center items-center gap-3">
                     <div className="w-6 h-6 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></div>
                     <span className="text-sm font-medium text-gray-500">{t('admin.loadingQuestions')}</span>
@@ -136,7 +141,7 @@ export function QuestionTable({
               </tr>
             ) : questions.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-16 text-center text-gray-400">
+                <td colSpan={6} className="px-6 py-16 text-center text-gray-400">
                   <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                     <p className="text-base font-semibold text-gray-700">{t('admin.noQuestionsFound')}</p>
                     <p className="text-xs text-gray-500">
@@ -158,7 +163,9 @@ export function QuestionTable({
                 </td>
               </tr>
             ) : (
-              questions.map((q) => (
+              questions.map((q) => {
+                const hasExp = Boolean(q.explanation && String(q.explanation).trim().length > 0);
+                return (
                 <tr key={q._id} className="hover:bg-gray-50 transition-colors group">
                   <td className="px-4 py-3.5">
                     <p
@@ -245,11 +252,42 @@ export function QuestionTable({
                       );
                     })()}
                   </td>
+                  <td className="px-3 py-3.5">
+                    {hasExp ? (
+                      <button
+                        type="button"
+                        onClick={() => setEditingExplanationQuestion(q)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition-colors cursor-pointer"
+                        title={q.explanation}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>{t('admin.hasExplanation') || 'Có giải thích'}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setEditingExplanationQuestion(q)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors shadow-2xs cursor-pointer"
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>{t('admin.missingExplanation') || 'Thiếu'}</span>
+                        <span className="text-amber-900 underline font-extrabold">{t('admin.fillExplanation') || 'Điền'}</span>
+                      </button>
+                    )}
+                  </td>
                   <td className="px-3 py-3.5 text-center font-bold text-gray-700">
                     {q.points}
                   </td>
                   <td className="px-3 py-3.5">
                     <div className="flex justify-end gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => setEditingExplanationQuestion(q)}
+                        className="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
+                        title="Edit Explanation"
+                      >
+                        <Lightbulb className="w-4 h-4" />
+                      </button>
                       <Link
                         id={`btn-edit-question-${q._id}`}
                         href={`/admin/questions/${q._id}`}
@@ -269,7 +307,8 @@ export function QuestionTable({
                     </div>
                   </td>
                 </tr>
-              ))
+              );
+              })
             )}
           </tbody>
         </table>
@@ -427,6 +466,19 @@ export function QuestionTable({
           </div>
         </div>
       )}
+
+      {/* Manual Explanation Editor Modal */}
+      <EditExplanationModal
+        isOpen={Boolean(editingExplanationQuestion)}
+        question={editingExplanationQuestion}
+        onClose={() => setEditingExplanationQuestion(null)}
+        onSaved={(updated) => {
+          if (onExplanationUpdated) {
+            onExplanationUpdated(updated);
+          }
+          setEditingExplanationQuestion(null);
+        }}
+      />
     </>
   );
 }

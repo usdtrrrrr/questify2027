@@ -295,7 +295,7 @@ export class MongoQuestionBankRepository {
   }
 
   async listQuestionsAdmin(
-    filter?: { search?: string; testId?: string; levelId?: string; type?: string },
+    filter?: { search?: string; testId?: string; levelId?: string; type?: string; explanationStatus?: string },
     page = 1,
     limit = 10
   ): Promise<AdminQuestionListResult> {
@@ -377,6 +377,21 @@ export class MongoQuestionBankRepository {
         $or: [
           { type: { $in: typeRegexes } },
           { question_type: { $in: typeRegexes } }
+        ]
+      });
+    }
+
+    if (filter?.explanationStatus === 'has') {
+      andConditions.push({
+        explanation: { $exists: true, $type: 'string', $gt: '' }
+      });
+    } else if (filter?.explanationStatus === 'missing') {
+      andConditions.push({
+        $or: [
+          { explanation: { $exists: false } },
+          { explanation: null },
+          { explanation: '' },
+          { explanation: { $regex: /^\s*$/ } }
         ]
       });
     }

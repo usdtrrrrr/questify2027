@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css'; // Global styles
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { Providers } from './providers';
 import { GlobalAnnouncement } from '@/components/GlobalAnnouncement';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </main>
           </MaintenanceGate>
+          <Footer />
         </Providers>
       </body>
     </html>

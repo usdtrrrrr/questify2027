@@ -1,0 +1,18 @@
+# public/robots.txt — Robots crawling and indexing directives
+User-agent: *
+Allow: /
+Allow: /quests
+Allow: /about
+Allow: /privacy
+Allow: /terms
+Allow: /contact
+Allow: /quest/
+
+# Disallow private and administrative backend routes
+Disallow: /api/
+Disallow: /admin/
+Disallow: /educator/
+Disallow: /profile/
+Disallow: /results/
+
+Sitemap: https://questify.edu.vn/sitemap.xml

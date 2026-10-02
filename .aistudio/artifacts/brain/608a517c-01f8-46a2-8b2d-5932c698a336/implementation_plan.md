@@ -1,29 +1,38 @@
-# Question Explanation Audit & Fill Workflow (Admin & Educator)
+# Question Explanation Management, Informative Public Pages & SEO Suite
 
-This feature empowers administrators and educators to instantly inspect the explanation status across all questions in the Question Bank and individual tests, filter by missing explanations, and manually fill or edit explanations with a focused modal.
+A unified architecture to view, filter, and manually edit question explanations for Administrators and Educators, alongside 4 publication-ready English informational pages (About, Privacy, Terms, Contact) with shared footer integration, and search engine discovery routes (`sitemap.ts`, `robots.txt`).
 
 ---
 
 ## User Review & Critical Decisions
 
 > [!IMPORTANT]
-> Based on your answers during Phase 1:
-> - **Visual Representation**: Status indicators and clean badges (e.g. `Has Explanation` vs `Missing Explanation`) embedded in question tables for Admin and Educator.
-> - **Editing Method**: Manual text editing modal only (allowing educators/admins to write and save explanations directly with full question context).
+> Key preferences confirmed from Phase 1 clarifying questions:
+> - **Explanation Visibility & Indicators**: Status badge/indicator (`Has explanation` vs `Missing explanation`) across Admin Question Bank and Educator Test Question tables, with dedicated quick-filters to isolate questions lacking explanations.
+> - **Editing Experience**: Clean, focused **Manual Text Editing Modal** allowing instant viewing, rich markdown editing, and saving of explanations directly from question lists without navigating away.
+> - **Static Pages & Legal Coverage**: 4 standalone English pages (`/about`, `/privacy`, `/terms`, `/contact`) with simulated interactive contact form, explicit cookie & 3rd-party ad disclaimers, and zero sensitive data collection disclosures.
+> - **Crawler & SEO**: Dynamic Next.js standard `app/sitemap.ts` and `public/robots.txt` indexing public test catalogs and pages.
 
 ---
 
 ## 1. Overview & Core Concept
 
-- **What It Delivers**:
-  1. **Explanation Status Indicators**: Clear visual tags in the Question Bank and Test editor displaying whether a question has an explanation or is empty.
-  2. **One-Click Explanation Filter**: Quick filter option (`All`, `Has Explanation`, `Missing Explanation`) in Question Bank and Test Question Manager so staff can instantly view only questions that need attention.
-  3. **Explanation Audit Metric**: Summary badge showing total questions missing explanations (e.g. `14 questions need explanation`) with quick-filter shortcut.
-  4. **Focused Manual Edit Modal**: Streamlined editing dialog with clear question text, options/correct answer preview, and an auto-expanding Markdown-friendly Explanation editor.
+Questify enables students, educators, and administrators to practice and evaluate digital literacy and certification skills. 
 
-- **Target Audience**:
-  - **Administrators**: Auditing the entire 800+ question bank across all categories and tests.
-  - **Educators**: Checking and writing detailed explanations for their specific tests and classroom cohorts.
+1. **Question Explanation Quality Assurance**:
+   - Both Educators and Admins need immediate visibility into whether questions have detailed rationale/explanations for student feedback.
+   - Distinctive, non-intrusive status indicators highlight complete vs. missing explanations.
+   - A dedicated **Edit Explanation Modal** allows one-click reviewing and saving of explanations.
+
+2. **Public Informational & Legal Pages**:
+   - `/about`: Mission statement, interactive engine capabilities, adaptive learning tracks, and certification standards.
+   - `/privacy`: Comprehensive privacy policy detailing cookie usage, 3rd-party ad/analytics notice, strict protection of student data, and zero sensitive personal data collection.
+   - `/terms`: Terms of service covering platform rules, intellectual property, academic integrity, and simulated evaluation licenses.
+   - `/contact`: Interactive contact page featuring inquiry category selection, form validation, and feedback confirmation.
+
+3. **SEO Infrastructure**:
+   - `app/sitemap.ts`: Next.js App Router sitemap returning XML sitemap entries for all static pages (`/`, `/about`, `/privacy`, `/terms`, `/contact`, `/quests`) and public test entries.
+   - `public/robots.txt`: Robots configuration guiding search engine bots, disallowing `/api/` and `/admin/` while referencing the sitemap.
 
 ---
 
@@ -32,87 +41,96 @@ This feature empowers administrators and educators to instantly inspect the expl
 ### Key User Flows
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│ Question Bank / Test Detail View                                       │
-│ ┌────────────────────────────────────────────────────────────────────┐ │
-│ │ Filters: [All Tests ▼] [All Types ▼] [Explanation: Missing (14) ▼] │ │
-│ └────────────────────────────────────────────────────────────────────┘ │
-│                                                                        │
-│ Questions Table:                                                       │
-│ ┌───────┬───────────────────────────────┬────────────────┬───────────┐ │
-│ │ ID    │ Question Text                 │ Explanation    │ Actions   │ │
-│ ├───────┼───────────────────────────────┼────────────────┼───────────┤ │
-│ │ GM0101│ Loại bộ nhớ nào lưu trữ...?   │ ⚠️ Missing     │ [✏️ Fill] │ │
-│ │ GM0102│ Những thiết bị nào sau đây... │ ✅ Complete    │ [✏️ Edit] │ │
-│ └───────┴───────────────────────────────┴────────────────┴───────────┘ │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ Click "[✏️ Fill / Edit]"
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│ Edit Explanation Modal                                                 │
-│                                                                        │
-│ Question: Loại bộ nhớ nào lưu trữ dữ liệu tạm thời CPU cần xử lý?      │
-│ Correct Answer: RAM                                                    │
-│                                                                        │
-│ Explanation:                                                           │
-│ ┌────────────────────────────────────────────────────────────────────┐ │
-│ │ RAM (Random Access Memory) là bộ nhớ tạm thời lưu dữ liệu đang...  │ │
-│ └────────────────────────────────────────────────────────────────────┘ │
-│                                                [Cancel] [💾 Save & Next]│
-└────────────────────────────────────────────────────────────────────────┘
+[Educator / Admin Dashboard]
+        │
+        ├──► [Question Table / Bank] ───► Visual Explanation Indicator (Complete / Missing)
+        │                                        │
+        │                                        ▼
+        │                                 [Click "Edit Explanation"]
+        │                                        │
+        │                                        ▼
+        │                                 [Manual Explanation Modal]
+        │                                 - Question prompt preview
+        │                                 - Markdown text editor
+        │                                 - Save & instant table update
+        │
+[Public Visitor]
+        │
+        ├──► [Global Footer Links]
+        │         ├──► /about    (Platform background, interactive features)
+        │         ├──► /privacy  (Cookies, 3rd party ads, data safeguards)
+        │         ├──► /terms    (Fair use, test taker code of conduct)
+        │         └──► /contact  (Interactive message form with validation)
 ```
 
-### Visual Identity & Theme Tokens
-- **Explanation Status Badges**:
-  - **Complete**: Emerald indicator dot (`bg-emerald-500`) with subtle text `Có giải thích` / `Has Explanation`.
-  - **Missing**: Amber/Rose indicator (`bg-amber-50 text-amber-800 border-amber-200`) with alert icon `Chưa có giải thích` / `Missing Explanation`.
-- **Audit Metric Banner**:
-  - Sits quietly in the filter toolbar: `Tổng: 815 câu · 14 chưa có giải thích (1.7%)`.
-- **Modal Design**:
-  - Clean card surface with single elevation, high-contrast readable inputs, Vietnamese/English bilingual labels (`i18n`).
+### Visual Identity & Theme
+- **Dominant Neutral Canvas (60%)**: Light slate off-white background (`bg-slate-50/50`) with pure white card surfaces (`bg-white`).
+- **Structural Surfaces (30%)**: Hairline borders (`border-slate-200/80`), subtle slate typography (`text-slate-600` / `text-slate-900`), and structured tabular matrices.
+- **Accent Budget (10%)**: Questify Indigo Primary (`bg-indigo-600`, `text-indigo-600`), Emerald for complete explanations (`text-emerald-700`, `bg-emerald-50`), Amber for missing explanations (`text-amber-700`, `bg-amber-50`).
+- **Typography**: Display headlines paired with `Plus Jakarta Sans` / system sans for crystal-clear readability and tabular numerals (`tabular-nums`) for metric accuracy.
 
 ---
 
 ## 3. Key Product Decisions & Trade-Offs
 
-- **Decision 1: Direct Filter Integration vs Dedicated Audit Page**
-  - *Chosen Approach*: Seamlessly add the Explanation status column and filter into existing Question Bank and Test Question tables, rather than splitting into an isolated separate page.
-  - *Why*: Allows educators and admins to manage explanations directly where they already search, tag, edit, and organize questions without extra navigation friction.
+1. **Inline Explanation Modal vs. Full Page Navigation**:
+   - *Chosen Approach*: Lightweight modal with question preview and markdown textarea.
+   - *Why*: Allows educators and admins to audit and fill multiple missing explanations in rapid sequence without losing pagination, search queries, or filter state.
 
-- **Decision 2: Manual Editing with "Save & Next" Flow**
-  - *Chosen Approach*: Modal includes a standard "Save" and a convenient "Save & Next Unfilled" button.
-  - *Why*: Allows an educator/admin auditing a 45-question test to rapidly cycle through all missing explanations in minutes without closing and reopening the modal.
+2. **Filterable Explanation Status in Question Tables**:
+   - *Chosen Approach*: Add filter options (`All`, `With Explanation`, `Missing Explanation`) alongside search inputs in Admin Question Bank and Educator Test Editor.
+   - *Why*: Reduces manual scanning time for curriculum managers curating hundreds of questions.
+
+3. **Contact Form Simulation**:
+   - *Chosen Approach*: Client-side validated form with responsive state machine (`idle` → `submitting` → `success`), simulated network response delay, and reset capabilities.
+   - *Why*: Provides immediate, production-grade interactive UX without requiring third-party SMTP server secrets.
 
 ---
 
 ## 4. Technical Architecture & Data Strategy
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│ Client UI Components                                                    │
-│                                                                         │
-│  ├─ components/admin/QuestionFilters.tsx (Adds Explanation Filter)      │
-│  ├─ components/admin/QuestionTable.tsx (Adds Status Badge & Action)     │
-│  ├─ components/educator/TestQuestionBankModal.tsx (Adds Status Badge)   │
-│  └─ components/modals/EditExplanationModal.tsx (Focused Editor Dialog)  │
-└──────────────────────────────────┬──────────────────────────────────────┘
-                                   │
-                                   ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ Server Endpoints & Database Layer                                       │
-│                                                                         │
-│  ├─ GET  /api/admin/questions?explanationStatus=missing|has|all         │
-│  ├─ GET  /api/educator/tests/[id]/questions                             │
-│  └─ PUT  /api/admin/questions/[id] (Updates `explanation` field)        │
-│                                                                         │
-│  Database Collection: `questions`                                       │
-│  - Field: `explanation?: string` (checked via `$exists` / `$ne: ""`)   │
-└─────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────┐
+│                          Questify Frontend Layer                          │
+├───────────────────────────────┬───────────────────────────────────────────┤
+│ Educator & Admin Management   │ Public Informational & Legal Pages        │
+│ ├─ QuestionTable & TestEditor │ ├─ /about (Mission & Feature Spotlight)   │
+│ ├─ ExplanationBadge Indicator │ ├─ /privacy (Cookie & 3rd Party Ad Policy)│
+│ ├─ EditExplanationModal       │ ├─ /terms (Academic Integrity & Usage)    │
+│ └─ ExplanationFilter Bar      │ ├─ /contact (Simulated Inquiry Form)      │
+│                               │ └─ Global Footer (Navigation Links)       │
+└───────────────────────────────┴───────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│                      Next.js API & Metadata Routes                        │
+├───────────────────────────────────────────────────────────────────────────┤
+│ ├─ PATCH /api/admin/questions/[id] (Update explanation & metadata)        │
+│ ├─ PATCH /api/educator/tests/[id]/questions/[qId] (Update test question)  │
+│ ├─ GET /sitemap.xml (via app/sitemap.ts)                                  │
+│ └─ /robots.txt (via public/robots.txt)                                    │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Data Model & Validation
-- **MongoDB Query Filter**:
-  - `has_explanation`: `{ explanation: { $exists: true, $type: "string", $gt: "" } }`
-  - `missing_explanation`: `{ $or: [{ explanation: { $exists: false } }, { explanation: null }, { explanation: "" }, { explanation: { $regex: /^\s*$/ } }] }`
-- **i18n Keys**:
-  - Full translations for `admin.explanationStatus`, `admin.missingExplanation`, `admin.hasExplanation`, `admin.fillExplanation`, `admin.saveAndNext`.
+### Core Components & Handlers
+
+1. **`components/admin/EditExplanationModal.tsx` & `components/educator/EditExplanationModal.tsx`**:
+   - Modal component taking `question`, `isOpen`, `onClose`, `onSave`.
+   - Displays question stem, correct answer summary, and controlled textarea for explanation.
+   - Handles saving with pending state and error toast feedback.
+
+2. **`components/admin/QuestionTable.tsx` & `app/educator/tests/[id]/page.tsx`**:
+   - Visual indicator badge:
+     - If `explanation?.trim()` exists: Emerald subtle tag (`Explanation: Ready`).
+     - If empty: Amber warning indicator (`Missing Explanation`) with click affordance `+ Add`.
+   - Filter dropdown: Filter by explanation status (`all` | `has_explanation` | `missing_explanation`).
+
+3. **Public Pages**:
+   - `app/about/page.tsx`: English platform overview, interactive question types showcase, real-time analytics engine summary.
+   - `app/privacy/page.tsx`: Explicit disclosure regarding cookie storage, analytics, third-party advertising partners, zero sensitive personal information collection, and GDPR/COPPA adherence.
+   - `app/terms/page.tsx`: Comprehensive terms covering user accounts, educator assessment rights, intellectual property, and fair practice.
+   - `app/contact/page.tsx`: Interactive form with full field validation (name, email, topic, message) and animated success confirmation state.
+
+4. **SEO & Discovery**:
+   - `app/sitemap.ts`: Dynamic metadata route generating sitemap objects with lastModified, changeFrequency, and priority.
+   - `public/robots.txt`: Standard search engine crawler directives.

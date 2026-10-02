@@ -97,4 +97,13 @@ export const educator = {
     passcodeSavedSuccess: "Passcode updated successfully!",
     managePasscode: "Passcode Access",
     managePasscodeDesc: "Set a unique passcode required for students to unlock this test.",
+    explanationStatus: "Explanation Status",
+    allExplanations: "All Explanations",
+    hasExplanation: "Has Explanation",
+    missingExplanation: "Missing Explanation",
+    fillExplanation: "Fill Explanation",
+    editExplanation: "Edit Explanation",
+    allQuestionsFilter: "All Questions",
+    withExplanationFilter: "With Explanation",
+    missingExplanationFilter: "Missing Explanation"
 };

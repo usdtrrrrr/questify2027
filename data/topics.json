@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "technology-foundations",
+    "title": "Technology Foundations",
+    "description": "Master computing essentials, hardware components, operating systems, and memory hierarchies.",
+    "category": "Technology Foundations"
+  },
+  {
+    "slug": "safety-and-security",
+    "title": "Safety & Security",
+    "description": "Learn digital safety, browser privacy, multi-factor authentication, phishing defenses, and data encryption.",
+    "category": "Safety and Security"
+  },
+  {
+    "slug": "digital-citizenship",
+    "title": "Digital Citizenship",
+    "description": "Explore ethical digital footprints, copyright, creative commons licensing, and anti-cyberbullying standards.",
+    "category": "Digital Citizenship"
+  },
+  {
+    "slug": "content-creation",
+    "title": "Content Creation",
+    "description": "Interactive simulations for multimedia production, document authoring, formatting, and intellectual property.",
+    "category": "Content Creation"
+  },
+  {
+    "slug": "communication",
+    "title": "Communication & Etiquette",
+    "description": "Master professional email standards, video conferencing etiquette, and appropriate digital discourse.",
+    "category": "Communication"
+  },
+  {
+    "slug": "collaboration",
+    "title": "Cloud Collaboration",
+    "description": "Practice real-time document sharing, collaborative workflows, version histories, and cloud storage management.",
+    "category": "Collaboration"
+  },
+  {
+    "slug": "level-1-gmetrix",
+    "title": "GMetrix Level 1 Simulator",
+    "description": "Full-length 45-question simulation test aligning with Level 1 Digital Competency standards.",
+    "category": "GMetrix Practice"
+  },
+  {
+    "slug": "level-2-gmetrix",
+    "title": "GMetrix Level 2 Simulator",
+    "description": "Intermediate level interactive assessment covering productivity software and digital tools.",
+    "category": "GMetrix Practice"
+  },
+  {
+    "slug": "level-3-gmetrix",
+    "title": "GMetrix Level 3 Simulator",
+    "description": "Advanced interactive simulator covering complex computing concepts and security protocols.",
+    "category": "GMetrix Practice"
+  }
+]

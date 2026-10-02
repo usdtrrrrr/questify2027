@@ -111,8 +111,9 @@ export async function GET(
             totalTimesAnswered++;
             // Check if wrong
             const userAns = att.answers[q.id];
-            // Compare with q.correctAnswer
-            const isCorrect = JSON.stringify(userAns) === JSON.stringify(q.correctAnswer);
+            // Compare with expected answer
+            const expectedAns = (q as any).correctAnswer ?? (q as any).correct_answer;
+            const isCorrect = expectedAns !== undefined && JSON.stringify(userAns) === JSON.stringify(expectedAns);
             if (!isCorrect) {
               wrongTimes++;
               const userAnsStr = typeof userAns === 'string'
@@ -138,11 +139,12 @@ export async function GET(
         .slice(0, 3)
         .map(([answer, count]) => ({ answer, count }));
 
+      const anyQ = q as any;
       return {
         questionId: q.id,
-        questionText: q.question_text || '',
-        questionType: q.question_type || q.type || 'single_choice',
-        category: q.category || 'General',
+        questionText: anyQ.question_text || anyQ.text || '',
+        questionType: anyQ.question_type || anyQ.type || 'single_choice',
+        category: anyQ.category || 'General',
         totalAttempts: totalTimesAnswered,
         wrongCount: wrongTimes,
         errorRate,

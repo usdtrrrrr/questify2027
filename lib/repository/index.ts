@@ -211,7 +211,7 @@ export interface QuestionRepository {
 
   // Admin Question Bank
   listQuestionsAdmin(
-    filter?: { search?: string; testId?: string; levelId?: string; type?: string },
+    filter?: { search?: string; testId?: string; levelId?: string; type?: string; explanationStatus?: string },
     page?: number,
     limit?: number
   ): Promise<AdminQuestionListResult>;

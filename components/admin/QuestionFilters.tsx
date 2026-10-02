@@ -12,6 +12,8 @@ interface QuestionFiltersProps {
   onTestChange?: (value: string) => void;
   selectedType: string;
   onTypeChange: (value: string) => void;
+  selectedExplanationStatus?: string;
+  onExplanationStatusChange?: (value: string) => void;
   availableLevels?: string[];
   availableTypes: string[];
   testOptions?: Array<{ id: string; title: string }>;
@@ -31,6 +33,8 @@ export function QuestionFilters({
   onTestChange,
   selectedType,
   onTypeChange,
+  selectedExplanationStatus = '',
+  onExplanationStatusChange,
   availableLevels = [],
   availableTypes,
   testOptions,
@@ -49,7 +53,7 @@ export function QuestionFilters({
     else if (onLevelChange) onLevelChange(val);
   };
 
-  const hasActiveFilters = Boolean(searchTerm || currentSelectedTest || selectedType);
+  const hasActiveFilters = Boolean(searchTerm || currentSelectedTest || selectedType || selectedExplanationStatus);
 
   return (
     <div className="p-6 border-b border-gray-200 flex flex-col xl:flex-row gap-4 justify-between items-start xl:items-center bg-gray-50/50">
@@ -136,6 +140,24 @@ export function QuestionFilters({
               <ChevronDown className="w-3.5 h-3.5" />
             </div>
           </div>
+
+          {onExplanationStatusChange && (
+            <div className="relative">
+              <select
+                id="select-admin-question-explanation"
+                value={selectedExplanationStatus}
+                onChange={(e) => onExplanationStatusChange(e.target.value)}
+                className="appearance-none pl-3 pr-8 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#4F46E5] outline-none bg-white min-w-[155px] text-gray-800 cursor-pointer"
+              >
+                <option value="">{t('admin.allExplanations') || 'All Explanations'}</option>
+                <option value="missing">{t('admin.missingExplanation') || 'Thiếu giải thích'}</option>
+                <option value="has">{t('admin.hasExplanation') || 'Đã có giải thích'}</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-400">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          )}
 
           {hasActiveFilters && onResetFilters && (
             <button

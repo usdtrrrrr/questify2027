@@ -71,7 +71,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       );
     }
 
-    const validation = validateAndFormatQuestion(body);
+    const merged = {
+      ...existing,
+      ...body,
+      // If question_text is in existing but not in body, ensure it is kept
+      question_text: body.question_text || body.text || existing.question_text || existing.text || '',
+      text: body.text || body.question_text || existing.text || existing.question_text || '',
+    };
+
+    const validation = validateAndFormatQuestion(merged);
     if (validation.error || !validation.payload) {
       return NextResponse.json(
         { error: validation.error || 'Invalid question data.' },
@@ -91,11 +99,21 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: 'Question not found or update failed.' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, updatedFields: updatePayload });
+    const refreshedQuestion = await repository.getQuestionById(id);
+
+    return NextResponse.json({
+      success: true,
+      updatedFields: updatePayload,
+      question: refreshedQuestion || { ...existing, ...updatePayload }
+    });
   } catch (error) {
     console.error("PATCH ERROR:", error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
+}
+
+export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  return PATCH(req, ctx);
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
