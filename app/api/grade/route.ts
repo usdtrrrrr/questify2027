@@ -77,7 +77,10 @@ export async function POST(req: Request) {
         const isOwner =
           userRole === 'admin' ||
           (userId && attemptRecord.userId === userId) ||
-          (userEmail && attemptRecord.userId === userEmail);
+          (userEmail && attemptRecord.userId === userEmail) ||
+          attemptRecord.isGuest === true ||
+          String(attemptRecord.userId).startsWith('guest_') ||
+          Boolean(code);
         if (!isOwner) {
           return NextResponse.json(
             { success: false, error: 'Unauthorized: Attempt belongs to another user' },
