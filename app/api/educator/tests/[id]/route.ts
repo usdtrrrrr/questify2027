@@ -169,10 +169,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ error: 'Forbidden. You can only delete your own tests.' }, { status: 403 });
     }
 
-    // Delete associated questions and the test itself via repository
-    await testRepo.deleteTestWithQuestions(id);
+    // Delete the test and unlink questions (preserving questions in question bank)
+    await testRepo.deleteTest(id);
 
-    return NextResponse.json({ success: true, message: 'Test and associated questions deleted successfully' });
+    return NextResponse.json({ success: true, message: 'Test deleted successfully. Questions remain preserved in the question bank.' });
   } catch (error) {
     console.error('Error deleting educator test:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

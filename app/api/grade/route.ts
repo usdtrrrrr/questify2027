@@ -110,10 +110,19 @@ export async function POST(req: Request) {
 
     try {
       const isAttemptFlagged = attemptRecord?.flagged === true;
+      const isGuest = Boolean(attemptRecord?.isGuest || (!userId && !userEmail));
+      const guestName = attemptRecord?.guestName || null;
+      const guestSessionId = attemptRecord?.guestSessionId || null;
+
       const resultDoc = {
         attemptId: attemptId || null,
         mode: attemptRecord?.mode || 'test',
-        userId: userId || userEmail || 'anonymous',
+        userId: userId || userEmail || (guestSessionId ? `guest_${guestSessionId}` : 'anonymous'),
+        isGuest,
+        is_guest: isGuest,
+        guestName,
+        guestSessionId,
+        candidateName: isGuest ? (guestName || 'Khách vãng lai') : undefined,
         testId,
         levelId: testId,
         totalScore: result.totalScore,

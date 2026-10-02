@@ -39,6 +39,7 @@ export function useQuestTimer({
   }, [startedAt]);
 
   const [now, setNow] = useState<number>(() => Date.now());
+  const [initialMountTime] = useState<number>(() => Date.now());
   const hasTriggeredExpiryRef = useRef(false);
   const onTimeExpiredRef = useRef(onTimeExpired);
 
@@ -63,8 +64,8 @@ export function useQuestTimer({
       return { secondsRemaining: 0, isExpired: false, isUnderTwoMinutes: false };
     }
 
-    // Anchor strictly to server startedAt if available, fallback to now
-    const effectiveStart = startTimeMs || now;
+    // Anchor strictly to server startedAt if available, fallback to fixed initial mount time
+    const effectiveStart = startTimeMs || initialMountTime;
     const deadlineMs = effectiveStart + durationMs;
     const diffMs = deadlineMs - now;
     const remaining = Math.max(0, Math.floor(diffMs / 1000));
@@ -76,7 +77,7 @@ export function useQuestTimer({
       isExpired: expired,
       isUnderTwoMinutes: under2Min
     };
-  }, [mode, startTimeMs, now, durationMs]);
+  }, [mode, startTimeMs, initialMountTime, now, durationMs]);
 
   // Handle auto-submit trigger when expired in Test Mode
   useEffect(() => {
@@ -90,10 +91,10 @@ export function useQuestTimer({
 
   // Calculations for Train & Perfect Mode (Stopwatch Count-Up)
   const secondsElapsed = useMemo(() => {
-    const effectiveStart = startTimeMs || now;
+    const effectiveStart = startTimeMs || initialMountTime;
     const diffMs = Math.max(0, now - effectiveStart);
     return Math.floor(diffMs / 1000);
-  }, [startTimeMs, now]);
+  }, [startTimeMs, initialMountTime, now]);
 
   // Formatted display
   const formattedTime = useMemo(() => {

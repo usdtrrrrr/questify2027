@@ -80,5 +80,17 @@ export const quests = {
     flagForReview: 'Đánh dấu xem lại',
     answered: 'Đã trả lời',
     unanswered: 'Chưa trả lời',
-    flagged: 'Đã đánh dấu'
+    flagged: 'Đã đánh dấu',
+    guestModalTitle: 'Tham gia với tư cách Khách',
+    guestModalSubtitle: 'Vui lòng nhập họ và tên của bạn để bắt đầu làm bài',
+    guestNameLabel: 'Họ và tên của bạn',
+    guestNamePlaceholder: 'Ví dụ: Nguyễn Văn A',
+    guestNameRequired: 'Vui lòng nhập họ và tên trước khi tiếp tục',
+    guestNoticeTrain: 'Chế độ Luyện tập (Train) & Thử thách (Perfect) mở tự do cho khách.',
+    guestNoticeTestBlocked: 'Chế độ Thi Thử (Test Mode) bắt buộc đăng nhập tài khoản để lưu bảng điểm học tập.',
+    guestStartBtn: 'Bắt đầu làm bài',
+    guestSignInInstead: 'Hoặc Đăng nhập tài khoản',
+    guestBadge: 'Khách',
+    passcodeRateLimitError: 'Bạn đã nhập sai mã passcode quá 5 lần. Tạm thời bị khóa trong {seconds} giây.',
+    guestTestModeBlockedError: 'Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập tài khoản chính thức để đảm bảo tính xác thực và lưu kết quả vào hồ sơ học tập.'
   };

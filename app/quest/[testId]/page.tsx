@@ -11,6 +11,7 @@ import { PerfectModeResult } from '@/components/quest/PerfectModeResult';
 import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { QuestSidebar } from '@/components/quest/QuestSidebar';
 import { QuestTimer } from '@/components/quest/QuestTimer';
+import { GuestNameModal } from '@/components/quest/GuestNameModal';
 import { useSession } from 'next-auth/react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { 
@@ -58,6 +59,9 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     showModal,
     setShowModal,
     showModePicker,
+    showGuestModal,
+    setShowGuestModal,
+    handleGuestNameSubmit,
     evaluations,
     isCheckingSingle,
     streak,
@@ -557,6 +561,14 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         totalQuestions={questions.length}
         unansweredIndices={unansweredIndices}
         onSelectQuestion={(idx) => setCurrentIndex(idx)}
+      />
+
+      {/* Guest Name Identification Modal */}
+      <GuestNameModal
+        isOpen={showGuestModal}
+        testTitle={testTitle || 'Questify'}
+        onConfirm={handleGuestNameSubmit}
+        onClose={() => setShowGuestModal(false)}
       />
 
       {/* Table of Contents Sidebar (Train & Test modes only) */}

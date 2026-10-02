@@ -80,5 +80,17 @@ export const quests = {
     flagForReview: 'Flag for review',
     answered: 'Answered',
     unanswered: 'Unanswered',
-    flagged: 'Flagged'
+    flagged: 'Flagged',
+    guestModalTitle: 'Join as Guest',
+    guestModalSubtitle: 'Please enter your full name to start this quest',
+    guestNameLabel: 'Your Full Name',
+    guestNamePlaceholder: 'e.g. John Doe',
+    guestNameRequired: 'Please enter your full name before continuing',
+    guestNoticeTrain: 'Practice (Train) & Challenge (Perfect) modes are open to guests.',
+    guestNoticeTestBlocked: 'Official Test Mode requires logging into an account to record your grade.',
+    guestStartBtn: 'Start Quest',
+    guestSignInInstead: 'Or Sign In with Account',
+    guestBadge: 'Guest',
+    passcodeRateLimitError: 'You entered the wrong passcode 5 times. Locked for {seconds} seconds.',
+    guestTestModeBlockedError: 'Official Test Mode requires logging in to record authentic scores and gradebook progress.'
   };

@@ -55,9 +55,10 @@ export function useQuizEngine(
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [showModePicker, setShowModePicker] = useState(false);
+  const [showGuestModal, setShowGuestModal] = useState(false);
+  const pendingModeRef = useRef<'train' | 'test' | 'perfect' | null>(null);
 
   // Train & Perfect Mode specific states
   const [evaluations, setEvaluations] = useState<Record<string, SingleQuestionEvaluation>>({});
@@ -253,6 +254,11 @@ export function useQuizEngine(
             setActiveMode(targetMode);
             setCurrentAttemptId(startData.attemptId);
             currentAttemptIdRef.current = startData.attemptId;
+            const startMoment = startData.attempt?.startedAt || startData.startedAt ? new Date(startData.attempt?.startedAt || startData.startedAt) : new Date();
+            setStartedAtTime(startMoment);
+            if (data.duration) {
+              setTestDuration(data.duration);
+            }
             setShowModePicker(false);
             if (targetMode === 'train') {
               setQuestions([...data.questions]);
@@ -265,6 +271,9 @@ export function useQuizEngine(
           } else {
             // Dual-mode test: show mode picker
             setQuestions([...data.questions]);
+            if (data.duration) {
+              setTestDuration(data.duration);
+            }
             setShowModePicker(true);
             setLoading(false);
           }
@@ -285,16 +294,34 @@ export function useQuizEngine(
     };
   }, [testId, queryAttemptId, providedCode, router, retryTrigger]);
 
-  const handleSelectMode = async (mode: 'train' | 'test' | 'perfect') => {
+  const handleSelectMode = async (mode: 'train' | 'test' | 'perfect', customGuestName?: string) => {
     try {
       setLoading(true);
+      let guestName = customGuestName || null;
+      let guestSessionId: string | null = null;
+      if (typeof window !== 'undefined') {
+        guestName = guestName || localStorage.getItem('questify_guest_name');
+        guestSessionId = localStorage.getItem('questify_guest_session_id');
+        if (!guestSessionId) {
+          guestSessionId = 'guest_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+          localStorage.setItem('questify_guest_session_id', guestSessionId);
+        }
+      }
+
       const res = await fetch('/api/quest/start', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ testId, levelId: testId, mode, code: providedCode })
+        body: JSON.stringify({
+          testId,
+          levelId: testId,
+          mode,
+          code: providedCode,
+          guestName,
+          guestSessionId
+        })
       });
       let data: any = {};
       const contentType = res.headers.get('content-type') || '';
@@ -311,15 +338,31 @@ export function useQuizEngine(
       }
 
       if (!res.ok || !data.success) {
+        if (data.code === 'GUEST_TEST_MODE_BLOCKED') {
+          setAccessError(data.error || 'Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập tài khoản chính thức.');
+          setLoading(false);
+          return;
+        }
+        if (data.code === 'PASSCODE_RATE_LIMITED') {
+          setAccessError(data.error || 'Bạn đã nhập sai mã passcode quá nhiều lần. Vui lòng đợi.');
+          setLoading(false);
+          return;
+        }
         throw new Error(data.error || `Server returned status ${res.status}`);
       }
 
       setActiveMode(mode);
       setCurrentAttemptId(data.attemptId);
       currentAttemptIdRef.current = data.attemptId;
+      const startMoment = data.attempt?.startedAt || data.startedAt ? new Date(data.attempt?.startedAt || data.startedAt) : new Date();
+      setStartedAtTime(startMoment);
+      if (data.duration) {
+        setTestDuration(data.duration);
+      }
       completedAttemptRef.current = null;
       lastSavedAnswersRef.current = '';
       setShowModePicker(false);
+      setShowGuestModal(false);
       const sourceQuestions = rawQuestionsRef.current.length > 0 ? rawQuestionsRef.current : questions;
       if (mode === 'test') {
         setQuestions(shuffleArray(sourceQuestions));
@@ -334,6 +377,15 @@ export function useQuizEngine(
       setAccessError(err.message || 'Could not start quest attempt');
       setLoading(false);
     }
+  };
+
+  const handleGuestNameSubmit = (name: string) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('questify_guest_name', name);
+    }
+    setShowGuestModal(false);
+    const targetMode = pendingModeRef.current || 'train';
+    handleSelectMode(targetMode, name);
   };
 
   const handleAnswerChange = (val: unknown) => {
@@ -834,6 +886,9 @@ export function useQuizEngine(
     showModal,
     setShowModal,
     showModePicker,
+    showGuestModal,
+    setShowGuestModal,
+    handleGuestNameSubmit,
     evaluations,
     isCheckingSingle,
     trainFinished,

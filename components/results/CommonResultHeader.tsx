@@ -15,6 +15,7 @@ export interface CommonResultHeaderProps {
   durationSeconds: number;
   mode: 'test' | 'train' | 'perfect';
   variant?: 'light' | 'dark';
+  isGuest?: boolean;
 }
 
 export function CommonResultHeader({
@@ -24,7 +25,8 @@ export function CommonResultHeader({
   completedAt,
   durationSeconds,
   mode,
-  variant = 'light'
+  variant = 'light',
+  isGuest = false
 }: CommonResultHeaderProps) {
   const { t, locale } = useLanguage();
 
@@ -32,7 +34,7 @@ export function CommonResultHeader({
   const formattedStartedAt = formatVietnamDateTime(startedAt);
   const formattedCompletedAt = formatVietnamDateTime(completedAt || (startedAt ? new Date() : null));
 
-  const candidateDisplayName = userName?.trim() || (locale === 'vi' ? 'Học viên' : 'Student');
+  const candidateDisplayName = userName?.trim() || (isGuest ? (locale === 'vi' ? 'Khách vãng lai' : 'Guest Student') : (locale === 'vi' ? 'Học viên' : 'Student'));
 
   if (variant === 'dark') {
     return (
@@ -56,7 +58,14 @@ export function CommonResultHeader({
             </div>
             <div className="min-w-0">
               <span className="text-slate-400 text-[11px] block">{t('results.candidateName')}</span>
-              <strong className="text-slate-100 font-bold truncate block">{candidateDisplayName}</strong>
+              <div className="flex items-center gap-1.5 truncate">
+                <strong className="text-slate-100 font-bold truncate block">{candidateDisplayName}</strong>
+                {isGuest && (
+                  <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[9px] font-black uppercase">
+                    Guest
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -126,7 +135,14 @@ export function CommonResultHeader({
           </div>
           <div className="min-w-0">
             <span className="text-slate-400 text-[11px] block">{t('results.candidateName')}</span>
-            <strong className="text-slate-800 font-bold truncate block">{candidateDisplayName}</strong>
+            <div className="flex items-center gap-1.5 truncate">
+              <strong className="text-slate-800 font-bold truncate block">{candidateDisplayName}</strong>
+              {isGuest && (
+                <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-300 text-[9px] font-black uppercase">
+                  Guest
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

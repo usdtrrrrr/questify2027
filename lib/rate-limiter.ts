@@ -1,0 +1,146 @@
+// lib/rate-limiter.ts — Rate limiter for passcode access attempts (IP + testId)
+interface RateLimitRecord {
+  failedAttempts: number;
+  lockedUntil: number | null; // timestamp ms
+  lockCount: number; // number of times locked, for escalating penalties
+  lastAttemptAt: number;
+}
+
+const memoryStore = new Map<string, RateLimitRecord>();
+
+const MAX_FAILED_ATTEMPTS = 5;
+const BASE_LOCKOUT_MS = 60 * 1000; // 60 seconds
+const ESCALATING_MULTIPLIERS = [1, 2, 5, 15, 60]; // 60s, 120s, 300s, 900s, 3600s
+const RECORD_TTL_MS = 24 * 60 * 60 * 1000; // 24h clean up
+
+function getLockoutDuration(lockCount: number): number {
+  const index = Math.min(lockCount, ESCALATING_MULTIPLIERS.length - 1);
+  return BASE_LOCKOUT_MS * ESCALATING_MULTIPLIERS[index];
+}
+
+function cleanExpiredRecords(): void {
+  const now = Date.now();
+  for (const [key, record] of memoryStore.entries()) {
+    if (now - record.lastAttemptAt > RECORD_TTL_MS) {
+      memoryStore.delete(key);
+    }
+  }
+}
+
+export function getRateLimitKey(ip: string, testId: string): string {
+  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+  const cleanTestId = (testId || 'unknown').trim().toLowerCase();
+  return `${cleanIp}:${cleanTestId}`;
+}
+
+export function checkPasscodeRateLimit(
+  ip: string,
+  testId: string
+): {
+  allowed: boolean;
+  remainingAttempts: number;
+  retryAfterSeconds: number;
+} {
+  cleanExpiredRecords();
+  const key = getRateLimitKey(ip, testId);
+  const record = memoryStore.get(key);
+
+  if (!record) {
+    return {
+      allowed: true,
+      remainingAttempts: MAX_FAILED_ATTEMPTS,
+      retryAfterSeconds: 0
+    };
+  }
+
+  const now = Date.now();
+
+  // If currently locked
+  if (record.lockedUntil && record.lockedUntil > now) {
+    const retryAfterSeconds = Math.ceil((record.lockedUntil - now) / 1000);
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      retryAfterSeconds
+    };
+  }
+
+  // Lock has expired, allow attempt
+  const remainingAttempts = Math.max(0, MAX_FAILED_ATTEMPTS - record.failedAttempts);
+  return {
+    allowed: true,
+    remainingAttempts,
+    retryAfterSeconds: 0
+  };
+}
+
+export function recordPasscodeAttempt(
+  ip: string,
+  testId: string,
+  success: boolean
+): {
+  allowed: boolean;
+  locked: boolean;
+  retryAfterSeconds: number;
+  remainingAttempts: number;
+} {
+  const key = getRateLimitKey(ip, testId);
+  const now = Date.now();
+  let record = memoryStore.get(key);
+
+  if (success) {
+    // Reset on successful entry
+    memoryStore.delete(key);
+    return {
+      allowed: true,
+      locked: false,
+      retryAfterSeconds: 0,
+      remainingAttempts: MAX_FAILED_ATTEMPTS
+    };
+  }
+
+  if (!record) {
+    record = {
+      failedAttempts: 0,
+      lockedUntil: null,
+      lockCount: 0,
+      lastAttemptAt: now
+    };
+    memoryStore.set(key, record);
+  }
+
+  // If previously locked and lock expired, reset failed attempts counter for new cycle
+  if (record.lockedUntil && record.lockedUntil <= now) {
+    record.failedAttempts = 0;
+    record.lockedUntil = null;
+  }
+
+  record.failedAttempts += 1;
+  record.lastAttemptAt = now;
+
+  if (record.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+    const lockDuration = getLockoutDuration(record.lockCount);
+    record.lockedUntil = now + lockDuration;
+    record.lockCount += 1;
+    const retryAfterSeconds = Math.ceil(lockDuration / 1000);
+
+    return {
+      allowed: false,
+      locked: true,
+      retryAfterSeconds,
+      remainingAttempts: 0
+    };
+  }
+
+  return {
+    allowed: true,
+    locked: false,
+    retryAfterSeconds: 0,
+    remainingAttempts: MAX_FAILED_ATTEMPTS - record.failedAttempts
+  };
+}
+
+export function resetPasscodeRateLimit(ip: string, testId: string): void {
+  const key = getRateLimitKey(ip, testId);
+  memoryStore.delete(key);
+}

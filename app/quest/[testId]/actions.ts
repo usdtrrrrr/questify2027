@@ -94,6 +94,8 @@ export async function getQuestData(
         userRole === 'admin' ||
         (userId && attempt.userId === userId) ||
         (userEmail && attempt.userId === userEmail) ||
+        attempt.isGuest === true ||
+        String(attempt.userId).startsWith('guest_') ||
         !!providedCode;
       if (!isOwner) {
         throw new Error('Unauthorized access to this quest attempt.');

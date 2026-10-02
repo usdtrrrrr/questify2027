@@ -63,6 +63,7 @@ export default function AdminTestsPage() {
   const [togglingModeKey, setTogglingModeKey] = useState<string | null>(null);
   const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
   const [copiedIdKey, setCopiedIdKey] = useState<string | null>(null);
+  const [deleteConfirmStep, setDeleteConfirmStep] = useState<1 | 2>(1);
 
   // View Mode & Detailed Filter States
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -518,35 +519,104 @@ export default function AdminTestsPage() {
         />
       )}
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal with 2-Step Confirmation & Safe Question Preservation Warning */}
       {testToDelete && (
         <Modal
           isOpen={!!testToDelete}
-          onClose={() => setTestToDelete(null)}
-          title={t('educator.deleteTestTitle', undefined, 'Delete Assessment')}
+          onClose={() => {
+            setTestToDelete(null);
+            setDeleteConfirmStep(1);
+          }}
+          title={deleteConfirmStep === 1 ? t('educator.deleteTestTitle', undefined, 'Delete Assessment?') : t('educator.deleteTestStep2Title', undefined, 'Step 2: Confirm Test Deletion')}
           maxWidth="max-w-md"
         >
-          <p className="text-slate-600 mb-6 leading-relaxed text-xs">
-            Are you sure you want to delete <strong className="text-slate-900">{testToDelete.title}</strong>? This will permanently delete the assessment configuration, question links, and student submission histories.
-          </p>
-          <div className="flex gap-2.5 justify-end">
-            <button
-              type="button"
-              onClick={() => setTestToDelete(null)}
-              disabled={isDeleting}
-              className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
-            >
-              {t('common.cancel', undefined, 'Cancel')}
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
-            >
-              {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{t('educator.deleteTest', undefined, 'Delete Test')}</span>
-            </button>
+          <div className="space-y-4">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 break-words flex items-center gap-2">
+              <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                Bước {deleteConfirmStep}/2
+              </span>
+              <span className="truncate">{testToDelete.title}</span>
+            </div>
+
+            {deleteConfirmStep === 1 ? (
+              <>
+                {/* Prominent safe question preservation warning */}
+                <div className="p-3.5 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-950 text-xs shadow-xs space-y-1.5">
+                  <div className="flex items-center gap-2 font-black text-emerald-800 text-sm">
+                    <span>🛡️</span>
+                    <span>{t('educator.deleteTestWarningSafe', undefined, 'Xóa test không xóa câu hỏi, câu hỏi vẫn còn trong ngân hàng')}</span>
+                  </div>
+                  <p className="text-emerald-700 leading-relaxed font-medium">
+                    {t('educator.deleteTestStep1Notice', undefined, 'Lưu ý quan trọng: Xóa test không xóa câu hỏi, câu hỏi vẫn còn trong ngân hàng câu hỏi để bạn tái sử dụng cho các bài thi khác.')}
+                  </p>
+                </div>
+
+                <p className="text-slate-600 text-xs leading-relaxed">
+                  {t('educator.deleteTestDesc', undefined, 'Bạn có chắc chắn muốn xóa bài thi này? Cấu hình bài thi và kết quả làm bài của học viên sẽ bị xóa.')}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-2xl flex items-start gap-2.5">
+                  <p className="leading-relaxed">
+                    {t('educator.deleteTestStep2Desc', undefined, 'Vui lòng xác nhận lần cuối. Đề thi sẽ bị xóa nhưng toàn bộ câu hỏi liên quan vẫn được lưu trữ an toàn trong ngân hàng câu hỏi.')}
+                  </p>
+                </div>
+
+                <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl font-medium">
+                  ⚠️ Hành động này sẽ gỡ bỏ đề thi khỏi danh sách hiển thị, nhưng các câu hỏi vẫn được bảo tồn trọn vẹn trong kho câu hỏi.
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="flex gap-2.5 justify-end mt-6 pt-4 border-t border-slate-100">
+            {deleteConfirmStep === 1 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTestToDelete(null);
+                    setDeleteConfirmStep(1);
+                  }}
+                  disabled={isDeleting}
+                  className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
+                >
+                  {t('common.cancel', undefined, 'Cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmStep(2)}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <span>{t('educator.proceedToStep2', undefined, 'Tiếp tục xác nhận')}</span>
+                  <span>→</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmStep(1)}
+                  disabled={isDeleting}
+                  className="px-4 py-2 text-slate-700 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
+                >
+                  ← Quay lại
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await handleDelete();
+                    setDeleteConfirmStep(1);
+                  }}
+                  disabled={isDeleting}
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                >
+                  {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{t('educator.confirmFinalDelete', undefined, 'Xác nhận xóa vĩnh viễn đề thi')}</span>
+                </button>
+              </>
+            )}
           </div>
         </Modal>
       )}

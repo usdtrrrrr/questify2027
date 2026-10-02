@@ -5,6 +5,7 @@ import { parse } from 'csv-parse/sync';
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from './db';
 import { TestSummary, LevelSummary } from './index';
+import { checkPasscodeRateLimit, recordPasscodeAttempt } from '../rate-limiter';
 
 export class MongoTestRepository {
   async listLevels(): Promise<LevelSummary[]> {
@@ -848,9 +849,15 @@ export class MongoTestRepository {
   }
 
   /**
-   * Check if a user has access to a test based on visibility, accessCodes, allowedUsers, allowedGroups, and ownership
+   * Optimized 6-Layer Access Evaluation Hierarchy:
+   * 1. Live / Preview-Admin: Test not live -> only Admin/Creator with preview=true (or admin/creator) can enter; others blocked immediately.
+   * 2. Admin & Creator Ownership: system admin or test creator (createdBy/creatorEmail) has full access.
+   * 3. Allowed Users: user explicitly in test.allowedUsers (userId, userEmail, username).
+   * 4. Allowed Groups: user's group/class in test.allowedGroupIds, test.allowedGroups, test.groups.
+   * 5. Access-Code (Passcode) with Rate Limiting: 5 failed attempts locks for 60s (escalating for repeated offenses).
+   * 6. Public Access: test.visibility === 'public', test.accessControl === 'public', test.isPublic === true, or built-in unrestricted.
    */
-  checkTestAccess(
+  async evaluateTestAccess(
     test: any,
     user: {
       userId?: string | null;
@@ -862,18 +869,199 @@ export class MongoTestRepository {
       groups?: string[] | null;
       groupIds?: string[] | null;
       group?: string | null;
+      isGuest?: boolean;
+      guestName?: string | null;
+      guestSessionId?: string | null;
     },
-    providedCode?: string
-  ): boolean {
-    if (!test) return false;
+    providedCode?: string,
+    options?: {
+      ip?: string;
+      preview?: boolean;
+      mode?: 'test' | 'train' | 'perfect';
+    }
+  ): Promise<{
+    allowed: boolean;
+    reason: 'ok' | 'test_not_live' | 'passcode_rate_limited' | 'passcode_invalid' | 'restricted';
+    message?: string;
+    retryAfterSeconds?: number;
+    remainingAttempts?: number;
+  }> {
+    if (!test) {
+      return { allowed: false, reason: 'restricted', message: 'Test not found' };
+    }
 
-    // 1. If visibility is public, accessControl is public, or isPublic is true, immediately allow access
+    const { userId, userEmail, username, userRole } = user || {};
+    const isAdmin = userRole === 'admin';
+    const isCreator = Boolean(
+      (userId && test.createdBy && String(test.createdBy) === String(userId)) ||
+      (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase())
+    );
+
+    // 1. LIVE / PREVIEW CHECK
+    const isLive = test.is_published !== false && test.isLive !== false;
+    if (!isLive) {
+      if (isAdmin || isCreator) {
+        // Admin or creator can view test via preview or edit
+        return { allowed: true, reason: 'ok' };
+      }
+      // Normal students / guests are strictly blocked from unpublished tests
+      return {
+        allowed: false,
+        reason: 'test_not_live',
+        message: 'Đề thi hiện đang tạm ẩn (chưa Live). Vui lòng quay lại sau.'
+      };
+    }
+
+    // 2. ADMIN & CREATOR OWNERSHIP
+    if (isAdmin || isCreator) {
+      return { allowed: true, reason: 'ok' };
+    }
+
+    // 3. ALLOWED USERS (Explicit whitelist)
+    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
+      if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
+        return { allowed: true, reason: 'ok' };
+      }
+      if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
+        return { allowed: true, reason: 'ok' };
+      }
+      if (username) {
+        const cleanTargetUsername = String(username).toLowerCase().replace(/^@/, '');
+        if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
+          return { allowed: true, reason: 'ok' };
+        }
+      }
+    }
+
+    // 4. ALLOWED GROUPS / COHORTS
+    const testGroupIds = [
+      ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
+      ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
+      ...(Array.isArray(test.groups) ? test.groups : [])
+    ].map(g => String(g).trim()).filter(Boolean);
+
+    if (testGroupIds.length > 0) {
+      const userGroupCandidates: string[] = [
+        ...(Array.isArray(user?.groups) ? user.groups : []),
+        ...(Array.isArray(user?.groupIds) ? user.groupIds : []),
+        user?.group || '',
+        user?.gradeLevel || '',
+        user?.schoolName || ''
+      ].filter(Boolean).map(g => String(g).trim().toLowerCase());
+
+      const hasDirectGroupMatch = testGroupIds.some((tg: any) =>
+        userGroupCandidates.includes(String(tg).trim().toLowerCase())
+      );
+
+      if (hasDirectGroupMatch) {
+        return { allowed: true, reason: 'ok' };
+      }
+
+      if (userEmail) {
+        try {
+          const { groupRepo } = await import('./group-repository');
+          const studentGroupIds = await groupRepo.getGroupIdsForStudent(userEmail);
+          const hasDbGroupMatch = testGroupIds.some(tg =>
+            studentGroupIds.some(sg => sg.toLowerCase() === tg.toLowerCase())
+          );
+          if (hasDbGroupMatch) {
+            return { allowed: true, reason: 'ok' };
+          }
+        } catch (err) {
+          // ignore group fetch error
+        }
+      }
+    }
+
+    // 5. ACCESS CODE / PASSCODE (WITH RATE LIMITING)
+    if (providedCode) {
+      const clientIp = options?.ip || '127.0.0.1';
+      const testKey = String(test.id || test._id || 'test');
+
+      const rateLimit = checkPasscodeRateLimit(clientIp, testKey);
+      if (!rateLimit.allowed) {
+        return {
+          allowed: false,
+          reason: 'passcode_rate_limited',
+          retryAfterSeconds: rateLimit.retryAfterSeconds,
+          remainingAttempts: 0,
+          message: `Bạn đã nhập sai mã passcode quá 5 lần. Tạm thời bị khóa trong ${rateLimit.retryAfterSeconds} giây.`
+        };
+      }
+
+      const cleanProvidedCode = String(providedCode).trim().toLowerCase();
+      let isCodeValid = false;
+
+      // Check single accessCode
+      if (test.accessCode && String(test.accessCode).trim().toLowerCase() === cleanProvidedCode) {
+        isCodeValid = true;
+      } else if (test.access_code && String(test.access_code).trim().toLowerCase() === cleanProvidedCode) {
+        isCodeValid = true;
+      } else if (test.code && String(test.code).trim().toLowerCase() === cleanProvidedCode) {
+        isCodeValid = true;
+      }
+
+      // Check accessCodes array
+      if (!isCodeValid && Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
+        const matched = test.accessCodes.find((ac: any) => {
+          if (!ac) return false;
+          const codeVal = typeof ac === 'string' ? ac : ac.code;
+          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
+        });
+        if (matched) {
+          if (typeof matched === 'string' || !matched.expiresAt) {
+            isCodeValid = true;
+          } else {
+            const exp = new Date(matched.expiresAt);
+            if (isNaN(exp.getTime()) || exp.getTime() > Date.now()) {
+              isCodeValid = true;
+            }
+          }
+        }
+      }
+
+      // Check legacy access_codes array
+      if (!isCodeValid && Array.isArray(test.access_codes) && test.access_codes.length > 0) {
+        const matched = test.access_codes.find((ac: any) => {
+          if (!ac) return false;
+          const codeVal = typeof ac === 'string' ? ac : ac.code;
+          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
+        });
+        if (matched) isCodeValid = true;
+      }
+
+      // Check test id or tags
+      if (!isCodeValid) {
+        if (test.id && String(test.id).trim().toLowerCase() === cleanProvidedCode) {
+          isCodeValid = true;
+        } else if (Array.isArray(test.tags) && test.tags.some((t: any) => String(t).trim().toLowerCase() === cleanProvidedCode)) {
+          isCodeValid = true;
+        }
+      }
+
+      if (isCodeValid) {
+        recordPasscodeAttempt(clientIp, testKey, true); // reset rate limit on success
+        return { allowed: true, reason: 'ok' };
+      } else {
+        const attemptResult = recordPasscodeAttempt(clientIp, testKey, false);
+        return {
+          allowed: false,
+          reason: 'passcode_invalid',
+          retryAfterSeconds: attemptResult.retryAfterSeconds,
+          remainingAttempts: attemptResult.remainingAttempts,
+          message: attemptResult.locked
+            ? `Mã truy cập không chính xác. Bạn đã nhập sai 5 lần và bị khóa trong ${attemptResult.retryAfterSeconds} giây.`
+            : `Mã truy cập không chính xác. Còn lại ${attemptResult.remainingAttempts} lần thử.`
+        };
+      }
+    }
+
+    // 6. PUBLIC ACCESS
     const isPublic =
       test.visibility === 'public' ||
       test.accessControl === 'public' ||
       test.isPublic === true;
 
-    // Also check if test is a built-in curriculum test (like level1_gm_1 etc.) or has no restricted access config
     const isBuiltInOrUnrestricted =
       !test.visibility &&
       !test.accessControl &&
@@ -884,128 +1072,16 @@ export class MongoTestRepository {
       !test.accessCode;
 
     if (isPublic || isBuiltInOrUnrestricted) {
-      return true;
+      return { allowed: true, reason: 'ok' };
     }
 
-    // 2. Check providedCode against accessCode / accessCodes / tags / id
-    if (providedCode) {
-      const cleanProvidedCode = String(providedCode).trim().toLowerCase();
-
-      // Check single accessCode / access_code / code
-      if (test.accessCode && String(test.accessCode).trim().toLowerCase() === cleanProvidedCode) {
-        return true;
-      }
-      if (test.access_code && String(test.access_code).trim().toLowerCase() === cleanProvidedCode) {
-        return true;
-      }
-      if (test.code && String(test.code).trim().toLowerCase() === cleanProvidedCode) {
-        return true;
-      }
-
-      // Check accessCodes array (supports object array or string array)
-      if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
-        const matchedCode = test.accessCodes.find((ac: any) => {
-          if (!ac) return false;
-          const codeVal = typeof ac === 'string' ? ac : ac.code;
-          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
-        });
-
-        if (matchedCode) {
-          if (typeof matchedCode === 'string' || !matchedCode.expiresAt) {
-            return true;
-          }
-          const expiryDate = new Date(matchedCode.expiresAt);
-          if (isNaN(expiryDate.getTime()) || expiryDate.getTime() > Date.now()) {
-            return true;
-          }
-        }
-      }
-
-      // Check access_codes array
-      if (Array.isArray(test.access_codes) && test.access_codes.length > 0) {
-        const matchedCode = test.access_codes.find((ac: any) => {
-          if (!ac) return false;
-          const codeVal = typeof ac === 'string' ? ac : ac.code;
-          return codeVal && String(codeVal).trim().toLowerCase() === cleanProvidedCode;
-        });
-        if (matchedCode) return true;
-      }
-
-      // Check if code matches test.id or tags (e.g., LV3GM1115 or LV3)
-      if (test.id && String(test.id).trim().toLowerCase() === cleanProvidedCode) {
-        return true;
-      }
-      if (Array.isArray(test.tags) && test.tags.some((t: any) => String(t).trim().toLowerCase() === cleanProvidedCode)) {
-        return true;
-      }
-    }
-
-    const { userId, userEmail, username, userRole, gradeLevel, schoolName, groups, group } = user;
-
-    // Must be an authenticated user for private / user / group-based access
-    if (!userId && !userEmail && !username) {
-      return false;
-    }
-
-    // Admins have access to all tests
-    if (userRole === 'admin') return true;
-
-    // The test creator (educator) always has access to their own tests
-    if (userId && test.createdBy && String(test.createdBy) === String(userId)) {
-      return true;
-    }
-    if (userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(userEmail).toLowerCase()) {
-      return true;
-    }
-
-    // Otherwise, check if user was explicitly granted access in allowedUsers (by ID, email, or username)
-    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
-      if (userId && test.allowedUsers.some((u: any) => String(u) === String(userId))) {
-        return true;
-      }
-      if (userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(userEmail).toLowerCase())) {
-        return true;
-      }
-      if (username) {
-        const cleanTargetUsername = String(username).toLowerCase().replace(/^@/, '');
-        if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === cleanTargetUsername)) {
-          return true;
-        }
-      }
-    }
-
-    // Check group / class-based access via allowedGroupIds / allowedGroups
-    const testGroupIds = [
-      ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
-      ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
-      ...(Array.isArray(test.groups) ? test.groups : [])
-    ].map(g => String(g).trim()).filter(Boolean);
-
-    if (testGroupIds.length > 0) {
-      const userGroupCandidates: string[] = [
-        ...(Array.isArray(groups) ? groups : []),
-        ...((user as any).groupIds && Array.isArray((user as any).groupIds) ? (user as any).groupIds : []),
-        group || '',
-        gradeLevel || '',
-        schoolName || ''
-      ].filter(Boolean).map(g => String(g).trim().toLowerCase());
-
-      const hasGroupMatch = testGroupIds.some((tg: any) =>
-        userGroupCandidates.includes(String(tg).trim().toLowerCase())
-      );
-      if (hasGroupMatch) {
-        return true;
-      }
-    }
-
-    // Account was not granted or added to this test
-    return false;
+    return {
+      allowed: false,
+      reason: 'restricted',
+      message: 'Bạn không có quyền truy cập bài thi này. Vui lòng liên hệ giáo viên hoặc nhập mã truy cập.'
+    };
   }
 
-  /**
-   * Async access check: verifies test access and automatically checks
-   * group membership for student's email against allowedGroupIds if needed.
-   */
   async checkTestAccessAsync(
     test: any,
     user: {
@@ -1018,33 +1094,123 @@ export class MongoTestRepository {
       groups?: string[] | null;
       groupIds?: string[] | null;
       group?: string | null;
+      isGuest?: boolean;
+      guestName?: string | null;
+      guestSessionId?: string | null;
     },
-    providedCode?: string
+    providedCode?: string,
+    options?: {
+      ip?: string;
+      preview?: boolean;
+      mode?: 'test' | 'train' | 'perfect';
+    }
   ): Promise<boolean> {
-    if (this.checkTestAccess(test, user, providedCode)) {
-      return true;
+    const res = await this.evaluateTestAccess(test, user, providedCode, options);
+    return res.allowed;
+  }
+
+  checkTestAccess(
+    test: any,
+    user: any,
+    providedCode?: string,
+    options?: { ip?: string; preview?: boolean; mode?: 'test' | 'train' | 'perfect' }
+  ): boolean {
+    if (!test) return false;
+    const isLive = test.is_published !== false && test.isLive !== false;
+    const isAdmin = user?.userRole === 'admin';
+    const isCreator = Boolean(
+      (user?.userId && test.createdBy && String(test.createdBy) === String(user.userId)) ||
+      (user?.userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(user.userEmail).toLowerCase())
+    );
+
+    // 1. Live / Preview
+    if (!isLive) {
+      if (isAdmin || isCreator) return true;
+      return false;
     }
 
-    if (user.userEmail && test) {
-      const testGroupIds = [
-        ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
-        ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
-        ...(Array.isArray(test.groups) ? test.groups : [])
-      ].map(g => String(g).trim()).filter(Boolean);
+    // 2. Admin & Creator
+    if (isAdmin || isCreator) return true;
 
-      if (testGroupIds.length > 0) {
-        const { groupRepo } = await import('./group-repository');
-        const studentGroupIds = await groupRepo.getGroupIdsForStudent(user.userEmail);
-        const hasMatch = testGroupIds.some(tg =>
-          studentGroupIds.some(sg => sg.toLowerCase() === tg.toLowerCase())
-        );
-        if (hasMatch) {
-          return true;
-        }
+    // 3. Allowed users
+    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
+      if (user?.userId && test.allowedUsers.some((u: any) => String(u) === String(user.userId))) return true;
+      if (user?.userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(user.userEmail).toLowerCase())) return true;
+      if (user?.username) {
+        const clean = String(user.username).toLowerCase().replace(/^@/, '');
+        if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === clean)) return true;
       }
     }
 
-    return false;
+    // 4. Allowed groups (sync check)
+    const testGroupIds = [
+      ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
+      ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
+      ...(Array.isArray(test.groups) ? test.groups : [])
+    ].map(g => String(g).trim()).filter(Boolean);
+
+    if (testGroupIds.length > 0) {
+      const userGroupCandidates: string[] = [
+        ...(Array.isArray(user?.groups) ? user.groups : []),
+        ...(Array.isArray(user?.groupIds) ? user.groupIds : []),
+        user?.group || '',
+        user?.gradeLevel || '',
+        user?.schoolName || ''
+      ].filter(Boolean).map(g => String(g).trim().toLowerCase());
+
+      if (testGroupIds.some((tg: any) => userGroupCandidates.includes(String(tg).trim().toLowerCase()))) {
+        return true;
+      }
+    }
+
+    // 5. Passcode (sync check with rate limit)
+    if (providedCode) {
+      const clientIp = options?.ip || '127.0.0.1';
+      const testKey = String(test.id || test._id || 'test');
+      const rl = checkPasscodeRateLimit(clientIp, testKey);
+      if (!rl.allowed) return false;
+
+      const clean = String(providedCode).trim().toLowerCase();
+      if (test.accessCode && String(test.accessCode).trim().toLowerCase() === clean) {
+        recordPasscodeAttempt(clientIp, testKey, true);
+        return true;
+      }
+      if (test.access_code && String(test.access_code).trim().toLowerCase() === clean) {
+        recordPasscodeAttempt(clientIp, testKey, true);
+        return true;
+      }
+      if (test.code && String(test.code).trim().toLowerCase() === clean) {
+        recordPasscodeAttempt(clientIp, testKey, true);
+        return true;
+      }
+      if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
+        const m = test.accessCodes.find((ac: any) => {
+          const val = typeof ac === 'string' ? ac : ac?.code;
+          return val && String(val).trim().toLowerCase() === clean;
+        });
+        if (m) {
+          if (typeof m === 'string' || !m.expiresAt || new Date(m.expiresAt).getTime() > Date.now()) {
+            recordPasscodeAttempt(clientIp, testKey, true);
+            return true;
+          }
+        }
+      }
+      recordPasscodeAttempt(clientIp, testKey, false);
+      return false;
+    }
+
+    // 6. Public
+    const isPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
+    const isBuiltInOrUnrestricted =
+      !test.visibility &&
+      !test.accessControl &&
+      (!test.allowedUsers || test.allowedUsers.length === 0) &&
+      (!test.allowedGroups || test.allowedGroups.length === 0) &&
+      (!test.allowedGroupIds || test.allowedGroupIds.length === 0) &&
+      (!test.accessCodes || test.accessCodes.length === 0) &&
+      !test.accessCode;
+
+    return isPublic || isBuiltInOrUnrestricted;
   }
 
   async getAccessProfiles(allowedUsers: string[]): Promise<any[]> {

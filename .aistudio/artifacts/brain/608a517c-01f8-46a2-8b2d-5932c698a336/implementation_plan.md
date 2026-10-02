@@ -1,136 +1,127 @@
-# Question Explanation Management, Informative Public Pages & SEO Suite
+# Kế Hoạch Triển Khai: Tối Ưu Quyền Truy Cập (checkTestAccessAsync), Rate Limit Passcode & Luồng Khách (Guest Mode)
 
-A unified architecture to view, filter, and manually edit question explanations for Administrators and Educators, alongside 4 publication-ready English informational pages (About, Privacy, Terms, Contact) with shared footer integration, and search engine discovery routes (`sitemap.ts`, `robots.txt`).
-
----
-
-## User Review & Critical Decisions
-
-> [!IMPORTANT]
-> Key preferences confirmed from Phase 1 clarifying questions:
-> - **Explanation Visibility & Indicators**: Status badge/indicator (`Has explanation` vs `Missing explanation`) across Admin Question Bank and Educator Test Question tables, with dedicated quick-filters to isolate questions lacking explanations.
-> - **Editing Experience**: Clean, focused **Manual Text Editing Modal** allowing instant viewing, rich markdown editing, and saving of explanations directly from question lists without navigating away.
-> - **Static Pages & Legal Coverage**: 4 standalone English pages (`/about`, `/privacy`, `/terms`, `/contact`) with simulated interactive contact form, explicit cookie & 3rd-party ad disclaimers, and zero sensitive data collection disclosures.
-> - **Crawler & SEO**: Dynamic Next.js standard `app/sitemap.ts` and `public/robots.txt` indexing public test catalogs and pages.
+Tài liệu này xác định kiến trúc và các bước thực hiện chi tiết nhằm tối ưu thứ tự kiểm tra quyền truy cập bài thi, thiết lập cơ chế khóa bảo vệ mã passcode chống dò quét (Brute Force Rate-limiting), hỗ trợ chế độ xem trước (Preview) cho Admin/Giáo viên, và xây dựng luồng làm bài dành cho Khách (Guest) không cần đăng nhập với các ràng buộc bảo mật.
 
 ---
 
-## 1. Overview & Core Concept
+## 1. Tổng Quan & Kiến Trúc Kiểm Tra Quyền Truy Cập (Part 1)
 
-Questify enables students, educators, and administrators to practice and evaluate digital literacy and certification skills. 
+### Thứ tự đánh giá quyền (Access Evaluation Hierarchy)
 
-1. **Question Explanation Quality Assurance**:
-   - Both Educators and Admins need immediate visibility into whether questions have detailed rationale/explanations for student feedback.
-   - Distinctive, non-intrusive status indicators highlight complete vs. missing explanations.
-   - A dedicated **Edit Explanation Modal** allows one-click reviewing and saving of explanations.
-
-2. **Public Informational & Legal Pages**:
-   - `/about`: Mission statement, interactive engine capabilities, adaptive learning tracks, and certification standards.
-   - `/privacy`: Comprehensive privacy policy detailing cookie usage, 3rd-party ad/analytics notice, strict protection of student data, and zero sensitive personal data collection.
-   - `/terms`: Terms of service covering platform rules, intellectual property, academic integrity, and simulated evaluation licenses.
-   - `/contact`: Interactive contact page featuring inquiry category selection, form validation, and feedback confirmation.
-
-3. **SEO Infrastructure**:
-   - `app/sitemap.ts`: Next.js App Router sitemap returning XML sitemap entries for all static pages (`/`, `/about`, `/privacy`, `/terms`, `/contact`, `/quests`) and public test entries.
-   - `public/robots.txt`: Robots configuration guiding search engine bots, disallowing `/api/` and `/admin/` while referencing the sitemap.
-
----
-
-## 2. User Experience & Visual Design
-
-### Key User Flows
+Hàm `checkTestAccessAsync` sẽ được tái cấu trúc theo thứ tự nghiêm ngặt sau:
 
 ```
-[Educator / Admin Dashboard]
-        │
-        ├──► [Question Table / Bank] ───► Visual Explanation Indicator (Complete / Missing)
-        │                                        │
-        │                                        ▼
-        │                                 [Click "Edit Explanation"]
-        │                                        │
-        │                                        ▼
-        │                                 [Manual Explanation Modal]
-        │                                 - Question prompt preview
-        │                                 - Markdown text editor
-        │                                 - Save & instant table update
-        │
-[Public Visitor]
-        │
-        ├──► [Global Footer Links]
-        │         ├──► /about    (Platform background, interactive features)
-        │         ├──► /privacy  (Cookies, 3rd party ads, data safeguards)
-        │         ├──► /terms    (Fair use, test taker code of conduct)
-        │         └──► /contact  (Interactive message form with validation)
+┌─────────────────────────────────────────────────────────────┐
+│ 1. Trạng Thái Live / Xuất Bản (?preview=true cho Admin)      │
+│    - Nếu Test chưa Live (is_published: false):             │
+│      + Chỉ Admin / Creator kèm preview=true mới được vào    │
+│      + Người dùng thường / Học sinh -> Bị chặn ngay lập tức │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Đã Live hoặc Admin Preview)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 2. Quyền Sở Hữu (Admin & Creator)                           │
+│    - Admin hệ thống hoặc Creator (createdBy / creatorEmail)  │
+│      -> Toàn quyền truy cập ngay lập tức                    │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Không phải Creator/Admin)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 3. Danh Sách Chỉ Định (allowedUsers)                        │
+│    - Kiểm tra userId / userEmail / username                 │
+│      -> Cho phép nếu có trong danh sách                     │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Không thuộc allowedUsers)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 4. Nhóm / Lớp Học (allowedGroupIds / allowedGroups)         │
+│    - Kiểm tra danh sách lớp / nhóm của học sinh             │
+│      -> Cho phép nếu khớp nhóm được phân quyền              │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Không thuộc nhóm phân quyền)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 5. Mã Truy Cập (Access Code / Passcode) + RATE LIMIT        │
+│    - Khóa IP + testId nếu nhập sai quá 5 lần (Lock 60s)     │
+│    - Kiểm tra mã hợp lệ & thời hạn sử dụng                  │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Không có passcode hợp lệ)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 6. Công Khai (Public Access)                                │
+│    - visibility === 'public' / accessControl === 'public'   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Visual Identity & Theme
-- **Dominant Neutral Canvas (60%)**: Light slate off-white background (`bg-slate-50/50`) with pure white card surfaces (`bg-white`).
-- **Structural Surfaces (30%)**: Hairline borders (`border-slate-200/80`), subtle slate typography (`text-slate-600` / `text-slate-900`), and structured tabular matrices.
-- **Accent Budget (10%)**: Questify Indigo Primary (`bg-indigo-600`, `text-indigo-600`), Emerald for complete explanations (`text-emerald-700`, `bg-emerald-50`), Amber for missing explanations (`text-amber-700`, `bg-amber-50`).
-- **Typography**: Display headlines paired with `Plus Jakarta Sans` / system sans for crystal-clear readability and tabular numerals (`tabular-nums`) for metric accuracy.
+### Cơ chế Rate-Limiting cho Passcode
+- **Key định danh**: `rate_limit:${clientIp}:${testId}`.
+- **Quy tắc**:
+  - Tối đa **5 lần nhập sai** liên tiếp.
+  - Khi vượt ngưỡng 5 lần: Khóa tạm thời **60 giây**.
+  - Nếu tiếp tục sai sau khi hết hạn khóa: Tăng thời gian phạt theo cấp số nhân (120s, 300s).
+  - Khi nhập đúng: Reset bộ đếm số lần sai về 0.
+- **Lưu trữ**: Bảng bộ nhớ đệm `passcode_rate_limits` có TTL tự động giải phóng tài nguyên.
 
 ---
 
-## 3. Key Product Decisions & Trade-Offs
+## 2. Kiến Trúc Luồng Khách (Guest Mode Flow - Part 2)
 
-1. **Inline Explanation Modal vs. Full Page Navigation**:
-   - *Chosen Approach*: Lightweight modal with question preview and markdown textarea.
-   - *Why*: Allows educators and admins to audit and fill multiple missing explanations in rapid sequence without losing pagination, search queries, or filter state.
+```
+                       ┌───────────────────────┐
+                       │ Người dùng chưa Login │
+                       │ vào Test Public/Code  │
+                       └───────────┬───────────┘
+                                   │
+                                   ▼
+                       ┌───────────────────────┐
+                       │ Form Bắt Buộc Nhập Tên│
+                       │ (Guest Identification)│
+                       └───────────┬───────────┘
+                                   │
+                                   ▼
+                       ┌───────────────────────┐
+                       │ Sinh guestSessionId   │
+                       │ (Random Secure Cookie)│
+                       └───────────┬───────────┘
+                                   │
+                    ┌──────────────┴──────────────┐
+                    │                             │
+                    ▼                             ▼
+        [ Train / Perfect Mode ]          [ Test Mode (Chính Thức) ]
+                    │                             │
+                    ▼                             ▼
+        ┌───────────────────────┐     ┌───────────────────────┐
+        │ Cho phép làm bài      │     │ Chặn truy cập (403)   │
+        │ Lưu isGuest: true     │     │ Bắt buộc đăng nhập    │
+        │ Tên: guestName        │     │ Thông báo lý do rõ    │
+        └───────────────────────┘     └───────────────────────┘
+```
 
-2. **Filterable Explanation Status in Question Tables**:
-   - *Chosen Approach*: Add filter options (`All`, `With Explanation`, `Missing Explanation`) alongside search inputs in Admin Question Bank and Educator Test Editor.
-   - *Why*: Reduces manual scanning time for curriculum managers curating hundreds of questions.
-
-3. **Contact Form Simulation**:
-   - *Chosen Approach*: Client-side validated form with responsive state machine (`idle` → `submitting` → `success`), simulated network response delay, and reset capabilities.
-   - *Why*: Provides immediate, production-grade interactive UX without requiring third-party SMTP server secrets.
+### Các thành phần kỹ thuật của Guest Mode:
+1. **Modal/Form định danh khách**:
+   - Hiển thị pop-up yêu cầu khách nhập họ và tên trước khi bắt đầu bài thi.
+   - Lưu tên vào `localStorage` và sinh `guestSessionId` qua cookie HttpOnly / crypto token ngẫu nhiên.
+2. **Attempt của khách (`attempts`)**:
+   - `isGuest: true`
+   - `guestName: "Nguyễn Văn A"`
+   - `guestSessionId: "guest_..."`
+   - `userId: null`
+3. **Phân quyền chế độ thi**:
+   - **Train Mode** & **Perfect Mode**: Cho phép khách tham gia thực hành.
+   - **Test Mode**: Chặn khách kèm thông báo: *"Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập để đảm bảo tính xác thực và lưu kết quả vào hồ sơ học tập."*
+4. **Báo cáo & Analytics**:
+   - Gắn nhãn `[GUEST]` trong bảng kết quả quản trị viên.
+   - Bộ lọc riêng biệt giữa tài khoản chính thức và khách, không làm sai lệch xếp hạng lớp học.
 
 ---
 
-## 4. Technical Architecture & Data Strategy
+## 3. Kế Hoạch Thực Hiện Chi Tiết
 
-```
-┌───────────────────────────────────────────────────────────────────────────┐
-│                          Questify Frontend Layer                          │
-├───────────────────────────────┬───────────────────────────────────────────┤
-│ Educator & Admin Management   │ Public Informational & Legal Pages        │
-│ ├─ QuestionTable & TestEditor │ ├─ /about (Mission & Feature Spotlight)   │
-│ ├─ ExplanationBadge Indicator │ ├─ /privacy (Cookie & 3rd Party Ad Policy)│
-│ ├─ EditExplanationModal       │ ├─ /terms (Academic Integrity & Usage)    │
-│ └─ ExplanationFilter Bar      │ ├─ /contact (Simulated Inquiry Form)      │
-│                               │ └─ Global Footer (Navigation Links)       │
-└───────────────────────────────┴───────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                      Next.js API & Metadata Routes                        │
-├───────────────────────────────────────────────────────────────────────────┤
-│ ├─ PATCH /api/admin/questions/[id] (Update explanation & metadata)        │
-│ ├─ PATCH /api/educator/tests/[id]/questions/[qId] (Update test question)  │
-│ ├─ GET /sitemap.xml (via app/sitemap.ts)                                  │
-│ └─ /robots.txt (via public/robots.txt)                                    │
-└───────────────────────────────────────────────────────────────────────────┘
-```
-
-### Core Components & Handlers
-
-1. **`components/admin/EditExplanationModal.tsx` & `components/educator/EditExplanationModal.tsx`**:
-   - Modal component taking `question`, `isOpen`, `onClose`, `onSave`.
-   - Displays question stem, correct answer summary, and controlled textarea for explanation.
-   - Handles saving with pending state and error toast feedback.
-
-2. **`components/admin/QuestionTable.tsx` & `app/educator/tests/[id]/page.tsx`**:
-   - Visual indicator badge:
-     - If `explanation?.trim()` exists: Emerald subtle tag (`Explanation: Ready`).
-     - If empty: Amber warning indicator (`Missing Explanation`) with click affordance `+ Add`.
-   - Filter dropdown: Filter by explanation status (`all` | `has_explanation` | `missing_explanation`).
-
-3. **Public Pages**:
-   - `app/about/page.tsx`: English platform overview, interactive question types showcase, real-time analytics engine summary.
-   - `app/privacy/page.tsx`: Explicit disclosure regarding cookie storage, analytics, third-party advertising partners, zero sensitive personal information collection, and GDPR/COPPA adherence.
-   - `app/terms/page.tsx`: Comprehensive terms covering user accounts, educator assessment rights, intellectual property, and fair practice.
-   - `app/contact/page.tsx`: Interactive form with full field validation (name, email, topic, message) and animated success confirmation state.
-
-4. **SEO & Discovery**:
-   - `app/sitemap.ts`: Dynamic metadata route generating sitemap objects with lastModified, changeFrequency, and priority.
-   - `public/robots.txt`: Standard search engine crawler directives.
+1. **Part 1.1**: Cập nhật `lib/repository/test-repository.ts` tái cấu trúc hàm `checkTestAccessAsync` theo 6 tầng kiểm tra và tích hợp tham số `preview=true`.
+2. **Part 1.2**: Xây dựng module `lib/rate-limiter.ts` quản lý bộ đếm passcode và xử lý thời gian khóa theo IP + testId.
+3. **Part 2.1**: Cập nhật API `/api/quest/start` và `/api/grade` hỗ trợ session khách, kiểm tra cấm Test Mode đối với guest.
+4. **Part 2.2**: Bổ sung giao diện `GuestNameModal.tsx` trên trang Quest và các bản dịch song ngữ EN/VI theo đúng RULES.md.
+5. **Part 2.3**: Cập nhật trang quản trị và kết quả hiển thị nhãn Guest.
+6. **Kiểm thử & Bằng chứng**:
+   - Chạy test tự động 6 lần nhập sai passcode để chứng minh kích hoạt khóa 60s.
+   - Chạy test guest tạo attempt Train mode thành công và bị chặn tại Test mode.

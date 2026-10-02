@@ -533,13 +533,16 @@ export class MongoQuestionBankRepository {
 
   async deleteQuestionsByTest(testId: string): Promise<number> {
     const { db } = await connectToDatabase();
-    const result = await db.collection('questions').deleteMany({
+    // SAFEGUARD: Never delete question documents from question bank when managing tests. Unlink only.
+    const result = await db.collection('questions').updateMany({
       $or: [
         { testId },
         { levelId: testId }
       ]
+    }, {
+      $unset: { testId: "", levelId: "" }
     });
-    return result.deletedCount;
+    return result.modifiedCount;
   }
 
   async deleteQuestionsByLevel(levelId: string): Promise<number> {
