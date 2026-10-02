@@ -55,6 +55,7 @@ export function useQuizEngine(
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [showModePicker, setShowModePicker] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);

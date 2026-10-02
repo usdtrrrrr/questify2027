@@ -152,19 +152,31 @@ export function stripAnswerKey(question: Question): Question {
   const { correct_answer, correctAnswer, explanation, ...rest } = question as any;
 
   if (question.question_type === 'matching') {
-    const rawPairs: string[] = question.correct_answer || (question as any).correctAnswer || [];
-    const terms = rawPairs.map((p) => p.split('|')[0].trim());
-    const defs = rawPairs.map((p) => p.split('|').slice(1).join('|').trim());
+    const rawPairs: string[] = (question.correct_answer || (question as any).correctAnswer || [])
+      .filter((p: any) => typeof p === 'string' && p.includes('|'));
+    
+    const validPairs = rawPairs
+      .map((p) => {
+        const parts = p.split('|');
+        return {
+          term: (parts[0] || '').trim(),
+          def: parts.slice(1).join('|').trim()
+        };
+      })
+      .filter((p) => p.term.length > 0 && p.def.length > 0);
+
+    const terms = validPairs.map((p) => p.term);
+    const defs = validPairs.map((p) => p.def);
 
     // Deterministic server-side shuffle based on question ID
     let seed = 0;
     for (let i = 0; i < (question.id || '').length; i++) {
-      seed = (seed << 5) - seed + (question.id || '').charCodeAt(i);
+      seed = ((seed << 5) - seed + (question.id || '').charCodeAt(i)) >>> 0;
     }
     const shuffledDefinitions = [...defs];
     for (let i = shuffledDefinitions.length - 1; i > 0; i--) {
-      seed = (seed * 9301 + 49297) % 233280;
-      const rnd = seed / 233280;
+      seed = (Math.imul(seed, 9301) + 49297) >>> 0;
+      const rnd = (seed % 233280) / 233280;
       const j = Math.floor(rnd * (i + 1));
       [shuffledDefinitions[i], shuffledDefinitions[j]] = [shuffledDefinitions[j], shuffledDefinitions[i]];
     }
@@ -173,19 +185,20 @@ export function stripAnswerKey(question: Question): Question {
       ...rest,
       correctAnswerHash,
       terms,
-      shuffledDefinitions,
+      shuffledDefinitions: shuffledDefinitions.filter((d): d is string => typeof d === 'string' && d.trim().length > 0),
     } as MatchingQuestion;
   }
 
   if (question.question_type === 'ordering') {
-    const shuffledOptions = [...(question.options || [])];
+    const rawOptions = (question.options || []).filter((opt: any) => typeof opt === 'string' && opt.trim().length > 0);
+    const shuffledOptions = [...rawOptions];
     let seed = 0;
     for (let i = 0; i < (question.id || '').length; i++) {
-      seed = (seed << 5) - seed + (question.id || '').charCodeAt(i);
+      seed = ((seed << 5) - seed + (question.id || '').charCodeAt(i)) >>> 0;
     }
     for (let i = shuffledOptions.length - 1; i > 0; i--) {
-      seed = (seed * 9301 + 49297) % 233280;
-      const rnd = seed / 233280;
+      seed = (Math.imul(seed, 9301) + 49297) >>> 0;
+      const rnd = (seed % 233280) / 233280;
       const j = Math.floor(rnd * (i + 1));
       [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
     }

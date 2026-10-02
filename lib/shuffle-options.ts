@@ -139,13 +139,19 @@ export function shuffleQuestionOptions(
     }
 
     case 'matching': {
-      const defs: string[] = Array.isArray(question.shuffledDefinitions) && question.shuffledDefinitions.length > 0
+      const rawDefs: string[] = Array.isArray(question.shuffledDefinitions) && question.shuffledDefinitions.length > 0
         ? question.shuffledDefinitions
         : Array.isArray(question.terms) && Array.isArray(question.correct_answer)
         ? (question.correct_answer as string[]).map((p: string) => p.split('|').slice(1).join('|').trim())
         : [];
 
-      if (defs.length <= 1) return question;
+      const defs = rawDefs.map(d => String(d || '').trim()).filter(Boolean);
+      if (defs.length <= 1) {
+        return {
+          ...question,
+          shuffledDefinitions: defs
+        };
+      }
 
       const seededShuffledDefs = seededShuffle(defs, `${seed}_defs`);
       return {

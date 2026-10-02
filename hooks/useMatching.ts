@@ -42,17 +42,20 @@ export function useMatching({
   const isEvaluated = Boolean(evaluation);
   const isInputDisabled = disabled || isEvaluated;
 
-  const terms = question.terms || [];
-  const shuffledDefs = question.shuffledDefinitions || [];
+  const terms = (question.terms || []).map((t) => String(t || '').trim()).filter(Boolean);
+  const shuffledDefs = (question.shuffledDefinitions || [])
+    .map((d) => String(d || '').trim())
+    .filter(Boolean);
 
   const currentPairs: string[] = Array.isArray(value) ? (value as string[]) : [];
   const termToDef = new Map<string, string>();
   const defToTerm = new Map<string, string>();
 
   currentPairs.forEach((pair) => {
+    if (typeof pair !== 'string') return;
     const [tStr, ...rest] = pair.split('|');
     const d = rest.join('|');
-    if (tStr && d) {
+    if (tStr && d && tStr.trim() && d.trim()) {
       termToDef.set(tStr.trim(), d.trim());
       defToTerm.set(d.trim(), tStr.trim());
     }
@@ -65,7 +68,7 @@ export function useMatching({
       if (typeof p === 'string') {
         const [tStr, ...rest] = p.split('|');
         const d = rest.join('|');
-        if (tStr && d) {
+        if (tStr && d && tStr.trim() && d.trim()) {
           correctPairsSet.add(`${tStr.trim()}|${d.trim()}`);
         }
       }
@@ -74,38 +77,52 @@ export function useMatching({
 
   const pairMatch = (term: string, def: string) => {
     if (isInputDisabled) return;
+    const cleanTerm = term.trim();
+    const cleanDef = def.trim();
+    if (!cleanTerm || !cleanDef) return;
+
     const filtered = currentPairs.filter((p) => {
+      if (typeof p !== 'string') return false;
       const [tStr, ...rest] = p.split('|');
       const d = rest.join('|');
-      return tStr.trim() !== term.trim() && d.trim() !== def.trim();
+      return tStr.trim() !== cleanTerm && d.trim() !== cleanDef;
     });
-    onChange([...filtered, `${term}|${def}`]);
+    onChange([...filtered, `${cleanTerm}|${cleanDef}`]);
   };
 
   const handleUnpairTerm = (term: string, e?: React.MouseEvent) => {
     if (isInputDisabled) return;
     if (e) e.stopPropagation();
+    const cleanTerm = term.trim();
     const filtered = currentPairs.filter((p) => {
+      if (typeof p !== 'string') return false;
       const [tStr] = p.split('|');
-      return tStr.trim() !== term.trim();
+      return tStr.trim() !== cleanTerm;
     });
     onChange(filtered);
   };
 
   const handleDefClick = (def: string) => {
-    if (isInputDisabled || !isTouch) return;
-    if (defToTerm.has(def)) return; // Already used
-    if (selectedDef === def) {
-      setSelectedDef(null);
+    if (isInputDisabled) return;
+    const cleanDef = def.trim();
+    if (!cleanDef) return;
+    if (defToTerm.has(cleanDef)) return; // Already allocated
+    if (selectedDef === cleanDef) {
+      setSelectedDef(null); // Deselect on second click
     } else {
-      setSelectedDef(def);
+      setSelectedDef(cleanDef); // Highlight selected
     }
   };
 
   const handleTermSlotClick = (term: string) => {
-    if (isInputDisabled || !isTouch || !selectedDef) return;
-    pairMatch(term, selectedDef);
-    setSelectedDef(null);
+    if (isInputDisabled) return;
+    const cleanTerm = term.trim();
+    if (!cleanTerm) return;
+
+    if (selectedDef) {
+      pairMatch(cleanTerm, selectedDef);
+      setSelectedDef(null);
+    }
   };
 
   return {

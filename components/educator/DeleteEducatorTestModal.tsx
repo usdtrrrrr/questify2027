@@ -30,6 +30,7 @@ export function DeleteEducatorTestModal({
 
   React.useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStep(1);
     }
   }, [isOpen]);
