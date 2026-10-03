@@ -91,14 +91,20 @@ export function LevelCategoryCards({
           const IconComponent = theme.Icon;
           const isOther = !item.category || item.category === 'other' || item.category === 'Khác';
 
-          const defaultDesc = isOther
+          let defaultDesc = isOther
             ? t('quests.categoryOtherDesc', undefined, 'Các bài thi tổng hợp hoặc chưa phân cấp độ')
-            : item.category.toLowerCase().includes('level 1')
-            ? t('quests.level1Desc', undefined, 'Căn bản Công nghệ thông tin & Kỹ thuật số')
-            : item.category.toLowerCase().includes('level 2')
-            ? t('quests.level2Desc', undefined, 'Nền tảng Ứng dụng & Kỹ năng Kỹ thuật số')
-            : t('quests.level3Desc', undefined, 'Cuộc sống Số & Kỹ năng Số Chuyên sâu')
             : (isVi ? 'Bài thi đánh giá năng lực theo chuyên đề' : 'Thematic competency assessment test');
+
+          if (!isOther) {
+            const lowerCat = item.category.toLowerCase();
+            if (lowerCat.includes('level 1') || lowerCat.includes('lv1')) {
+              defaultDesc = t('quests.level1Desc', undefined, 'Căn bản Công nghệ thông tin & Kỹ thuật số');
+            } else if (lowerCat.includes('level 2') || lowerCat.includes('lv2')) {
+              defaultDesc = t('quests.level2Desc', undefined, 'Nền tảng Ứng dụng & Kỹ năng Kỹ thuật số');
+            } else if (lowerCat.includes('level 3') || lowerCat.includes('lv3')) {
+              defaultDesc = t('quests.level3Desc', undefined, 'Cuộc sống Số & Kỹ năng Số Chuyên sâu');
+            }
+          }
 
           return (
             <button

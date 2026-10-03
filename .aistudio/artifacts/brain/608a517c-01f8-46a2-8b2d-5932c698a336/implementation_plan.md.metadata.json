@@ -1,6 +1,6 @@
 {
-  "summary":  "Implementation plan for testCategory field, reusable selector component, DB migration, and 2-step /quests Level selection catalog flow:\n- Adds testCategory to test schema in TestSummary, LevelSummary, and repository methods without modifying question documents.\n- Creates a reusable styled TestCategorySelect dropdown with predefined levels and custom input option (appearance-none + custom icon, strictly styled).\n- Integrates TestCategorySelect into both Admin and Educator test create/edit forms.\n- Migrates existing test documents from Level 1/2/3 and LV1/2/3 tags to testCategory, leaving tests without level tags empty.\n- Re-architects /quests into a 2-step dynamic Level selection catalog with large category cards in Step 1 and category-filtered grid in Step 2 with URL sync (?category=Level%201) and back button.",
-  "updatedAt":  "2026-10-03T00:41:22.739858736Z",
+  "summary":  "Implementation plan for fixing matching question drag-and-drop and click-to-match state conflicts, stuck orange highlight borders, and pool allocation sync.",
+  "updatedAt":  "2026-10-03T04:30:07.468567873Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
