@@ -6,13 +6,14 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
-import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Compass, Clock, KeyRound, Loader2, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestCard } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
+import { LevelCategoryCards } from '@/components/quests/LevelCategoryCards';
 
 interface QuestsListClientProps {
   levels: LevelSummary[];
@@ -67,37 +68,95 @@ export function QuestsListClient({
     setToastMessage(t('quests.discardSuccessToast', undefined, 'Đã hủy bài làm dở'));
   };
 
-  // Calculate unique available categories across all levels
+  const searchParams = useSearchParams();
+  const selectedCategoryQuery = searchParams.get('category') || '';
+
+  // Group levels by testCategory for Step 1
+  const levelCategoriesSummary = useMemo(() => {
+    const map = new Map<string, LevelSummary[]>();
+    const otherLevels: LevelSummary[] = [];
+
+    levels.forEach((level) => {
+      const tc = level.testCategory ? level.testCategory.trim() : '';
+      if (tc) {
+        const existing = map.get(tc) || [];
+        existing.push(level);
+        map.set(tc, existing);
+      } else {
+        otherLevels.push(level);
+      }
+    });
+
+    const result: { category: string; displayName: string; count: number }[] = [];
+    const sortedKeys = Array.from(map.keys()).sort((a, b) => {
+      if (a.toLowerCase().includes('level 1') || a.toLowerCase().includes('lv1')) return -1;
+      if (b.toLowerCase().includes('level 1') || b.toLowerCase().includes('lv1')) return 1;
+      return a.localeCompare(b);
+    });
+
+    sortedKeys.forEach((cat) => {
+      const list = map.get(cat)!;
+      result.push({
+        category: cat,
+        displayName: cat,
+        count: list.length
+      });
+    });
+
+    if (otherLevels.length > 0) {
+      result.push({
+        category: 'other',
+        displayName: t('quests.categoryOther', undefined, 'Khác'),
+        count: otherLevels.length
+      });
+    }
+
+    return result;
+  }, [levels, t]);
+
+  // Active levels for Step 2
+  const activeLevels = useMemo(() => {
+    if (!selectedCategoryQuery) return levels;
+    if (selectedCategoryQuery === 'other') {
+      return levels.filter((l) => !l.testCategory || l.testCategory.trim() === '');
+    }
+    return levels.filter((l) => l.testCategory && l.testCategory.trim().toLowerCase() === selectedCategoryQuery.toLowerCase());
+  }, [levels, selectedCategoryQuery]);
+
+  // Calculate unique available categories across active levels
   const availableCategories = useMemo(() => {
     const catsSet = new Set<string>();
-    levels.forEach((level) => {
+    activeLevels.forEach((level) => {
       if (level.category && typeof level.category === 'string' && level.category.trim()) {
         catsSet.add(level.category.trim());
       }
     });
     return Array.from(catsSet).sort();
-  }, [levels]);
+  }, [activeLevels]);
 
-  // Calculate unique available tags across all levels
+  // Calculate unique available tags across active levels, stripping Level tags
   const availableTags = useMemo(() => {
     const tagsSet = new Set<string>();
-    levels.forEach((level) => {
+    activeLevels.forEach((level) => {
       if (Array.isArray(level.tags)) {
         level.tags.forEach((tag) => {
           if (typeof tag === 'string' && tag.trim().length > 0) {
-            tagsSet.add(tag.trim());
+            const trimmed = tag.trim();
+            if (!/^(level\s*\d+|lv\d+|#level\s*\d+)/i.test(trimmed)) {
+              tagsSet.add(trimmed);
+            }
           }
         });
       }
     });
     return Array.from(tagsSet);
-  }, [levels]);
+  }, [activeLevels]);
 
-  // Filter & Sort levels
+  // Filter & Sort active levels
   const filteredAndSortedLevels = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     
-    let result = levels.filter((level) => {
+    let result = activeLevels.filter((level) => {
       // 1. Search Query
       if (query) {
         const matchesName = (level.name || '').toLowerCase().includes(query);
@@ -138,10 +197,9 @@ export function QuestsListClient({
         const durB = (b as any).timeLimitMinutes || (b.duration ? parseInt(String(b.duration), 10) : 0) || 0;
         return durB - durA;
       }
-      // default: newest / priority
       return 0;
     });
-  }, [levels, searchQuery, categoryFilter, selectedTag, sortBy]);
+  }, [activeLevels, searchQuery, categoryFilter, selectedTag, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAndSortedLevels.length / pageSize));
   const currentPage = Math.min(Math.max(1, page), totalPages);

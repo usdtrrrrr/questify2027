@@ -98,5 +98,15 @@ export const quests = {
     guestTestModeBlockedError: 'Official Test Mode requires logging in to record authentic scores and gradebook progress.',
     previewBannerTitle: 'Preview Mode: Unpublished Test',
     previewBannerSubtitle: 'You are previewing as Admin / Creator. This attempt will not affect student gradebook records.',
-    previewBadge: 'Preview'
+    previewBadge: 'Preview',
+    chooseLevelTitle: 'Choose Assessment Level',
+    chooseLevelSubtitle: 'Select a level to explore matching tests and knowledge challenges',
+    backToLevels: 'Back to Levels',
+    viewingCategory: 'Viewing: {category}',
+    testsCount: '{count} tests',
+    categoryOther: 'Other',
+    categoryOtherDesc: 'General or uncategorized assessment tests',
+    level1Desc: 'Technology Basics & Digital Fundamentals',
+    level2Desc: 'Digital Applications & Foundation Skills',
+    level3Desc: 'Digital Living & Advanced Competencies'
   };
