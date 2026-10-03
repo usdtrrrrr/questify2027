@@ -75,11 +75,18 @@ export function useMatching({
     });
   }
 
+  // Automatically clear selectedDef if it has been allocated to a term
+  if (selectedDef && defToTerm.has(selectedDef.trim())) {
+    setSelectedDef(null);
+  }
+
   const pairMatch = (term: string, def: string) => {
     if (isInputDisabled) return;
     const cleanTerm = term.trim();
     const cleanDef = def.trim();
     if (!cleanTerm || !cleanDef) return;
+
+    setSelectedDef(null);
 
     const filtered = currentPairs.filter((p) => {
       if (typeof p !== 'string') return false;
@@ -93,6 +100,7 @@ export function useMatching({
   const handleUnpairTerm = (term: string, e?: React.MouseEvent) => {
     if (isInputDisabled) return;
     if (e) e.stopPropagation();
+    setSelectedDef(null);
     const cleanTerm = term.trim();
     const filtered = currentPairs.filter((p) => {
       if (typeof p !== 'string') return false;
@@ -125,12 +133,19 @@ export function useMatching({
     }
   };
 
+  const handleSetDraggedDef = (def: string | null) => {
+    if (def !== null) {
+      setSelectedDef(null);
+    }
+    setDraggedDef(def);
+  };
+
   return {
     isTouch,
     selectedDef,
     setSelectedDef,
     draggedDef,
-    setDraggedDef,
+    setDraggedDef: handleSetDraggedDef,
     dragOverTerm,
     setDragOverTerm,
     isEvaluated,

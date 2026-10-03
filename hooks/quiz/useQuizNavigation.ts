@@ -23,6 +23,8 @@ interface UseQuizNavigationProps {
   setEvaluations: React.Dispatch<React.SetStateAction<Record<string, SingleQuestionEvaluation>>>;
   setPerfectResetCount: React.Dispatch<React.SetStateAction<number>>;
   setQuestions: React.Dispatch<React.SetStateAction<Question[]>>;
+  currentIndex: number;
+  setCurrentIndex: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export function useQuizNavigation({
@@ -43,9 +45,10 @@ export function useQuizNavigation({
   setAnswers,
   setEvaluations,
   setPerfectResetCount,
-  setQuestions
+  setQuestions,
+  currentIndex,
+  setCurrentIndex
 }: UseQuizNavigationProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
 
   const toggleFlag = useCallback((qId: string) => {
@@ -114,12 +117,13 @@ export function useQuizNavigation({
     setAnswers,
     setEvaluations,
     setPerfectResetCount,
-    setQuestions
+    setQuestions,
+    setCurrentIndex
   ]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex(prev => prev > 0 ? prev - 1 : prev);
-  }, []);
+  }, [setCurrentIndex]);
 
   // Keyboard navigation shortcuts
   useEffect(() => {

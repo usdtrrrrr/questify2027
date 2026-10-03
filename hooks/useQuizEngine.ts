@@ -1,7 +1,7 @@
 // hooks/useQuizEngine.ts — Main orchestrator hook for quiz runner engine
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Question } from '@/lib/types';
 import { shuffleQuestionOptions, generateQuestionSeed } from '@/lib/shuffle-options';
 import { useQuestTimer } from './useQuestTimer';
@@ -29,6 +29,8 @@ export function useQuizEngine(
     preview
   });
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+
   // Deterministic seeded shuffling of options, statements, and definitions
   const displayedQuestions: Question[] = useMemo(() => {
     if (!init.currentAttemptId || init.questions.length === 0) return init.questions;
@@ -48,19 +50,34 @@ export function useQuizEngine(
     currentAttemptId: init.currentAttemptId,
     activeMode: init.activeMode,
     questions: displayedQuestions,
-    currentIndex: 0,
+    currentIndex,
     answers: init.answers,
     bestStreak: init.bestStreak,
     setBestStreak: init.setBestStreak,
     setWrongByQuestion: init.setWrongByQuestion
   });
 
-  // 3. Answers management and background auto-save hook
+  const handleSubmitRef = useRef<() => Promise<void>>(() => Promise.resolve());
+
+  // 3. Quest timer
+  const questTimer = useQuestTimer({
+    mode: init.activeMode,
+    startedAt: init.startedAtTime,
+    rawDuration: init.testDuration,
+    onTimeExpired: useCallback(() => {
+      if (init.activeMode === 'test') {
+        handleSubmitRef.current();
+      }
+    }, [init.activeMode]),
+    isCompleted: false
+  });
+
+  // 4. Answers management and background auto-save hook
   const answersManager = useQuizAnswers({
     currentAttemptId: init.currentAttemptId,
     activeMode: init.activeMode,
     questions: displayedQuestions,
-    currentIndex: 0,
+    currentIndex,
     answers: init.answers,
     setAnswers: init.setAnswers,
     trainFinished: false,
@@ -68,7 +85,7 @@ export function useQuizEngine(
     setTotalTimeSeconds: init.setTotalTimeSeconds
   });
 
-  // 4. Submission, retry practice, and completion lifecycle hook
+  // 5. Submission, retry practice, and completion lifecycle hook
   const submission = useQuizSubmission({
     testId,
     providedCode,
@@ -84,11 +101,12 @@ export function useQuizEngine(
     totalTimeSeconds: init.totalTimeSeconds,
     perfectResetCount: init.perfectResetCount,
     wrongByQuestion: init.wrongByQuestion,
+    timerTotalTimeSeconds: questTimer.totalTimeSeconds,
     lastSavedAnswersRef: answersManager.lastSavedAnswersRef,
     setQuestions: init.setQuestions,
     setAnswers: init.setAnswers,
     setEvaluations: evaluation.setEvaluations,
-    setCurrentIndex: () => {},
+    setCurrentIndex,
     setStreak: evaluation.setStreak,
     setBestStreak: init.setBestStreak,
     setFirstTryResults: evaluation.setFirstTryResults,
@@ -102,7 +120,11 @@ export function useQuizEngine(
     setLoading: init.setLoading
   });
 
-  // 5. Navigation and keyboard controls hook
+  useEffect(() => {
+    handleSubmitRef.current = submission.handleSubmit;
+  }, [submission.handleSubmit]);
+
+  // 6. Navigation and keyboard controls hook
   const navigation = useQuizNavigation({
     activeMode: init.activeMode,
     questions: displayedQuestions,
@@ -121,20 +143,9 @@ export function useQuizEngine(
     setAnswers: init.setAnswers,
     setEvaluations: evaluation.setEvaluations,
     setPerfectResetCount: init.setPerfectResetCount,
-    setQuestions: init.setQuestions
-  });
-
-  // 6. Quest timer
-  const questTimer = useQuestTimer({
-    mode: init.activeMode,
-    startedAt: init.startedAtTime,
-    rawDuration: init.testDuration,
-    onTimeExpired: useCallback(() => {
-      if (init.activeMode === 'test' && !submission.submitting && !submission.trainFinished) {
-        submission.handleSubmit();
-      }
-    }, [init.activeMode, submission]),
-    isCompleted: Boolean(submission.trainFinished || submission.submitting)
+    setQuestions: init.setQuestions,
+    currentIndex,
+    setCurrentIndex
   });
 
   return {

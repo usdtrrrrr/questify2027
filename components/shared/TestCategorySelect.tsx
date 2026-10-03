@@ -34,6 +34,7 @@ export function TestCategorySelect({
 
   useEffect(() => {
     if (!PREDEFINED_CATEGORIES.includes(value) && value.trim().length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsCustomMode(true);
       setCustomValue(value);
     } else if (value === '' || PREDEFINED_CATEGORIES.includes(value)) {

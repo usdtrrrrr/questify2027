@@ -42,7 +42,7 @@ async function runMigration() {
   let emptyCount = 0;
 
   for (const test of tests) {
-    const deducedCategory = deduceTestCategory(test);
+    const deducedCategory = deduceTestCategory(test as any);
 
     // Save sample before
     if (sampleBefore.length < 5) {

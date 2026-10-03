@@ -25,6 +25,7 @@ export function MatchingDefinitionCard({
   onDragStart,
   onDragEnd
 }: MatchingDefinitionCardProps) {
+  const dragStartedRef = React.useRef(false);
   const cleanDef = def?.trim();
   if (!cleanDef) return null;
 
@@ -48,11 +49,21 @@ export function MatchingDefinitionCard({
       draggable={!isInputDisabled}
       onDragStart={(e) => {
         if (isInputDisabled) return;
+        dragStartedRef.current = true;
         onDragStart(cleanDef, e);
       }}
-      onDragEnd={onDragEnd}
+      onDragEnd={() => {
+        onDragEnd();
+        setTimeout(() => {
+          dragStartedRef.current = false;
+        }, 150);
+      }}
       onClick={() => {
         if (isInputDisabled) return;
+        if (dragStartedRef.current) {
+          dragStartedRef.current = false;
+          return;
+        }
         onSelect(cleanDef);
       }}
       className={defClasses}
