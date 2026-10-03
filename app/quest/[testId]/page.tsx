@@ -12,6 +12,7 @@ import { QuestSubmitModal } from '@/components/quest/QuestSubmitModal';
 import { QuestSidebar } from '@/components/quest/QuestSidebar';
 import { GuestNameModal } from '@/components/quest/GuestNameModal';
 import { StreakFloatUp } from '@/components/quest/StreakFloatUp';
+import { QuestCompletedAttemptView } from '@/components/quest/QuestCompletedAttemptView';
 import { QuestAccessErrorView } from '@/components/quest/QuestAccessErrorView';
 import { QuestEmptyView } from '@/components/quest/QuestEmptyView';
 import { QuestHeader } from '@/components/quest/QuestHeader';
@@ -59,6 +60,17 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
       <div className="w-full max-w-5xl mx-auto self-center flex items-center justify-center flex-1">
         <div className="text-primary font-black animate-pulse text-xl">{t('questRunner.initializing')}</div>
       </div>
+    );
+  }
+
+  if (engine.isCompletedAttempt) {
+    return (
+      <QuestCompletedAttemptView
+        testId={testId}
+        testTitle={engine.testTitle}
+        resultId={engine.completedResultId}
+        attemptId={engine.completedAttemptId}
+      />
     );
   }
 

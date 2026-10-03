@@ -2,6 +2,7 @@
 'use server';
 
 import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
+import { connectToDatabase } from '@/lib/repository/db';
 import { Question, stripAnswerKey } from '@/lib/types';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
@@ -29,6 +30,9 @@ export interface QuestDataResult {
   attempt?: QuestAttemptData | null;
   isPreview?: boolean;
   isDraft?: boolean;
+  isCompletedAttempt?: boolean;
+  completedResultId?: string | null;
+  completedAttemptId?: string | null;
 }
 
 export async function getLevelQuestions(testId: string): Promise<Question[]> {
@@ -97,8 +101,33 @@ export async function getQuestData(
       throw new Error('Quest attempt does not match this test.');
     }
 
+    const isLive = test ? (test.is_published !== false && test.isLive !== false) : true;
+    const allowedModes = (test && Array.isArray(test.allowedModes) && test.allowedModes.length > 0)
+      ? test.allowedModes
+      : ['test', 'train'];
+
     if (attempt.status === 'completed') {
-      throw new Error('ATTEMPT_ALREADY_COMPLETED');
+      const { db } = await connectToDatabase();
+      const resultDoc = await db.collection('results').findOne({
+        $or: [
+          { attemptId: attemptId },
+          { attemptId: attempt._id.toString() }
+        ]
+      });
+      const resolvedResultId = resultDoc?._id ? resultDoc._id.toString() : attemptId;
+
+      return {
+        questions: [],
+        allowedModes,
+        testTitle: test?.title || testId,
+        duration: test?.duration || '45m',
+        attempt: null,
+        isPreview: isPreviewRequested || !isLive,
+        isDraft: !isLive,
+        isCompletedAttempt: true,
+        completedAttemptId: attemptId,
+        completedResultId: resolvedResultId
+      };
     }
 
     if (attempt.userId && attempt.userId !== 'anonymous') {

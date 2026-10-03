@@ -526,9 +526,11 @@ export class MongoResultsRepository {
     const cleanId = id.trim();
     const { db } = await connectToDatabase();
 
-    let query: any = { _id: cleanId };
+    let query: any;
     if (ObjectId.isValid(cleanId) && cleanId.length === 24) {
-      query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }] };
+      query = { $or: [{ _id: new ObjectId(cleanId) }, { _id: cleanId }, { attemptId: cleanId }] };
+    } else {
+      query = { $or: [{ _id: cleanId }, { attemptId: cleanId }] };
     }
 
     const doc = await db.collection('results').findOne(query);

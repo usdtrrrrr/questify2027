@@ -34,5 +34,9 @@ export const questRunner = {
     restartPracticeBtn: 'Practice Again',
     startOfficialFromTrainBtn: 'Take Official Test Now',
     retryBtn: 'Retry Connection',
-    networkError: 'Unable to connect to the test server. Please check your internet connection and try again.'
+    networkError: 'Unable to connect to the test server. Please check your internet connection and try again.',
+    completedAttemptTitle: 'This assessment has been completed',
+    completedAttemptDesc: 'This attempt has been submitted and finalized. You can view the results if you are authorized, or return to the quests list.',
+    viewResultsBtn: 'View Results',
+    backToQuestsBtn: 'Back to Quests'
   };

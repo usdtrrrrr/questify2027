@@ -58,6 +58,7 @@ export function useQuizEngine(
   });
 
   const handleSubmitRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const lastSavedAnswersRef = useRef<string>('');
 
   // 3. Quest timer
   const questTimer = useQuestTimer({
@@ -72,20 +73,7 @@ export function useQuizEngine(
     isCompleted: false
   });
 
-  // 4. Answers management and background auto-save hook
-  const answersManager = useQuizAnswers({
-    currentAttemptId: init.currentAttemptId,
-    activeMode: init.activeMode,
-    questions: displayedQuestions,
-    currentIndex,
-    answers: init.answers,
-    setAnswers: init.setAnswers,
-    trainFinished: false,
-    loading: init.loading,
-    setTotalTimeSeconds: init.setTotalTimeSeconds
-  });
-
-  // 5. Submission, retry practice, and completion lifecycle hook
+  // 4. Submission, retry practice, and completion lifecycle hook
   const submission = useQuizSubmission({
     testId,
     providedCode,
@@ -102,7 +90,7 @@ export function useQuizEngine(
     perfectResetCount: init.perfectResetCount,
     wrongByQuestion: init.wrongByQuestion,
     timerTotalTimeSeconds: questTimer.totalTimeSeconds,
-    lastSavedAnswersRef: answersManager.lastSavedAnswersRef,
+    lastSavedAnswersRef,
     setQuestions: init.setQuestions,
     setAnswers: init.setAnswers,
     setEvaluations: evaluation.setEvaluations,
@@ -118,6 +106,20 @@ export function useQuizEngine(
     setActiveMode: init.setActiveMode,
     setAccessError: init.setAccessError,
     setLoading: init.setLoading
+  });
+
+  // 5. Answers management and background auto-save hook
+  const answersManager = useQuizAnswers({
+    currentAttemptId: init.currentAttemptId,
+    activeMode: init.activeMode,
+    questions: displayedQuestions,
+    currentIndex,
+    answers: init.answers,
+    setAnswers: init.setAnswers,
+    trainFinished: submission.trainFinished,
+    loading: init.loading,
+    setTotalTimeSeconds: init.setTotalTimeSeconds,
+    lastSavedAnswersRef
   });
 
   useEffect(() => {
@@ -170,6 +172,9 @@ export function useQuizEngine(
     setShowGuestModal: init.setShowGuestModal,
     handleGuestNameSubmit: init.handleGuestNameSubmit,
     isPreview: init.isPreview,
+    isCompletedAttempt: init.isCompletedAttempt,
+    completedResultId: init.completedResultId,
+    completedAttemptId: init.completedAttemptId,
     evaluations: evaluation.evaluations,
     isCheckingSingle: evaluation.isCheckingSingle,
     trainFinished: submission.trainFinished,

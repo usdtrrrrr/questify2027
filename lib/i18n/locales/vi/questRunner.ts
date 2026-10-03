@@ -34,5 +34,9 @@ export const questRunner = {
     restartPracticeBtn: 'Luyện tập Lại',
     startOfficialFromTrainBtn: 'Bắt đầu Thi Chính thức Ngay',
     retryBtn: 'Thử lại kết nối',
-    networkError: 'Không thể kết nối đến máy chủ bài thi. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    networkError: 'Không thể kết nối đến máy chủ bài thi. Vui lòng kiểm tra kết nối mạng và thử lại.',
+    completedAttemptTitle: 'Bài này đã được hoàn thành',
+    completedAttemptDesc: 'Lượt làm bài này đã được nộp và kết thúc. Bạn có thể xem kết quả nếu có quyền truy cập, hoặc quay lại danh sách bài thi.',
+    viewResultsBtn: 'Xem kết quả',
+    backToQuestsBtn: 'Về danh sách bài'
   };

@@ -13,6 +13,7 @@ interface UseQuizAnswersProps {
   trainFinished: boolean;
   loading: boolean;
   setTotalTimeSeconds: React.Dispatch<React.SetStateAction<number>>;
+  lastSavedAnswersRef?: React.MutableRefObject<string>;
 }
 
 export function useQuizAnswers({
@@ -24,10 +25,12 @@ export function useQuizAnswers({
   setAnswers,
   trainFinished,
   loading,
-  setTotalTimeSeconds
+  setTotalTimeSeconds,
+  lastSavedAnswersRef: externalLastSavedAnswersRef
 }: UseQuizAnswersProps) {
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const lastSavedAnswersRef = useRef<string>('');
+  const internalLastSavedAnswersRef = useRef<string>('');
+  const lastSavedAnswersRef = externalLastSavedAnswersRef || internalLastSavedAnswersRef;
 
   const handleAnswerChange = useCallback((val: unknown) => {
     const currentQ = questions[currentIndex];

@@ -35,6 +35,9 @@ export function useQuizInit({
   const [showModePicker, setShowModePicker] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [isPreview, setIsPreview] = useState<boolean>(isPreviewParam);
+  const [isCompletedAttempt, setIsCompletedAttempt] = useState<boolean>(false);
+  const [completedResultId, setCompletedResultId] = useState<string | null>(null);
+  const [completedAttemptId, setCompletedAttemptId] = useState<string | null>(null);
   const pendingModeRef = useRef<'train' | 'test' | 'perfect' | null>(null);
 
   const [startedAtTime, setStartedAtTime] = useState<Date | null>(null);
@@ -71,6 +74,15 @@ export function useQuizInit({
           setTestTitle(data.testTitle);
           setAllowedModes(data.allowedModes);
           setIsPreview(Boolean(data.isPreview || data.isDraft || isPreviewParam));
+
+          if (data.isCompletedAttempt) {
+            setIsCompletedAttempt(true);
+            setCompletedResultId(data.completedResultId || null);
+            setCompletedAttemptId(data.completedAttemptId || queryAttemptId);
+            setLoading(false);
+            setShowModePicker(false);
+            return;
+          }
 
           const serverMode = data.attempt?.mode || 'test';
           setActiveMode(serverMode);
@@ -207,6 +219,9 @@ export function useQuizInit({
     showGuestModal,
     setShowGuestModal,
     isPreview,
+    isCompletedAttempt,
+    completedResultId,
+    completedAttemptId,
     pendingModeRef,
     startedAtTime,
     setStartedAtTime,
