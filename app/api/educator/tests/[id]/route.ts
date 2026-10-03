@@ -40,6 +40,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         title: test.title,
         description: test.description || '',
         category: test.category || 'General',
+        testCategory: test.testCategory || '',
         difficulty: test.difficulty || 'Medium',
         duration: test.duration || '40m',
         passing_threshold: passingThreshold,
@@ -90,6 +91,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.title !== undefined) updateFields.title = body.title.trim();
     if (body.description !== undefined) updateFields.description = body.description.trim();
     if (body.category !== undefined) updateFields.category = body.category.trim();
+    if (body.testCategory !== undefined) updateFields.testCategory = typeof body.testCategory === 'string' ? body.testCategory.trim() : '';
     if (body.difficulty !== undefined) updateFields.difficulty = body.difficulty;
     if (body.duration !== undefined) updateFields.duration = body.duration;
     if (body.passing_threshold !== undefined) updateFields.passing_threshold = Number(body.passing_threshold);

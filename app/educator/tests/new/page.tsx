@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Plus, X, ChevronDown, BookOpen, CheckSquare, Zap, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { AlertModal } from '@/components/shared/AlertModal';
+import { TestCategorySelect } from '@/components/shared/TestCategorySelect';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -16,6 +17,7 @@ export default function NewEducatorTestPage() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    testCategory: '',
     tags: [] as string[],
     difficulty: 'Medium',
     duration: '40m',
@@ -237,6 +239,12 @@ export default function NewEducatorTestPage() {
             className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium resize-y"
           />
         </div>
+
+        <TestCategorySelect
+          value={formData.testCategory}
+          onChange={(val) => setFormData(prev => ({ ...prev, testCategory: val }))}
+          id="new-test-category"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>

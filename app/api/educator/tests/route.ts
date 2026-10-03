@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, category, tags, difficulty, duration, passing_threshold, allowedUsers, allowedModes, accessCode } = body;
+    const { title, description, category, testCategory, tags, difficulty, duration, passing_threshold, allowedUsers, allowedModes, accessCode } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
@@ -75,6 +75,7 @@ export async function POST(req: Request) {
       title: cleanTitle,
       description: description ? description.trim() : '',
       category: category ? category.trim() : 'General',
+      testCategory: typeof testCategory === 'string' ? testCategory.trim() : '',
       tags: cleanTags,
       difficulty: difficulty || 'Medium',
       duration: duration ? duration.trim() : '40m',

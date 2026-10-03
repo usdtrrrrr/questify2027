@@ -28,6 +28,7 @@ export interface LevelSummary {
   isPublished?: boolean;
   createdBy?: string;
   creatorEmail?: string;
+  testCategory?: string;
 }
 
 export type UserStatus = 'active' | 'suspended' | 'inactive';
@@ -86,6 +87,7 @@ export interface TestSummary {
   submissionCount?: number;
   createdBy?: string;
   creatorEmail?: string;
+  testCategory?: string;
   createdAt?: string | Date;
 }
 

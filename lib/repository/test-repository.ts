@@ -104,7 +104,8 @@ export class MongoTestRepository {
         tags: Array.from(tagsSet),
         isPublished: testDoc ? testDoc.is_published !== false : true,
         createdBy: testDoc?.createdBy,
-        creatorEmail: testDoc?.creatorEmail
+        creatorEmail: testDoc?.creatorEmail,
+        testCategory: testDoc?.testCategory || ''
       };
 
       if (testDoc) {
@@ -357,6 +358,7 @@ export class MongoTestRepository {
         submissionCount: sCountMap[testId] || (t.id ? sCountMap[t.id] : 0) || 0,
         createdBy: t.createdBy,
         creatorEmail: t.createdBy ? (userMap[t.createdBy] || t.creatorEmail || (t.createdBy.includes('@') ? t.createdBy : 'Admin')) : (t.creatorEmail || 'System'),
+        testCategory: t.testCategory || '',
         createdAt: t.createdAt
       };
     });
@@ -414,6 +416,7 @@ export class MongoTestRepository {
           allowedUsers: [],
           allowedModes: ['test', 'train'],
           questionCount: qCount,
+          testCategory: '',
           createdAt: new Date()
         };
       }
@@ -459,6 +462,7 @@ export class MongoTestRepository {
       questionCount: Math.max(qCount, Array.isArray(test.questionIds) ? test.questionIds.length : 0),
       createdBy: test.createdBy,
       creatorEmail: test.creatorEmail,
+      testCategory: test.testCategory || '',
       createdAt: test.createdAt
     };
   }
@@ -547,6 +551,7 @@ export class MongoTestRepository {
       allowedGroups: Array.isArray(rest.allowedGroups) ? rest.allowedGroups : (Array.isArray(rest.groups) ? rest.groups : []),
       allowedGroupIds: Array.isArray(rest.allowedGroupIds) ? rest.allowedGroupIds : (Array.isArray(rest.allowedGroups) ? rest.allowedGroups : (Array.isArray(rest.groups) ? rest.groups : [])),
       allowedModes: validModes,
+      testCategory: typeof rest.testCategory === 'string' ? rest.testCategory.trim() : '',
       createdAt: rest.createdAt || new Date()
     };
 

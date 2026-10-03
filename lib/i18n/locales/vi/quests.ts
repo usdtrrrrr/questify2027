@@ -98,5 +98,15 @@ export const quests = {
     guestTestModeBlockedError: 'Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập tài khoản chính thức để đảm bảo tính xác thực và lưu kết quả vào hồ sơ học tập.',
     previewBannerTitle: 'Chế độ Xem trước: Bài thi chưa xuất bản',
     previewBannerSubtitle: 'Bạn đang xem trước với tư cách Quản trị viên / Tác giả. Lượt thi này không tính vào xếp hạng học sinh.',
-    previewBadge: 'Xem trước'
+    previewBadge: 'Xem trước',
+    chooseLevelTitle: 'Chọn Cấp Độ Đánh Giá',
+    chooseLevelSubtitle: 'Chọn một cấp độ để khám phá các bài thi và thử thách kiến thức tương ứng',
+    backToLevels: 'Quay lại chọn Cấp độ',
+    viewingCategory: 'Đang xem: {category}',
+    testsCount: '{count} bài thi',
+    categoryOther: 'Khác',
+    categoryOtherDesc: 'Các bài thi tổng hợp hoặc chưa phân cấp độ',
+    level1Desc: 'Căn bản Công nghệ thông tin & Kỹ thuật số',
+    level2Desc: 'Nền tảng Ứng dụng & Kỹ năng Kỹ thuật số',
+    level3Desc: 'Cuộc sống Số & Kỹ năng Số Chuyên sâu'
   };

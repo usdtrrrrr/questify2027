@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { Save, X, CheckCircle2, ChevronDown, BookOpen, CheckSquare, Zap, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { TestCategorySelect } from '@/components/shared/TestCategorySelect';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
 
@@ -16,6 +17,7 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
   const [formData, setFormData] = useState({
     title: test?.title || '',
     description: test?.description || '',
+    testCategory: test?.testCategory || '',
     tags: (Array.isArray(test?.tags) ? test.tags : []) as string[],
     difficulty: test?.difficulty || 'Medium',
     duration: test?.duration || '40m',
@@ -202,6 +204,12 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
           className="w-full px-4 py-3 bg-white text-ink border border-slate-200/90 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:shadow-md outline-none transition-all duration-200 ease-in-out text-sm font-medium resize-y"
         />
       </div>
+
+      <TestCategorySelect
+        value={formData.testCategory}
+        onChange={(val) => setFormData(prev => ({ ...prev, testCategory: val }))}
+        id="educator-edit-test-category"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>

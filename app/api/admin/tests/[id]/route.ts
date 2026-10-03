@@ -33,6 +33,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     updateFields.is_published = !!body.is_published;
   }
 
+  if (body.testCategory !== undefined) {
+    updateFields.testCategory = typeof body.testCategory === 'string' ? body.testCategory.trim() : '';
+  }
+
   if (body.tags !== undefined) {
     if (Array.isArray(body.tags)) {
       updateFields.tags = body.tags

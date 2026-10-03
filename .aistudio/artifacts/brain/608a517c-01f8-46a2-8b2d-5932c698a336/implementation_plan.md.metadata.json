@@ -1,6 +1,6 @@
 {
-  "summary":  "Implementation plan for Admin/Creator Preview Mode:\n- Refines checkTestAccessAsync and evaluateTestAccess in test-repository.ts to support preview=true for admins/creators on unpublished (is_published: false) tests.\n- Updates /quest/[testId] route, server actions, and useQuizInit to propagate preview=true and render an amber preview banner.\n- Tags preview attempts with isPreview: true to isolate them from official student analytics.\n- Enforces strict security so regular students and unauthenticated guests are blocked from draft tests.",
-  "updatedAt":  "2026-10-02T09:57:06.811423684Z",
+  "summary":  "Implementation plan for testCategory field, reusable selector component, DB migration, and 2-step /quests Level selection catalog flow:\n- Adds testCategory to test schema in TestSummary, LevelSummary, and repository methods without modifying question documents.\n- Creates a reusable styled TestCategorySelect dropdown with predefined levels and custom input option (appearance-none + custom icon, strictly styled).\n- Integrates TestCategorySelect into both Admin and Educator test create/edit forms.\n- Migrates existing test documents from Level 1/2/3 and LV1/2/3 tags to testCategory, leaving tests without level tags empty.\n- Re-architects /quests into a 2-step dynamic Level selection catalog with large category cards in Step 1 and category-filtered grid in Step 2 with URL sync (?category=Level%201) and back button.",
+  "updatedAt":  "2026-10-03T00:41:22.739858736Z",
   "requestFeedback":  true,
   "userFacing":  true
 }
