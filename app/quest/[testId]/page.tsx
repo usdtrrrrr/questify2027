@@ -24,13 +24,14 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
   const code = searchParams.get('code');
+  const preview = searchParams.get('preview');
   const { t } = useLanguage();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [showFloatUp, setShowFloatUp] = useState(false);
   const [floatUpTriggerKey, setFloatUpTriggerKey] = useState<number>(0);
 
-  const engine = useQuizEngine(testId, queryAttemptId, code);
+  const engine = useQuizEngine(testId, queryAttemptId, code, preview);
   const { data: session } = useSession();
   const userName = session?.user?.name || (session?.user as any)?.username || session?.user?.email || null;
 
@@ -124,6 +125,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         timerFormattedTime={engine.timerFormattedTime}
         timerIsUnderTwoMinutes={engine.timerIsUnderTwoMinutes}
         timerIsExpired={engine.timerIsExpired}
+        isPreview={engine.isPreview}
         onOpenSidebar={() => setIsSidebarOpen(true)}
       />
 

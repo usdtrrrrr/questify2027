@@ -1,4 +1,4 @@
-// hooks/quiz/useQuizInit.ts — Quest initialization and mode selection hook
+// hooks/quiz/useQuizInit.ts — Quest initialization, preview mode, and mode selection hook
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Question } from '@/lib/types';
@@ -10,14 +10,17 @@ interface UseQuizInitProps {
   testId: string;
   queryAttemptId: string | null;
   providedCode: string | null;
+  preview?: boolean | string | null;
 }
 
 export function useQuizInit({
   testId,
   queryAttemptId,
-  providedCode
+  providedCode,
+  preview
 }: UseQuizInitProps) {
   const router = useRouter();
+  const isPreviewParam = preview === true || preview === 'true';
 
   const rawQuestionsRef = useRef<Question[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -31,6 +34,7 @@ export function useQuizInit({
   const [accessError, setAccessError] = useState<string | null>(null);
   const [showModePicker, setShowModePicker] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
+  const [isPreview, setIsPreview] = useState<boolean>(isPreviewParam);
   const pendingModeRef = useRef<'train' | 'test' | 'perfect' | null>(null);
 
   const [startedAtTime, setStartedAtTime] = useState<Date | null>(null);
@@ -60,12 +64,13 @@ export function useQuizInit({
       setAccessError(null);
       try {
         if (queryAttemptId) {
-          const data = await getQuestData(testId, queryAttemptId, providedCode);
+          const data = await getQuestData(testId, queryAttemptId, providedCode, isPreviewParam);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
           setTestTitle(data.testTitle);
           setAllowedModes(data.allowedModes);
+          setIsPreview(Boolean(data.isPreview || data.isDraft || isPreviewParam));
 
           const serverMode = data.attempt?.mode || 'test';
           setActiveMode(serverMode);
@@ -85,17 +90,18 @@ export function useQuizInit({
           setQuestions(serverMode === 'train' ? [...data.questions] : shuffleArray(data.questions));
           setLoading(false);
         } else {
-          const data = await getQuestData(testId, null, providedCode);
+          const data = await getQuestData(testId, null, providedCode, isPreviewParam);
           if (!isMounted) return;
 
           rawQuestionsRef.current = data.questions;
           setTestTitle(data.testTitle);
+          setIsPreview(Boolean(data.isPreview || data.isDraft || isPreviewParam));
           const modes = Array.isArray(data.allowedModes) && data.allowedModes.length > 0 ? data.allowedModes : ['test'];
           setAllowedModes(modes);
 
           if (modes.length === 1) {
             const targetMode: 'train' | 'test' | 'perfect' = modes[0] === 'train' ? 'train' : modes[0] === 'perfect' ? 'perfect' : 'test';
-            const startData = await startQuestAttempt({ testId, mode: targetMode, code: providedCode });
+            const startData = await startQuestAttempt({ testId, mode: targetMode, code: providedCode, preview: isPreviewParam });
             if (!isMounted) return;
 
             setActiveMode(targetMode);
@@ -108,7 +114,8 @@ export function useQuizInit({
             setQuestions(targetMode === 'train' ? [...data.questions] : shuffleArray(data.questions));
 
             const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
-            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}${codeParam}`);
+            const previewParam = isPreviewParam ? '&preview=true' : '';
+            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}${codeParam}${previewParam}`);
             setLoading(false);
           } else {
             setQuestions([...data.questions]);
@@ -127,7 +134,7 @@ export function useQuizInit({
 
     initQuest();
     return () => { isMounted = false; };
-  }, [testId, queryAttemptId, providedCode, router, retryTrigger]);
+  }, [testId, queryAttemptId, providedCode, isPreviewParam, router, retryTrigger]);
 
   const handleSelectMode = async (mode: 'train' | 'test' | 'perfect', customGuestName?: string) => {
     try {
@@ -143,7 +150,7 @@ export function useQuizInit({
         }
       }
 
-      const data = await startQuestAttempt({ testId, mode, code: providedCode, guestName, guestSessionId });
+      const data = await startQuestAttempt({ testId, mode, code: providedCode, guestName, guestSessionId, preview: isPreviewParam });
       setActiveMode(mode);
       setCurrentAttemptId(data.attemptId);
       currentAttemptIdRef.current = data.attemptId;
@@ -156,7 +163,8 @@ export function useQuizInit({
       setQuestions(mode === 'test' ? shuffleArray(sourceQuestions) : [...sourceQuestions]);
 
       const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
-      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}`);
+      const previewParam = isPreviewParam ? '&preview=true' : '';
+      router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}${codeParam}${previewParam}`);
       setLoading(false);
     } catch (err: any) {
       console.error('Error selecting mode:', err);
@@ -198,6 +206,7 @@ export function useQuizInit({
     setShowModePicker,
     showGuestModal,
     setShowGuestModal,
+    isPreview,
     pendingModeRef,
     startedAtTime,
     setStartedAtTime,

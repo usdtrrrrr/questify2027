@@ -59,6 +59,7 @@ export interface TestSummary {
   _id: string;
   id: string;
   title: string;
+  name?: string;
   description?: string;
   category?: string;
   tags?: string[];
@@ -66,6 +67,7 @@ export interface TestSummary {
   duration?: string;
   passing_threshold?: number;
   is_published?: boolean;
+  isLive?: boolean;
   visibility?: 'public' | 'private' | 'code';
   accessControl?: 'public' | 'restricted' | string;
   isPublic?: boolean;

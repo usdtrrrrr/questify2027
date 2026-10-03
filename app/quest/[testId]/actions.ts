@@ -1,4 +1,4 @@
-// app/quest/[testId]/actions.ts — Server actions for fetching quest data and validating attempt access
+// app/quest/[testId]/actions.ts — Server actions for fetching quest data, preview mode, and attempt validation
 'use server';
 
 import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
@@ -27,6 +27,8 @@ export interface QuestDataResult {
   duration?: string;
   durationMinutes?: number;
   attempt?: QuestAttemptData | null;
+  isPreview?: boolean;
+  isDraft?: boolean;
 }
 
 export async function getLevelQuestions(testId: string): Promise<Question[]> {
@@ -42,7 +44,8 @@ export async function getTestQuestions(testId: string): Promise<Question[]> {
 export async function getQuestData(
   testId: string,
   attemptId?: string | null,
-  providedCode?: string | null
+  providedCode?: string | null,
+  preview?: boolean | string | null
 ): Promise<QuestDataResult> {
   const test = await testRepo.getTestById(testId);
   let session: any = null;
@@ -56,14 +59,23 @@ export async function getQuestData(
   const userEmail = session?.user?.email || null;
   const username = (session?.user as any)?.username || null;
   const userRole = (session?.user as any)?.role;
+  const isPreviewRequested = preview === true || preview === 'true';
 
-  const hasAccess = test ? await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole }, providedCode || undefined) : false;
+  const evalResult = test ? await testRepo.evaluateTestAccess(
+    test,
+    { userId, userEmail, username, userRole },
+    providedCode || undefined,
+    { preview: isPreviewRequested }
+  ) : { allowed: false, reason: 'restricted', message: 'Test not found' };
 
-  if (!hasAccess) {
+  if (!evalResult.allowed) {
+    if (evalResult.reason === 'test_not_live') {
+      throw new Error('Đề thi hiện đang tạm ẩn (chưa Live). Vui lòng quay lại sau.');
+    }
     if (!session?.user && !providedCode) {
       throw new Error('Please sign in to access this quest.');
     }
-    throw new Error('Access Restricted: You do not have permission to access this test.');
+    throw new Error(evalResult.message || 'Access Restricted: You do not have permission to access this test.');
   }
 
   let attemptData: QuestAttemptData | null = null;
@@ -123,11 +135,15 @@ export async function getQuestData(
     ? test.allowedModes
     : ['test', 'train'];
 
+  const isLive = test ? (test.is_published !== false && test.isLive !== false) : true;
+
   return {
     questions,
     allowedModes,
     testTitle: test?.title || testId,
     duration: test?.duration || '45m',
-    attempt: attemptData
+    attempt: attemptData,
+    isPreview: isPreviewRequested || !isLive,
+    isDraft: !isLive
   };
 }

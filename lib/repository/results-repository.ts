@@ -118,8 +118,9 @@ export class MongoResultsRepository {
     isGuest?: boolean;
     guestName?: string | null;
     guestSessionId?: string | null;
+    isPreview?: boolean;
     startedAt?: Date;
-  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string; isGuest?: boolean; guestName?: string | null; startedAt: Date }> {
+  }): Promise<{ attemptId: string; testId: string; levelId: string; mode: string; id?: string; _id?: string; isGuest?: boolean; guestName?: string | null; isPreview?: boolean; startedAt: Date }> {
     const { db } = await connectToDatabase();
     const effectiveTestId = (data.testId || data.levelId || '').trim();
     const now = data.startedAt || new Date();
@@ -131,6 +132,7 @@ export class MongoResultsRepository {
       isGuest: Boolean(data.isGuest),
       guestName: data.guestName || null,
       guestSessionId: data.guestSessionId || null,
+      isPreview: Boolean(data.isPreview),
       status: 'in-progress' as const,
       answers: {},
       startedAt: now,
@@ -148,6 +150,7 @@ export class MongoResultsRepository {
       mode: data.mode,
       isGuest: Boolean(data.isGuest),
       guestName: data.guestName || null,
+      isPreview: Boolean(data.isPreview),
       startedAt: now
     };
   }

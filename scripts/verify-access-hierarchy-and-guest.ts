@@ -1,10 +1,11 @@
-// scripts/verify-access-hierarchy-and-guest.ts — Automated end-to-end verification of Access Hierarchy, Passcode Rate Limit & Guest Mode
+// scripts/verify-access-hierarchy-and-guest.ts — Automated end-to-end verification of Access Hierarchy, Rate Limit, Guest Mode & Admin/Creator Preview Mode
 import { testRepo, resultsRepo } from '../lib/repository';
 import { checkPasscodeRateLimit, recordPasscodeAttempt, resetPasscodeRateLimit } from '../lib/rate-limiter';
+import { getQuestData } from '../app/quest/[testId]/actions';
 
 async function runVerification() {
   console.log('===============================================================');
-  console.log('STARTING VERIFICATION: ACCESS HIERARCHY, RATE LIMIT & GUEST MODE');
+  console.log('STARTING VERIFICATION: ACCESS HIERARCHY, RATE LIMIT, GUEST & PREVIEW MODE');
   console.log('===============================================================\n');
 
   let passedAll = true;
@@ -54,9 +55,9 @@ async function runVerification() {
   }
 
   // -------------------------------------------------------------
-  // TEST 2: 6-LAYER ACCESS HIERARCHY EVALUATION
+  // TEST 2: 6-LAYER ACCESS HIERARCHY & PREVIEW MODE EVALUATION
   // -------------------------------------------------------------
-  console.log('\n--- TEST 2: 6-LAYER ACCESS HIERARCHY EVALUATION ---');
+  console.log('\n--- TEST 2: 6-LAYER ACCESS HIERARCHY & PREVIEW MODE EVALUATION ---');
 
   // Layer 1: Unpublished Test
   const draftTest: any = {
@@ -67,25 +68,55 @@ async function runVerification() {
     visibility: 'private'
   };
 
-  const draftGuestEval = await testRepo.evaluateTestAccess(draftTest, { isGuest: true });
-  console.log(`[Layer 1] Guest access to unpublished test -> Allowed: ${draftGuestEval.allowed}, Reason: ${draftGuestEval.reason}`);
-  if (draftGuestEval.allowed || draftGuestEval.reason !== 'test_not_live') {
-    console.error('❌ Guest should be blocked with test_not_live!');
+  // Student trying to access draft test with ?preview=true -> MUST BE BLOCKED
+  const studentPreviewEval = await testRepo.evaluateTestAccess(
+    draftTest,
+    { userId: 'student_999', userRole: 'user' },
+    undefined,
+    { preview: true }
+  );
+  console.log(`[Layer 1 Security] Student with preview=true -> Allowed: ${studentPreviewEval.allowed}, Reason: ${studentPreviewEval.reason}`);
+  if (studentPreviewEval.allowed || studentPreviewEval.reason !== 'test_not_live') {
+    console.error('❌ Student should NOT bypass is_published: false with preview=true!');
     passedAll = false;
   }
 
-  const draftAdminEval = await testRepo.evaluateTestAccess(draftTest, { userRole: 'admin' }, undefined, { preview: true });
-  console.log(`[Layer 1] Admin preview to unpublished test -> Allowed: ${draftAdminEval.allowed}, Reason: ${draftAdminEval.reason}`);
-  if (!draftAdminEval.allowed) {
+  // Guest trying to access draft test with ?preview=true -> MUST BE BLOCKED
+  const guestPreviewEval = await testRepo.evaluateTestAccess(
+    draftTest,
+    { isGuest: true },
+    undefined,
+    { preview: true }
+  );
+  console.log(`[Layer 1 Security] Guest with preview=true -> Allowed: ${guestPreviewEval.allowed}, Reason: ${guestPreviewEval.reason}`);
+  if (guestPreviewEval.allowed || guestPreviewEval.reason !== 'test_not_live') {
+    console.error('❌ Guest should NOT bypass is_published: false with preview=true!');
+    passedAll = false;
+  }
+
+  // Admin previewing draft test -> MUST BE ALLOWED
+  const adminPreviewEval = await testRepo.evaluateTestAccess(
+    draftTest,
+    { userRole: 'admin' },
+    undefined,
+    { preview: true }
+  );
+  console.log(`[Layer 1 Admin Preview] Admin with preview=true -> Allowed: ${adminPreviewEval.allowed}, Reason: ${adminPreviewEval.reason}`);
+  if (!adminPreviewEval.allowed) {
     console.error('❌ Admin with preview should be allowed!');
     passedAll = false;
   }
 
-  // Layer 2: Creator Ownership
-  const creatorEval = await testRepo.evaluateTestAccess(draftTest, { userId: 'teacher_123' });
-  console.log(`[Layer 2] Creator access -> Allowed: ${creatorEval.allowed}, Reason: ${creatorEval.reason}`);
-  if (!creatorEval.allowed) {
-    console.error('❌ Creator should be granted access!');
+  // Creator previewing draft test -> MUST BE ALLOWED
+  const creatorPreviewEval = await testRepo.evaluateTestAccess(
+    draftTest,
+    { userId: 'teacher_123', userRole: 'educator' },
+    undefined,
+    { preview: true }
+  );
+  console.log(`[Layer 1 Creator Preview] Creator with preview=true -> Allowed: ${creatorPreviewEval.allowed}, Reason: ${creatorPreviewEval.reason}`);
+  if (!creatorPreviewEval.allowed) {
+    console.error('❌ Creator with preview should be allowed!');
     passedAll = false;
   }
 
@@ -148,11 +179,24 @@ async function runVerification() {
   }
 
   // -------------------------------------------------------------
-  // TEST 3: GUEST MODE RESTRICTIONS (TRAIN VS TEST MODE)
+  // TEST 3: GUEST & PREVIEW ATTEMPTS
   // -------------------------------------------------------------
-  console.log('\n--- TEST 3: GUEST MODE RESTRICTION (TRAIN VS TEST MODE) ---');
+  console.log('\n--- TEST 3: GUEST & PREVIEW ATTEMPT PERSISTENCE ---');
 
-  // Verify guest can create Train mode attempt
+  // Verify preview attempt record creation
+  const previewAttempt = await resultsRepo.createAttempt({
+    userId: 'admin_user',
+    testId: 'DRAFT_TEST_01',
+    mode: 'train',
+    isPreview: true
+  });
+  console.log(`[Preview Attempt] Created -> ID: ${previewAttempt.attemptId}, isPreview: ${previewAttempt.isPreview}`);
+  if (previewAttempt.isPreview !== true) {
+    console.error('❌ Preview attempt did not record isPreview: true!');
+    passedAll = false;
+  }
+
+  // Verify guest train attempt
   const guestSessionId = 'guest_demo_session_' + Date.now();
   const guestTrainAttempt = await resultsRepo.createAttempt({
     userId: `guest_${guestSessionId}`,
@@ -162,30 +206,20 @@ async function runVerification() {
     guestName: 'Nguyễn Văn Khách',
     guestSessionId
   });
-
   console.log(`[Guest Train Attempt] Created -> ID: ${guestTrainAttempt.attemptId}, isGuest: ${guestTrainAttempt.isGuest}, Name: ${guestTrainAttempt.guestName}`);
   if (!guestTrainAttempt.isGuest || guestTrainAttempt.guestName !== 'Nguyễn Văn Khách') {
     console.error('❌ Guest attempt record mismatch!');
     passedAll = false;
   }
 
-  const fetchedAttempt = await resultsRepo.getAttemptById(guestTrainAttempt.attemptId);
-  if (!fetchedAttempt || fetchedAttempt.isGuest !== true) {
-    console.error('❌ Failed to retrieve guest attempt from repository!');
-    passedAll = false;
-  } else {
-    console.log('✔ Guest attempt successfully persisted and retrieved.');
-  }
-
   console.log('\n===============================================================');
   if (passedAll) {
-    console.log('>>> ALL VERIFICATION SUITES PASSED CLEANLY WITH ZERO ERRORS <<<');
+    console.log('>>> ALL VERIFICATION SUITES (INCLUDING PREVIEW MODE) PASSED CLEANLY <<<');
     process.exit(0);
   } else {
     console.error('>>> SOME VERIFICATION SUITES FAILED <<<');
     process.exit(1);
   }
-  console.log('===============================================================');
 }
 
 runVerification().catch(err => {

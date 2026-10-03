@@ -1,9 +1,9 @@
-// components/quest/QuestHeader.tsx — Top header bar with timer, progress, and badges for quest runner
+// components/quest/QuestHeader.tsx — Top header bar with timer, progress, preview banner, and badges for quest runner
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Award, Zap, Menu } from 'lucide-react';
+import { BookOpen, Award, Zap, Menu, Eye } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestTimer } from './QuestTimer';
 
@@ -18,6 +18,7 @@ interface QuestHeaderProps {
   timerFormattedTime: string;
   timerIsUnderTwoMinutes: boolean;
   timerIsExpired: boolean;
+  isPreview?: boolean;
   onOpenSidebar: () => void;
 }
 
@@ -32,6 +33,7 @@ export function QuestHeader({
   timerFormattedTime,
   timerIsUnderTwoMinutes,
   timerIsExpired,
+  isPreview,
   onOpenSidebar
 }: QuestHeaderProps) {
   const { t } = useLanguage();
@@ -39,6 +41,24 @@ export function QuestHeader({
 
   return (
     <header className="mb-8">
+      {/* Amber Preview Mode Notification Banner */}
+      {isPreview && (
+        <div
+          id="preview-mode-banner"
+          className="mb-4 p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 rounded-2xl flex items-center justify-between gap-3 text-amber-900 dark:text-amber-200 text-xs font-semibold animate-in fade-in"
+        >
+          <div className="flex items-center gap-2">
+            <Eye className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>
+              <strong>{t('quests.previewBannerTitle')}:</strong> {t('quests.previewBannerSubtitle')}
+            </span>
+          </div>
+          <span className="px-2 py-0.5 bg-amber-200/60 dark:bg-amber-800 text-amber-900 dark:text-amber-100 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0">
+            {t('quests.previewBadge')}
+          </span>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-4">
         <Link
           href="/quests"
@@ -48,6 +68,16 @@ export function QuestHeader({
           ← {t('questRunner.backToQuests')}
         </Link>
         <div className="flex items-center gap-2">
+          {isPreview && (
+            <span
+              id="preview-mode-pill"
+              className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800 text-[10px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"
+            >
+              <Eye className="w-2.5 h-2.5" />
+              <span>{t('quests.previewBadge')}</span>
+            </span>
+          )}
+
           {activeMode === 'train' ? (
             <span
               className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"

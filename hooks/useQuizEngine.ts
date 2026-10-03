@@ -18,13 +18,15 @@ export { shuffleArray, shuffleQuestionsAndOptions };
 export function useQuizEngine(
   testId: string,
   queryAttemptId: string | null,
-  providedCode: string | null = null
+  providedCode: string | null = null,
+  preview: boolean | string | null = null
 ) {
   // 1. Initialization and mode selection hook
   const init = useQuizInit({
     testId,
     queryAttemptId,
-    providedCode
+    providedCode,
+    preview
   });
 
   // Deterministic seeded shuffling of options, statements, and definitions
@@ -156,6 +158,7 @@ export function useQuizEngine(
     showGuestModal: init.showGuestModal,
     setShowGuestModal: init.setShowGuestModal,
     handleGuestNameSubmit: init.handleGuestNameSubmit,
+    isPreview: init.isPreview,
     evaluations: evaluation.evaluations,
     isCheckingSingle: evaluation.isCheckingSingle,
     trainFinished: submission.trainFinished,

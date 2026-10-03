@@ -95,5 +95,8 @@ export const quests = {
     guestSignInInstead: 'Hoặc Đăng nhập tài khoản',
     guestBadge: 'Khách',
     passcodeRateLimitError: 'Bạn đã nhập sai mã passcode quá 5 lần. Tạm thời bị khóa trong {seconds} giây.',
-    guestTestModeBlockedError: 'Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập tài khoản chính thức để đảm bảo tính xác thực và lưu kết quả vào hồ sơ học tập.'
+    guestTestModeBlockedError: 'Chế độ Thi Thử (Test Mode) yêu cầu đăng nhập tài khoản chính thức để đảm bảo tính xác thực và lưu kết quả vào hồ sơ học tập.',
+    previewBannerTitle: 'Chế độ Xem trước: Bài thi chưa xuất bản',
+    previewBannerSubtitle: 'Bạn đang xem trước với tư cách Quản trị viên / Tác giả. Lượt thi này không tính vào xếp hạng học sinh.',
+    previewBadge: 'Xem trước'
   };

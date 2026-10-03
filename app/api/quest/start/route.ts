@@ -164,6 +164,8 @@ export async function POST(req: Request) {
 
     // Create server attempt record
     const effectiveUserId = userId || (isGuest ? `guest_${guestSessionId}` : 'anonymous');
+    const isLive = test.is_published !== false && test.isLive !== false;
+    const isPreviewAttempt = preview === true || preview === 'true' || !isLive;
     const attempt = await resultsRepo.createAttempt({
       userId: effectiveUserId,
       testId,
@@ -171,7 +173,8 @@ export async function POST(req: Request) {
       mode,
       isGuest,
       guestName: isGuest ? (guestName?.trim() || 'Khách vãng lai') : null,
-      guestSessionId: isGuest ? guestSessionId : null
+      guestSessionId: isGuest ? guestSessionId : null,
+      isPreview: isPreviewAttempt
     });
 
     const response = NextResponse.json({

@@ -5,6 +5,7 @@ export interface StartQuestParams {
   code?: string | null;
   guestName?: string | null;
   guestSessionId?: string | null;
+  preview?: boolean | null;
 }
 
 export interface StartQuestResponse {
@@ -19,7 +20,7 @@ export interface StartQuestResponse {
 }
 
 export async function startQuestAttempt(params: StartQuestParams): Promise<StartQuestResponse> {
-  const { testId, mode, code, guestName, guestSessionId } = params;
+  const { testId, mode, code, guestName, guestSessionId, preview } = params;
 
   let res: Response | null = null;
   let attempts = 0;
@@ -38,7 +39,8 @@ export async function startQuestAttempt(params: StartQuestParams): Promise<Start
           mode,
           code: code || null,
           guestName: guestName || null,
-          guestSessionId: guestSessionId || null
+          guestSessionId: guestSessionId || null,
+          preview: preview || undefined
         })
       });
     } catch (err: any) {

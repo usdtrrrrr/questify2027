@@ -95,5 +95,8 @@ export const quests = {
     guestSignInInstead: 'Or Sign In with Account',
     guestBadge: 'Guest',
     passcodeRateLimitError: 'You entered the wrong passcode 5 times. Locked for {seconds} seconds.',
-    guestTestModeBlockedError: 'Official Test Mode requires logging in to record authentic scores and gradebook progress.'
+    guestTestModeBlockedError: 'Official Test Mode requires logging in to record authentic scores and gradebook progress.',
+    previewBannerTitle: 'Preview Mode: Unpublished Test',
+    previewBannerSubtitle: 'You are previewing as Admin / Creator. This attempt will not affect student gradebook records.',
+    previewBadge: 'Preview'
   };
