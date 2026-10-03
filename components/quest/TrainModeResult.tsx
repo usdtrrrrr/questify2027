@@ -14,13 +14,15 @@ import {
   Target, 
   ArrowLeft,
   Filter,
-  Check
+  Check,
+  Minus
 } from 'lucide-react';
 import { Question } from '@/lib/types';
 import { SingleQuestionEvaluation } from '@/hooks/useQuizEngine';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { formatDurationMMSS } from '@/lib/utils/duration-formatter';
 import { CommonResultHeader } from '@/components/results/CommonResultHeader';
+import { AnswerDisplay } from '@/components/results/AnswerDisplay';
 
 export interface TrainModeResultProps {
   testId: string;
@@ -272,8 +274,10 @@ export function TrainModeResult({
         ) : (
           displayedQuestions.map((q, idx) => {
             const ev = evaluations[q.id];
+            const isAnswered = ev !== undefined && ev !== null;
             const wasFirstTryCorrect = firstTryResults[q.id] === true;
-            const isCorrect = ev?.correct;
+            const isEvalCorrect = ev?.correct === true;
+            const isSkipped = !isAnswered;
 
             return (
               <div 
@@ -292,12 +296,16 @@ export function TrainModeResult({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {wasFirstTryCorrect ? (
+                    {isSkipped ? (
+                      <span className="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                        <Minus className="w-3.5 h-3.5 text-slate-500" /> {t('results.skippedLabel')}
+                      </span>
+                    ) : wasFirstTryCorrect ? (
                       <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> {t('results.firstTryCorrect')}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                      <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
                         <XCircle className="w-3.5 h-3.5" /> {t('results.incorrectLabel')}
                       </span>
                     )}
@@ -308,16 +316,28 @@ export function TrainModeResult({
                   {q.question_text}
                 </h3>
 
+                {/* If skipped, show a compact note */}
+                {isSkipped && (
+                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-500">
+                    <Minus className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="font-semibold italic">{t('results.unansweredLabel')}</span>
+                  </div>
+                )}
+
                 {/* Correct Answer Preview if available */}
                 {ev && ev.correctAnswer !== undefined && ev.correctAnswer !== null && (
                   <div className="bg-emerald-50/60 border border-emerald-200/70 p-3.5 rounded-xl text-xs text-emerald-950">
-                    <div className="font-bold flex items-center gap-1.5 mb-1 text-[11px] text-emerald-800">
+                    <div className="font-bold flex items-center gap-1.5 mb-1.5 text-[11px] text-emerald-800 uppercase tracking-wider">
                       <Check className="w-3.5 h-3.5 text-emerald-600" /> {t('results.correctAnswer')}:
                     </div>
                     <div className="font-medium text-slate-800">
-                      {typeof ev.correctAnswer === 'object' 
-                        ? JSON.stringify(ev.correctAnswer, null, 2)
-                        : String(ev.correctAnswer)}
+                      <AnswerDisplay
+                        question={{ ...q, questionType: q.question_type }}
+                        answerData={ev.correctAnswer}
+                        isYourAnswer={false}
+                        isCorrect={isEvalCorrect}
+                        correctAnswerData={ev.correctAnswer}
+                      />
                     </div>
                   </div>
                 )}

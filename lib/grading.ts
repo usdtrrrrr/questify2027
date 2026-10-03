@@ -20,8 +20,11 @@ export interface QuestionResult {
   explanation?: string;
   pointsAwarded: number;
   maxPoints: number;
-  options?: string[];
-  zones?: { id: string; label: string }[];
+  options?: any[];
+  statements?: string[];
+  imageUrl?: string;
+  image_url?: string;
+  zones?: any[];
 }
 
 export interface CategoryScore {
@@ -91,14 +94,10 @@ export async function gradeAnswers(testId: string, answers: Record<string, unkno
       pointsAwarded,
       maxPoints,
       options: (question as any).options,
-      zones: ['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(question.question_type)
-        ? ((question as any).zones || []).map((z: any) => ({
-            id: z.id,
-            label: z.label,
-            seedX: z.seedX,
-            seedY: z.seedY
-          }))
-        : undefined,
+      statements: (question as any).statements,
+      imageUrl: (question as any).image_url,
+      image_url: (question as any).image_url,
+      zones: (question as any).zones,
     });
   }
 
