@@ -108,5 +108,6 @@ export const quests = {
     categoryOtherDesc: 'General or uncategorized assessment tests',
     level1Desc: 'Technology Basics & Digital Fundamentals',
     level2Desc: 'Digital Applications & Foundation Skills',
-    level3Desc: 'Digital Living & Advanced Competencies'
+    level3Desc: 'Digital Living & Advanced Competencies',
+    changeLevelBtn: 'Change Level'
   };

@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { Check, X, CheckCircle2 } from 'lucide-react';
+import { Check, X, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface AnswerDisplayProps {
@@ -11,6 +11,23 @@ interface AnswerDisplayProps {
   isYourAnswer?: boolean;
   isCorrect?: boolean;
   correctAnswerData?: unknown;
+}
+
+function isImageUrl(url: string): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const clean = url.trim().toLowerCase();
+  return (
+    clean.startsWith('http://') ||
+    clean.startsWith('https://') ||
+    clean.startsWith('/uploads/') ||
+    clean.startsWith('data:image/') ||
+    clean.endsWith('.png') ||
+    clean.endsWith('.jpg') ||
+    clean.endsWith('.jpeg') ||
+    clean.endsWith('.svg') ||
+    clean.endsWith('.webp') ||
+    clean.endsWith('.gif')
+  );
 }
 
 export function AnswerDisplay({
@@ -237,7 +254,108 @@ export function AnswerDisplay({
     );
   }
 
-  // 3. MULTIPLE TRUE / FALSE & MATRIX CHOICE QUESTION TYPE
+  // 3. MATCHING QUESTION TYPE (Redesigned with purple chip, clear arrow, thumbnail, left border accent, and indented correct answer)
+  if (qType === 'matching') {
+    const arr = Array.isArray(answerData) ? answerData : [answerData];
+    const correctArr: string[] = Array.isArray(correctAnswerData)
+      ? correctAnswerData.map(String)
+      : Array.isArray(question?.correct_answer)
+      ? question.correct_answer.map(String)
+      : Array.isArray(question?.matching_pairs)
+      ? question.matching_pairs.map((p: any) => `${p.sideA || p.term}|${p.sideB || p.definition}`)
+      : [];
+
+    const correctMap = new Map<string, string>();
+    correctArr.forEach(item => {
+      const [tKey, ...rest] = String(item).split('|');
+      if (tKey) {
+        correctMap.set(tKey.trim().toLowerCase(), rest.join('|').trim());
+      }
+    });
+
+    return (
+      <div className="space-y-2.5" id="matching-review-pairs-list">
+        {arr.map((item, idx) => {
+          const str = String(item);
+          const [term, ...defParts] = str.split('|');
+          const submittedDef = defParts.join('|').trim();
+          const expectedDef = correctMap.get((term || '').trim().toLowerCase()) || '';
+          const isPairMatch = submittedDef.toLowerCase() === expectedDef.toLowerCase();
+
+          const isDefImage = isImageUrl(submittedDef);
+          const isExpectedImage = isImageUrl(expectedDef);
+
+          return (
+            <div key={idx} className="flex flex-col gap-1.5">
+              {/* Main Matching Row Card */}
+              <div
+                className={`p-3 sm:p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
+                  isPairMatch || !isYourAnswer
+                    ? 'border-slate-200 border-l-4 border-l-emerald-500 bg-emerald-50/40'
+                    : 'border-slate-200 border-l-4 border-l-rose-500 bg-rose-50/40'
+                }`}
+              >
+                {/* Left side: Icon + Term chip */}
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="w-5 h-5 flex items-center justify-center shrink-0">
+                    {isPairMatch || !isYourAnswer ? (
+                      <Check className="w-4 h-4 text-emerald-600" />
+                    ) : (
+                      <X className="w-4 h-4 text-rose-600" />
+                    )}
+                  </div>
+                  <div className="px-3 py-1.5 rounded-xl bg-purple-100/90 text-purple-900 border border-purple-200 font-bold text-xs sm:text-sm tracking-wide shadow-2xs">
+                    {term}
+                  </div>
+                </div>
+
+                {/* Arrow in middle */}
+                <div className="hidden sm:flex items-center justify-center text-purple-400">
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+
+                {/* Right side: Definition frame */}
+                <div className="flex-1 min-w-0 sm:max-w-[55%]">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 font-medium">
+                    {isDefImage ? (
+                      <img
+                        src={submittedDef}
+                        alt={term}
+                        className="w-20 h-14 object-contain rounded-lg border bg-slate-50"
+                      />
+                    ) : (
+                      <span>{submittedDef || <span className="italic text-slate-400">{t('results.unselected')}</span>}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sub-row for incorrect match (when isYourAnswer): Shows expected definition */}
+              {isYourAnswer && !isPairMatch && expectedDef && (
+                <div className="ml-8 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 flex items-center gap-2 text-xs text-emerald-950 font-medium shadow-2xs">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="font-bold text-emerald-800 uppercase tracking-wider text-[11px]">
+                    {locale === 'vi' ? 'Đáp án đúng:' : 'Correct pair:'}
+                  </span>
+                  {isExpectedImage ? (
+                    <img
+                      src={expectedDef}
+                      alt="Correct definition"
+                      className="w-16 h-10 object-contain rounded-lg border border-emerald-200 bg-white"
+                    />
+                  ) : (
+                    <span className="font-semibold text-emerald-900">{expectedDef}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 4. MULTIPLE TRUE / FALSE & MATRIX CHOICE QUESTION TYPE
   if (qType === 'multiple_true_false' || qType === 'matrix_choice') {
     const statements: string[] =
       Array.isArray(question.statements) && question.statements.length > 0
@@ -362,7 +480,7 @@ export function AnswerDisplay({
     }
   }
 
-  // 4. SVG COLORING QUESTION TYPE
+  // 5. SVG COLORING QUESTION TYPE
   if (
     qType === 'svg_coloring' ||
     qType === 'coloring' ||
@@ -404,22 +522,12 @@ export function AnswerDisplay({
     );
   }
 
-  // 5. DEFAULT / MATCHING / SINGLE / MULTIPLE CHOICE
+  // 6. DEFAULT / SINGLE / MULTIPLE CHOICE
   const arr = Array.isArray(answerData) ? answerData : [answerData];
   return (
     <ul className="list-disc list-inside space-y-2">
       {arr.map((a, i) => {
         const str = String(a);
-        if (str.includes('|')) {
-          const [term, ...defParts] = str.split('|');
-          return (
-            <li key={i}>
-              <span className="font-bold">{term}</span>{' '}
-              <span className="text-slate-500 mx-1">→</span>{' '}
-              <span className="text-slate-600">{defParts.join('|')}</span>
-            </li>
-          );
-        }
         return <li key={i}>{str}</li>;
       })}
     </ul>

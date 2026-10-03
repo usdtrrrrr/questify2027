@@ -108,5 +108,6 @@ export const quests = {
     categoryOtherDesc: 'Các bài thi tổng hợp hoặc chưa phân cấp độ',
     level1Desc: 'Căn bản Công nghệ thông tin & Kỹ thuật số',
     level2Desc: 'Nền tảng Ứng dụng & Kỹ năng Kỹ thuật số',
-    level3Desc: 'Cuộc sống Số & Kỹ năng Số Chuyên sâu'
+    level3Desc: 'Cuộc sống Số & Kỹ năng Số Chuyên sâu',
+    changeLevelBtn: 'Đổi cấp độ'
   };
