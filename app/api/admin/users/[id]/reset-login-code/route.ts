@@ -1,18 +1,18 @@
-// app/api/admin/users/[userId]/reset-login-code/route.ts — Admin & Educator 6-char Student Login Code Reset API
+// app/api/admin/users/[id]/reset-login-code/route.ts — Admin & Educator 6-char Student Login Code Reset API
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-guard';
 import { userRepo } from '@/lib/repository/user-repository';
 
 export async function POST(
   req: NextRequest,
-  context: { params: Promise<{ userId: string }> }
+  context: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAuth(['admin', 'educator'], req as any);
   if ('error' in auth) return auth.error;
 
   try {
-    const { userId } = await context.params;
-    if (!userId) {
+    const { id } = await context.params;
+    if (!id) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
@@ -29,7 +29,7 @@ export async function POST(
       // Empty body is fine, random 6-character alphanumeric code will be generated
     }
 
-    const result = await userRepo.updateLoginCode(userId, customCode);
+    const result = await userRepo.updateLoginCode(id, customCode);
     if (!result.success) {
       return NextResponse.json({ error: 'User not found or unable to update login code' }, { status: 404 });
     }
