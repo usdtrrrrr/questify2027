@@ -1,15 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { UserMetricBar } from '@/components/admin/users/UserMetricBar';
 import { UserTable } from '@/components/admin/users/UserTable';
 import { DeleteUserModal } from '@/components/admin/users/DeleteUserModal';
 import { SelfDemoteModal } from '@/components/admin/users/SelfDemoteModal';
 import { CreateUserModal } from '@/components/admin/users/CreateUserModal';
+import { BulkCreateUsersModal } from '@/components/admin/users/BulkCreateUsersModal';
 import { EditUserModal } from '@/components/admin/users/EditUserModal';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
 
 export default function AdminUsersPage() {
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const {
     users,
     totalCount,
@@ -108,6 +111,7 @@ export default function AdminUsersPage() {
         onDeleteClick={confirmDeleteClick}
         onEditClick={setUserToEdit}
         onCreateUserClick={() => setIsCreateModalOpen(true)}
+        onBulkCreateClick={() => setIsBulkModalOpen(true)}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
@@ -118,6 +122,16 @@ export default function AdminUsersPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onUserCreated={handleUserCreated}
+      />
+
+      {/* Bulk Create Users Modal */}
+      <BulkCreateUsersModal
+        isOpen={isBulkModalOpen}
+        onClose={() => setIsBulkModalOpen(false)}
+        onUsersCreated={(msg) => {
+          setFeedback({ type: 'success', message: msg });
+          refetch();
+        }}
       />
 
       {/* Edit User Modal */}

@@ -2,8 +2,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { KeyRound, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
+import { KeyRound, Loader2, ArrowRight, AlertCircle, GraduationCap } from 'lucide-react';
 
 interface AccessCodeInputProps {
   className?: string;
@@ -132,6 +133,18 @@ export function AccessCodeInput({
           <span>{error}</span>
         </div>
       )}
+
+      {/* Student fast login link beside/below access code input */}
+      <div className="mt-2.5 flex items-center justify-end px-1">
+        <Link
+          href="/student-login"
+          id="quests-student-login-link"
+          className="text-xs font-bold text-primary dark:text-indigo-400 hover:underline inline-flex items-center gap-1.5 transition-colors"
+        >
+          <GraduationCap className="w-3.5 h-3.5" />
+          <span>Học sinh đăng nhập bằng mã? Đăng nhập tại đây →</span>
+        </Link>
+      </div>
     </div>
   );
 }

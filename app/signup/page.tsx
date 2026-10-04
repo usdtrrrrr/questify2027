@@ -74,12 +74,13 @@ function SignUpForm() {
 
     try {
       const cleanEmail = email.trim().toLowerCase();
+      const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: cleanEmail,
-          username: username.trim(),
+          username: cleanUsername,
           displayName: displayName.trim(),
           password,
           confirmPassword
@@ -93,12 +94,12 @@ function SignUpForm() {
         return;
       }
 
-      // Auto sign-in after successful sign-up
+      // Auto sign-in after successful sign-up using username
       setStatusMessage(t('auth.autoSigningIn') || 'Tài khoản đã tạo! Đang tự động đăng nhập...');
 
       const signInRes = await signIn('credentials', {
         redirect: false,
-        email: cleanEmail,
+        username: cleanUsername,
         password
       });
 
@@ -160,8 +161,9 @@ function SignUpForm() {
 
         <div>
           <label className="block text-sm font-bold text-[#1E1B4B] mb-1 flex items-center justify-between">
-            <span>{t('auth.usernameLabel')}</span>
-            <span className="text-xs font-normal text-gray-500">{t('auth.usernameOptional')}</span>
+            <span>
+              {t('auth.usernameLabel')} <span className="text-rose-500">*</span>
+            </span>
           </label>
           <div className="relative">
             <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400 font-bold text-sm">
@@ -176,6 +178,7 @@ function SignUpForm() {
               pattern="^[a-zA-Z0-9_-]{3,24}$"
               title="3-24 alphanumeric characters, underscores, or hyphens"
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
+              required
               disabled={loading}
             />
           </div>

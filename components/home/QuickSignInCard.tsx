@@ -13,7 +13,9 @@ import {
   ShieldAlert, 
   GraduationCap, 
   LogOut,
-  Sparkles
+  Sparkles,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -22,6 +24,7 @@ export function QuickSignInCard() {
   const { data: session, status } = useSession();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +36,7 @@ export function QuickSignInCard() {
     try {
       const res = await signIn('credentials', {
         redirect: false,
-        email: identifier.trim(),
+        username: identifier.trim(),
         password,
       });
 
@@ -203,14 +206,24 @@ export function QuickSignInCard() {
               <Lock className="w-4 h-4" />
             </span>
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               id="quick-signin-password-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('auth.passwordPlaceholder')}
               required
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm font-medium bg-white text-ink placeholder:text-slate-400"
+              autoComplete="current-password"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm font-medium bg-white text-ink placeholder:text-slate-400"
             />
+            <button
+              type="button"
+              id="quick-signin-toggle-password-btn"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              aria-label={showPassword ? t('auth.hidePassword') || 'Hide password' : t('auth.showPassword') || 'Show password'}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 

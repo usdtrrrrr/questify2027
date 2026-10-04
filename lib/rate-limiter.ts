@@ -144,3 +144,117 @@ export function resetPasscodeRateLimit(ip: string, testId: string): void {
   const key = getRateLimitKey(ip, testId);
   memoryStore.delete(key);
 }
+
+export function getStudentLoginRateLimitKey(ip: string, username: string): string {
+  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+  const cleanUser = (username || 'unknown').trim().toLowerCase().replace(/^@/, '');
+  return `student-login:${cleanIp}:${cleanUser}`;
+}
+
+export function checkStudentLoginRateLimit(
+  ip: string,
+  username: string
+): {
+  allowed: boolean;
+  remainingAttempts: number;
+  retryAfterSeconds: number;
+} {
+  cleanExpiredRecords();
+  const key = getStudentLoginRateLimitKey(ip, username);
+  const record = memoryStore.get(key);
+
+  if (!record) {
+    return {
+      allowed: true,
+      remainingAttempts: MAX_FAILED_ATTEMPTS,
+      retryAfterSeconds: 0
+    };
+  }
+
+  const now = Date.now();
+
+  if (record.lockedUntil && record.lockedUntil > now) {
+    const retryAfterSeconds = Math.ceil((record.lockedUntil - now) / 1000);
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      retryAfterSeconds
+    };
+  }
+
+  const remainingAttempts = Math.max(0, MAX_FAILED_ATTEMPTS - record.failedAttempts);
+  return {
+    allowed: true,
+    remainingAttempts,
+    retryAfterSeconds: 0
+  };
+}
+
+export function recordStudentLoginAttempt(
+  ip: string,
+  username: string,
+  success: boolean
+): {
+  allowed: boolean;
+  locked: boolean;
+  retryAfterSeconds: number;
+  remainingAttempts: number;
+} {
+  const key = getStudentLoginRateLimitKey(ip, username);
+  const now = Date.now();
+  let record = memoryStore.get(key);
+
+  if (success) {
+    memoryStore.delete(key);
+    return {
+      allowed: true,
+      locked: false,
+      retryAfterSeconds: 0,
+      remainingAttempts: MAX_FAILED_ATTEMPTS
+    };
+  }
+
+  if (!record) {
+    record = {
+      failedAttempts: 0,
+      lockedUntil: null,
+      lockCount: 0,
+      lastAttemptAt: now
+    };
+    memoryStore.set(key, record);
+  }
+
+  if (record.lockedUntil && record.lockedUntil <= now) {
+    record.failedAttempts = 0;
+    record.lockedUntil = null;
+  }
+
+  record.failedAttempts += 1;
+  record.lastAttemptAt = now;
+
+  if (record.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+    const lockDuration = getLockoutDuration(record.lockCount);
+    record.lockedUntil = now + lockDuration;
+    record.lockCount += 1;
+    const retryAfterSeconds = Math.ceil(lockDuration / 1000);
+
+    return {
+      allowed: false,
+      locked: true,
+      retryAfterSeconds,
+      remainingAttempts: 0
+    };
+  }
+
+  return {
+    allowed: true,
+    locked: false,
+    retryAfterSeconds: 0,
+    remainingAttempts: MAX_FAILED_ATTEMPTS - record.failedAttempts
+  };
+}
+
+export function resetStudentLoginRateLimit(ip: string, username: string): void {
+  const key = getStudentLoginRateLimitKey(ip, username);
+  memoryStore.delete(key);
+}

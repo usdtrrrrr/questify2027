@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, School, GraduationCap, Pencil, ChevronDown } from 'lucide-react';
+import { Search, Filter, Fingerprint, Clock, Trash2, ChevronLeft, ChevronRight, UserPlus, Users, School, GraduationCap, Pencil, ChevronDown } from 'lucide-react';
 import { UserItem } from './types';
 import { getRoleBadgeStyle } from './UserRoleBadge';
 import { getStatusBadgeStyle } from './UserStatusBadge';
@@ -25,6 +25,7 @@ interface UserTableProps {
   onDeleteClick: (userId: string, email: string) => void;
   onEditClick?: (user: UserItem) => void;
   onCreateUserClick?: () => void;
+  onBulkCreateClick?: () => void;
   page: number;
   totalPages: number;
   onPageChange: (newPage: number) => void;
@@ -47,6 +48,7 @@ export function UserTable({
   onDeleteClick,
   onEditClick,
   onCreateUserClick,
+  onBulkCreateClick,
   page,
   totalPages,
   onPageChange
@@ -110,6 +112,17 @@ export function UserTable({
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-gray-400 pointer-events-none absolute right-2" />
             </div>
+          )}
+
+          {/* Bulk Create User Button */}
+          {onBulkCreateClick && (
+            <button
+              onClick={onBulkCreateClick}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
+            >
+              <Users className="w-4 h-4" />
+              <span>Tạo hàng loạt</span>
+            </button>
           )}
 
           {/* Create User Button */}

@@ -462,7 +462,7 @@ export class MongoResultsRepository {
           { id: { $in: testIds } },
           { _id: { $in: objectIds } }
         ]
-      }, { projection: { id: 1, _id: 1, title: 1, name: 1, questionCount: 1, questionIds: 1 } }).toArray(),
+      }, { projection: { id: 1, _id: 1, title: 1, name: 1, questionCount: 1, questionIds: 1, duration: 1, timeLimitMinutes: 1 } }).toArray(),
       db.collection('questions').aggregate([
         { $match: { $or: [{ testId: { $in: testIds } }, { levelId: { $in: testIds } }] } },
         { $group: { _id: { $ifNull: ['$testId', '$levelId'] }, count: { $sum: 1 } } }
@@ -1308,6 +1308,26 @@ export class MongoResultsRepository {
   }
 
   /**
+   * Alias method for retrieving admin attempts list with filters
+   */
+  async getAdminAttemptsList(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    testId?: string;
+    mode?: string;
+    status?: string;
+    staleOnly?: boolean;
+    hangingHours?: number;
+    sort?: 'started-desc' | 'started-asc' | 'updated-desc' | 'updated-asc';
+  }) {
+    return this.getAllAttemptsAdmin({
+      ...params,
+      hangingHours: params.staleOnly ? 24 : params.hangingHours
+    });
+  }
+
+  /**
    * Bulk delete attempts with strict protection for flagged attempts
    */
   async deleteAttemptsBulkAdmin(
@@ -1463,7 +1483,7 @@ export class MongoResultsRepository {
 
 export function isAttemptOverdue(
   attempt: AttemptRecord | any,
-  test?: { duration?: string | number; timeLimitMinutes?: number } | null
+  test?: { duration?: string | number; timeLimitMinutes?: number } | Record<string, any> | null
 ): boolean {
   if (!attempt) return false;
   const status = String(attempt.status || '').toLowerCase();

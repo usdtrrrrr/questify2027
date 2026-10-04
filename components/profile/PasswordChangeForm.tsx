@@ -170,12 +170,19 @@ export function PasswordChangeForm({
 
           {/* Confirm New Password */}
           <div>
-            <label 
-              htmlFor="confirm-password-input"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
-            >
-              {t('profile.confirmPasswordLabel')}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label 
+                htmlFor="confirm-password-input"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              >
+                {t('profile.confirmPasswordLabel')}
+              </label>
+              {newPassword && confirmPassword && (
+                <span className={`text-[10px] font-bold ${newPassword === confirmPassword ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {newPassword === confirmPassword ? '✓ Match' : '✗ Mismatch'}
+                </span>
+              )}
+            </div>
             <div className="relative">
               <input
                 type={showConfirmPassword ? 'text' : 'password'}

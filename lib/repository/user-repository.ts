@@ -1,9 +1,19 @@
 import { ObjectId } from 'mongodb';
+import bcrypt from 'bcryptjs';
 import { connectToDatabase } from './db';
 import { UserSummary, UserListResult } from './index';
 import { computeAvatarInitials } from '@/lib/utils/avatar';
 
 export { computeAvatarInitials };
+
+export function generateLoginCode(): string {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let res = '';
+  for (let i = 0; i < 6; i++) {
+    res += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return res;
+}
 
 function mapUserDocument(user: any): UserSummary {
   const avatarInitials = user.avatarInitials || computeAvatarInitials(user.displayName, user.email);
@@ -351,6 +361,37 @@ export class MongoUserRepository {
   }
 
   /**
+   * Generate a unique slug username from a full name (e.g. "Lê Văn An" -> "levanan" or "levanan1")
+   */
+  async suggestUniqueUsername(fullName: string, excludeUserId?: string): Promise<string> {
+    if (!fullName || typeof fullName !== 'string') return '';
+    let base = fullName
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .replace(/[^a-z0-9]/g, '')
+      .trim();
+
+    if (!base) base = 'user';
+
+    let candidate = base;
+    let counter = 1;
+
+    while (await this.isUsernameTaken(candidate, excludeUserId)) {
+      candidate = `${base}${counter}`;
+      counter++;
+      if (counter > 100) {
+        candidate = `${base}${Math.floor(100 + Math.random() * 900)}`;
+        break;
+      }
+    }
+
+    return candidate;
+  }
+
+  /**
    * Check if an email is already taken by another user
    */
   async isEmailTaken(email: string, excludeUserId?: string): Promise<boolean> {
@@ -392,12 +433,14 @@ export class MongoUserRepository {
   }
 
   /**
-   * Create a new user account document
+   * Create a new user account document with hashed password, 6-character loginCode, and student PIN
    */
   async create(data: {
     email: string;
     username?: string;
     passwordHash: string;
+    loginCode?: string;
+    pin?: string;
     role?: string;
     status?: string;
     displayName?: string;
@@ -409,14 +452,29 @@ export class MongoUserRepository {
   }): Promise<any> {
     const { db } = await connectToDatabase();
     const cleanEmail = data.email.trim().toLowerCase();
-    const cleanUsername = data.username ? data.username.trim().toLowerCase() : '';
+    const cleanUsername = data.username ? data.username.trim().toLowerCase().replace(/^@/, '') : '';
     const displayName = data.displayName?.trim() || '';
     const avatarInitials = computeAvatarInitials(displayName, cleanEmail);
+
+    // Generate 6-character alphanumeric login code (hashed in DB)
+    const rawLoginCode = data.loginCode && /^[a-zA-Z0-9]{6}$/.test(data.loginCode.trim())
+      ? data.loginCode.trim().toUpperCase()
+      : generateLoginCode();
+    const loginCodeHash = await bcrypt.hash(rawLoginCode, 10);
+
+    // Generate random 4-digit PIN for backwards compatibility
+    const rawPin = data.pin && /^\d{4}$/.test(data.pin.trim())
+      ? data.pin.trim()
+      : Math.floor(1000 + Math.random() * 9000).toString();
+    const pinHash = await bcrypt.hash(rawPin, 10);
+
     const doc = {
       ...data,
       email: cleanEmail,
       username: cleanUsername,
       passwordHash: data.passwordHash,
+      loginCodeHash,
+      pinHash,
       role: data.role || 'user',
       status: data.status || 'active',
       displayName,
@@ -429,7 +487,7 @@ export class MongoUserRepository {
       updatedAt: new Date()
     };
     const result = await db.collection('users').insertOne(doc);
-    return { ...doc, _id: result.insertedId.toString() };
+    return { ...doc, _id: result.insertedId.toString(), loginCode: rawLoginCode, pin: rawPin };
   }
 
   /**
@@ -453,6 +511,270 @@ export class MongoUserRepository {
       }
     );
     return result.matchedCount > 0 || result.modifiedCount > 0;
+  }
+
+  /**
+   * Reset or set a 6-character alphanumeric login code for a student user
+   */
+  async updateLoginCode(userId: string, customCode?: string): Promise<{ success: boolean; loginCode: string }> {
+    const { db } = await connectToDatabase();
+    let query: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(userId)) {
+      query = { _id: new ObjectId(userId) };
+    } else {
+      query = { id: userId };
+    }
+
+    const loginCode = customCode && /^[a-zA-Z0-9]{6}$/.test(customCode.trim())
+      ? customCode.trim().toUpperCase()
+      : generateLoginCode();
+
+    const loginCodeHash = await bcrypt.hash(loginCode, 10);
+
+    const result = await db.collection('users').updateOne(
+      query,
+      {
+        $set: {
+          loginCodeHash,
+          updatedAt: new Date()
+        }
+      }
+    );
+
+    return {
+      success: result.matchedCount > 0 || result.modifiedCount > 0,
+      loginCode
+    };
+  }
+
+  /**
+   * Reset or set a 4-digit PIN for a student user
+   */
+  async updatePin(userId: string, customPin?: string): Promise<{ success: boolean; pin: string }> {
+    const { db } = await connectToDatabase();
+    let query: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(userId)) {
+      query = { _id: new ObjectId(userId) };
+    } else {
+      query = { id: userId };
+    }
+
+    const pin = customPin && /^\d{4}$/.test(customPin.trim())
+      ? customPin.trim()
+      : Math.floor(1000 + Math.random() * 9000).toString();
+
+    const pinHash = await bcrypt.hash(pin, 10);
+
+    const result = await db.collection('users').updateOne(
+      query,
+      {
+        $set: {
+          pinHash,
+          updatedAt: new Date()
+        }
+      }
+    );
+
+    return {
+      success: result.matchedCount > 0 || result.modifiedCount > 0,
+      pin
+    };
+  }
+
+  /**
+   * Verify student 6-character alphanumeric login code
+   */
+  async verifyStudentLoginCode(userIdOrUsername: string, code: string): Promise<any | null> {
+    const { db } = await connectToDatabase();
+    const cleanId = (userIdOrUsername || '').trim();
+    const cleanCode = (code || '').trim().toUpperCase();
+    if (!cleanId || !cleanCode) return null;
+
+    let user: any = null;
+
+    if (/^[0-9a-fA-F]{24}$/.test(cleanId)) {
+      try {
+        user = await db.collection('users').findOne({ _id: new ObjectId(cleanId) });
+      } catch (e) {}
+    }
+    if (!user) {
+      user = await db.collection('users').findOne({ id: cleanId });
+    }
+    if (!user) {
+      const slugUsername = cleanId.toLowerCase().replace(/^@/, '');
+      user = await db.collection('users').findOne({ username: slugUsername });
+    }
+    if (!user) {
+      user = await db.collection('users').findOne({ email: cleanId.toLowerCase() });
+    }
+
+    if (!user) return null;
+
+    // Check loginCodeHash first
+    if (user.loginCodeHash) {
+      const isValid = await bcrypt.compare(cleanCode, user.loginCodeHash);
+      if (isValid) return user;
+    }
+
+    // Fallback: check pinHash
+    if (user.pinHash) {
+      const isValid = await bcrypt.compare(code.trim(), user.pinHash);
+      if (isValid) return user;
+    }
+
+    return null;
+  }
+
+  /**
+   * Verify student 4-digit PIN for fast authentication
+   */
+  async verifyStudentPin(userId: string, pin: string): Promise<any | null> {
+    return this.verifyStudentLoginCode(userId, pin);
+  }
+
+  /**
+   * List distinct schools that have active classes/groups or students
+   */
+  async listSchoolsWithClasses(): Promise<{ name: string; classCount: number; studentCount: number }[]> {
+    const { db } = await connectToDatabase();
+    
+    // Aggregation on groups collection
+    const groupSchools = await db.collection('groups').aggregate([
+      { $match: { schoolName: { $exists: true, $ne: '' } } },
+      {
+        $group: {
+          _id: '$schoolName',
+          classCount: { $sum: 1 },
+          studentEmails: { $push: '$studentEmails' }
+        }
+      }
+    ]).toArray();
+
+    // Aggregation on users collection (for students who have schoolName set)
+    const userSchools = await db.collection('users').aggregate([
+      { $match: { schoolName: { $exists: true, $ne: '' }, role: { $in: ['user', 'student'] } } },
+      {
+        $group: {
+          _id: '$schoolName',
+          studentCount: { $sum: 1 }
+        }
+      }
+    ]).toArray();
+
+    const schoolMap = new Map<string, { name: string; classCount: number; studentCount: number }>();
+
+    for (const g of groupSchools) {
+      const schoolName = String(g._id).trim();
+      if (!schoolName) continue;
+      const flatEmails = Array.isArray(g.studentEmails) ? g.studentEmails.flat() : [];
+      const distinctEmails = new Set(flatEmails.filter(Boolean));
+      schoolMap.set(schoolName, {
+        name: schoolName,
+        classCount: g.classCount || 0,
+        studentCount: distinctEmails.size
+      });
+    }
+
+    for (const u of userSchools) {
+      const schoolName = String(u._id).trim();
+      if (!schoolName) continue;
+      if (schoolMap.has(schoolName)) {
+        const item = schoolMap.get(schoolName)!;
+        item.studentCount = Math.max(item.studentCount, u.studentCount || 0);
+      } else {
+        schoolMap.set(schoolName, {
+          name: schoolName,
+          classCount: 0,
+          studentCount: u.studentCount || 0
+        });
+      }
+    }
+
+    return Array.from(schoolMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /**
+   * Get classes (groups) by school name for the student login step
+   */
+  async getClassesBySchool(schoolName: string): Promise<{ id: string; name: string; gradeLevel: string; studentCount: number }[]> {
+    const { db } = await connectToDatabase();
+    const cleanSchool = schoolName.trim();
+    if (!cleanSchool) return [];
+
+    const groups = await db.collection('groups')
+      .find({
+        schoolName: { $regex: `^${cleanSchool.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+      })
+      .sort({ name: 1 })
+      .toArray();
+
+    return groups.map(g => ({
+      id: g._id ? g._id.toString() : g.id,
+      name: g.name || 'Unnamed Class',
+      gradeLevel: g.gradeLevel || '',
+      studentCount: Array.isArray(g.studentEmails) ? g.studentEmails.length : 0
+    }));
+  }
+
+  /**
+   * Get safe public student roster for a class (No emails, No passwords, No pinHashes)
+   */
+  async getStudentsByClass(groupId: string): Promise<{ id: string; displayName: string; username: string; avatarInitials: string }[]> {
+    const { db } = await connectToDatabase();
+    if (!groupId) return [];
+
+    let group: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(groupId)) {
+      try {
+        group = await db.collection('groups').findOne({ _id: new ObjectId(groupId) });
+      } catch (e) {}
+    }
+    if (!group) {
+      group = await db.collection('groups').findOne({ id: groupId });
+    }
+
+    if (!group) return [];
+
+    const studentEmails: string[] = Array.isArray(group.studentEmails)
+      ? group.studentEmails.map((e: any) => String(e).toLowerCase().trim())
+      : [];
+
+    let users: any[] = [];
+    if (studentEmails.length > 0) {
+      users = await db.collection('users')
+        .find(
+          {
+            email: { $in: studentEmails },
+            status: { $ne: 'suspended' }
+          },
+          { projection: { _id: 1, id: 1, displayName: 1, username: 1, avatarInitials: 1, email: 1 } }
+        )
+        .sort({ displayName: 1, username: 1 })
+        .toArray();
+    }
+
+    // If no direct emails matched, or if schoolName & gradeLevel exist on group, also match users
+    if (users.length === 0 && group.schoolName && group.gradeLevel) {
+      users = await db.collection('users')
+        .find(
+          {
+            schoolName: { $regex: `^${group.schoolName.trim()}$`, $options: 'i' },
+            gradeLevel: { $regex: `^${group.gradeLevel.trim()}$`, $options: 'i' },
+            role: { $in: ['user', 'student'] },
+            status: { $ne: 'suspended' }
+          },
+          { projection: { _id: 1, id: 1, displayName: 1, username: 1, avatarInitials: 1, email: 1 } }
+        )
+        .sort({ displayName: 1, username: 1 })
+        .toArray();
+    }
+
+    return users.map(u => ({
+      id: u._id.toString(),
+      displayName: u.displayName || u.username || 'Student',
+      username: u.username || '',
+      avatarInitials: u.avatarInitials || computeAvatarInitials(u.displayName, u.email || u.username)
+    }));
   }
 
   /**

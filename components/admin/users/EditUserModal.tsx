@@ -7,7 +7,11 @@ import {
   ChevronDown,
   ShieldAlert,
   Loader2,
-  Info
+  Info,
+  KeyRound,
+  RefreshCw,
+  Copy,
+  Check
 } from 'lucide-react';
 import { UserItem } from './types';
 import { useEditUserForm } from './useEditUserForm';
@@ -25,6 +29,9 @@ interface EditUserModalProps {
 export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: EditUserModalProps) {
   const { t } = useLanguage();
   const isCurrent = Boolean(currentUserId && user._id === currentUserId);
+  const [resettingCode, setResettingCode] = React.useState(false);
+  const [newlyGeneratedCode, setNewlyGeneratedCode] = React.useState<string | null>(null);
+  const [codeCopied, setCodeCopied] = React.useState(false);
 
   const {
     email,
@@ -33,8 +40,12 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
     setUsername,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
     showPassword,
     setShowPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
     generatePassword,
     role,
     setRole,
@@ -57,6 +68,26 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
     error,
     handleSubmit
   } = useEditUserForm({ user, onUserUpdated, onClose });
+
+  const handleResetStudentLoginCode = async () => {
+    if (!user?._id) return;
+    setResettingCode(true);
+    try {
+      const res = await fetch(`/api/admin/users/${user._id}/reset-login-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (data.success && data.loginCode) {
+        setNewlyGeneratedCode(data.loginCode);
+      }
+    } catch (e) {
+      console.error('Failed to reset student login code:', e);
+    } finally {
+      setResettingCode(false);
+    }
+  };
 
   if (!user) return null;
 
@@ -208,10 +239,67 @@ export function EditUserModal({ user, currentUserId, onClose, onUserUpdated }: E
           <EditUserPasswordSection
             password={password}
             setPassword={setPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
             showPassword={showPassword}
             setShowPassword={setShowPassword}
+            showConfirmPassword={showConfirmPassword}
+            setShowConfirmPassword={setShowConfirmPassword}
             onGeneratePassword={generatePassword}
           />
+
+          {/* Student Login Code (Mã đăng nhập 6 ký tự) - Only for students/learners */}
+          {role === 'user' && (
+            <div className="p-4 bg-indigo-50/70 border border-indigo-200/80 rounded-2xl space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-indigo-600" />
+                  <span className="text-xs font-bold text-indigo-950">Mã đăng nhập học sinh (6 ký tự)</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={resettingCode}
+                  onClick={handleResetStudentLoginCode}
+                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                >
+                  {resettingCode ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                  <span>Cấp mã mới (Reset)</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-indigo-800">
+                Mã đăng nhập được lưu dưới dạng băm (hash) trong cơ sở dữ liệu để bảo mật. Quản trị viên/Giáo viên có thể cấp mã ngẫu nhiên mới bất cứ lúc nào khi học sinh quên.
+              </p>
+              {newlyGeneratedCode && (
+                <div className="p-3 bg-white border border-emerald-300 rounded-xl flex items-center justify-between shadow-2xs animate-in fade-in">
+                  <div>
+                    <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Mã mới vừa sinh:</span>
+                    <span className="text-lg font-mono font-black text-emerald-900 tracking-widest">{newlyGeneratedCode}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(newlyGeneratedCode);
+                      setCodeCopied(true);
+                      setTimeout(() => setCodeCopied(false), 2000);
+                    }}
+                    className="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    {codeCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Đã chép!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Sao chép mã</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Group & Cohort Auto-linking Section */}
           <div className="border-t border-gray-100 pt-3">

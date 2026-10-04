@@ -4,7 +4,7 @@ import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2, CheckCircle2, Eye, EyeOff, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 function SignInForm() {
@@ -13,6 +13,7 @@ function SignInForm() {
   const { t } = useLanguage();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const justRegistered = searchParams.get('registered') === 'true';
@@ -24,7 +25,7 @@ function SignInForm() {
     try {
       const res = await signIn('credentials', {
         redirect: false,
-        email: identifier.trim(),
+        username: identifier.trim(),
         password,
       });
       if (res?.error) {
@@ -88,19 +89,32 @@ function SignInForm() {
             placeholder={t('auth.identifierPlaceholder')}
             onChange={(e) => setIdentifier(e.target.value)}
             required
+            autoComplete="username"
           />
         </div>
         <div>
           <label className="block text-sm font-bold text-[#1E1B4B] mb-1">{t('auth.password')}</label>
-          <input 
-            type="password" 
-            id="signin-password-input"
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5] outline-none transition-all text-sm font-medium"
-            value={password}
-            placeholder={t('auth.passwordPlaceholder')}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <input 
+              type={showPassword ? 'text' : 'password'} 
+              id="signin-password-input"
+              className="w-full px-4 py-3 pr-11 rounded-xl border border-gray-300 focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5] outline-none transition-all text-sm font-medium"
+              value={password}
+              placeholder={t('auth.passwordPlaceholder')}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              id="signin-toggle-password-btn"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              aria-label={showPassword ? t('auth.hidePassword') || 'Hide password' : t('auth.showPassword') || 'Show password'}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
         <button 
           type="submit" 
@@ -118,6 +132,18 @@ function SignInForm() {
           {t('nav.signUp')}
         </Link>
       </p>
+
+      {/* Student fast login link */}
+      <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+        <Link
+          href="/student-login"
+          id="student-fast-login-link"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition-colors"
+        >
+          <GraduationCap className="w-4 h-4" />
+          <span>{t('auth.studentLoginLink')}</span>
+        </Link>
+      </div>
     </div>
   );
 }

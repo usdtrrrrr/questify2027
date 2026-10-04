@@ -48,23 +48,27 @@ export async function POST(req: Request) {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // Validate username if provided
-    let cleanUsername = '';
-    if (username && typeof username === 'string' && username.trim()) {
-      cleanUsername = username.trim().toLowerCase();
-      if (!/^[a-z0-9_-]{3,24}$/.test(cleanUsername)) {
-        return NextResponse.json(
-          { error: 'Username must be 3-24 characters containing only letters, numbers, underscores, or hyphens.' },
-          { status: 400 }
-        );
-      }
-      const isTaken = await userRepo.isUsernameTaken(cleanUsername);
-      if (isTaken) {
-        return NextResponse.json(
-          { error: `Username "@${cleanUsername}" is already taken.` },
-          { status: 409 }
-        );
-      }
+    // Validate username (required for authentication)
+    if (!username || typeof username !== 'string' || !username.trim()) {
+      return NextResponse.json(
+        { error: 'Username is required / Tên người dùng là bắt buộc.' },
+        { status: 400 }
+      );
+    }
+
+    const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9_-]{3,24}$/.test(cleanUsername)) {
+      return NextResponse.json(
+        { error: 'Username must be 3-24 characters containing only letters, numbers, underscores, or hyphens.' },
+        { status: 400 }
+      );
+    }
+    const isTaken = await userRepo.isUsernameTaken(cleanUsername);
+    if (isTaken) {
+      return NextResponse.json(
+        { error: `Username "@${cleanUsername}" is already taken.` },
+        { status: 409 }
+      );
     }
 
     // Validate password
@@ -95,11 +99,12 @@ export async function POST(req: Request) {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Create user in database
+    // Create user in database (generates and hashes 6-char alphanumeric loginCode)
     const newUser = await userRepo.create({
       email: cleanEmail,
       username: cleanUsername,
       passwordHash,
+      loginCode: typeof body.loginCode === 'string' ? body.loginCode.trim().toUpperCase() : undefined,
       role,
       status: ['active', 'suspended', 'inactive'].includes(status) ? status : 'active',
       displayName: displayName.trim(),
@@ -116,6 +121,7 @@ export async function POST(req: Request) {
           _id: newUser._id,
           email: newUser.email,
           username: newUser.username,
+          loginCode: newUser.loginCode,
           role: newUser.role,
           status: newUser.status || 'active',
           displayName: newUser.displayName,

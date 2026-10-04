@@ -18,7 +18,9 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
   const [email, setEmail] = useState(user.email || '');
   const [username, setUsername] = useState(user.username || '');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [role, setRole] = useState<'user' | 'educator' | 'admin'>(user.role || 'user');
   const [status, setStatus] = useState<UserStatus>(user.status || 'active');
   const [displayName, setDisplayName] = useState(user.displayName || '');
@@ -112,7 +114,9 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
       res += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(res);
+    setConfirmPassword(res);
     setShowPassword(true);
+    setShowConfirmPassword(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,9 +129,15 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
       return;
     }
 
-    if (password.trim() && password.trim().length < 6) {
-      setError('New password must be at least 6 characters long.');
-      return;
+    if (password.trim()) {
+      if (password.trim().length < 6) {
+        setError('New password must be at least 6 characters long.');
+        return;
+      }
+      if (password.trim() !== confirmPassword.trim()) {
+        setError('New password and confirmation do not match / Mật khẩu xác nhận không khớp.');
+        return;
+      }
     }
 
     // Auto-link school and grade from chosen group
@@ -225,8 +235,12 @@ export function useEditUserForm({ user, onUserUpdated, onClose }: UseEditUserFor
     setUsername,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
     showPassword,
     setShowPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
     generatePassword,
     role,
     setRole,

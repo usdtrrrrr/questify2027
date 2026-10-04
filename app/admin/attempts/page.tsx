@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AdminAttemptsMetrics } from '@/components/admin/attempts/AdminAttemptsMetrics';
 import { AdminAttemptsFilters } from '@/components/admin/attempts/AdminAttemptsFilters';
 import { AdminAttemptsTable, AdminAttemptItem } from '@/components/admin/attempts/AdminAttemptsTable';
@@ -45,38 +44,54 @@ export default function AdminAttemptsPage() {
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
   // Fetch attempts from server
-  const fetchAttempts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      params.set('page', String(page));
-      params.set('limit', String(limit));
-      if (status && status !== 'all') params.set('status', status);
-      if (testId) params.set('testId', testId);
-      if (mode) params.set('mode', mode);
-      if (search.trim()) params.set('search', search.trim());
-      if (staleOnly) params.set('staleOnly', 'true');
-
-      const res = await fetch(`/api/admin/attempts?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to fetch attempts');
-
-      const data = await res.json();
-      setAttempts(data.attempts || []);
-      setTotal(data.total || 0);
-      setTotalPages(data.pages || 1);
-      if (data.availableTests) setAvailableTests(data.availableTests);
-      if (data.stats) setStats(data.stats);
-    } catch (err: any) {
-      console.error('Error fetching admin attempts:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, limit, status, testId, mode, search, staleOnly]);
-
   useEffect(() => {
-    fetchAttempts();
-  }, [fetchAttempts]);
+    let ignore = false;
+
+    async function loadAttempts() {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        params.set('page', String(page));
+        params.set('limit', String(limit));
+        if (status && status !== 'all') params.set('status', status);
+        if (testId) params.set('testId', testId);
+        if (mode) params.set('mode', mode);
+        if (search.trim()) params.set('search', search.trim());
+        if (staleOnly) params.set('staleOnly', 'true');
+
+        const res = await fetch(`/api/admin/attempts?${params.toString()}`);
+        if (!res.ok) throw new Error('Failed to fetch attempts');
+
+        const data = await res.json();
+        if (!ignore) {
+          setAttempts(data.attempts || []);
+          setTotal(data.total || 0);
+          setTotalPages(data.pages || 1);
+          if (data.availableTests) setAvailableTests(data.availableTests);
+          if (data.stats) setStats(data.stats);
+        }
+      } catch (err: any) {
+        console.error('Error fetching admin attempts:', err);
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadAttempts();
+
+    return () => {
+      ignore = true;
+    };
+  }, [page, limit, status, testId, mode, search, staleOnly, refreshKey]);
+
+  const refetch = useCallback(() => {
+    setRefreshKey(k => k + 1);
+  }, []);
 
   // Handle toast timeout
   useEffect(() => {
@@ -187,7 +202,7 @@ export default function AdminAttemptsPage() {
       setTargetAttemptToDelete(null);
       setSelectedIds(prev => prev.filter(id => id !== targetAttemptToDelete._id));
       setToastMessage(isVi ? 'Đã xóa bài làm thành công.' : 'Attempt deleted successfully.');
-      fetchAttempts();
+      refetch();
     } catch (err: any) {
       console.error('Failed to delete attempt:', err);
       setToastMessage(isVi ? 'Lỗi khi xóa bài làm.' : 'Failed to delete attempt.');
@@ -219,7 +234,7 @@ export default function AdminAttemptsPage() {
           ? `Đã xóa ${data.deletedCount} bài làm (${data.preservedFlaggedCount} bài flagged được bảo vệ).`
           : `Deleted ${data.deletedCount} attempts (${data.preservedFlaggedCount} flagged attempts protected).`
       );
-      fetchAttempts();
+      refetch();
     } catch (err: any) {
       console.error('Failed to delete selected attempts:', err);
       setToastMessage(isVi ? 'Lỗi khi xóa hàng loạt.' : 'Failed to delete selected attempts.');
@@ -241,7 +256,7 @@ export default function AdminAttemptsPage() {
           ? `Cron hoàn tất: Khóa ${data.expiredCount} bài hết hạn, xóa cứng ${data.deletedCount} bài quá hạn.`
           : `Cron completed: Expired ${data.expiredCount} overdue, purged ${data.deletedCount} stale records.`
       );
-      fetchAttempts();
+      refetch();
     } catch (err: any) {
       console.error('Error running cleanup cron:', err);
       setToastMessage(isVi ? 'Lỗi khi chạy cron dọn dẹp.' : 'Error running cleanup cron.');
@@ -260,15 +275,19 @@ export default function AdminAttemptsPage() {
       )}
 
       {/* Header */}
-      <AdminHeader
-        title={t('admin.attemptsManagement') || (isVi ? 'Quản lý Bài Làm Dở & Quá Hạn' : 'In-Progress & Expired Attempts')}
-        subtitle={
-          t('admin.attemptsSubtitle') ||
-          (isVi
-            ? 'Giám sát các phiên làm bài đang mở và quá hạn, kiểm tra bài làm bị treo, xuất file log và dọn dẹp cơ sở dữ liệu.'
-            : 'Audit active and expired test sessions, inspect stale hanging attempts, export logs, and cleanup database records.')
-        }
-      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            {t('admin.attemptsManagement') || (isVi ? 'Quản lý Bài Làm Dở & Quá Hạn' : 'In-Progress & Expired Attempts')}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+            {t('admin.attemptsSubtitle') ||
+              (isVi
+                ? 'Giám sát các phiên làm bài đang mở và quá hạn, kiểm tra bài làm bị treo, xuất file log và dọn dẹp cơ sở dữ liệu.'
+                : 'Audit active and expired test sessions, inspect stale hanging attempts, export logs, and cleanup database records.')}
+          </p>
+        </div>
+      </div>
 
       {/* Metrics Cards */}
       <AdminAttemptsMetrics stats={stats} total={total} />

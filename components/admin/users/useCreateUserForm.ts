@@ -19,8 +19,18 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   // Form State
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
+  const [loginCode, setLoginCode] = useState(() => {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let res = '';
+    for (let i = 0; i < 6; i++) {
+      res += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return res;
+  });
   const [password, setPassword] = useState('Student2026!');
+  const [confirmPassword, setConfirmPassword] = useState('Student2026!');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [role, setRole] = useState<'user' | 'educator' | 'admin'>('user');
   const [status, setStatus] = useState<'active' | 'suspended' | 'inactive'>('active');
   const [displayName, setDisplayName] = useState('');
@@ -74,6 +84,36 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     }
   };
 
+  // Generate a random 6-character alphanumeric login code
+  const generateRandomLoginCode = () => {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let res = '';
+    for (let i = 0; i < 6; i++) {
+      res += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setLoginCode(res);
+  };
+
+  // Auto-suggest username when Full Name changes
+  const handleDisplayNameChange = async (name: string) => {
+    setDisplayName(name);
+    if (!name.trim()) return;
+    try {
+      const res = await fetch(`/api/admin/users/suggest-username?name=${encodeURIComponent(name.trim())}`);
+      const data = await res.json();
+      if (data.success && data.username) {
+        setUsername(data.username);
+        setEmail(`${data.username}@school.edu`);
+        if (data.defaultPassword && (!password || password === 'Student2026!')) {
+          setPassword(data.defaultPassword);
+          setConfirmPassword(data.defaultPassword);
+        }
+      }
+    } catch (e) {
+      // Non-fatal suggestion failure
+    }
+  };
+
   // Generate a random secure password
   const generatePassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
@@ -82,6 +122,9 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
       res += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(res);
+    setConfirmPassword(res);
+    setShowPassword(true);
+    setShowConfirmPassword(true);
   };
 
   // Apply template defaults when template type changes
@@ -92,16 +135,20 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     if (tpl === 'student') {
       setRole('user');
       setPassword('Student2026!');
+      setConfirmPassword('Student2026!');
+      generateRandomLoginCode();
       setSubjectSpecialty('');
       setBio('Enrolled in standard academic track.');
     } else if (tpl === 'educator') {
       setRole('educator');
       setPassword('Educator2026!');
+      setConfirmPassword('Educator2026!');
       setSubjectSpecialty('Information Management');
       setBio('Faculty educator and curriculum coordinator.');
     } else if (tpl === 'admin') {
       setRole('admin');
       setPassword('AdminPass2026!');
+      setConfirmPassword('AdminPass2026!');
       setSelectedGroupId('');
       setSchoolName('');
       setGradeLevel('');
@@ -110,6 +157,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     } else {
       // custom
       setPassword('');
+      setConfirmPassword('');
       setSelectedGroupId('');
       setSchoolName('');
       setGradeLevel('');
@@ -128,8 +176,19 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
       return;
     }
 
+    const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
+    if (!cleanUsername) {
+      setError('Username is required / Tên người dùng là bắt buộc.');
+      return;
+    }
+
     if (!password || password.length < 6) {
       setError('Password must be at least 6 characters long.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match / Mật khẩu xác nhận không khớp.');
       return;
     }
 
@@ -147,8 +206,9 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: cleanEmail,
-          username: username.trim().toLowerCase(),
+          username: cleanUsername,
           password,
+          loginCode: role === 'user' ? loginCode : undefined,
           role,
           status,
           displayName: displayName.trim(),
@@ -167,10 +227,11 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
         return;
       }
 
-      onUserCreated(
-        data.user,
-        `Account for ${data.user.email} (${data.user.role.toUpperCase()}) created successfully!`
-      );
+      const successMsg = data.user?.loginCode
+        ? `Tạo tài khoản thành công! Username: @${data.user.username} | Mã đăng nhập: ${data.user.loginCode}`
+        : `Tạo tài khoản ${data.user.username || data.user.email} thành công!`;
+
+      onUserCreated(data.user, successMsg);
 
       // If a group was selected, assign the new user to that group
       if (selectedGroupId) {
@@ -203,10 +264,17 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     setEmail,
     username,
     setUsername,
+    loginCode,
+    setLoginCode,
+    generateRandomLoginCode,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
     showPassword,
     setShowPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
     generatePassword,
     role,
     setRole,
@@ -214,6 +282,7 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     setStatus,
     displayName,
     setDisplayName,
+    handleDisplayNameChange,
     schoolName,
     gradeLevel,
     subjectSpecialty,

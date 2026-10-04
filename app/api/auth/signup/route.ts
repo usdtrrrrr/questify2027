@@ -63,19 +63,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
     }
 
-    let cleanUsername = '';
-    if (username && typeof username === 'string' && username.trim()) {
-      cleanUsername = username.trim().toLowerCase();
-      if (!/^[a-z0-9_-]{3,24}$/.test(cleanUsername)) {
-        return NextResponse.json({
-          error: 'Username must be 3-24 characters containing only letters, numbers, underscores, or hyphens'
-        }, { status: 400 });
-      }
+    if (!username || typeof username !== 'string' || !username.trim()) {
+      return NextResponse.json({
+        error: 'Username is required / Tên đăng nhập là bắt buộc'
+      }, { status: 400 });
+    }
 
-      const isTaken = await userRepo.isUsernameTaken(cleanUsername);
-      if (isTaken) {
-        return NextResponse.json({ error: `Username "@${cleanUsername}" is already taken.` }, { status: 409 });
-      }
+    const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9_-]{3,24}$/.test(cleanUsername)) {
+      return NextResponse.json({
+        error: 'Username must be 3-24 characters containing only letters, numbers, underscores, or hyphens'
+      }, { status: 400 });
+    }
+
+    const isTaken = await userRepo.isUsernameTaken(cleanUsername);
+    if (isTaken) {
+      return NextResponse.json({ error: `Username "@${cleanUsername}" is already taken.` }, { status: 409 });
     }
 
     const defaultRole = siteSettings.defaultUserRole || 'user';
