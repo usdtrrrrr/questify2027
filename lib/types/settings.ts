@@ -33,6 +33,7 @@ export interface SiteSettings {
   // Assessment Engine Defaults
   defaultPassingThreshold: number;
   defaultDurationMinutes: number;
+  attemptsRetentionDays: number;
 
   updatedAt?: string | Date;
   updatedBy?: string;
@@ -68,5 +69,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
 
   defaultPassingThreshold: 70,
-  defaultDurationMinutes: 30
+  defaultDurationMinutes: 30,
+  attemptsRetentionDays: 90
 };

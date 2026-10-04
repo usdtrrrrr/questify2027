@@ -8,7 +8,7 @@ export interface AttemptRecord {
   testId: string;
   levelId: string;
   mode: 'train' | 'test' | 'perfect';
-  status?: 'in_progress' | 'completed' | 'abandoned';
+  status?: 'in_progress' | 'in-progress' | 'completed' | 'abandoned' | 'expired';
   answers?: Record<string, any>;
   testTitle?: string;
   flagged?: boolean;
@@ -21,6 +21,8 @@ export interface AttemptRecord {
   isOfficial?: boolean;
   startedAt: Date | string;
   updatedAt?: Date | string;
+  expiredAt?: Date | string;
+  completedAt?: Date | string;
   [key: string]: any;
 }
 
@@ -486,18 +488,45 @@ export class MongoResultsRepository {
       }
     }
 
-    return activeDocs.map(doc => {
+    const validActiveDocs: AttemptRecord[] = [];
+    const overdueAttemptIds: any[] = [];
+    const now = new Date();
+
+    for (const doc of activeDocs) {
       const resolvedTestId = doc.testId || doc.levelId || '';
-      return {
-        ...doc,
-        _id: doc._id.toString(),
-        testId: resolvedTestId,
-        levelId: resolvedTestId,
-        status: doc.status || 'in_progress',
-        testTitle: titleMap.get(resolvedTestId) || resolvedTestId,
-        totalQuestions: countMap.get(resolvedTestId) || doc.totalQuestions || 0
-      };
-    }) as unknown as AttemptRecord[];
+      const matchingTest = tests.find(t => t.id === resolvedTestId || t._id?.toString() === resolvedTestId);
+
+      if (isAttemptOverdue(doc, matchingTest)) {
+        overdueAttemptIds.push(doc._id);
+      } else {
+        validActiveDocs.push({
+          ...doc,
+          _id: doc._id.toString(),
+          testId: resolvedTestId,
+          levelId: resolvedTestId,
+          status: doc.status || 'in_progress',
+          testTitle: titleMap.get(resolvedTestId) || doc.testTitle || resolvedTestId,
+          totalQuestions: countMap.get(resolvedTestId) || doc.totalQuestions || 0
+        } as unknown as AttemptRecord);
+      }
+    }
+
+    if (overdueAttemptIds.length > 0) {
+      db.collection('attempts').updateMany(
+        { _id: { $in: overdueAttemptIds } },
+        {
+          $set: {
+            status: 'expired',
+            expiredAt: now,
+            updatedAt: now
+          }
+        }
+      ).catch(err => {
+        console.error('Failed to mark overdue attempts as expired in getActiveAttemptsByUser:', err);
+      });
+    }
+
+    return validActiveDocs;
   }
 
   /**
@@ -954,6 +983,522 @@ export class MongoResultsRepository {
 
     return res.deletedCount || 0;
   }
+
+  /**
+   * Check if an attempt is overdue and if so, transition status to 'expired' in DB
+   */
+  async checkAndExpireAttempt(
+    attempt: AttemptRecord | any,
+    test?: any
+  ): Promise<{ isExpired: boolean; attempt: AttemptRecord }> {
+    if (!attempt) {
+      return { isExpired: false, attempt: null as any };
+    }
+
+    if (attempt.status === 'expired') {
+      return { isExpired: true, attempt };
+    }
+
+    if (attempt.status === 'completed') {
+      return { isExpired: false, attempt };
+    }
+
+    let resolvedTest = test;
+    if (!resolvedTest && (attempt.testId || attempt.levelId)) {
+      try {
+        const { db } = await connectToDatabase();
+        const tId = attempt.testId || attempt.levelId;
+        resolvedTest = await db.collection('tests').findOne({
+          $or: [
+            { id: tId },
+            ...(ObjectId.isValid(tId) && tId.length === 24 ? [{ _id: new ObjectId(tId) }] : [])
+          ]
+        });
+      } catch (err) {
+        console.error('Failed to resolve test for attempt expiration check:', err);
+      }
+    }
+
+    const overdue = isAttemptOverdue(attempt, resolvedTest);
+    if (overdue) {
+      const { db } = await connectToDatabase();
+      const cleanId = attempt._id ? attempt._id.toString() : attempt.id;
+      const query = buildIdQuery(cleanId);
+      const now = new Date();
+      await db.collection('attempts').updateOne(query, {
+        $set: {
+          status: 'expired',
+          expiredAt: now,
+          updatedAt: now
+        }
+      });
+      return {
+        isExpired: true,
+        attempt: {
+          ...attempt,
+          status: 'expired',
+          expiredAt: now,
+          updatedAt: now
+        }
+      };
+    }
+
+    return { isExpired: false, attempt };
+  }
+
+  /**
+   * Check and expire attempt by ID
+   */
+  async checkAndExpireAttemptById(
+    attemptId: string
+  ): Promise<{ isExpired: boolean; attempt: AttemptRecord | null }> {
+    const attempt = await this.getAttemptById(attemptId);
+    if (!attempt) return { isExpired: false, attempt: null };
+    return this.checkAndExpireAttempt(attempt);
+  }
+
+  /**
+   * Retrieve all attempts for Admin management (/admin/attempts)
+   */
+  async getAllAttemptsAdmin(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    testId?: string;
+    mode?: string;
+    status?: string;
+    hangingHours?: number;
+    sort?: 'started-desc' | 'started-asc' | 'updated-desc' | 'updated-asc';
+  }): Promise<{
+    attempts: any[];
+    total: number;
+    pages: number;
+    page: number;
+    limit: number;
+    stats: {
+      inProgressCount: number;
+      expiredCount: number;
+      completedCount: number;
+      flaggedCount: number;
+      staleCount: number;
+    };
+    availableTests: { id: string; title: string }[];
+  }> {
+    const { db } = await connectToDatabase();
+    const page = Math.max(1, params.page || 1);
+    const limit = Math.max(1, Math.min(100, params.limit || 20));
+    const skip = (page - 1) * limit;
+
+    const query: any = {};
+
+    // 1. Status Filter
+    if (params.status && params.status !== 'all') {
+      if (params.status === 'in_progress') {
+        query.status = { $in: ['in-progress', 'in_progress', null] };
+      } else if (params.status === 'flagged') {
+        query.flagged = true;
+      } else {
+        query.status = params.status;
+      }
+    }
+
+    // 2. Mode Filter
+    if (params.mode && params.mode !== 'all') {
+      query.mode = params.mode;
+    }
+
+    // 3. Test Filter
+    if (params.testId && params.testId !== 'all') {
+      query.$or = [
+        { testId: params.testId },
+        { levelId: params.testId }
+      ];
+    }
+
+    // 4. Hanging / Idle Hours Filter
+    if (params.hangingHours && Number(params.hangingHours) > 0) {
+      const hoursAgo = new Date(Date.now() - Number(params.hangingHours) * 60 * 60 * 1000);
+      query.$or = [
+        { updatedAt: { $lt: hoursAgo } },
+        {
+          $and: [
+            { $or: [{ updatedAt: { $exists: false } }, { updatedAt: null }] },
+            { startedAt: { $lt: hoursAgo } }
+          ]
+        }
+      ];
+    }
+
+    // 5. Search Filter
+    if (params.search && params.search.trim()) {
+      const s = params.search.trim();
+      const regex = { $regex: s, $options: 'i' };
+      const searchClauses: any[] = [
+        { userId: regex },
+        { testId: regex },
+        { levelId: regex },
+        { testTitle: regex },
+        { guestName: regex }
+      ];
+      if (ObjectId.isValid(s) && s.length === 24) {
+        searchClauses.push({ _id: new ObjectId(s) });
+      }
+      if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchClauses }];
+        delete query.$or;
+      } else {
+        query.$or = searchClauses;
+      }
+    }
+
+    // Sort order
+    let sortObj: any = { updatedAt: -1, startedAt: -1 };
+    if (params.sort === 'started-desc') sortObj = { startedAt: -1 };
+    if (params.sort === 'started-asc') sortObj = { startedAt: 1 };
+    if (params.sort === 'updated-desc') sortObj = { updatedAt: -1 };
+    if (params.sort === 'updated-asc') sortObj = { updatedAt: 1 };
+
+    const [rawAttempts, total, statsAggregation, allTests] = await Promise.all([
+      db.collection('attempts')
+        .find(query)
+        .sort(sortObj)
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      db.collection('attempts').countDocuments(query),
+      db.collection('attempts').aggregate([
+        {
+          $group: {
+            _id: null,
+            inProgressCount: {
+              $sum: {
+                $cond: [
+                  { $in: ['$status', ['in-progress', 'in_progress', null]] },
+                  1,
+                  0
+                ]
+              }
+            },
+            expiredCount: {
+              $sum: {
+                $cond: [{ $eq: ['$status', 'expired'] }, 1, 0]
+              }
+            },
+            completedCount: {
+              $sum: {
+                $cond: [{ $eq: ['$status', 'completed'] }, 1, 0]
+              }
+            },
+            flaggedCount: {
+              $sum: {
+                $cond: [{ $eq: ['$flagged', true] }, 1, 0]
+              }
+            }
+          }
+        }
+      ]).toArray(),
+      db.collection('tests').find({}, { projection: { id: 1, _id: 1, title: 1, name: 1 } }).toArray()
+    ]);
+
+    const statsRaw = statsAggregation[0] || {
+      inProgressCount: 0,
+      expiredCount: 0,
+      completedCount: 0,
+      flaggedCount: 0
+    };
+
+    // Count stale (>24h in progress)
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const staleCount = await db.collection('attempts').countDocuments({
+      status: { $in: ['in-progress', 'in_progress', null] },
+      $or: [
+        { updatedAt: { $lt: twentyFourHoursAgo } },
+        {
+          $and: [
+            { $or: [{ updatedAt: { $exists: false } }, { updatedAt: null }] },
+            { startedAt: { $lt: twentyFourHoursAgo } }
+          ]
+        }
+      ]
+    });
+
+    const testTitleMap = new Map<string, string>();
+    const availableTestsList: { id: string; title: string }[] = [];
+    allTests.forEach(t => {
+      const title = t.title || t.name || t.id || t._id.toString();
+      if (t.id) {
+        testTitleMap.set(t.id, title);
+        availableTestsList.push({ id: t.id, title });
+      }
+      if (t._id) {
+        testTitleMap.set(t._id.toString(), title);
+        if (!t.id) availableTestsList.push({ id: t._id.toString(), title });
+      }
+    });
+
+    // Lookup users for enriched metadata
+    const userIds = [...new Set(rawAttempts.map(a => a.userId).filter(Boolean))];
+    const userDocs = userIds.length > 0
+      ? await db.collection('users').find({
+          $or: [
+            { _id: { $in: userIds.filter(id => ObjectId.isValid(id) && id.length === 24).map(id => new ObjectId(id)) } },
+            { id: { $in: userIds } },
+            { email: { $in: userIds } },
+            { username: { $in: userIds } }
+          ]
+        }, { projection: { _id: 1, id: 1, email: 1, name: 1, username: 1, role: 1 } }).toArray()
+      : [];
+
+    const userMap = new Map<string, any>();
+    userDocs.forEach(u => {
+      if (u._id) userMap.set(u._id.toString(), u);
+      if (u.id) userMap.set(u.id, u);
+      if (u.email) userMap.set(u.email.toLowerCase(), u);
+      if (u.username) userMap.set(u.username.toLowerCase(), u);
+    });
+
+    const formattedAttempts = rawAttempts.map(doc => {
+      const resolvedTestId = doc.testId || doc.levelId || '';
+      const u = userMap.get(doc.userId) || userMap.get(String(doc.userId).toLowerCase());
+      const answersObj = doc.answers && typeof doc.answers === 'object' ? doc.answers : {};
+      const answeredQuestionsCount = Object.keys(answersObj).length;
+
+      return {
+        _id: doc._id.toString(),
+        id: doc._id.toString(),
+        userId: doc.userId,
+        userName: u?.name || doc.guestName || doc.userId,
+        userEmail: u?.email || null,
+        userRole: u?.role || (doc.isGuest ? 'guest' : 'user'),
+        isGuest: Boolean(doc.isGuest),
+        testId: resolvedTestId,
+        testTitle: testTitleMap.get(resolvedTestId) || doc.testTitle || resolvedTestId,
+        mode: doc.mode || 'test',
+        status: doc.status || 'in_progress',
+        flagged: Boolean(doc.flagged),
+        flagReason: doc.flagReason || null,
+        flaggedAt: doc.flaggedAt || null,
+        startedAt: doc.startedAt || doc.createdAt || null,
+        updatedAt: doc.updatedAt || doc.startedAt || null,
+        expiredAt: doc.expiredAt || null,
+        completedAt: doc.completedAt || null,
+        answeredCount: answeredQuestionsCount,
+        totalQuestions: doc.totalQuestions || 0,
+        totalTimeSeconds: doc.totalTimeSeconds || 0,
+        resetCount: doc.resetCount || 0,
+        bestStreak: doc.bestStreak || 0
+      };
+    });
+
+    return {
+      attempts: formattedAttempts,
+      total,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      page,
+      limit,
+      stats: {
+        inProgressCount: statsRaw.inProgressCount || 0,
+        expiredCount: statsRaw.expiredCount || 0,
+        completedCount: statsRaw.completedCount || 0,
+        flaggedCount: statsRaw.flaggedCount || 0,
+        staleCount
+      },
+      availableTests: availableTestsList
+    };
+  }
+
+  /**
+   * Bulk delete attempts with strict protection for flagged attempts
+   */
+  async deleteAttemptsBulkAdmin(
+    ids: string[],
+    preserveFlagged: boolean = true
+  ): Promise<{ deletedCount: number; preservedFlaggedCount: number }> {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return { deletedCount: 0, preservedFlaggedCount: 0 };
+    }
+    const { db } = await connectToDatabase();
+    const objectIds: ObjectId[] = [];
+    const stringIds: string[] = [];
+
+    for (const id of ids) {
+      if (!id || typeof id !== 'string') continue;
+      const clean = id.trim();
+      stringIds.push(clean);
+      if (ObjectId.isValid(clean) && clean.length === 24) {
+        objectIds.push(new ObjectId(clean));
+      }
+    }
+
+    const idQuery: any = {
+      $or: [
+        { _id: { $in: stringIds } },
+        ...(objectIds.length > 0 ? [{ _id: { $in: objectIds } }] : [])
+      ]
+    };
+
+    let preservedFlaggedCount = 0;
+    let deleteQuery = { ...idQuery };
+
+    if (preserveFlagged) {
+      preservedFlaggedCount = await db.collection('attempts').countDocuments({
+        ...idQuery,
+        flagged: true
+      });
+      deleteQuery = {
+        ...idQuery,
+        flagged: { $ne: true }
+      };
+    }
+
+    const res = await db.collection('attempts').deleteMany(deleteQuery);
+    return {
+      deletedCount: res.deletedCount || 0,
+      preservedFlaggedCount
+    };
+  }
+
+  /**
+   * Automated Maintenance: Check overdue active attempts -> mark expired,
+   * and hard delete expired attempts older than retentionDays (preserving flagged attempts)
+   */
+  async cleanupExpiredAttempts(
+    retentionDays: number = 90
+  ): Promise<{
+    success: boolean;
+    timestamp: string;
+    expiredCount: number;
+    deletedCount: number;
+    preservedFlaggedCount: number;
+    retentionDays: number;
+    details?: any;
+  }> {
+    const { db } = await connectToDatabase();
+    const now = new Date();
+    let expiredCount = 0;
+
+    // 1. Find all active/in_progress attempts
+    const activeAttempts = await db.collection('attempts').find({
+      status: { $in: ['in-progress', 'in_progress', null] }
+    }).toArray();
+
+    // Load tests for accurate duration lookup
+    const allTests = await db.collection('tests').find({}, { projection: { id: 1, _id: 1, duration: 1, timeLimitMinutes: 1 } }).toArray();
+    const testMap = new Map<string, any>();
+    allTests.forEach(t => {
+      if (t.id) testMap.set(t.id, t);
+      if (t._id) testMap.set(t._id.toString(), t);
+    });
+
+    const overdueIds: any[] = [];
+    for (const attempt of activeAttempts) {
+      const tId = attempt.testId || attempt.levelId;
+      const matchingTest = testMap.get(tId);
+      if (isAttemptOverdue(attempt, matchingTest)) {
+        overdueIds.push(attempt._id);
+      }
+    }
+
+    if (overdueIds.length > 0) {
+      const updateRes = await db.collection('attempts').updateMany(
+        { _id: { $in: overdueIds } },
+        {
+          $set: {
+            status: 'expired',
+            expiredAt: now,
+            updatedAt: now
+          }
+        }
+      );
+      expiredCount = updateRes.modifiedCount || overdueIds.length;
+    }
+
+    // 2. Hard delete expired attempts older than retentionDays (preserving flagged)
+    const validRetentionDays = Math.max(1, Number(retentionDays) || 90);
+    const cutoffDate = new Date(Date.now() - validRetentionDays * 24 * 60 * 60 * 1000);
+
+    const deleteQuery = {
+      status: 'expired',
+      flagged: { $ne: true },
+      $or: [
+        { expiredAt: { $lt: cutoffDate } },
+        {
+          $and: [
+            { $or: [{ expiredAt: { $exists: false } }, { expiredAt: null }] },
+            { updatedAt: { $lt: cutoffDate } }
+          ]
+        },
+        {
+          $and: [
+            { $or: [{ expiredAt: { $exists: false } }, { expiredAt: null }] },
+            { $or: [{ updatedAt: { $exists: false } }, { updatedAt: null }] },
+            { startedAt: { $lt: cutoffDate } }
+          ]
+        }
+      ]
+    };
+
+    const preservedFlaggedCount = await db.collection('attempts').countDocuments({
+      status: 'expired',
+      flagged: true,
+      $or: [
+        { expiredAt: { $lt: cutoffDate } },
+        { updatedAt: { $lt: cutoffDate } }
+      ]
+    });
+
+    const deleteRes = await db.collection('attempts').deleteMany(deleteQuery);
+    const deletedCount = deleteRes.deletedCount || 0;
+
+    return {
+      success: true,
+      timestamp: now.toISOString(),
+      expiredCount,
+      deletedCount,
+      preservedFlaggedCount,
+      retentionDays: validRetentionDays
+    };
+  }
+}
+
+export function isAttemptOverdue(
+  attempt: AttemptRecord | any,
+  test?: { duration?: string | number; timeLimitMinutes?: number } | null
+): boolean {
+  if (!attempt) return false;
+  const status = String(attempt.status || '').toLowerCase();
+  if (status === 'completed' || status === 'expired') return false;
+
+  const mode = String(attempt.mode || 'test').toLowerCase();
+  const now = Date.now();
+
+  // Test Mode: overdue if elapsed time from startedAt > timeLimit + buffer (120s)
+  if (mode === 'test') {
+    let limitMinutes = 15; // default 15m if not specified
+    if (test?.timeLimitMinutes && Number(test.timeLimitMinutes) > 0) {
+      limitMinutes = Number(test.timeLimitMinutes);
+    } else if (test?.duration) {
+      const parsed = parseInt(String(test.duration), 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        limitMinutes = parsed;
+      }
+    } else if (attempt.timeLimitMinutes) {
+      limitMinutes = Number(attempt.timeLimitMinutes);
+    }
+    const bufferMs = 120 * 1000; // 120 seconds buffer
+    const maxAllowedMs = limitMinutes * 60 * 1000 + bufferMs;
+    const startTime = new Date(attempt.startedAt || attempt.createdAt || now).getTime();
+    return (now - startTime) > maxAllowedMs;
+  }
+
+  // Train & Perfect Mode: overdue if idle > 24 hours since last update
+  if (mode === 'train' || mode === 'perfect') {
+    const maxIdleMs = 24 * 60 * 60 * 1000; // 24 hours
+    const lastActive = new Date(attempt.updatedAt || attempt.startedAt || attempt.createdAt || now).getTime();
+    return (now - lastActive) > maxIdleMs;
+  }
+
+  return false;
 }
 
 export const resultsRepo = new MongoResultsRepository();

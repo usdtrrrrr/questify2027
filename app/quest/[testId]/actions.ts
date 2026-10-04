@@ -1,7 +1,7 @@
 // app/quest/[testId]/actions.ts — Server actions for fetching quest data, preview mode, and attempt validation
 'use server';
 
-import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
+import { testRepo, questionBankRepo, resultsRepo, isAttemptOverdue } from '@/lib/repository';
 import { connectToDatabase } from '@/lib/repository/db';
 import { Question, stripAnswerKey } from '@/lib/types';
 import { getServerSession } from 'next-auth/next';
@@ -99,6 +99,24 @@ export async function getQuestData(
 
     if (!matchesTest) {
       throw new Error('Quest attempt does not match this test.');
+    }
+
+    // Check if attempt is expired or overdue
+    const isExpired = attempt.status === 'expired' || isAttemptOverdue(attempt, test);
+    if (isExpired && attempt.status !== 'completed') {
+      const { db } = await connectToDatabase();
+      const now = new Date();
+      await db.collection('attempts').updateOne(
+        { _id: (attempt as any)._id },
+        {
+          $set: {
+            status: 'expired',
+            expiredAt: attempt.expiredAt || now,
+            updatedAt: now
+          }
+        }
+      ).catch(() => {});
+      throw new Error('Bài thi này đã hết hạn làm bài và không thể tiếp tục.');
     }
 
     const isLive = test ? (test.is_published !== false && test.isLive !== false) : true;

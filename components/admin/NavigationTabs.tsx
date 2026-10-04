@@ -30,6 +30,7 @@ export function NavigationTabs() {
     { name: t('admin.tests') || 'Assessments', href: '/admin/tests' },
     { name: t('admin.questions') || 'Questions Bank', href: '/admin/questions' },
     { name: t('admin.results') || 'Results', href: '/admin/results' },
+    { name: t('admin.attempts') || 'Attempts', href: '/admin/attempts' },
     { name: t('admin.siteSettings') || 'Site Settings', href: '/admin/settings' },
   ];
 

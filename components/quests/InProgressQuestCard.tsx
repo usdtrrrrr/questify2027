@@ -147,16 +147,18 @@ export function InProgressQuestCard({ attempt, totalQuestions, onDiscardSuccess 
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowConfirmModal(true)}
-            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
-            title={t('quests.discardAttempt', undefined, 'Hủy bài làm dở')}
-            aria-label={t('quests.discardAttempt', undefined, 'Hủy bài làm dở')}
-            id={`discard-attempt-btn-${attempt._id}`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+          {!attempt.flagged && (
+            <button
+              type="button"
+              onClick={() => setShowConfirmModal(true)}
+              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
+              title={t('quests.discardAttempt', undefined, 'Hủy bài làm dở')}
+              aria-label={t('quests.discardAttempt', undefined, 'Hủy bài làm dở')}
+              id={`discard-attempt-btn-${attempt._id}`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Title: Compact and clean */}

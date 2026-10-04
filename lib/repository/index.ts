@@ -269,4 +269,5 @@ export type {
   AdminResultsStats,
   AdminResultsListResponse
 } from './results-repository';
+export { isAttemptOverdue } from './results-repository';
 
