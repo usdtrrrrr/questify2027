@@ -423,6 +423,7 @@ export class MongoQuestionBankRepository {
         testId: resolvedTestId,
         levelId: resolvedTestId,
         points: typeof q.points === 'number' ? q.points : 1,
+        explanation: q.explanation || q.explaination || q.feedback || q.solution || '',
         isSharedToBank: !!q.isSharedToBank,
         createdBy: q.createdBy || ''
       };

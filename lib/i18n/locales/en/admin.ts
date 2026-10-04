@@ -258,5 +258,6 @@ export const admin = {
     fillExplanation: "Fill Explanation",
     editExplanationModalTitle: "Edit Question Explanation",
     explanationLabel: "Detailed Explanation",
-    explanationSavedToast: "Explanation updated successfully!"
+    explanationSavedToast: "Explanation updated successfully!",
+    missingExplanationPrompt: "No explanation yet — Click to add"
 };

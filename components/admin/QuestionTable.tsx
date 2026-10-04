@@ -124,7 +124,7 @@ export function QuestionTable({
               <th className="px-4 py-3.5 font-bold w-1/3">{t('admin.colQuestion')}</th>
               <th className="px-3 py-3.5 font-bold">{t('admin.colType')}</th>
               <th className="px-4 py-3.5 font-bold">{t('admin.colTest', undefined, 'Test')}</th>
-              <th className="px-3 py-3.5 font-bold">{t('admin.explanationStatus') || 'Giải thích'}</th>
+              <th className="px-3 py-3.5 font-bold text-center">{t('admin.explanationStatus') || 'Giải thích'}</th>
               <th className="px-3 py-3.5 font-bold text-center">{t('admin.colPoints')}</th>
               <th className="px-3 py-3.5 font-bold text-right">{t('admin.actions')}</th>
             </tr>
@@ -252,26 +252,26 @@ export function QuestionTable({
                       );
                     })()}
                   </td>
-                  <td className="px-3 py-3.5">
+                  <td className="px-3 py-3.5 text-center">
                     {hasExp ? (
                       <button
                         type="button"
+                        id={`btn-explanation-${q._id}`}
                         onClick={() => setEditingExplanationQuestion(q)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition-colors cursor-pointer"
-                        title={q.explanation}
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 hover:text-amber-600 border border-amber-500/30 transition-all shadow-2xs group/bulb cursor-pointer"
+                        title={q.explanation ? `${t('admin.hasExplanation') || 'Có giải thích'}: ${q.explanation}` : (t('admin.hasExplanation') || 'Có giải thích')}
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>{t('admin.hasExplanation') || 'Có giải thích'}</span>
+                        <Lightbulb className="w-4 h-4 fill-amber-400 text-amber-500 transition-transform group-hover/bulb:scale-110" />
                       </button>
                     ) : (
                       <button
                         type="button"
+                        id={`btn-explanation-${q._id}`}
                         onClick={() => setEditingExplanationQuestion(q)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer group/bulb"
+                        title={t('admin.missingExplanationPrompt') || 'Chưa có giải thích — Nhấn để thêm'}
                       >
-                        <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>{t('admin.missingExplanation') || 'Thiếu'}</span>
-                        <span className="text-amber-900 underline font-extrabold">{t('admin.fillExplanation') || 'Điền'}</span>
+                        <Lightbulb className="w-4 h-4 transition-transform group-hover/bulb:scale-110" />
                       </button>
                     )}
                   </td>
@@ -280,14 +280,6 @@ export function QuestionTable({
                   </td>
                   <td className="px-3 py-3.5">
                     <div className="flex justify-end gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={() => setEditingExplanationQuestion(q)}
-                        className="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
-                        title="Edit Explanation"
-                      >
-                        <Lightbulb className="w-4 h-4" />
-                      </button>
                       <Link
                         id={`btn-edit-question-${q._id}`}
                         href={`/admin/questions/${q._id}`}

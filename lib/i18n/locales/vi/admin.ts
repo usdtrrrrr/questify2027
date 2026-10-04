@@ -258,5 +258,6 @@ export const admin = {
     fillExplanation: "Điền giải thích",
     editExplanationModalTitle: "Chỉnh sửa Lời giải thích Câu hỏi",
     explanationLabel: "Nội dung Giải thích chi tiết",
-    explanationSavedToast: "Đã cập nhật lời giải thích thành công!"
+    explanationSavedToast: "Đã cập nhật lời giải thích thành công!",
+    missingExplanationPrompt: "Chưa có giải thích — Nhấn để thêm"
 };
