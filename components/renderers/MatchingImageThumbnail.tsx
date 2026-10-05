@@ -37,7 +37,6 @@ export function MatchingImageThumbnail({
           <ImageIcon className="w-5 h-5 text-slate-400" />
         </div>
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}

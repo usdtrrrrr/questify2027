@@ -77,7 +77,7 @@ export function useQuizAnswers({
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [answers, currentAttemptId, trainFinished]);
+  }, [answers, currentAttemptId, trainFinished, lastSavedAnswersRef]);
 
   // Stopwatch timer for Train and Perfect mode (runs continuously across resets)
   useEffect(() => {

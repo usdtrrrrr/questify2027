@@ -29,6 +29,7 @@ export function ImageLightboxModal({
   // Reset zoom & pan when opening
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setScale(1);
       setPosition({ x: 0, y: 0 });
     }

@@ -39,6 +39,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     try {
       const saved = localStorage.getItem('quest_font_size');
       if (saved === 'sm' || saved === 'md' || saved === 'lg') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setFontSize(saved);
       }
     } catch (_) {}
