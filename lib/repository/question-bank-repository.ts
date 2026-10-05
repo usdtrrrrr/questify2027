@@ -411,6 +411,13 @@ export class MongoQuestionBankRepository {
 
     const safeQuestions = questions.map((q) => {
       const resolvedTestId = q.testId || q.levelId || 'None';
+      const rawTestIds = Array.isArray(q.testIds)
+        ? q.testIds
+        : Array.isArray(q.levelIds)
+        ? q.levelIds
+        : [resolvedTestId];
+      const safeTestIds = [...new Set(rawTestIds.map((t: any) => String(t || '').trim()).filter(Boolean))];
+
       return {
         _id: q._id.toString(),
         id: q.id || q._id.toString(),
@@ -422,6 +429,7 @@ export class MongoQuestionBankRepository {
         tags: Array.isArray(q.tags) ? q.tags : [],
         testId: resolvedTestId,
         levelId: resolvedTestId,
+        testIds: safeTestIds.length > 0 ? safeTestIds : [resolvedTestId],
         points: typeof q.points === 'number' ? q.points : 1,
         explanation: q.explanation || q.explaination || q.feedback || q.solution || '',
         isSharedToBank: !!q.isSharedToBank,

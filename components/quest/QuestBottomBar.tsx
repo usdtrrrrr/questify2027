@@ -1,8 +1,8 @@
-// components/quest/QuestBottomBar.tsx — Fixed bottom navigation bar with Prev, Next, Check Answer, and Submit actions
+// components/quest/QuestBottomBar.tsx — Fixed bottom navigation bar with balanced Prev, Next, Check Answer, and Submit actions
 'use client';
 
 import React from 'react';
-import { ArrowRight, Check, Loader2, Zap, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, Zap, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { SingleQuestionEvaluation } from '@/hooks/quiz/types';
 
@@ -39,26 +39,29 @@ export function QuestBottomBar({
   const isLast = currentIndex === totalQuestions - 1;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 bg-slate-50/80 backdrop-blur-lg border-t-2 border-primary/10 p-4 sm:p-6 z-50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
-      <div className="w-full max-w-5xl mx-auto flex items-center justify-between">
+    <div className="fixed bottom-0 inset-x-0 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 z-40 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]">
+      <div className="w-full max-w-5xl mx-auto flex items-center justify-between gap-4">
+        {/* Previous Question Button (High contrast, clearly interactive when not at first question) */}
         {activeMode !== 'perfect' ? (
           <button
             type="button"
             onClick={onPrev}
             disabled={currentIndex === 0}
             id="runner-prev-btn"
-            className={`px-6 py-4 font-black rounded-2xl transition-all ${
+            className={`px-5 sm:px-6 py-3.5 font-bold rounded-2xl transition-all duration-150 flex items-center gap-2 text-sm sm:text-base border-2 active:scale-[0.97] ${
               currentIndex === 0
-                ? 'text-primary/40 bg-transparent cursor-not-allowed opacity-50'
-                : 'text-primary bg-primary/10 hover:bg-primary/20 cursor-pointer'
+                ? 'text-slate-300 dark:text-slate-600 bg-slate-100/60 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800/60 cursor-not-allowed opacity-40 shadow-none'
+                : 'text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 shadow-2xs cursor-pointer'
             }`}
           >
-            ← {t('questRunner.prevQuestionBtn')}
+            <ArrowLeft className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
+            <span>{t('questRunner.prevQuestionBtn')}</span>
           </button>
         ) : (
           <div className="w-1" />
         )}
 
+        {/* Center / Right Action Area */}
         {activeMode === 'train' || activeMode === 'perfect' ? (
           <div>
             {!currentEval ? (
@@ -67,17 +70,17 @@ export function QuestBottomBar({
                 id="train-check-answer-btn"
                 onClick={onCheckAnswer}
                 disabled={isCheckingSingle || !hasAnsweredCurrent}
-                className={`px-8 py-4 font-black rounded-2xl transition-all shadow-lg flex items-center gap-2 ${
+                className={`px-7 sm:px-8 py-3.5 font-bold rounded-2xl transition-all duration-150 shadow-md flex items-center gap-2 text-sm sm:text-base active:scale-[0.97] ${
                   !hasAnsweredCurrent
-                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                    : 'bg-primary hover:bg-primary/90 text-white shadow-primary/30 cursor-pointer'
+                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed shadow-none border-2 border-transparent'
+                    : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-indigo-500/25 border-2 border-[#4F46E5] cursor-pointer'
                 }`}
               >
                 <span>{t('questRunner.checkAnswerBtn')}</span>
                 {isCheckingSingle ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4.5 h-4.5 animate-spin" />
                 ) : (
-                  <Check className="w-5 h-5" />
+                  <Check className="w-4.5 h-4.5" />
                 )}
               </button>
             ) : isLast ? (
@@ -85,15 +88,15 @@ export function QuestBottomBar({
                 type="button"
                 id={activeMode === 'perfect' && !currentEval.correct ? 'perfect-reset-btn' : 'train-finish-btn'}
                 onClick={onNext}
-                className={`px-8 py-4 ${
+                className={`px-7 sm:px-8 py-3.5 ${
                   activeMode === 'perfect' && !currentEval.correct
-                    ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-300'
-                    : 'bg-success hover:bg-success/90 shadow-success/30'
-                } text-white font-black rounded-2xl transition-colors shadow-lg flex items-center gap-2 cursor-pointer`}
+                    ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-500/25 border-rose-600'
+                    : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/25 border-emerald-600'
+                } text-white font-bold rounded-2xl transition-all duration-150 shadow-md border-2 flex items-center gap-2 text-sm sm:text-base cursor-pointer active:scale-[0.97]`}
               >
                 {activeMode === 'perfect' && !currentEval.correct ? (
                   <>
-                    <RotateCcw className="w-5 h-5" />
+                    <RotateCcw className="w-4.5 h-4.5" />
                     <span>{t('quests.resetToStart')}</span>
                   </>
                 ) : (
@@ -105,21 +108,21 @@ export function QuestBottomBar({
                 type="button"
                 id={activeMode === 'perfect' && !currentEval.correct ? 'perfect-reset-btn' : 'train-next-btn'}
                 onClick={onNext}
-                className={`px-8 py-4 ${
+                className={`px-7 sm:px-8 py-3.5 ${
                   activeMode === 'perfect' && !currentEval.correct
-                    ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-300'
-                    : 'bg-primary hover:bg-primary/90 shadow-primary/30'
-                } text-white font-black rounded-2xl transition-colors shadow-lg flex items-center gap-2 cursor-pointer`}
+                    ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-500/25 border-rose-600'
+                    : 'bg-[#4F46E5] hover:bg-[#4338CA] shadow-indigo-500/25 border-[#4F46E5]'
+                } text-white font-bold rounded-2xl transition-all duration-150 shadow-md border-2 flex items-center gap-2 text-sm sm:text-base cursor-pointer active:scale-[0.97]`}
               >
                 {activeMode === 'perfect' && !currentEval.correct ? (
                   <>
-                    <RotateCcw className="w-5 h-5" />
+                    <RotateCcw className="w-4.5 h-4.5" />
                     <span>{t('quests.resetToStart')}</span>
                   </>
                 ) : (
                   <>
                     <span>{t('questRunner.nextQuestionBtn')}</span>
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
                   </>
                 )}
               </button>
@@ -127,9 +130,9 @@ export function QuestBottomBar({
           </div>
         ) : (
           isLast ? (
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-col items-end gap-2 relative">
               {submitError && (
-                <span className="text-danger font-bold text-sm bg-danger/10 px-3 py-1 rounded-lg absolute -top-10">
+                <span className="text-rose-600 font-bold text-xs bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg absolute -top-10 right-0 whitespace-nowrap shadow-sm">
                   {submitError}
                 </span>
               )}
@@ -138,10 +141,10 @@ export function QuestBottomBar({
                 onClick={onRequestSubmit}
                 disabled={submitting}
                 id="test-submit-btn"
-                className="px-8 py-4 bg-accent text-ink font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-lg flex items-center gap-2 cursor-pointer"
+                className="px-7 sm:px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-2xl transition-all duration-150 shadow-md shadow-amber-500/25 border-2 border-amber-500 flex items-center gap-2 text-sm sm:text-base cursor-pointer active:scale-[0.97]"
               >
-                {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')}{' '}
-                <Zap className="w-5 h-5" />
+                {submitting ? t('questRunner.submittingBtn') : t('questRunner.submitOfficialBtn')}
+                <Zap className="w-4.5 h-4.5 shrink-0" />
               </button>
             </div>
           ) : (
@@ -149,9 +152,10 @@ export function QuestBottomBar({
               type="button"
               onClick={onNext}
               id="test-next-btn"
-              className="px-8 py-4 bg-primary text-white font-black rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 flex items-center gap-2 cursor-pointer"
+              className="px-7 sm:px-8 py-3.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold rounded-2xl transition-all duration-150 shadow-md shadow-indigo-500/25 border-2 border-[#4F46E5] flex items-center gap-2 text-sm sm:text-base cursor-pointer active:scale-[0.97]"
             >
-              {t('questRunner.nextQuestionBtn')} <span className="text-xl">→</span>
+              <span>{t('questRunner.nextQuestionBtn')}</span>
+              <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
             </button>
           )
         )}

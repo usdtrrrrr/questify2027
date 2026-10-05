@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CheckCircle2, AlertOctagon, UserX, type LucideIcon } from 'lucide-react';
+import { Lock, UserX, Circle, type LucideIcon } from 'lucide-react';
 import { UserStatus } from './types';
 
 export interface StatusBadgeStyle {
@@ -19,22 +19,22 @@ export function getStatusBadgeStyle(status?: string | null): StatusBadgeStyle {
   switch (s) {
     case 'suspended':
       return {
-        bg: 'bg-rose-50',
-        text: 'text-rose-700',
-        border: 'border-rose-200',
-        classes: 'bg-rose-50 text-rose-700 border-rose-200',
-        selectClasses: 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100',
-        label: 'Suspended',
-        icon: AlertOctagon
-      };
-    case 'inactive':
-      return {
         bg: 'bg-amber-50',
         text: 'text-amber-700',
         border: 'border-amber-200',
         classes: 'bg-amber-50 text-amber-700 border-amber-200',
         selectClasses: 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100',
-        label: 'Inactive',
+        label: 'Tạm khóa',
+        icon: Lock
+      };
+    case 'inactive':
+      return {
+        bg: 'bg-slate-100',
+        text: 'text-slate-600',
+        border: 'border-slate-200',
+        classes: 'bg-slate-100 text-slate-600 border-slate-200',
+        selectClasses: 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200',
+        label: 'Ngừng hoạt động',
         icon: UserX
       };
     case 'active':
@@ -45,8 +45,8 @@ export function getStatusBadgeStyle(status?: string | null): StatusBadgeStyle {
         border: 'border-emerald-200',
         classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         selectClasses: 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100',
-        label: 'Active',
-        icon: CheckCircle2
+        label: 'Hoạt động',
+        icon: Circle
       };
   }
 }

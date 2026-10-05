@@ -1,9 +1,9 @@
-// components/quest/QuestHeader.tsx — Top header bar with timer, progress, preview banner, and badges for quest runner
+// components/quest/QuestHeader.tsx — Top header bar with timer, font size switcher, fullscreen toggle, and badges
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Award, Zap, Menu, Eye } from 'lucide-react';
+import { BookOpen, Award, Zap, Menu, Eye, Maximize2, Minimize2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestTimer } from './QuestTimer';
 
@@ -16,9 +16,16 @@ interface QuestHeaderProps {
   streak: number;
   perfectResetCount: number;
   timerFormattedTime: string;
+  timerSecondsRemaining?: number;
+  timerSecondsElapsed?: number;
+  timerTotalDurationSeconds?: number;
   timerIsUnderTwoMinutes: boolean;
   timerIsExpired: boolean;
   isPreview?: boolean;
+  fontSize?: 'sm' | 'md' | 'lg';
+  onCycleFontSize?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onOpenSidebar: () => void;
 }
 
@@ -31,9 +38,16 @@ export function QuestHeader({
   streak,
   perfectResetCount,
   timerFormattedTime,
+  timerSecondsRemaining,
+  timerSecondsElapsed,
+  timerTotalDurationSeconds,
   timerIsUnderTwoMinutes,
   timerIsExpired,
   isPreview,
+  fontSize = 'md',
+  onCycleFontSize,
+  isFullscreen = false,
+  onToggleFullscreen,
   onOpenSidebar
 }: QuestHeaderProps) {
   const { t } = useLanguage();
@@ -105,6 +119,9 @@ export function QuestHeader({
             <QuestTimer
               formattedTime={timerFormattedTime}
               mode={activeMode}
+              secondsRemaining={timerSecondsRemaining}
+              secondsElapsed={timerSecondsElapsed}
+              totalDurationSeconds={timerTotalDurationSeconds}
               isUnderTwoMinutes={timerIsUnderTwoMinutes}
               isExpired={timerIsExpired}
             />
@@ -143,10 +160,49 @@ export function QuestHeader({
             TEST: {testId}
           </div>
 
+          {/* Font Size Switcher Button (Small / Medium / Large) */}
+          {onCycleFontSize && (
+            <button
+              type="button"
+              id="quest-font-size-btn"
+              onClick={onCycleFontSize}
+              className="p-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer flex items-center gap-0.5 text-xs font-bold shadow-2xs"
+              title={
+                fontSize === 'sm'
+                  ? (t('quests.fontSizeSmall') || 'Cỡ chữ: Nhỏ')
+                  : fontSize === 'lg'
+                  ? (t('quests.fontSizeLarge') || 'Cỡ chữ: Lớn')
+                  : (t('quests.fontSizeMedium') || 'Cỡ chữ: Vừa')
+              }
+            >
+              <span className="font-serif font-black text-sm leading-none">A</span>
+              <span className="text-[10px] font-black font-mono text-indigo-600 dark:text-indigo-400">
+                {fontSize === 'sm' ? '-' : fontSize === 'lg' ? '+' : '='}
+              </span>
+            </button>
+          )}
+
+          {/* Fullscreen Toggle Button */}
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              id="quest-fullscreen-btn"
+              onClick={onToggleFullscreen}
+              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer shadow-2xs"
+              title={isFullscreen ? (t('quests.exitFullscreen') || 'Thoát toàn màn hình') : (t('quests.toggleFullscreen') || 'Toàn màn hình')}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+          )}
+
           {activeMode !== 'perfect' && (
             <button
               onClick={onOpenSidebar}
-              className="ml-2 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+              className="ml-1 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
               title={t('quests.tableOfContents') || 'Table of Contents'}
               id="quest-toc-btn"
             >

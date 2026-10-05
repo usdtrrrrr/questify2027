@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Shield, GraduationCap, User as UserIcon, ChevronDown, Check, Loader2 } from 'lucide-react';
+import { Shield, BookOpen, GraduationCap, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface UserRoleSelectProps {
@@ -14,33 +14,33 @@ interface UserRoleSelectProps {
 const ROLES = [
   {
     id: 'user',
-    labelKey: 'admin.studentsUsers',
+    labelKey: 'admin.roleStudent',
     shortLabelKey: 'admin.roleStudent',
-    icon: UserIcon,
-    bgClass: 'bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 border-indigo-200/80',
-    itemClass: 'hover:bg-indigo-50 text-indigo-700',
-    activeClass: 'bg-indigo-50 text-indigo-800 font-bold',
-    dotColor: 'bg-indigo-500'
-  },
-  {
-    id: 'educator',
-    labelKey: 'admin.educators',
-    shortLabelKey: 'admin.roleEducator',
     icon: GraduationCap,
-    bgClass: 'bg-amber-50 hover:bg-amber-100/80 text-amber-700 border-amber-200/80',
-    itemClass: 'hover:bg-amber-50 text-amber-700',
-    activeClass: 'bg-amber-50 text-amber-800 font-bold',
-    dotColor: 'bg-amber-500'
-  },
-  {
-    id: 'admin',
-    labelKey: 'admin.admins',
-    shortLabelKey: 'admin.roleAdmin',
-    icon: Shield,
     bgClass: 'bg-purple-50 hover:bg-purple-100/80 text-purple-700 border-purple-200/80',
     itemClass: 'hover:bg-purple-50 text-purple-700',
     activeClass: 'bg-purple-50 text-purple-800 font-bold',
     dotColor: 'bg-purple-500'
+  },
+  {
+    id: 'educator',
+    labelKey: 'admin.roleEducator',
+    shortLabelKey: 'admin.roleEducator',
+    icon: BookOpen,
+    bgClass: 'bg-orange-50 hover:bg-orange-100/80 text-orange-700 border-orange-200/80',
+    itemClass: 'hover:bg-orange-50 text-orange-700',
+    activeClass: 'bg-orange-50 text-orange-800 font-bold',
+    dotColor: 'bg-orange-500'
+  },
+  {
+    id: 'admin',
+    labelKey: 'admin.roleAdmin',
+    shortLabelKey: 'admin.roleAdmin',
+    icon: Shield,
+    bgClass: 'bg-indigo-50 hover:bg-indigo-100/80 text-indigo-900 border-indigo-200/80',
+    itemClass: 'hover:bg-indigo-50 text-indigo-900',
+    activeClass: 'bg-indigo-50 text-indigo-950 font-bold',
+    dotColor: 'bg-indigo-600'
   }
 ];
 

@@ -18,32 +18,32 @@ export function getRoleBadgeStyle(role?: string | null): RoleBadgeStyle {
   switch (r) {
     case 'admin':
       return {
-        bg: 'bg-purple-50',
-        text: 'text-purple-700',
-        border: 'border-purple-200',
-        classes: 'bg-purple-50 text-purple-700 border-purple-200',
-        selectClasses: 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100',
-        label: 'Admin',
+        bg: 'bg-indigo-50',
+        text: 'text-indigo-900',
+        border: 'border-indigo-200',
+        classes: 'bg-indigo-50 text-indigo-900 border-indigo-200 font-bold',
+        selectClasses: 'bg-indigo-50 text-indigo-900 border-indigo-300 hover:bg-indigo-100',
+        label: 'Quản trị',
         icon: Shield
       };
     case 'educator':
       return {
-        bg: 'bg-amber-50',
-        text: 'text-amber-700',
-        border: 'border-amber-200',
-        classes: 'bg-amber-50 text-amber-700 border-amber-200',
-        selectClasses: 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100',
-        label: 'Educator',
+        bg: 'bg-orange-50',
+        text: 'text-orange-700',
+        border: 'border-orange-200',
+        classes: 'bg-orange-50 text-orange-700 border-orange-200 font-bold',
+        selectClasses: 'bg-orange-50 text-orange-800 border-orange-300 hover:bg-orange-100',
+        label: 'Giáo viên',
         icon: GraduationCap
       };
     default:
       return {
-        bg: 'bg-indigo-50',
-        text: 'text-indigo-700',
-        border: 'border-indigo-200',
-        classes: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        selectClasses: 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100',
-        label: 'Student / User',
+        bg: 'bg-purple-50',
+        text: 'text-purple-700',
+        border: 'border-purple-200',
+        classes: 'bg-purple-50 text-purple-700 border-purple-200 font-bold',
+        selectClasses: 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100',
+        label: 'Học viên',
         icon: UserIcon
       };
   }

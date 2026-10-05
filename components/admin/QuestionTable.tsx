@@ -39,6 +39,7 @@ export function QuestionTable({
   const isVi = locale === 'vi';
   const [questionToDelete, setQuestionToDelete] = useState<{ id: string; text: string } | null>(null);
   const [editingExplanationQuestion, setEditingExplanationQuestion] = useState<any | null>(null);
+  const [activePopoverQId, setActivePopoverQId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -230,23 +231,78 @@ export function QuestionTable({
                   </td>
                   <td className="px-4 py-3.5">
                     {(() => {
-                      const rawId = q.levelId || q.testId || '';
-                      const title = rawId ? testTitleMap.get(rawId) : '';
+                      const testIds: string[] = Array.isArray(q.testIds) && q.testIds.length > 0
+                        ? q.testIds
+                        : (q.levelId || q.testId ? [q.levelId || q.testId] : []);
+                      const primaryId = testIds[0] || '';
+                      const title = primaryId ? testTitleMap.get(primaryId) : '';
+                      const extraCount = testIds.length - 1;
+                      const isPopoverOpen = activePopoverQId === q._id;
+
                       return (
-                        <div className="flex flex-col max-w-[220px]">
+                        <div className="flex flex-col max-w-[220px] relative">
                           {title ? (
                             <>
                               <span className="font-bold text-[#4F46E5] text-xs sm:text-sm truncate" title={title}>
                                 {title}
                               </span>
-                              <span className="text-[11px] text-gray-400 font-mono truncate mt-0.5" title={rawId}>
-                                {rawId}
+                              <span className="text-[11px] text-gray-400 font-mono truncate mt-0.5" title={primaryId}>
+                                {primaryId}
                               </span>
                             </>
                           ) : (
-                            <span className="font-bold text-[#4F46E5] text-xs sm:text-sm font-mono truncate" title={rawId}>
-                              {rawId || '—'}
+                            <span className="font-bold text-[#4F46E5] text-xs sm:text-sm font-mono truncate" title={primaryId}>
+                              {primaryId || '—'}
                             </span>
+                          )}
+
+                          {extraCount > 0 && (
+                            <div className="relative inline-block mt-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActivePopoverQId(isPopoverOpen ? null : q._id);
+                                }}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200/80 text-[10px] font-bold transition-colors cursor-pointer shadow-2xs"
+                                title={isVi ? `Gắn với ${testIds.length} bài thi` : `Linked to ${testIds.length} tests`}
+                              >
+                                <span>+{extraCount} {isVi ? 'bài khác' : 'others'}</span>
+                                <ChevronDown className={`w-2.5 h-2.5 transition-transform ${isPopoverOpen ? 'rotate-180' : ''}`} />
+                              </button>
+
+                              {isPopoverOpen && (
+                                <div
+                                  className="absolute left-0 top-full mt-1.5 w-64 p-2.5 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 z-50 text-left animate-in fade-in-50 zoom-in-95 duration-100"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5 pb-1 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                    <span>{isVi ? 'Danh sách bài thi' : 'Linked Tests'}</span>
+                                    <span className="px-1.5 py-0.2 bg-indigo-50 text-indigo-700 rounded text-[10px] font-bold">
+                                      {testIds.length}
+                                    </span>
+                                  </div>
+                                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+                                    {testIds.map((tid: string, idx: number) => {
+                                      const tTitle = testTitleMap.get(tid) || tid;
+                                      return (
+                                        <div
+                                          key={idx}
+                                          className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 flex flex-col"
+                                        >
+                                          <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate" title={tTitle}>
+                                            {tTitle}
+                                          </p>
+                                          <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5" title={tid}>
+                                            {tid}
+                                          </p>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
                       );

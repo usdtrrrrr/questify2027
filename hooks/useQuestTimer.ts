@@ -20,6 +20,7 @@ export interface UseQuestTimerReturn {
   isExpired: boolean;
   mode: 'test' | 'train' | 'perfect' | null;
   totalTimeSeconds: number;
+  totalDurationSeconds: number;
 }
 
 export function useQuestTimer({
@@ -123,6 +124,7 @@ export function useQuestTimer({
     isUnderTwoMinutes,
     isExpired,
     mode,
-    totalTimeSeconds: secondsElapsed
+    totalTimeSeconds: secondsElapsed,
+    totalDurationSeconds: Math.floor(durationMs / 1000)
   };
 }

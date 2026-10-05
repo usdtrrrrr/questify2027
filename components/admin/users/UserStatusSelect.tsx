@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { CheckCircle2, AlertOctagon, UserX, ChevronDown, Check, Loader2 } from 'lucide-react';
+import { Lock, UserX, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 interface UserStatusSelectProps {
@@ -12,30 +12,34 @@ interface UserStatusSelectProps {
   onChange: (newStatus: string) => void;
 }
 
+const GreenDotIcon = ({ className }: { className?: string }) => (
+  <span className={`w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0 shadow-2xs ${className || ''}`} />
+);
+
 const STATUSES = [
   {
     id: 'active',
-    labelKey: 'common.active',
-    icon: CheckCircle2,
+    labelKey: 'admin.statusActive',
+    icon: GreenDotIcon,
     bgClass: 'bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border-emerald-200/80',
     itemClass: 'hover:bg-emerald-50 text-emerald-700',
     activeClass: 'bg-emerald-50 text-emerald-800 font-bold'
   },
   {
     id: 'suspended',
-    labelKey: 'common.suspended',
-    icon: AlertOctagon,
-    bgClass: 'bg-rose-50 hover:bg-rose-100/80 text-rose-700 border-rose-200/80',
-    itemClass: 'hover:bg-rose-50 text-rose-700',
-    activeClass: 'bg-rose-50 text-rose-800 font-bold'
-  },
-  {
-    id: 'inactive',
-    labelKey: 'common.inactive',
-    icon: UserX,
+    labelKey: 'admin.statusSuspended',
+    icon: Lock,
     bgClass: 'bg-amber-50 hover:bg-amber-100/80 text-amber-700 border-amber-200/80',
     itemClass: 'hover:bg-amber-50 text-amber-700',
     activeClass: 'bg-amber-50 text-amber-800 font-bold'
+  },
+  {
+    id: 'inactive',
+    labelKey: 'admin.statusInactive',
+    icon: UserX,
+    bgClass: 'bg-slate-100 hover:bg-slate-200/80 text-slate-600 border-slate-200/80',
+    itemClass: 'hover:bg-slate-50 text-slate-700',
+    activeClass: 'bg-slate-100 text-slate-800 font-bold'
   }
 ];
 

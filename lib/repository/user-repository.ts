@@ -7,12 +7,28 @@ import { computeAvatarInitials } from '@/lib/utils/avatar';
 export { computeAvatarInitials };
 
 export function generateLoginCode(): string {
-  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  let res = '';
-  for (let i = 0; i < 6; i++) {
-    res += chars.charAt(Math.floor(Math.random() * chars.length));
+  // 6 characters: 4-5 digits and 1-2 unambiguous uppercase letters (excluding O/0, I/1, L)
+  const digits = '23456789';
+  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  
+  const numLetters = Math.random() < 0.5 ? 1 : 2;
+  const numDigits = 6 - numLetters; // 5 or 4
+  
+  const chars: string[] = [];
+  for (let i = 0; i < numLetters; i++) {
+    chars.push(letters.charAt(Math.floor(Math.random() * letters.length)));
   }
-  return res;
+  for (let i = 0; i < numDigits; i++) {
+    chars.push(digits.charAt(Math.floor(Math.random() * digits.length)));
+  }
+  
+  // Fisher-Yates shuffle to randomly distribute letters and digits
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  
+  return chars.join('');
 }
 
 function mapUserDocument(user: any): UserSummary {

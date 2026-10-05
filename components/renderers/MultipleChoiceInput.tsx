@@ -60,18 +60,18 @@ export function MultipleChoiceInput({
         const isCorrect = isEvaluated && correctAnswersSet.has(String(optText).trim());
         const isUserWrong = isEvaluated && isSelected && !isCorrect;
 
-        let cardClasses = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ';
-        let checkboxClasses = 'w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ';
-        let textClasses = 'font-medium leading-relaxed flex-1 text-sm sm:text-base ';
+        let cardClasses = 'w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 ease-out flex items-center justify-between gap-3 active:scale-[0.985] ';
+        let checkboxClasses = 'w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ease-out ';
+        let textClasses = 'font-medium leading-relaxed flex-1 text-sm sm:text-base transition-colors duration-200 ';
 
         if (isEvaluated) {
           if (isCorrect) {
-            cardClasses += 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20 shadow-xs';
-            checkboxClasses += 'border-emerald-600 bg-emerald-600 text-white';
+            cardClasses += 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20 shadow-xs scale-[1.005]';
+            checkboxClasses += 'border-emerald-600 bg-emerald-600 text-white scale-105';
             textClasses += 'text-emerald-900 font-bold';
           } else if (isUserWrong) {
-            cardClasses += 'border-rose-500 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20 shadow-xs';
-            checkboxClasses += 'border-rose-600 bg-rose-600 text-white';
+            cardClasses += 'border-rose-500 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20 shadow-xs scale-[1.005]';
+            checkboxClasses += 'border-rose-600 bg-rose-600 text-white scale-105';
             textClasses += 'text-rose-900 font-bold';
           } else {
             cardClasses += 'border-slate-200 bg-slate-50/60 text-slate-400 opacity-60';
@@ -80,11 +80,11 @@ export function MultipleChoiceInput({
           }
         } else {
           if (isSelected) {
-            cardClasses += 'border-indigo-600 bg-indigo-50/60 shadow-xs cursor-pointer ring-1 ring-indigo-600/30';
-            checkboxClasses += 'border-indigo-600 bg-indigo-600 text-white';
+            cardClasses += 'border-indigo-600 bg-indigo-50/70 shadow-xs cursor-pointer ring-1 ring-indigo-600/30 scale-[1.01]';
+            checkboxClasses += 'border-indigo-600 bg-indigo-600 text-white scale-105';
             textClasses += 'text-slate-900 font-bold';
           } else {
-            cardClasses += 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/70 shadow-2xs cursor-pointer';
+            cardClasses += 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/80 hover:scale-[1.005] shadow-2xs cursor-pointer';
             checkboxClasses += 'border-slate-300 bg-white';
             textClasses += 'text-slate-700';
           }

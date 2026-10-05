@@ -109,5 +109,16 @@ export const quests = {
     level1Desc: 'Căn bản Công nghệ thông tin & Kỹ thuật số',
     level2Desc: 'Nền tảng Ứng dụng & Kỹ năng Kỹ thuật số',
     level3Desc: 'Cuộc sống Số & Kỹ năng Số Chuyên sâu',
-    changeLevelBtn: 'Đổi cấp độ'
+    changeLevelBtn: 'Đổi cấp độ',
+    toggleFullscreen: 'Toàn màn hình',
+    exitFullscreen: 'Thoát toàn màn hình',
+    fontSize: 'Cỡ chữ',
+    fontSizeSmall: 'Cỡ chữ: Nhỏ',
+    fontSizeMedium: 'Cỡ chữ: Vừa',
+    fontSizeLarge: 'Cỡ chữ: Lớn',
+    clickToEnlarge: 'Nhấn để xem ảnh phóng to',
+    closeLightbox: 'Đóng xem ảnh',
+    zoomIn: 'Phóng to',
+    zoomOut: 'Thu nhỏ',
+    resetZoom: 'Đặt lại kích thước'
   };

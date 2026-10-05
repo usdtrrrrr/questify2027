@@ -31,6 +31,49 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
   const [imgLoaded, setImgLoaded] = useState(false);
   const [showFloatUp, setShowFloatUp] = useState(false);
   const [floatUpTriggerKey, setFloatUpTriggerKey] = useState<number>(0);
+  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Restore font size from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('quest_font_size');
+      if (saved === 'sm' || saved === 'md' || saved === 'lg') {
+        setFontSize(saved);
+      }
+    } catch (_) {}
+  }, []);
+
+  // Listen to browser fullscreen change
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const handleCycleFontSize = () => {
+    setFontSize((prev) => {
+      const next = prev === 'sm' ? 'md' : prev === 'md' ? 'lg' : 'sm';
+      try {
+        localStorage.setItem('quest_font_size', next);
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+    } catch (err) {
+      console.error('Fullscreen toggle error:', err);
+    }
+  };
 
   const engine = useQuizEngine(testId, queryAttemptId, code, preview);
   const { data: session } = useSession();
@@ -135,9 +178,16 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
         streak={engine.streak}
         perfectResetCount={engine.perfectResetCount}
         timerFormattedTime={engine.timerFormattedTime}
+        timerSecondsRemaining={engine.timerSecondsRemaining}
+        timerSecondsElapsed={engine.timerSecondsElapsed}
+        timerTotalDurationSeconds={engine.timerTotalDurationSeconds}
         timerIsUnderTwoMinutes={engine.timerIsUnderTwoMinutes}
         timerIsExpired={engine.timerIsExpired}
         isPreview={engine.isPreview}
+        fontSize={fontSize}
+        onCycleFontSize={handleCycleFontSize}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={handleToggleFullscreen}
         onOpenSidebar={() => setIsSidebarOpen(true)}
       />
 
@@ -151,6 +201,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
           submitting={engine.submitting}
           streak={engine.streak}
           imgLoaded={imgLoaded}
+          fontSize={fontSize}
           onSetImgLoaded={setImgLoaded}
           onToggleFlag={engine.toggleFlag}
           onAnswerChange={engine.handleAnswerChange}

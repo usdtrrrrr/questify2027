@@ -109,5 +109,16 @@ export const quests = {
     level1Desc: 'Technology Basics & Digital Fundamentals',
     level2Desc: 'Digital Applications & Foundation Skills',
     level3Desc: 'Digital Living & Advanced Competencies',
-    changeLevelBtn: 'Change Level'
+    changeLevelBtn: 'Change Level',
+    toggleFullscreen: 'Full Screen',
+    exitFullscreen: 'Exit Full Screen',
+    fontSize: 'Font Size',
+    fontSizeSmall: 'Font size: Small',
+    fontSizeMedium: 'Font size: Medium',
+    fontSizeLarge: 'Font size: Large',
+    clickToEnlarge: 'Click to enlarge image',
+    closeLightbox: 'Close image viewer',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    resetZoom: 'Reset zoom'
   };

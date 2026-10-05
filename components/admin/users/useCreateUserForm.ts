@@ -20,12 +20,22 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [loginCode, setLoginCode] = useState(() => {
-    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    let res = '';
-    for (let i = 0; i < 6; i++) {
-      res += chars.charAt(Math.floor(Math.random() * chars.length));
+    const digits = '23456789';
+    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+    const numLetters = Math.random() < 0.5 ? 1 : 2;
+    const numDigits = 6 - numLetters;
+    const chars: string[] = [];
+    for (let i = 0; i < numLetters; i++) {
+      chars.push(letters.charAt(Math.floor(Math.random() * letters.length)));
     }
-    return res;
+    for (let i = 0; i < numDigits; i++) {
+      chars.push(digits.charAt(Math.floor(Math.random() * digits.length)));
+    }
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
   });
   const [password, setPassword] = useState('Student2026!');
   const [confirmPassword, setConfirmPassword] = useState('Student2026!');
@@ -84,14 +94,24 @@ export function useCreateUserForm({ onUserCreated, onClose }: UseCreateUserFormO
     }
   };
 
-  // Generate a random 6-character alphanumeric login code
+  // Generate a random 6-character login code (4-5 digits + 1-2 letters, numeric-heavy)
   const generateRandomLoginCode = () => {
-    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    let res = '';
-    for (let i = 0; i < 6; i++) {
-      res += chars.charAt(Math.floor(Math.random() * chars.length));
+    const digits = '23456789';
+    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+    const numLetters = Math.random() < 0.5 ? 1 : 2;
+    const numDigits = 6 - numLetters;
+    const chars: string[] = [];
+    for (let i = 0; i < numLetters; i++) {
+      chars.push(letters.charAt(Math.floor(Math.random() * letters.length)));
     }
-    setLoginCode(res);
+    for (let i = 0; i < numDigits; i++) {
+      chars.push(digits.charAt(Math.floor(Math.random() * digits.length)));
+    }
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    setLoginCode(chars.join(''));
   };
 
   // Auto-suggest username when Full Name changes
