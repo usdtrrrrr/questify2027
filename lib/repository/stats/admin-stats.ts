@@ -1,4 +1,5 @@
 // lib/repository/stats/admin-stats.ts — Admin platform-wide statistics aggregation
+import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '../db';
 import { AdminStats } from '../index';
 import { AdminRecentSubmission, AdminActivityEvent } from '@/components/admin/types';
@@ -140,13 +141,33 @@ export async function queryAdminDashboardData(): Promise<AdminDashboardData> {
     ? Math.round((scoreStats[0].passedCount / scoreStats[0].total) * 100)
     : 88;
 
-  // Resolve test titles and user emails for recent submissions
+  // Resolve test titles and user real names for recent submissions
   const levelIds = Array.from(new Set(recentSubmissionsRaw.map(r => r.levelId).filter(Boolean)));
   const userIds = Array.from(new Set(recentSubmissionsRaw.map(r => r.userId).filter(Boolean)));
 
+  const userObjectIds: ObjectId[] = [];
+  const stringUserIds: string[] = [];
+  userIds.forEach((id: any) => {
+    const strId = String(id).trim();
+    stringUserIds.push(strId);
+    if (/^[0-9a-fA-F]{24}$/.test(strId)) {
+      try {
+        userObjectIds.push(new ObjectId(strId));
+      } catch (_) {}
+    }
+  });
+
+  const userFilterOr: any[] = [
+    { id: { $in: stringUserIds } },
+    { email: { $in: stringUserIds } }
+  ];
+  if (userObjectIds.length > 0) {
+    userFilterOr.push({ _id: { $in: userObjectIds } });
+  }
+
   const [testDocs, userDocs] = await Promise.all([
     levelIds.length > 0 ? db.collection('tests').find({ id: { $in: levelIds } }).toArray() : [],
-    userIds.length > 0 ? db.collection('users').find({ $or: [{ id: { $in: userIds } }, { email: { $in: userIds } }] }).toArray() : []
+    userIds.length > 0 ? db.collection('users').find({ $or: userFilterOr }).toArray() : []
   ]);
 
   const testTitleMap = new Map<string, string>();
@@ -154,16 +175,21 @@ export async function queryAdminDashboardData(): Promise<AdminDashboardData> {
     if (t.id) testTitleMap.set(t.id, t.title || t.id);
   });
 
-  const userEmailMap = new Map<string, string>();
+  const userNameMap = new Map<string, string>();
   userDocs.forEach(u => {
-    if (u.id) userEmailMap.set(u.id, u.email);
-    if (u._id) userEmailMap.set(u._id.toString(), u.email);
-    if (u.email) userEmailMap.set(u.email, u.email);
+    const resolvedName = u.displayName || u.name || u.username || u.email || 'Học viên';
+    if (u.id) userNameMap.set(String(u.id), resolvedName);
+    if (u._id) userNameMap.set(u._id.toString(), resolvedName);
+    if (u.email) userNameMap.set(String(u.email), resolvedName);
   });
 
   const recentSubmissions: AdminRecentSubmission[] = recentSubmissionsRaw.map((sub: any) => {
     const testTitle = testTitleMap.get(sub.levelId) || sub.levelId || 'Quiz Assessment';
-    const userIdentifier = userEmailMap.get(sub.userId) || (typeof sub.userId === 'string' && sub.userId.includes('@') ? sub.userId : 'Student');
+    const explicitName = sub.candidateName || sub.guestName || sub.studentName || sub.userName || sub.displayName;
+    const userIdentifier =
+      explicitName ||
+      (sub.userId ? userNameMap.get(String(sub.userId)) : null) ||
+      (typeof sub.userId === 'string' && sub.userId.includes('@') ? sub.userId : 'Học viên');
     const scorePct = sub.maxPossibleScore > 0 ? Math.round((sub.totalScore / sub.maxPossibleScore) * 100) : 0;
     const isPassed = scorePct >= 70;
     const submittedDate = sub.submittedAt || (sub._id?.getTimestamp ? sub._id.getTimestamp() : new Date());
@@ -187,7 +213,14 @@ export async function queryAdminDashboardData(): Promise<AdminDashboardData> {
   recentSubmissionsRaw.slice(0, 3).forEach((sub: any) => {
     const scorePct = sub.maxPossibleScore > 0 ? Math.round((sub.totalScore / sub.maxPossibleScore) * 100) : 0;
     const title = testTitleMap.get(sub.levelId) || sub.levelId || 'Quiz';
-    const user = userEmailMap.get(sub.userId) || (typeof sub.userId === 'string' && sub.userId.includes('@') ? sub.userId : 'Student');
+    const user =
+      sub.candidateName ||
+      sub.guestName ||
+      sub.studentName ||
+      sub.userName ||
+      sub.displayName ||
+      (sub.userId ? userNameMap.get(String(sub.userId)) : null) ||
+      (typeof sub.userId === 'string' && sub.userId.includes('@') ? sub.userId : 'Học viên');
     activityEvents.push({
       id: `sub_${sub._id.toString()}`,
       type: 'submission',

@@ -37,7 +37,7 @@ export function AdminSystemHealthCard() {
           <span className="text-slate-500 font-sans">{t('admin.databaseEngine') || 'Database Engine'}</span>
           <span className="font-mono font-bold text-success flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-            {t('admin.mongoConnected') || 'MongoDB Connected'}
+            {t('admin.databaseConnected') || 'Cơ sở dữ liệu Đã kết nối'}
           </span>
         </div>
 
