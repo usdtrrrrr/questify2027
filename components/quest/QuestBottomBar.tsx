@@ -39,7 +39,14 @@ export function QuestBottomBar({
   const isLast = currentIndex === totalQuestions - 1;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 z-40 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]">
+    <div
+      id="quest-bottom-bar"
+      className="fixed bottom-0 inset-x-0 z-40 p-4 sm:p-5 border-t-[0.5px] border-slate-200/80 dark:border-slate-800/80 shadow-[0_-8px_30px_rgba(0,0,0,0.04)] bg-slate-50/75 dark:bg-slate-900/78 backdrop-blur-[12px] transition-colors"
+      style={{
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)'
+      }}
+    >
       <div className="w-full max-w-5xl mx-auto flex items-center justify-between gap-4">
         {/* Previous Question Button (High contrast, clearly interactive when not at first question) */}
         {activeMode !== 'perfect' ? (
