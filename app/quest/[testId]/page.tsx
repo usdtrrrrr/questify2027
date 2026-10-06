@@ -172,6 +172,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
 
       <QuestHeader
         testId={testId}
+        testTitle={engine.testTitle}
         activeMode={engine.activeMode}
         currentIndex={engine.currentIndex}
         totalQuestions={engine.questions.length}

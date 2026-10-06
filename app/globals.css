@@ -16,6 +16,16 @@
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
+:root {
+  --surface-2: #F1F4F9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-2: #1E2433;
+  }
+}
+
 @keyframes fade-in-up {
   0% {
     opacity: 0;

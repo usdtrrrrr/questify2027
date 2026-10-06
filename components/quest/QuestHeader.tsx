@@ -1,14 +1,15 @@
-// components/quest/QuestHeader.tsx — Top header bar with timer, font size switcher, fullscreen toggle, and badges
+// components/quest/QuestHeader.tsx — Top header bar card for quest runner with status badges, pill timer, and utility actions
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Award, Zap, Menu, Eye, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Award, Zap, Menu, Eye, Maximize2, Minimize2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { QuestTimer } from './QuestTimer';
 
 interface QuestHeaderProps {
   testId: string;
+  testTitle?: string;
   activeMode: 'train' | 'test' | 'perfect' | null;
   currentIndex: number;
   totalQuestions: number;
@@ -31,6 +32,7 @@ interface QuestHeaderProps {
 
 export function QuestHeader({
   testId,
+  testTitle,
   activeMode,
   currentIndex,
   totalQuestions,
@@ -54,179 +56,209 @@ export function QuestHeader({
   const progressPercent = totalQuestions > 0 ? ((currentIndex + 1) / totalQuestions) * 100 : 0;
 
   return (
-    <header className="mb-8">
+    <header className="mb-6 w-full">
       {/* Amber Preview Mode Notification Banner */}
       {isPreview && (
         <div
           id="preview-mode-banner"
-          className="mb-4 p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 rounded-2xl flex items-center justify-between gap-3 text-amber-900 dark:text-amber-200 text-xs font-semibold animate-in fade-in"
+          className="mb-3 p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 rounded-xl flex items-center justify-between gap-3 text-amber-900 dark:text-amber-200 text-xs font-semibold animate-in fade-in"
         >
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
-              <strong>{t('quests.previewBannerTitle')}:</strong> {t('quests.previewBannerSubtitle')}
+              <strong>{t('quests.previewBannerTitle') || 'Chế độ Xem trước'}:</strong>{' '}
+              {t('quests.previewBannerSubtitle') || 'Bài thi đang mở dưới dạng xem trước, không lưu kết quả vào hồ sơ chính thức.'}
             </span>
           </div>
           <span className="px-2 py-0.5 bg-amber-200/60 dark:bg-amber-800 text-amber-900 dark:text-amber-100 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0">
-            {t('quests.previewBadge')}
+            {t('quests.previewBadge') || 'Xem trước'}
           </span>
         </div>
       )}
 
-      <div className="flex items-center justify-between mb-4">
-        <Link
-          href="/quests"
-          className="text-xs font-bold text-primary hover:text-primary transition-colors flex items-center gap-1"
-          id="exit-quest-btn"
-        >
-          ← {t('questRunner.backToQuests')}
-        </Link>
-        <div className="flex items-center gap-2">
-          {isPreview && (
-            <span
-              id="preview-mode-pill"
-              className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800 text-[10px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"
-            >
-              <Eye className="w-2.5 h-2.5" />
-              <span>{t('quests.previewBadge')}</span>
-            </span>
-          )}
+      {/* Main Header Card: bọc trong 1 card (nền var(--surface-2), viền 0.5px, bo góc 12px, padding 14-20px) */}
+      <div
+        id="quest-header-card"
+        className="w-full rounded-[12px] border-[0.5px] border-slate-200/80 dark:border-slate-700/80 p-3.5 sm:px-5 sm:py-4 shadow-xs mb-4 backdrop-blur-sm transition-all"
+        style={{ backgroundColor: 'var(--surface-2, #F1F4F9)' }}
+      >
+        {/* Hàng chính: link "Quay lại" bên trái; bên phải nhóm badge, phân cách, đồng hồ pill, phân cách, 3 nút icon 32x32px */}
+        <div className="flex items-center justify-between gap-3">
+          {/* Bên trái: link "Quay lại" */}
+          <Link
+            href="/quests"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors cursor-pointer shrink-0"
+            id="exit-quest-btn"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{t('questRunner.backToQuests') || 'Quay lại'}</span>
+          </Link>
 
-          {activeMode === 'train' ? (
-            <span
-              className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"
-              id="train-mode-pill"
-            >
-              <BookOpen className="w-3 h-3" /> {t('questRunner.modeTrainBadge')}
-            </span>
-          ) : activeMode === 'perfect' ? (
-            <span
-              className="px-2.5 py-0.5 bg-warning/10 border border-warning/20 text-warning-foreground text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"
-              id="perfect-mode-pill"
-            >
-              <Zap className="w-3 h-3" /> {t('quests.perfectModeBadge') || 'Chế độ Hoàn Hảo'}
-            </span>
-          ) : (
-            <span
-              className="px-2.5 py-0.5 bg-accent/10 border border-accent/20 text-accent text-[11px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1"
-              id="test-mode-pill"
-            >
-              <Award className="w-3 h-3" /> {t('questRunner.modeTestBadge')}
-            </span>
-          )}
+          {/* Bên phải: nhóm theo thứ tự */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap justify-end">
+            {/* 1. Hai badge trạng thái dạng pill nhỏ */}
+            {isPreview && (
+              <span
+                id="preview-mode-pill"
+                className="h-6 sm:h-6.5 px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800 text-[10px] sm:text-[11px] font-bold rounded-full uppercase tracking-wider inline-flex items-center gap-1 shrink-0 select-none"
+              >
+                <Eye className="w-2.5 h-2.5" />
+                <span>{t('quests.previewBadge') || 'Xem trước'}</span>
+              </span>
+            )}
 
-          {activeMode && (
-            <QuestTimer
-              formattedTime={timerFormattedTime}
-              mode={activeMode}
-              secondsRemaining={timerSecondsRemaining}
-              secondsElapsed={timerSecondsElapsed}
-              totalDurationSeconds={timerTotalDurationSeconds}
-              isUnderTwoMinutes={timerIsUnderTwoMinutes}
-              isExpired={timerIsExpired}
-            />
-          )}
+            {activeMode === 'test' ? (
+              <span
+                id="test-mode-pill"
+                className="h-6 sm:h-6.5 px-2.5 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 text-[10px] sm:text-[11px] font-bold rounded-full uppercase tracking-wider inline-flex items-center gap-1 shrink-0 select-none"
+              >
+                <Award className="w-3 h-3" />
+                <span>{t('questRunner.modeTestBadge') || 'Bài thi chính thức'}</span>
+              </span>
+            ) : activeMode === 'train' ? (
+              <span
+                id="train-mode-pill"
+                className="h-6 sm:h-6.5 px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300 text-[10px] sm:text-[11px] font-bold rounded-full uppercase tracking-wider inline-flex items-center gap-1 shrink-0 select-none"
+              >
+                <BookOpen className="w-3 h-3" />
+                <span>{t('questRunner.modeTrainBadge') || 'Luyện tập'}</span>
+              </span>
+            ) : activeMode === 'perfect' ? (
+              <span
+                id="perfect-mode-pill"
+                className="h-6 sm:h-6.5 px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-300 text-[10px] sm:text-[11px] font-bold rounded-full uppercase tracking-wider inline-flex items-center gap-1 shrink-0 select-none"
+              >
+                <Zap className="w-3 h-3" />
+                <span>{t('quests.perfectModeBadge') || 'Chế độ Hoàn Hảo'}</span>
+              </span>
+            ) : null}
 
-          {activeMode === 'perfect' && perfectResetCount > 0 && (
-            <span
-              id="perfect-reset-badge"
-              className="px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[11px] font-bold tracking-tight shadow-xs animate-in zoom-in-75"
-            >
-              Reset: x{perfectResetCount}
-            </span>
-          )}
+            {/* Streak & Reset Badges if applicable in train/perfect */}
+            {activeMode === 'perfect' && perfectResetCount > 0 && (
+              <span
+                id="perfect-reset-badge"
+                className="h-6 sm:h-6.5 px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[10px] font-bold tracking-tight inline-flex items-center shrink-0"
+              >
+                Reset: x{perfectResetCount}
+              </span>
+            )}
+            {streak > 0 && (activeMode === 'train' || activeMode === 'perfect') && (
+              <span
+                id="runner-streak-badge"
+                className="h-6 sm:h-6.5 px-2 py-0.5 bg-orange-100 text-orange-800 border border-orange-300 rounded-full text-[10px] font-bold tracking-tight inline-flex items-center gap-1 shrink-0"
+                title={`${streak} câu đúng liên tiếp`}
+              >
+                <span>🔥</span>
+                <span>x{streak}</span>
+              </span>
+            )}
 
-          {streak > 0 && (activeMode === 'train' || activeMode === 'perfect') && (
-            <div
-              id="runner-streak-badge"
-              className={`px-2.5 py-0.5 rounded-full text-xs font-black flex items-center gap-1.5 transition-all animate-in zoom-in-75 ${
-                streak >= 4
-                  ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30 animate-pulse'
-                  : streak >= 2
-                  ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              }`}
-              title={`${streak} câu đúng liên tiếp`}
-            >
-              <span>🔥</span>
-              <span>x{streak}</span>
-              {streak >= 3 && (
-                <span className="text-[10px] tracking-wide font-extrabold uppercase">Streak</span>
+            {/* Dấu phân cách dọc mảnh */}
+            <div className="h-4 w-px bg-slate-300 dark:bg-slate-700 shrink-0 mx-0.5" />
+
+            {/* 2. Đồng hồ đổi từ vòng tròn sang dạng pill cùng chiều cao với badge */}
+            {activeMode && (
+              <QuestTimer
+                formattedTime={timerFormattedTime}
+                mode={activeMode}
+                secondsRemaining={timerSecondsRemaining}
+                secondsElapsed={timerSecondsElapsed}
+                totalDurationSeconds={timerTotalDurationSeconds}
+                isUnderTwoMinutes={timerIsUnderTwoMinutes}
+                isExpired={timerIsExpired}
+              />
+            )}
+
+            {/* Dấu phân cách dọc mảnh */}
+            <div className="h-4 w-px bg-slate-300 dark:bg-slate-700 shrink-0 mx-0.5" />
+
+            {/* 3. Ba nút icon vuông nhỏ (đổi cỡ chữ, toàn màn hình, mục lục) cùng kích thước 32x32px */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {/* Nút 1: Đổi cỡ chữ (32x32px) */}
+              {onCycleFontSize && (
+                <button
+                  type="button"
+                  id="quest-font-size-btn"
+                  onClick={onCycleFontSize}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-2xs shrink-0"
+                  title={
+                    fontSize === 'sm'
+                      ? (t('quests.fontSizeSmall') || 'Cỡ chữ: Nhỏ')
+                      : fontSize === 'lg'
+                      ? (t('quests.fontSizeLarge') || 'Cỡ chữ: Lớn')
+                      : (t('quests.fontSizeMedium') || 'Cỡ chữ: Vừa')
+                  }
+                >
+                  <span className="font-serif font-black text-xs leading-none">A</span>
+                  <span className="text-[9px] font-black font-mono text-indigo-600 dark:text-indigo-400 ml-0.5">
+                    {fontSize === 'sm' ? '-' : fontSize === 'lg' ? '+' : '='}
+                  </span>
+                </button>
+              )}
+
+              {/* Nút 2: Toàn màn hình (32x32px) */}
+              {onToggleFullscreen && (
+                <button
+                  type="button"
+                  id="quest-fullscreen-btn"
+                  onClick={onToggleFullscreen}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-2xs shrink-0"
+                  title={isFullscreen ? (t('quests.exitFullscreen') || 'Thoát toàn màn hình') : (t('quests.toggleFullscreen') || 'Toàn màn hình')}
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              )}
+
+              {/* Nút 3: Mục lục (32x32px) — Ẩn ở Perfect Mode */}
+              {activeMode !== 'perfect' && (
+                <button
+                  type="button"
+                  onClick={onOpenSidebar}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-2xs shrink-0"
+                  title={t('quests.tableOfContents') || 'Mục lục'}
+                  id="quest-toc-btn"
+                >
+                  <Menu className="w-3.5 h-3.5" />
+                </button>
               )}
             </div>
-          )}
-
-          <div className="text-xs font-bold text-primary/40 uppercase tracking-wider">
-            TEST: {testId}
           </div>
+        </div>
 
-          {/* Font Size Switcher Button (Small / Medium / Large) */}
-          {onCycleFontSize && (
-            <button
-              type="button"
-              id="quest-font-size-btn"
-              onClick={onCycleFontSize}
-              className="p-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer flex items-center gap-0.5 text-xs font-bold shadow-2xs"
-              title={
-                fontSize === 'sm'
-                  ? (t('quests.fontSizeSmall') || 'Cỡ chữ: Nhỏ')
-                  : fontSize === 'lg'
-                  ? (t('quests.fontSizeLarge') || 'Cỡ chữ: Lớn')
-                  : (t('quests.fontSizeMedium') || 'Cỡ chữ: Vừa')
-              }
-            >
-              <span className="font-serif font-black text-sm leading-none">A</span>
-              <span className="text-[10px] font-black font-mono text-indigo-600 dark:text-indigo-400">
-                {fontSize === 'sm' ? '-' : fontSize === 'lg' ? '+' : '='}
-              </span>
-            </button>
-          )}
-
-          {/* Fullscreen Toggle Button */}
-          {onToggleFullscreen && (
-            <button
-              type="button"
-              id="quest-fullscreen-btn"
-              onClick={onToggleFullscreen}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer shadow-2xs"
-              title={isFullscreen ? (t('quests.exitFullscreen') || 'Thoát toàn màn hình') : (t('quests.toggleFullscreen') || 'Toàn màn hình')}
-            >
-              {isFullscreen ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
-            </button>
-          )}
-
-          {activeMode !== 'perfect' && (
-            <button
-              onClick={onOpenSidebar}
-              className="ml-1 p-1.5 rounded-lg bg-primary/5 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-              title={t('quests.tableOfContents') || 'Table of Contents'}
-              id="quest-toc-btn"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+        {/* Hàng phụ bên dưới: tên test (chữ nhỏ, mờ) bên trái, badge category bên phải */}
+        <div className="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
+          <div
+            className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate max-w-[280px] sm:max-w-md"
+            title={testTitle || testId}
+          >
+            {testTitle || testId}
+          </div>
+          {category ? (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-200/60 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 shrink-0">
+              {category}
+            </span>
+          ) : (
+            <span className="text-[10px] text-slate-400 font-mono">
+              {testId}
+            </span>
           )}
         </div>
       </div>
 
-      <div className="flex items-end justify-between mb-3">
-        <h2 className="text-2xl font-black text-ink">
+      {/* Question Number & Progress Bar Track */}
+      <div className="flex items-end justify-between mb-2 px-1">
+        <h2 className="text-xl sm:text-2xl font-black text-ink">
           {t('questRunner.questionNum')
             .replace('{current}', String(currentIndex + 1))
             .replace('{total}', String(totalQuestions))}
         </h2>
-        {category && (
-          <span className="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-tighter">
-            {category}
-          </span>
-        )}
       </div>
 
-      {/* Progress Bar Track */}
-      <div className="w-full h-2 bg-primary/10 rounded-full overflow-hidden">
+      <div className="w-full h-1.5 sm:h-2 bg-primary/10 rounded-full overflow-hidden">
         <div
           className="h-full bg-primary transition-all duration-300 ease-out"
           style={{ width: `${progressPercent}%` }}
