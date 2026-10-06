@@ -1,6 +1,7 @@
 // components/quests/QuestCard.tsx — Minimal and compact catalog test card for quests listing
 import React from 'react';
 import { ArrowRight, Sparkles, Hash, ShieldCheck, Lock, Clock } from 'lucide-react';
+import { getCategoryTheme } from '@/lib/utils/category-theme';
 import type { LevelSummary } from '@/lib/repository';
 
 export interface QuestCardProps {

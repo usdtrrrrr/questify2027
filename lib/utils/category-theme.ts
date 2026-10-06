@@ -7,6 +7,9 @@ import {
   Users,
   Palette,
   BookOpen,
+  GraduationCap,
+  Layers,
+  Award,
   type LucideIcon
 } from 'lucide-react';
 
@@ -22,6 +25,9 @@ export interface CategoryTheme {
 
 export const CANONICAL_CATEGORIES = [
   'General',
+  'Level 1',
+  'Level 2',
+  'Level 3',
   'Technology Basics',
   'Digital Citizenship',
   'Content Creation',
@@ -33,6 +39,43 @@ export const CANONICAL_CATEGORIES = [
 
 export function getCategoryTheme(category?: string | null): CategoryTheme {
   const cat = (category || '').toLowerCase().trim();
+
+  // 0. Level 1, Level 2, Level 3 from Database
+  if (cat.includes('level 1') || cat === 'lv1' || cat.includes('cơ bản') || cat.includes('lop 3') || cat.includes('lớp 3')) {
+    return {
+      name: category || 'Level 1',
+      bg: 'from-emerald-600 to-teal-700',
+      badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
+      lightBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400',
+      icon: GraduationCap,
+      accent: 'text-emerald-600 dark:text-emerald-400',
+      border: 'border-emerald-100 hover:border-emerald-400 dark:border-emerald-900/60'
+    };
+  }
+
+  if (cat.includes('level 2') || cat === 'lv2' || cat.includes('trung cấp') || cat.includes('lop 6') || cat.includes('lớp 6')) {
+    return {
+      name: category || 'Level 2',
+      bg: 'from-indigo-600 to-blue-700',
+      badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800',
+      lightBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400',
+      icon: Layers,
+      accent: 'text-indigo-600 dark:text-indigo-400',
+      border: 'border-indigo-100 hover:border-indigo-400 dark:border-indigo-900/60'
+    };
+  }
+
+  if (cat.includes('level 3') || cat === 'lv3' || cat.includes('nâng cao') || cat.includes('lop 10') || cat.includes('lớp 10')) {
+    return {
+      name: category || 'Level 3',
+      bg: 'from-amber-600 to-orange-700',
+      badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
+      lightBg: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400',
+      icon: Award,
+      accent: 'text-amber-600 dark:text-amber-400',
+      border: 'border-amber-100 hover:border-amber-400 dark:border-amber-900/60'
+    };
+  }
 
   // 1. Technology / Computing / Code
   if (
