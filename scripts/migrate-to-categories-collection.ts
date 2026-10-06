@@ -1,7 +1,14 @@
 // scripts/migrate-to-categories-collection.ts — Creates categories collection and migrates testCategory to categoryId
 import { connectToDatabase } from '../lib/repository/db';
-import { slugify } from '../lib/repository/category-repository';
+import { slugify, CategoryDoc } from '../lib/repository/category-repository';
 import crypto from 'crypto';
+
+interface CategoryPreset {
+  icon: string;
+  color: string;
+  order: number;
+  description: string;
+}
 
 async function main() {
   console.log('=== STARTING CATEGORY COLLECTION MIGRATION ===\n');
@@ -15,7 +22,7 @@ async function main() {
   const tests = await db.collection('tests').find({}).toArray();
   console.log(`Total tests in database: ${tests.length}`);
 
-  const testsWithCategoryIdBefore = tests.filter(t => t.categoryId).length;
+  const testsWithCategoryIdBefore = tests.filter((t: any) => t.categoryId).length;
   console.log(`Tests with categoryId BEFORE migration: ${testsWithCategoryIdBefore}`);
 
   // Collect distinct testCategory values
@@ -30,7 +37,7 @@ async function main() {
   console.log('\nFound unique categories in tests:', Array.from(uniqueCategories.entries()));
 
   // Category presets for default styling
-  const categoryPresets: Record<string, { icon: string; color: string; order: number; description: string }> = {
+  const categoryPresets: Record<string, CategoryPreset> = {
     'Level 1': {
       icon: 'GraduationCap',
       color: 'emerald',
@@ -57,7 +64,7 @@ async function main() {
     }
   };
 
-  const createdCategories: any[] = [];
+  const createdCategories: CategoryDoc[] = [];
 
   for (const [name] of uniqueCategories) {
     const slug = slugify(name) || 'cat-' + crypto.randomUUID().slice(0, 8);
@@ -68,9 +75,11 @@ async function main() {
       description: `Đề thi và bài tập thuộc danh mục ${name}`
     };
 
-    let catDoc = await db.collection('categories').findOne({ slug });
-    if (!catDoc) {
-      const newCat = {
+    const foundDoc = await db.collection('categories').findOne({ slug });
+    let catDoc: CategoryDoc;
+
+    if (!foundDoc) {
+      const newCat: CategoryDoc = {
         id: 'cat_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12),
         name,
         slug,
@@ -81,14 +90,26 @@ async function main() {
         createdAt: new Date(),
         updatedAt: new Date()
       };
-      await db.collection('categories').insertOne(newCat);
-      catDoc = newCat;
+      const insertResult = await db.collection('categories').insertOne(newCat);
+      catDoc = { ...newCat, _id: insertResult.insertedId };
       console.log(`Created new Category document: "${name}" (${catDoc.id})`);
     } else {
-      console.log(`Existing Category document: "${name}" (${catDoc.id || catDoc._id})`);
+      catDoc = {
+        _id: foundDoc._id,
+        id: foundDoc.id || foundDoc._id.toString(),
+        name: foundDoc.name,
+        slug: foundDoc.slug,
+        icon: foundDoc.icon,
+        color: foundDoc.color,
+        order: foundDoc.order,
+        description: foundDoc.description,
+        createdAt: foundDoc.createdAt,
+        updatedAt: foundDoc.updatedAt
+      };
+      console.log(`Existing Category document: "${name}" (${catDoc.id})`);
     }
 
-    const catId = catDoc.id || catDoc._id.toString();
+    const catId = catDoc.id || catDoc._id?.toString() || '';
     createdCategories.push(catDoc);
 
     // Assign categoryId to matching tests
@@ -110,7 +131,7 @@ async function main() {
   }
 
   const testsAfter = await db.collection('tests').find({}).toArray();
-  const testsWithCategoryIdAfter = testsAfter.filter(t => t.categoryId).length;
+  const testsWithCategoryIdAfter = testsAfter.filter((t: any) => t.categoryId).length;
 
   console.log(`\nTests with categoryId AFTER migration: ${testsWithCategoryIdAfter} / ${testsAfter.length}`);
 

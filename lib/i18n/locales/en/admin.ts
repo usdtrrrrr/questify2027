@@ -4,6 +4,7 @@ export const admin = {
   overview: 'Overview',
   users: 'Users',
   groups: 'Groups',
+  categories: 'Categories',
   tests: 'Tests',
   questions: 'Questions',
   results: 'Results',

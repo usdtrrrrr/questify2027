@@ -4,6 +4,7 @@ export const admin = {
   overview: 'Tổng quan',
   users: 'Người dùng',
   groups: 'Nhóm',
+  categories: 'Danh mục',
   tests: 'Đề thi',
   questions: 'Ngân hàng câu hỏi',
   results: 'Kết quả làm bài',

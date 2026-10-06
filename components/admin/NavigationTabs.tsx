@@ -27,6 +27,7 @@ export function NavigationTabs() {
     { name: t('admin.overview') || 'Overview', href: '/admin', exact: true },
     { name: t('admin.users') || 'Users', href: '/admin/users' },
     { name: t('admin.groups') || 'Groups', href: '/admin/groups' },
+    { name: t('admin.categories') || 'Categories', href: '/admin/categories' },
     { name: t('admin.tests') || 'Assessments', href: '/admin/tests' },
     { name: t('admin.questions') || 'Questions Bank', href: '/admin/questions' },
     { name: t('admin.results') || 'Results', href: '/admin/results' },
