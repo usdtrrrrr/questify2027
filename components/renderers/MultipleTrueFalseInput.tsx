@@ -160,7 +160,7 @@ export function MultipleTrueFalseInput({
 
             {/* Segmented Control Track for 2-Option Pairs */}
             {optionsList.length === 2 ? (
-              <div className="relative flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 min-w-[200px] sm:min-w-[260px] shrink-0 shadow-2xs">
+              <div className="relative flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 w-full sm:w-auto sm:min-w-[260px] shrink-0 shadow-2xs">
                 {/* Sliding Background Pill */}
                 {(() => {
                   const selectedIdx = optionsList.findIndex(
@@ -181,7 +181,6 @@ export function MultipleTrueFalseInput({
                     }
                   } else {
                     // Neutral multi-column pair (e.g. Máy in Phun / Máy in Laser):
-                    // Bỏ đỏ/xanh ngữ nghĩa, dùng duy nhất màu tím/chàm theo theme chính của app!
                     if (isEvaluated) {
                       sliderBg = isStatementCorrect ? 'bg-emerald-600 ring-2 ring-emerald-400' : 'bg-rose-600 ring-2 ring-rose-400';
                     } else {
@@ -222,7 +221,7 @@ export function MultipleTrueFalseInput({
                       disabled={isInputDisabled}
                       onClick={() => handleToggle(stmtKey, optLabel)}
                       id={`matrix-btn-${question.id}-${idx}-${optIdx}`}
-                      className={`relative z-10 flex-1 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 text-center ${textColor} ${
+                      className={`relative z-10 flex-1 px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 text-center ${textColor} ${
                         isInputDisabled && !isThisSelected ? 'opacity-40 cursor-not-allowed' : ''
                       }`}
                     >
@@ -235,7 +234,7 @@ export function MultipleTrueFalseInput({
               </div>
             ) : (
               /* Multi-Column Matrix for 3+ options */
-              <div className="flex gap-2 shrink-0 flex-wrap">
+              <div className="flex gap-2 shrink-0 flex-wrap w-full sm:w-auto">
                 {optionsList.map((optLabel, optIdx) => {
                   const isThisSelected =
                     currentVal !== undefined &&
@@ -248,7 +247,7 @@ export function MultipleTrueFalseInput({
                   const isThisUserWrong = isEvaluated && isThisSelected && !isThisCorrect;
 
                   let btnClasses =
-                    'px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold border transition-all duration-200 ease-out flex items-center justify-center gap-1.5 text-xs sm:text-sm active:scale-95 cursor-pointer ';
+                    'px-4 py-2.5 sm:px-5 sm:py-2.5 min-h-[44px] flex-1 sm:flex-initial rounded-xl font-bold border transition-all duration-200 ease-out flex items-center justify-center gap-1.5 text-xs sm:text-sm active:scale-95 cursor-pointer ';
 
                   if (isEvaluated) {
                     if (isThisCorrect) {
@@ -260,10 +259,8 @@ export function MultipleTrueFalseInput({
                     }
                   } else {
                     if (isThisSelected) {
-                      // Neutral column selected: Single purple/indigo theme color
                       btnClasses += 'bg-primary border-primary text-white shadow-sm shadow-primary/25 font-bold scale-[1.02]';
                     } else {
-                      // Neutral column unselected: Light gray background
                       btnClasses +=
                         'bg-slate-100 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 hover:text-slate-900';
                     }

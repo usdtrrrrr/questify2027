@@ -129,7 +129,7 @@ export function Navbar() {
             <LanguageToggle variant="navbar" />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
               id="navbar-mobile-toggle-btn"
             >
