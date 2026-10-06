@@ -1,6 +1,6 @@
 'use client';
 
-import { AdminResultsStats } from '@/lib/repository';
+import type { AdminResultsStats } from '@/lib/repository';
 import { CheckCircle2, TrendingUp, Clock, Compass, BarChart3 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { PassRateTrendChart } from './PassRateTrendChart';

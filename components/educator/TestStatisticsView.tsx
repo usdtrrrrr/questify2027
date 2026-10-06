@@ -24,7 +24,7 @@ import {
   Info,
   ChevronDown
 } from 'lucide-react';
-import { TestDetailedStats, TestSubmissionSummary } from '@/lib/repository';
+import type { TestDetailedStats, TestSubmissionSummary } from '@/lib/repository';
 import { QuestionAnalyticsTable } from './QuestionAnalyticsTable';
 
 interface TestStatisticsViewProps {

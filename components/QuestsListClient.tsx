@@ -7,7 +7,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LevelSummary, AttemptRecord } from '@/lib/repository';
+import type { LevelSummary, AttemptRecord } from '@/lib/repository';
 import { ModeSelectionModal } from '@/components/ModeSelectionModal';
 import { Compass, Clock, ArrowRight, AlertCircle, CheckCircle2, X, Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, ChevronDown, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';

@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, Trash2, X, Loader2 } from 'lucide-react';
-import { AdminResultSummary } from '@/lib/repository';
+import type { AdminResultSummary } from '@/lib/repository';
 
 interface DeleteResultModalProps {
   isOpen: boolean;

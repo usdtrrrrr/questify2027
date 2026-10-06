@@ -146,7 +146,7 @@ export function OrderingInput({
           } else {
             numberChipClasses += "bg-primary/10 text-primary";
             if (isDragged) {
-              itemClasses += "opacity-60 border-primary bg-primary/10 shadow-lg ring-2 ring-primary/60 scale-[1.01] z-20 cursor-grabbing";
+              itemClasses += "opacity-90 border-indigo-500 bg-indigo-50/90 dark:bg-indigo-950/70 shadow-xl ring-2 ring-indigo-500/80 scale-[1.02] z-20 cursor-grabbing";
             } else if (isSelected) {
               itemClasses += "border-accent bg-accent/10 shadow-md ring-2 ring-accent";
             } else if (!isTouch) {

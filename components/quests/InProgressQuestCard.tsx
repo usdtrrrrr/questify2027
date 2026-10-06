@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Play, BookOpen, Award, ArrowRight, Trash2 } from 'lucide-react';
-import { AttemptRecord } from '@/lib/repository/results-repository';
+import type { AttemptRecord } from '@/lib/repository/results-repository';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { DiscardAttemptModal } from './DiscardAttemptModal';
 

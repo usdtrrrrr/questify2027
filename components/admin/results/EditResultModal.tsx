@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, CheckCircle2, XCircle, Loader2, Save, ChevronDown } from 'lucide-react';
-import { AdminResultSummary } from '@/lib/repository';
+import type { AdminResultSummary } from '@/lib/repository';
 
 interface EditResultModalProps {
   isOpen: boolean;

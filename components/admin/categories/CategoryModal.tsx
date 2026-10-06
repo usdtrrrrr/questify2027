@@ -18,7 +18,7 @@ import {
   Calculator,
   Laptop
 } from 'lucide-react';
-import { slugify } from '@/lib/repository/category-repository';
+import { slugify } from '@/lib/utils/slugify';
 
 export interface CategoryItem {
   id: string;

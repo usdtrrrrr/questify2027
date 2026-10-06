@@ -1,6 +1,6 @@
 'use client';
 
-import { 
+import type { 
   AdminResultSummary 
 } from '@/lib/repository';
 import { UserRoleBadge } from '@/components/UserRoleBadge';
