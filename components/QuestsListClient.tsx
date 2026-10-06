@@ -516,79 +516,79 @@ export function QuestsListClient({
               </div>
             )}
           </div>
-        </>
-      )}
 
-      {/* Pagination Controls */}
-      {filteredAndSortedLevels.length > 0 && (
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs" id="quests-pagination">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Hiển thị{' '}
-            <span className="font-bold text-ink dark:text-slate-100">
-              {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedLevels.length)}
-            </span>
-            {' - '}
-            <span className="font-bold text-ink dark:text-slate-100">
-              {Math.min(currentPage * pageSize, filteredAndSortedLevels.length)}
-            </span>{' '}
-            trên tổng số <span className="font-bold text-ink dark:text-slate-100">{filteredAndSortedLevels.length}</span> bài thi
-            {filteredAndSortedLevels.length !== levels.length && (
-              <span className="text-slate-400 font-normal"> (lọc từ {levels.length} bài thi)</span>
-            )}
-          </div>
+          {/* Pagination Controls — Only shown in Step 2 and only when there is more than 1 page */}
+          {totalPages > 1 && (
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs" id="quests-pagination">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Hiển thị{' '}
+                <span className="font-bold text-ink dark:text-slate-100">
+                  {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedLevels.length)}
+                </span>
+                {' - '}
+                <span className="font-bold text-ink dark:text-slate-100">
+                  {Math.min(currentPage * pageSize, filteredAndSortedLevels.length)}
+                </span>{' '}
+                trên tổng số <span className="font-bold text-ink dark:text-slate-100">{filteredAndSortedLevels.length}</span> bài thi
+                {filteredAndSortedLevels.length !== activeLevels.length && (
+                  <span className="text-slate-400 font-normal"> (lọc từ {activeLevels.length} bài thi)</span>
+                )}
+              </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              disabled={currentPage <= 1}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Trước</span>
-            </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  disabled={currentPage <= 1}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Trước</span>
+                </button>
 
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((p) => {
-                  if (totalPages <= 7) return true;
-                  if (p === 1 || p === totalPages) return true;
-                  return Math.abs(p - currentPage) <= 1;
-                })
-                .map((p, idx, arr) => {
-                  const showEllipsisBefore = idx > 0 && p - arr[idx - 1] > 1;
-                  return (
-                    <React.Fragment key={p}>
-                      {showEllipsisBefore && (
-                        <span className="px-1 text-slate-400 text-xs">...</span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPage(p)}
-                        className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          p === currentPage
-                            ? 'bg-primary text-white shadow-2xs'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    </React.Fragment>
-                  );
-                })}
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => {
+                      if (totalPages <= 7) return true;
+                      if (p === 1 || p === totalPages) return true;
+                      return Math.abs(p - currentPage) <= 1;
+                    })
+                    .map((p, idx, arr) => {
+                      const showEllipsisBefore = idx > 0 && p - arr[idx - 1] > 1;
+                      return (
+                        <React.Fragment key={p}>
+                          {showEllipsisBefore && (
+                            <span className="px-1 text-slate-400 text-xs">...</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPage(p)}
+                            className={`min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              p === currentPage
+                                ? 'bg-primary text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage >= totalPages}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Sau</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              disabled={currentPage >= totalPages}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>Sau</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+          )}
+        </>
       )}
 
       {selectedLevel && (
