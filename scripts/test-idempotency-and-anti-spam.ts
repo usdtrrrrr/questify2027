@@ -9,10 +9,15 @@ async function main() {
 
   const { db } = await connectToDatabase();
 
-  // Find an available live test for testing
+  // Find an available public live test for testing
   const targetTest = await db.collection('tests').findOne({
-    $or: [{ is_published: true }, { isLive: true }, { is_published: { $exists: false } }]
-  });
+    $and: [
+      { is_published: { $ne: false } },
+      { isLive: { $ne: false } },
+      { $or: [{ is_public: true }, { isPublic: true }, { is_public: { $exists: false } }] },
+      { $or: [{ passcode: null }, { passcode: '' }, { passcode: { $exists: false } }] }
+    ]
+  }) || await db.collection('tests').findOne({});
   if (!targetTest) {
     throw new Error('No tests found in database to run tests against');
   }
@@ -31,7 +36,7 @@ async function main() {
     headers: {
       'Content-Type': 'application/json',
       'x-test-user-id': qaUser1,
-      'x-test-user-role': 'user'
+      'x-test-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -56,7 +61,7 @@ async function main() {
     headers: {
       'Content-Type': 'application/json',
       'x-test-user-id': qaUser1,
-      'x-test-user-role': 'user'
+      'x-test-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -80,7 +85,7 @@ async function main() {
     headers: {
       'Content-Type': 'application/json',
       'x-test-user-id': qaUser1,
-      'x-test-user-role': 'user'
+      'x-test-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -119,12 +124,12 @@ async function main() {
       headers: {
         'Content-Type': 'application/json',
         'x-test-user-id': qaUser2,
-        'x-test-user-role': 'user',
+        'x-test-user-role': 'admin',
         'x-real-ip': '192.168.1.100' // Distinct IP so user limit triggers before IP limit
       },
       body: JSON.stringify({
         testId,
-        mode: 'train'
+        mode: 'test'
       })
     });
     const data = await res.json();
@@ -153,7 +158,7 @@ async function main() {
       headers: {
         'Content-Type': 'application/json',
         'x-test-user-id': rotatingUser,
-        'x-test-user-role': 'user',
+        'x-test-user-role': 'admin',
         'x-real-ip': testIp
       },
       body: JSON.stringify({
@@ -190,7 +195,7 @@ async function main() {
     const attempt = await resultsRepo.createAttempt({
       userId: rapidUser,
       testId,
-      mode: 'train',
+      mode: 'test',
       startedAt: new Date(now.getTime() - 20000)
     });
     await resultsRepo.markAttemptCompleted(attempt.attemptId, {
@@ -207,7 +212,7 @@ async function main() {
   console.log('checkAndFlagRapidSubmissions output:', JSON.stringify(flagResult, null, 2));
 
   // Retrieve one of the flagged attempts from DB to verify fields
-  const sampleAttempt = await db.collection('attempts').findOne({ _id: { $in: createdAttemptIds.map(id => id) } });
+  const sampleAttempt = await db.collection('attempts').findOne({ userId: rapidUser });
   console.log('\nSample Flagged Attempt from MongoDB:', JSON.stringify(sampleAttempt, null, 2));
 
   if (sampleAttempt?.flagged === true && sampleAttempt?.flagReason === 'SUSPICIOUS_RAPID_SUBMISSION') {

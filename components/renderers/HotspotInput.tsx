@@ -66,10 +66,10 @@ export function HotspotInput({ question, value, onChange }: HotspotInputProps) {
                 key={zone.id}
                 type="button"
                 onClick={() => handleZoneClick(zone.id)}
-                className={`absolute transition-all cursor-pointer ${
+                className={`absolute transition-all cursor-pointer rounded-lg ${
                   isSelected 
-                    ? 'border-4 border-success bg-success/30 z-10' 
-                    : 'border-2 border-dashed border-primary/50 bg-primary/10 hover:border-primary hover:bg-primary/20 z-0'
+                    ? 'border-3 sm:border-4 border-emerald-500 bg-emerald-500/25 ring-2 ring-emerald-400/40 z-10' 
+                    : 'border-2 border-transparent bg-transparent hover:border-dashed hover:border-primary/60 hover:bg-primary/15 active:border-primary active:bg-primary/20 z-0'
                 }`}
                 style={{
                   left: `${zone.x}%`,
