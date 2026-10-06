@@ -29,6 +29,7 @@ export interface LevelSummary {
   createdBy?: string;
   creatorEmail?: string;
   testCategory?: string;
+  categoryId?: string;
 }
 
 export type UserStatus = 'active' | 'suspended' | 'inactive';
@@ -243,11 +244,14 @@ import { MongoResultsRepository, resultsRepo } from './results-repository';
 import { MongoSettingsRepository, settingsRepo, type SiteSettings } from './settings-repository';
 import { MongoGroupRepository, groupRepo, type GroupRecord, type CreateGroupInput } from './group-repository';
 
+import { MongoCategoryRepository, categoryRepo, type CategoryDoc } from './category-repository';
+
 // Export the implementation to be used by the app.
 export const repository: QuestionRepository = new MongoQuestionRepository();
 export {
   userRepo,
   testRepo,
+  categoryRepo,
   questionBankRepo,
   statsRepo,
   resultsRepo,
@@ -255,12 +259,14 @@ export {
   groupRepo,
   MongoUserRepository,
   MongoTestRepository,
+  MongoCategoryRepository,
   MongoQuestionBankRepository,
   MongoStatsRepository,
   MongoResultsRepository,
   MongoSettingsRepository,
   MongoGroupRepository
 };
+export type { CategoryDoc };
 export type { SiteSettings, GroupRecord, CreateGroupInput };
 export type {
   AttemptRecord,
