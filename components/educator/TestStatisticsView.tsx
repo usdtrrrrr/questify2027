@@ -286,7 +286,7 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
       )}
 
       {/* Cohort Score Distribution & Question Bank Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left 2 Cols: Score Distribution */}
         <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-xs lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">

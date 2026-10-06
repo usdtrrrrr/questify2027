@@ -1,5 +1,10 @@
 # Questify — Coding Rules
 
+## Quy tắc bắt buộc trước khi báo cáo hoàn thành
+- Phải chạy `npm run build` thành công (0 lỗi) sau mọi thay đổi code, không chỉ chạy lint — lint không bắt lỗi type/reference như gọi hàm chưa định nghĩa.
+- Không được báo cáo một task là hoàn thành nếu `npm run build` đang lỗi, kể cả khi task đó có vẻ không liên quan đến lỗi.
+- Hàm/helper dùng chung nhiều nơi (ví dụ theme màu, format dữ liệu) phải định nghĩa 1 lần ở file dùng chung và import, không viết/gọi tên hàm theo trí nhớ ở từng file riêng lẻ — đây là nguyên nhân phổ biến gây lỗi "Cannot find name".
+
 ## File & Module Organization
 - One exported component/hook per file. If a component grows past ~250 lines or contains more than 1 modal, extract each modal into its own file in the same folder.
 - Never duplicate the same fetch/logic in two places (e.g. a useCallback AND a separate useEffect doing the same fetch) — write it once, call it from both.

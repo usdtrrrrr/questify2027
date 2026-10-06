@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/repository/db';
-import { testRepo, questionBankRepo } from '@/lib/repository';
+import { testRepo } from '@/lib/repository';
+import { getTestQuestionAnalytics } from '@/lib/analytics/question-analytics';
 
 export async function GET(
   req: NextRequest,
@@ -53,115 +54,14 @@ export async function GET(
       }
     }
 
-    const { db } = await connectToDatabase();
-
-    // Query questions belonging to this test
-    const rawQuestions = await questionBankRepo.getQuestionsByTest(testId);
-
-    // Query attempts with status: 'completed' and isOfficial: true (or not flagged)
-    const attempts = await db.collection('attempts').find({
-      $or: [{ testId }, { levelId: testId }],
-      status: 'completed',
-      $and: [
-        { $or: [{ isOfficial: true }, { isOfficial: { $exists: false } }] },
-        { $or: [{ flagged: false }, { flagged: { $exists: false } }] }
-      ]
-    }).toArray();
-
-    // Query results with matching testId
-    const results = await db.collection('results').find({
-      $or: [{ testId }, { levelId: testId }],
-      $and: [
-        { $or: [{ isOfficial: true }, { isOfficial: { $exists: false } }] },
-        { $or: [{ flagged: false }, { flagged: { $exists: false } }] }
-      ]
-    }).toArray();
-
-    const totalCompletedAttempts = Math.max(attempts.length, results.length);
-
-    // Aggregate statistics per question
-    const questionStats = rawQuestions.map(q => {
-      let totalTimesAnswered = 0;
-      let wrongTimes = 0;
-      const wrongAnswerCounts: Record<string, number> = {};
-
-      // 1. Check against results questionResults
-      for (const res of results) {
-        const qr = (res.questionResults || []).find((item: any) => item.questionId === q.id || item.id === q.id);
-        if (qr) {
-          totalTimesAnswered++;
-          if (!qr.isCorrect) {
-            wrongTimes++;
-            const userAnsStr = typeof qr.userAnswer === 'string' 
-              ? qr.userAnswer 
-              : Array.isArray(qr.userAnswer)
-              ? qr.userAnswer.join(', ')
-              : JSON.stringify(qr.userAnswer || '');
-            if (userAnsStr && userAnsStr !== '""') {
-              wrongAnswerCounts[userAnsStr] = (wrongAnswerCounts[userAnsStr] || 0) + 1;
-            }
-          }
-        }
-      }
-
-      // If no result records, inspect attempt.answers
-      if (totalTimesAnswered === 0 && attempts.length > 0) {
-        for (const att of attempts) {
-          if (att.answers && att.answers[q.id] !== undefined) {
-            totalTimesAnswered++;
-            // Check if wrong
-            const userAns = att.answers[q.id];
-            // Compare with expected answer
-            const expectedAns = (q as any).correctAnswer ?? (q as any).correct_answer;
-            const isCorrect = expectedAns !== undefined && JSON.stringify(userAns) === JSON.stringify(expectedAns);
-            if (!isCorrect) {
-              wrongTimes++;
-              const userAnsStr = typeof userAns === 'string'
-                ? userAns
-                : Array.isArray(userAns)
-                ? userAns.join(', ')
-                : JSON.stringify(userAns);
-              if (userAnsStr) {
-                wrongAnswerCounts[userAnsStr] = (wrongAnswerCounts[userAnsStr] || 0) + 1;
-              }
-            }
-          }
-        }
-      }
-
-      const errorRate = totalTimesAnswered > 0
-        ? Number(((wrongTimes / totalTimesAnswered) * 100).toFixed(1))
-        : 0;
-
-      // Top 3 most common wrong answers
-      const topWrongAnswers = Object.entries(wrongAnswerCounts)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 3)
-        .map(([answer, count]) => ({ answer, count }));
-
-      const anyQ = q as any;
-      return {
-        questionId: q.id,
-        questionText: anyQ.question_text || anyQ.text || '',
-        questionType: anyQ.question_type || anyQ.type || 'single_choice',
-        category: anyQ.category || 'General',
-        totalAttempts: totalTimesAnswered,
-        wrongCount: wrongTimes,
-        errorRate,
-        isHighErrorRate: errorRate > 70,
-        topWrongAnswers
-      };
-    });
-
-    // Sort by error rate descending
-    questionStats.sort((a, b) => b.errorRate - a.errorRate);
+    const analytics = await getTestQuestionAnalytics(testId);
 
     return NextResponse.json({
       success: true,
       testId,
       testTitle: test.title,
-      totalCompletedAttempts,
-      questions: questionStats
+      totalCompletedAttempts: analytics.totalCompletedOfficialAttempts,
+      questions: analytics.questions
     });
   } catch (error: any) {
     console.error('Error generating question analytics:', error);
