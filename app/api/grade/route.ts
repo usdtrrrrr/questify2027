@@ -89,6 +89,37 @@ export async function POST(req: Request) {
         }
       }
 
+      // IDEMPOTENCY CHECK:
+      // An attemptId can only transition to 'completed' once.
+      // Subsequent submissions for the same attemptId are rejected from re-grading
+      // and return the existing first successful submission result instead.
+      const existingResult = await resultsRepo.getResultByAttemptId(attemptId);
+      if (existingResult || attemptRecord.status === 'completed') {
+        const finalResult = existingResult || (await resultsRepo.getResultById(attemptId));
+        if (finalResult) {
+          console.log(`[IDEMPOTENCY] Attempt ${attemptId} has already been completed. Returning initial result without re-grading.`);
+          return NextResponse.json({
+            success: true,
+            idempotent: true,
+            alreadySubmitted: true,
+            _id: finalResult._id?.toString(),
+            resultId: finalResult._id?.toString(),
+            testId: finalResult.testId || testId,
+            levelId: finalResult.levelId || testId,
+            mode: finalResult.mode || attemptRecord?.mode || 'test',
+            totalScore: finalResult.totalScore,
+            maxPossibleScore: finalResult.maxPossibleScore,
+            categoryScores: finalResult.categoryScores,
+            questionResults: finalResult.questionResults,
+            submittedAt: finalResult.submittedAt,
+            isOfficial: finalResult.isOfficial,
+            flagged: finalResult.flagged,
+            flagReason: finalResult.flagReason,
+            totalTimeSeconds: finalResult.totalTimeSeconds
+          });
+        }
+      }
+
       // Server-side Deadline Enforcement for Test Mode (strictly calculated from attempt.startedAt)
       const mode = attemptRecord.mode || 'test';
       if (mode === 'test' && attemptRecord.startedAt) {
@@ -151,6 +182,12 @@ export async function POST(req: Request) {
           totalTimeSeconds: typeof totalTimeSeconds === 'number' ? totalTimeSeconds : attemptRecord?.totalTimeSeconds,
           resetCount: attemptRecord?.resetCount
         });
+
+        // Automatic security check: if user completed >= 10 attempts in 1 min, flag all of them
+        const rapidCheck = await resultsRepo.checkAndFlagRapidSubmissions(resultDoc.userId, 1, 10);
+        if (rapidCheck.flaggedCount >= 10) {
+          console.warn(`[SECURITY] Rapid submissions detected: flagged ${rapidCheck.flaggedCount} attempts for user ${resultDoc.userId}`);
+        }
       }
     } catch (dbErr) {
       console.error('Failed to persist result or update attempt in MongoDB:', dbErr);

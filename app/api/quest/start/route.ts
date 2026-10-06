@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { testRepo, resultsRepo } from '@/lib/repository';
+import { checkAttemptIpRateLimit, recordAttemptIp } from '@/lib/rate-limiter';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
@@ -34,6 +35,24 @@ export async function POST(req: Request) {
       );
     }
 
+    // Determine client IP for rate limiting
+    const forwardedFor = req.headers.get('x-forwarded-for');
+    const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : (req.headers.get('x-real-ip') || '127.0.0.1');
+
+    // 1. IP-level rate limit for attempt creation (independent from user account)
+    const ipCheck = checkAttemptIpRateLimit(clientIp);
+    if (!ipCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Địa chỉ IP của bạn đã tạo quá nhiều lượt làm bài, vui lòng thử lại sau.',
+          code: 'RATE_LIMIT_IP_EXCEEDED',
+          retryAfterSeconds: ipCheck.retryAfterSeconds
+        },
+        { status: 429 }
+      );
+    }
+
     const session = await getServerSession(authOptions);
     let userId = (session?.user as any)?.id || null;
     let userEmail = session?.user?.email || null;
@@ -47,10 +66,6 @@ export async function POST(req: Request) {
       username = req.headers.get('x-test-username') || username;
       userRole = req.headers.get('x-test-user-role') || userRole || 'user';
     }
-
-    // Determine client IP for passcode rate limiting
-    const forwardedFor = req.headers.get('x-forwarded-for');
-    const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : (req.headers.get('x-real-ip') || '127.0.0.1');
 
     // Check if test exists
     const test = await testRepo.getTestById(testId);
@@ -66,6 +81,27 @@ export async function POST(req: Request) {
 
     if (isGuest && !guestSessionId) {
       guestSessionId = 'guest_' + crypto.randomUUID().replace(/-/g, '');
+    }
+
+    const effectiveUserId = userId || (isGuest ? `guest_${guestSessionId}` : 'anonymous');
+
+    // 2. User + Test rate limit: max 5 new attempts for same user + test in 10 minutes (all modes)
+    const recentUserAttemptsCount = await resultsRepo.countRecentAttemptsForUserAndTest(
+      effectiveUserId,
+      testId,
+      10
+    );
+
+    if (recentUserAttemptsCount >= 5) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Bạn đã tạo quá nhiều lượt làm bài, thử lại sau',
+          code: 'RATE_LIMIT_USER_TEST_ATTEMPTS',
+          retryAfterSeconds: 600
+        },
+        { status: 429 }
+      );
     }
 
     // Evaluate 6-layer access hierarchy
@@ -176,6 +212,9 @@ export async function POST(req: Request) {
       guestSessionId: isGuest ? guestSessionId : null,
       isPreview: isPreviewAttempt
     });
+
+    // Record attempt for IP rate limit tracking
+    recordAttemptIp(clientIp);
 
     const response = NextResponse.json({
       success: true,

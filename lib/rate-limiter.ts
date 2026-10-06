@@ -258,3 +258,102 @@ export function resetStudentLoginRateLimit(ip: string, username: string): void {
   const key = getStudentLoginRateLimitKey(ip, username);
   memoryStore.delete(key);
 }
+
+// --- ATTEMPT CREATION RATE LIMITER (IP TIER) ---
+interface IpAttemptRecord {
+  timestamps: number[];
+  lockedUntil: number | null;
+}
+
+const ipAttemptStore = new Map<string, IpAttemptRecord>();
+const MAX_ATTEMPTS_PER_IP = 20; // Max 20 attempts per IP across 10 minutes
+const IP_ATTEMPT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const IP_LOCKOUT_MS = 10 * 60 * 1000; // 10 minutes lockout
+
+export function checkAttemptIpRateLimit(
+  ip: string,
+  maxAttempts: number = MAX_ATTEMPTS_PER_IP,
+  windowMs: number = IP_ATTEMPT_WINDOW_MS
+): {
+  allowed: boolean;
+  remainingAttempts: number;
+  retryAfterSeconds: number;
+} {
+  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+  const now = Date.now();
+  const record = ipAttemptStore.get(cleanIp);
+
+  if (!record) {
+    return {
+      allowed: true,
+      remainingAttempts: maxAttempts,
+      retryAfterSeconds: 0
+    };
+  }
+
+  // Check if locked
+  if (record.lockedUntil && record.lockedUntil > now) {
+    const retryAfterSeconds = Math.ceil((record.lockedUntil - now) / 1000);
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      retryAfterSeconds
+    };
+  }
+
+  // Filter timestamps within window
+  const activeTimestamps = record.timestamps.filter((ts) => now - ts < windowMs);
+  record.timestamps = activeTimestamps;
+
+  if (activeTimestamps.length >= maxAttempts) {
+    record.lockedUntil = now + IP_LOCKOUT_MS;
+    const retryAfterSeconds = Math.ceil(IP_LOCKOUT_MS / 1000);
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      retryAfterSeconds
+    };
+  }
+
+  return {
+    allowed: true,
+    remainingAttempts: Math.max(0, maxAttempts - activeTimestamps.length),
+    retryAfterSeconds: 0
+  };
+}
+
+export function recordAttemptIp(
+  ip: string,
+  maxAttempts: number = MAX_ATTEMPTS_PER_IP,
+  windowMs: number = IP_ATTEMPT_WINDOW_MS
+): void {
+  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+  const now = Date.now();
+  let record = ipAttemptStore.get(cleanIp);
+
+  if (!record) {
+    record = {
+      timestamps: [now],
+      lockedUntil: null
+    };
+    ipAttemptStore.set(cleanIp, record);
+    return;
+  }
+
+  const activeTimestamps = record.timestamps.filter((ts) => now - ts < windowMs);
+  activeTimestamps.push(now);
+  record.timestamps = activeTimestamps;
+
+  if (activeTimestamps.length >= maxAttempts) {
+    record.lockedUntil = now + IP_LOCKOUT_MS;
+  }
+}
+
+export function resetAttemptIpRateLimit(ip?: string): void {
+  if (ip) {
+    ipAttemptStore.delete((ip || '').trim().toLowerCase());
+  } else {
+    ipAttemptStore.clear();
+  }
+}
+

@@ -134,6 +134,10 @@ export async function PATCH(
     if (status === 'completed' || body?.totalTimeSeconds !== undefined || body?.bestStreak !== undefined || body?.resetCount !== undefined || body?.finalScore !== undefined) {
       const completed = await resultsRepo.markAttemptCompleted(attemptId, body);
       updated = updated && completed;
+
+      if (status === 'completed') {
+        await resultsRepo.checkAndFlagRapidSubmissions(attempt.userId, 1, 10);
+      }
     }
 
     return NextResponse.json({

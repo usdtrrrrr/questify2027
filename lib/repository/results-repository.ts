@@ -213,6 +213,7 @@ export class MongoResultsRepository {
 
   /**
    * Mark an attempt as completed once final assessment or practice is finished
+   * Ensures status transitions to 'completed' only once.
    */
   async markAttemptCompleted(attemptId: string, metadata?: { 
     totalTimeSeconds?: number; 
@@ -240,11 +241,129 @@ export class MongoResultsRepository {
         }
       }
     }
-    const res = await db.collection('attempts').updateOne(query, {
-      $set: updateDoc
-    });
-    return res.matchedCount > 0;
+    // Atomic transition: only updates status to 'completed' if not already completed
+    const res = await db.collection('attempts').updateOne(
+      { ...query, status: { $ne: 'completed' } },
+      { $set: updateDoc }
+    );
+    if (res.modifiedCount > 0) {
+      return true;
+    }
+    const existing = await db.collection('attempts').findOne(query);
+    return Boolean(existing);
   }
+
+  /**
+   * Count recent attempts created by a user for a specific test within rolling window
+   */
+  async countRecentAttemptsForUserAndTest(
+    userId: string,
+    testId: string,
+    windowMinutes: number = 10
+  ): Promise<number> {
+    if (!userId || !testId) return 0;
+    const { db } = await connectToDatabase();
+    const cleanUserId = userId.trim();
+    const cleanTestId = testId.trim();
+    const windowStart = new Date(Date.now() - windowMinutes * 60 * 1000);
+
+    const orTestClauses: any[] = [
+      { testId: cleanTestId },
+      { levelId: cleanTestId }
+    ];
+    if (ObjectId.isValid(cleanTestId) && cleanTestId.length === 24) {
+      orTestClauses.push({ testId: new ObjectId(cleanTestId) });
+      orTestClauses.push({ levelId: new ObjectId(cleanTestId) });
+    }
+
+    const count = await db.collection('attempts').countDocuments({
+      userId: cleanUserId,
+      $or: orTestClauses,
+      $and: [
+        {
+          $or: [
+            { startedAt: { $gte: windowStart } },
+            { startedAt: { $gte: windowStart.toISOString() } },
+            { createdAt: { $gte: windowStart } },
+            { createdAt: { $gte: windowStart.toISOString() } }
+          ]
+        }
+      ]
+    });
+
+    return count;
+  }
+
+  /**
+   * Automatic security check: if a user completes >= threshold attempts within windowMinutes
+   * for ANY test, flag all of those attempts and their results with 'SUSPICIOUS_RAPID_SUBMISSION'
+   */
+  async checkAndFlagRapidSubmissions(
+    userId: string,
+    windowMinutes: number = 1,
+    threshold: number = 10
+  ): Promise<{ flaggedCount: number; flaggedAttemptIds: string[] }> {
+    if (!userId || userId === 'anonymous') return { flaggedCount: 0, flaggedAttemptIds: [] };
+    const { db } = await connectToDatabase();
+    const cleanUserId = userId.trim();
+    const windowStart = new Date(Date.now() - windowMinutes * 60 * 1000);
+
+    // Find all completed attempts for this user within the rolling window
+    const recentCompleted = await db.collection('attempts').find({
+      userId: cleanUserId,
+      status: 'completed',
+      $or: [
+        { completedAt: { $gte: windowStart } },
+        { completedAt: { $gte: windowStart.toISOString() } },
+        { updatedAt: { $gte: windowStart } },
+        { updatedAt: { $gte: windowStart.toISOString() } }
+      ]
+    }).toArray();
+
+    if (recentCompleted.length < threshold) {
+      return { flaggedCount: 0, flaggedAttemptIds: [] };
+    }
+
+    const now = new Date();
+    const attemptObjectIds = recentCompleted.map(a => a._id);
+    const attemptIdStrings = recentCompleted.map(a => (a.attemptId || a._id.toString())).filter(Boolean);
+
+    // Flag all matching attempts
+    await db.collection('attempts').updateMany(
+      { _id: { $in: attemptObjectIds } },
+      {
+        $set: {
+          flagged: true,
+          flagReason: 'SUSPICIOUS_RAPID_SUBMISSION',
+          flaggedAt: now,
+          isOfficial: false
+        }
+      }
+    );
+
+    // Also flag corresponding result documents
+    const resultQueryOr: any[] = [
+      { attemptId: { $in: attemptIdStrings } },
+      { _id: { $in: attemptObjectIds } }
+    ];
+    await db.collection('results').updateMany(
+      { $or: resultQueryOr },
+      {
+        $set: {
+          flagged: true,
+          flagReason: 'SUSPICIOUS_RAPID_SUBMISSION',
+          flaggedAt: now,
+          isOfficial: false
+        }
+      }
+    );
+
+    return {
+      flaggedCount: recentCompleted.length,
+      flaggedAttemptIds: attemptIdStrings
+    };
+  }
+
 
   /**
    * Flag an attempt due to client-server evaluation mismatch or suspicious activity
@@ -529,22 +648,87 @@ export class MongoResultsRepository {
     return validActiveDocs;
   }
 
+  private static attemptIndexEnsured = false;
+  private async ensureAttemptIdIndex(db: any) {
+    if (MongoResultsRepository.attemptIndexEnsured) return;
+    try {
+      await db.collection('results').createIndex(
+        { attemptId: 1 },
+        {
+          unique: true,
+          sparse: true,
+          partialFilterExpression: { attemptId: { $type: 'string' } },
+          name: 'unique_attempt_id_idx'
+        }
+      );
+      MongoResultsRepository.attemptIndexEnsured = true;
+    } catch (_) {
+      MongoResultsRepository.attemptIndexEnsured = true;
+    }
+  }
+
   /**
-   * Create and persist a graded quiz result
+   * Create and persist a graded quiz result.
+   * Ensures idempotency: if a result document already exists for attemptId, returns existing result id without inserting duplicate.
    */
   async createResult(data: ResultRecord): Promise<string | null> {
     const { db } = await connectToDatabase();
     const { _id, ...rest } = data;
     const resolvedTestId = (rest.testId || rest.levelId || '').trim();
+    const cleanAttemptId = data.attemptId && typeof data.attemptId === 'string' ? data.attemptId.trim() : null;
+
+    if (cleanAttemptId) {
+      const existing = await this.getResultByAttemptId(cleanAttemptId);
+      if (existing) {
+        return existing._id?.toString() || existing.id?.toString() || null;
+      }
+    }
+
+    await this.ensureAttemptIdIndex(db);
+
     const resultDoc: any = {
       ...rest,
+      attemptId: cleanAttemptId,
       testId: resolvedTestId,
       levelId: resolvedTestId,
       submittedAt: rest.submittedAt || new Date()
     };
 
-    const insertRes = await db.collection('results').insertOne(resultDoc);
-    return insertRes.insertedId.toString();
+    try {
+      const insertRes = await db.collection('results').insertOne(resultDoc);
+      return insertRes.insertedId.toString();
+    } catch (insertErr: any) {
+      if (insertErr?.code === 11000 && cleanAttemptId) {
+        const existing = await this.getResultByAttemptId(cleanAttemptId);
+        if (existing) {
+          return existing._id?.toString() || existing.id?.toString() || null;
+        }
+      }
+      throw insertErr;
+    }
+  }
+
+  /**
+   * Find a completed result document by attemptId
+   */
+  async getResultByAttemptId(attemptId: string): Promise<any | null> {
+    if (!attemptId || !attemptId.trim()) return null;
+    const cleanId = attemptId.trim();
+    const { db } = await connectToDatabase();
+    const query: any = {
+      $or: [
+        { attemptId: cleanId },
+        ...(ObjectId.isValid(cleanId) && cleanId.length === 24 ? [{ attemptId: new ObjectId(cleanId) }] : [])
+      ]
+    };
+    const doc = await db.collection('results').findOne(query);
+    if (!doc) return null;
+    const resolvedTestId = doc.testId || doc.levelId || '';
+    return {
+      ...doc,
+      testId: resolvedTestId,
+      levelId: resolvedTestId
+    };
   }
 
   /**
