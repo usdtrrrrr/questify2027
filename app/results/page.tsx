@@ -18,15 +18,7 @@ function ResultsContent() {
   const searchParams = useSearchParams();
   const idFromUrl = searchParams.get('id');
 
-  const getInitialTargetId = () => {
-    if (idFromUrl) return idFromUrl;
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('questResultId');
-    }
-    return null;
-  };
-
-  const initialTargetId = getInitialTargetId();
+  const initialTargetId = idFromUrl || null;
   const cacheKey = initialTargetId ? `result:${initialTargetId}` : '';
   const cachedInitial = cacheKey ? adminClientCache.getData<ExtendedGradeResult>(cacheKey) : null;
 

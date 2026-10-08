@@ -334,7 +334,7 @@ export function AdminAttemptsTable({
                       </td>
 
                       {/* Started At */}
-                      <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs">
+                      <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs" suppressHydrationWarning>
                         {attempt.startedAt
                           ? new Date(attempt.startedAt).toLocaleDateString(isVi ? 'vi-VN' : 'en-US', {
                               day: '2-digit',

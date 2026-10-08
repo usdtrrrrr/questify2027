@@ -86,7 +86,7 @@ export function AdminTestStatsBar({ tests }: AdminTestStatsBarProps) {
               </div>
             </div>
             <div className="mt-3">
-              <div className="text-2xl font-black text-slate-900 leading-none tracking-tight">
+              <div className="text-2xl font-black text-slate-900 leading-none tracking-tight" suppressHydrationWarning>
                 {stat.value.toLocaleString()}
               </div>
               <p className="text-[11px] font-medium text-slate-400 mt-1 truncate">{stat.subtext}</p>

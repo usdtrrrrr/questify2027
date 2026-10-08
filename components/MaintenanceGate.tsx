@@ -81,7 +81,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
             <Clock className="w-5 h-5 text-indigo-600 shrink-0" />
             <div>
               <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Estimated Return</div>
-              <div className="text-xs sm:text-sm font-bold text-gray-800">
+              <div className="text-xs sm:text-sm font-bold text-gray-800" suppressHydrationWarning>
                 {new Date(config.maintenanceEstimatedEndTime).toLocaleString(undefined, {
                   weekday: 'short',
                   month: 'short',

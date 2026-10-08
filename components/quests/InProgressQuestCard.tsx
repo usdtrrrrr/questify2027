@@ -187,10 +187,10 @@ export function InProgressQuestCard({ attempt, totalQuestions, onDiscardSuccess 
 
         {/* Footer: 1 subtle metadata line + Compact Resume button */}
         <div className="mt-auto pt-2.5 flex items-center justify-between gap-3">
-          <div className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 flex-wrap">
-            <span>{timeDisplay}</span>
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 flex-wrap" suppressHydrationWarning>
+            <span suppressHydrationWarning>{timeDisplay}</span>
             <span>·</span>
-            <span className="text-amber-700/80 dark:text-amber-400/80 font-medium">{expiryDisplay}</span>
+            <span className="text-amber-700/80 dark:text-amber-400/80 font-medium" suppressHydrationWarning>{expiryDisplay}</span>
           </div>
 
           <Link

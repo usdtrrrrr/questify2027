@@ -49,14 +49,16 @@ export function DragDropClassificationInput({
   evaluation,
   disabled
 }: DragDropClassificationInputProps) {
-  // Touch detection via useSyncExternalStore matching MatchingInput pattern
-  const isTouch = useSyncExternalStore(
-    () => () => {},
-    () =>
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    if (
       typeof window !== 'undefined' &&
-      ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
-    () => false
-  );
+      ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches))
+    ) {
+      setIsTouch(true);
+    }
+  }, []);
 
   const [draggedItem, setDraggedItem] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<string | null>(null);

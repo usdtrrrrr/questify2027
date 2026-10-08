@@ -31,7 +31,7 @@ export function SettingsHeader({ settings, saving, onSave }: SettingsHeaderProps
         {settings.updatedAt && (
           <div className="flex items-center gap-2 text-[11px] text-gray-400 mt-2 font-mono">
             <Clock className="w-3.5 h-3.5" />
-            <span>
+            <span suppressHydrationWarning>
               Last updated {new Date(settings.updatedAt).toLocaleString()} by {settings.updatedBy || 'admin'}
             </span>
           </div>

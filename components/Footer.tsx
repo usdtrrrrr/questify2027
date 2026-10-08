@@ -58,7 +58,7 @@ export function Footer() {
 
         {/* Sub-footer Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-          <div>
+          <div suppressHydrationWarning>
             © {new Date().getFullYear()} Questify Platform. All rights reserved.
           </div>
           <div className="flex items-center gap-1">

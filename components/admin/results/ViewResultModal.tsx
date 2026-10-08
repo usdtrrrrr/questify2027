@@ -157,7 +157,7 @@ export function ViewResultModal({
                     <Hash className="w-3 h-3 text-gray-400" />
                     {result.testId || result.levelId}
                   </div>
-                  <div className="text-[11px] text-gray-400 mt-1 flex items-center gap-1">
+                  <div className="text-[11px] text-gray-400 mt-1 flex items-center gap-1" suppressHydrationWarning>
                     <Calendar className="w-3 h-3 text-gray-400" />
                     {formattedDate}
                   </div>

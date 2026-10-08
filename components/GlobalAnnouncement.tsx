@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useEffect } from 'react';
 import { Info, AlertTriangle, AlertCircle, CheckCircle, X, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSiteConfig } from '@/hooks/useSiteConfig';
@@ -20,13 +20,20 @@ function isMessageDismissed(message?: string): boolean {
 export function GlobalAnnouncement() {
   const { announcement } = useSiteConfig();
   const [dismissedMessage, setDismissedMessage] = useState<string | null>(null);
-  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  const [isLocallyDismissed, setIsLocallyDismissed] = useState(false);
+
+  useEffect(() => {
+    if (announcement?.message && announcement.dismissible) {
+      if (isMessageDismissed(announcement.message)) {
+        setIsLocallyDismissed(true);
+      }
+    }
+  }, [announcement?.message, announcement?.dismissible]);
 
   if (!announcement || !announcement.enabled || !announcement.message) {
     return null;
   }
 
-  const isLocallyDismissed = isClient ? isMessageDismissed(announcement.message) : false;
   if (dismissedMessage === announcement.message || (isLocallyDismissed && announcement.dismissible)) {
     return null;
   }

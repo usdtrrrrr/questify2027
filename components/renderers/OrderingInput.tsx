@@ -28,11 +28,13 @@ export function OrderingInput({
   disabled
 }: OrderingInputProps) {
   const { t } = useLanguage();
-  const isTouch = useSyncExternalStore(
-    () => () => {},
-    () => typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)),
-    () => false
-  );
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches))) {
+      setIsTouch(true);
+    }
+  }, []);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 

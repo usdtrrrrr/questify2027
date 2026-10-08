@@ -585,7 +585,7 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
                           )}
                         </td>
 
-                        <td className="py-3.5 px-6 text-right text-gray-500 text-[11px] font-medium">
+                        <td className="py-3.5 px-6 text-right text-gray-500 text-[11px] font-medium" suppressHydrationWarning>
                           {formatSubmissionDate(sub.submittedAt)}
                         </td>
                       </tr>
@@ -646,7 +646,7 @@ export function TestStatisticsView({ test, questions, stats }: TestStatisticsVie
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-gray-400 font-medium">
+                      <span className="text-[11px] text-gray-400 font-medium" suppressHydrationWarning>
                         {formatSubmissionDate(sub.submittedAt)}
                       </span>
                     </div>
