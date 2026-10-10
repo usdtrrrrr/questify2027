@@ -133,17 +133,20 @@ export function AdminAttemptsTable({
           </button>
 
           {/* Delete Selected Button */}
-          {selectedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={onDeleteSelected}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer shadow-2xs"
-              id="bulk-delete-attempts-btn"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{t('admin.deleteSelected') || (isVi ? `Xóa ${selectedIds.length} mục đã chọn` : `Delete ${selectedIds.length} Selected`)}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onDeleteSelected}
+            disabled={selectedIds.length === 0}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs ${
+              selectedIds.length > 0
+                ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60'
+            }`}
+            id="bulk-delete-attempts-btn"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{t('admin.deleteSelected', { count: selectedIds.length })}</span>
+          </button>
 
           {/* Trigger Cleanup Cron Button */}
           <button

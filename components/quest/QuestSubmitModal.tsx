@@ -96,9 +96,10 @@ export function QuestSubmitModal({
             {t('questRunner.submitModalTitle')}
           </h2>
           <p className="text-primary font-medium text-sm">
-            {t('questRunner.submitModalSubtitle')
-              .replace('{answered}', String(answeredCount))
-              .replace('{total}', String(totalQuestions))}
+            {t('questRunner.submitModalSubtitle', {
+              answered: answeredCount,
+              total: totalQuestions
+            })}
           </p>
         </div>
 

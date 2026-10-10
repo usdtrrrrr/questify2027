@@ -7,7 +7,7 @@
 
 'use client';
 
-import React, { useState, useSyncExternalStore, useMemo } from 'react';
+import React, { useState, useEffect, useSyncExternalStore, useMemo } from 'react';
 import { X, Check } from 'lucide-react';
 
 export interface ClassificationZone {

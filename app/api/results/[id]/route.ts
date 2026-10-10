@@ -93,8 +93,8 @@ export async function GET(
       testId: resolvedTestId,
       testTitle,
       userName: userName || (resultDoc.userId === 'anonymous' ? 'Anonymous Candidate' : resultDoc.userId),
-      startedAt: attemptDoc?.startedAt || null,
-      submittedAt: resultDoc.submittedAt || null,
+      startedAt: attemptDoc?.startedAt || resultDoc.startedAt || null,
+      submittedAt: resultDoc.submittedAt || attemptDoc?.completedAt || null,
       totalTimeSeconds: calculatedDurationSeconds,
       mode: resultDoc.mode || 'test'
     });

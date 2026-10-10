@@ -252,9 +252,10 @@ export function QuestHeader({
       {/* Question Number & Progress Bar Track */}
       <div className="flex items-end justify-between mb-2 px-1">
         <h2 className="text-xl sm:text-2xl font-black text-ink">
-          {t('questRunner.questionNum')
-            .replace('{current}', String(currentIndex + 1))
-            .replace('{total}', String(totalQuestions))}
+          {t('questRunner.questionNum', {
+            current: currentIndex + 1,
+            total: totalQuestions
+          })}
         </h2>
       </div>
 

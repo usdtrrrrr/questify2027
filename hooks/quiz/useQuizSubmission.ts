@@ -35,6 +35,8 @@ interface UseQuizSubmissionProps {
   setCurrentAttemptId: React.Dispatch<React.SetStateAction<string | null>>;
   currentAttemptIdRef: React.MutableRefObject<string | null>;
   setActiveMode: React.Dispatch<React.SetStateAction<'train' | 'test' | 'perfect' | null>>;
+  initialCompletedAt?: Date | null;
+  setIsCompleted?: (val: boolean) => void;
   setAccessError: React.Dispatch<React.SetStateAction<string | null>>;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -54,8 +56,14 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
-  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(null);
+  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(() => props.initialCompletedAt || null);
   const completedAttemptRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (props.initialCompletedAt && !completedAtTime) {
+      setCompletedAtTime(props.initialCompletedAt);
+    }
+  }, [props.initialCompletedAt, completedAtTime]);
 
   const requestSubmit = useCallback(() => setShowModal(true), []);
 
@@ -63,6 +71,7 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     setShowModal(false);
     setSubmitting(true);
     setSubmitError(null);
+    props.setIsCompleted?.(true);
     setCompletedAtTime(new Date());
     try {
       const effectiveTotalTime = timerTotalTimeSeconds || totalTimeSeconds;
@@ -94,7 +103,16 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
 
     const totalQuestions = displayedQuestions.length;
     const correctCount = Object.values(evaluations).filter(e => e.correct).length;
-    const payload: Record<string, any> = { status: 'completed', answers, totalTimeSeconds };
+    const finishDate = new Date();
+    setCompletedAtTime(prev => prev || finishDate);
+    props.setIsCompleted?.(true);
+
+    const payload: Record<string, any> = {
+      status: 'completed',
+      answers,
+      totalTimeSeconds,
+      completedAt: finishDate.toISOString()
+    };
 
     if (activeMode === 'train') {
       payload.finalScore = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
@@ -137,6 +155,8 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     setEvaluations({});
     setCurrentIndex(0);
     setTrainFinished(false);
+    setCompletedAtTime(null);
+    props.setIsCompleted?.(false);
     setCurrentAttemptId(attemptId);
     currentAttemptIdRef.current = attemptId;
     completedAttemptRef.current = null;

@@ -13,6 +13,7 @@ export interface QuestAttemptData {
   status?: 'in_progress' | 'completed' | 'abandoned';
   answers?: Record<string, any>;
   startedAt: string;
+  completedAt?: string;
   testId: string;
   levelId: string;
   totalTimeSeconds?: number;
@@ -167,6 +168,7 @@ export async function getQuestData(
       status: (attempt.status as 'in_progress' | 'completed' | 'abandoned') || 'in_progress',
       answers: attempt.answers || {},
       startedAt: attempt.startedAt ? new Date(attempt.startedAt).toISOString() : new Date().toISOString(),
+      completedAt: attempt.completedAt ? new Date(attempt.completedAt).toISOString() : undefined,
       testId: attempt.testId || attempt.levelId,
       levelId: attempt.levelId || attempt.testId,
       totalTimeSeconds: typeof attempt.totalTimeSeconds === 'number' ? attempt.totalTimeSeconds : undefined,

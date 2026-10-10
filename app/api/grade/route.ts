@@ -163,6 +163,7 @@ export async function POST(req: Request) {
         maxPossibleScore: result.maxPossibleScore,
         categoryScores: result.categoryScores,
         questionResults: result.questionResults,
+        startedAt: attemptRecord?.startedAt || null,
         submittedAt: new Date(),
         totalTimeSeconds: typeof totalTimeSeconds === 'number' ? totalTimeSeconds : attemptRecord?.totalTimeSeconds,
         flagged: isAttemptFlagged,

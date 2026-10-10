@@ -41,6 +41,7 @@ export function useQuizInit({
   const pendingModeRef = useRef<'train' | 'test' | 'perfect' | null>(null);
 
   const [startedAtTime, setStartedAtTime] = useState<Date | null>(null);
+  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(null);
   const [testDuration, setTestDuration] = useState<string>('45m');
   const [totalTimeSeconds, setTotalTimeSeconds] = useState<number>(0);
   const [perfectResetCount, setPerfectResetCount] = useState<number>(0);
@@ -92,6 +93,7 @@ export function useQuizInit({
           setShowModePicker(false);
 
           if (data.attempt?.startedAt) setStartedAtTime(new Date(data.attempt.startedAt));
+          if (data.attempt?.completedAt) setCompletedAtTime(new Date(data.attempt.completedAt));
           if (data.duration) setTestDuration(data.duration);
           if (typeof data.attempt?.totalTimeSeconds === 'number') setTotalTimeSeconds(data.attempt.totalTimeSeconds);
           if (typeof data.attempt?.resetCount === 'number') setPerfectResetCount(data.attempt.resetCount);
@@ -225,6 +227,8 @@ export function useQuizInit({
     pendingModeRef,
     startedAtTime,
     setStartedAtTime,
+    completedAtTime,
+    setCompletedAtTime,
     testDuration,
     setTestDuration,
     totalTimeSeconds,

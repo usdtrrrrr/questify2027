@@ -59,8 +59,9 @@ export function useQuizEngine(
 
   const handleSubmitRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const lastSavedAnswersRef = useRef<string>('');
+  const [isCompletedState, setIsCompletedState] = useState(false);
 
-  // 3. Quest timer
+  // 3. Quest timer (strictly stopped when finished or already completed)
   const questTimer = useQuestTimer({
     mode: init.activeMode,
     startedAt: init.startedAtTime,
@@ -70,7 +71,7 @@ export function useQuizEngine(
         handleSubmitRef.current();
       }
     }, [init.activeMode]),
-    isCompleted: false
+    isCompleted: isCompletedState || Boolean(init.isCompletedAttempt)
   });
 
   // 4. Submission, retry practice, and completion lifecycle hook
@@ -90,6 +91,8 @@ export function useQuizEngine(
     perfectResetCount: init.perfectResetCount,
     wrongByQuestion: init.wrongByQuestion,
     timerTotalTimeSeconds: questTimer.totalTimeSeconds,
+    initialCompletedAt: init.completedAtTime,
+    setIsCompleted: setIsCompletedState,
     lastSavedAnswersRef,
     setQuestions: init.setQuestions,
     setAnswers: init.setAnswers,
@@ -205,6 +208,6 @@ export function useQuizEngine(
     timerIsUnderTwoMinutes: questTimer.isUnderTwoMinutes,
     timerIsExpired: questTimer.isExpired,
     startedAtTime: init.startedAtTime,
-    completedAtTime: submission.completedAtTime
+    completedAtTime: submission.completedAtTime || init.completedAtTime
   };
 }

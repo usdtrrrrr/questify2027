@@ -32,7 +32,7 @@ export function CommonResultHeader({
 
   const formattedDuration = formatDurationHuman(durationSeconds, locale);
   const formattedStartedAt = formatVietnamDateTime(startedAt);
-  const formattedCompletedAt = formatVietnamDateTime(completedAt || (startedAt ? new Date() : null));
+  const formattedCompletedAt = formatVietnamDateTime(completedAt);
 
   const candidateDisplayName = userName?.trim() || (isGuest ? (locale === 'vi' ? 'Khách vãng lai' : 'Guest Student') : (locale === 'vi' ? 'Học viên' : 'Student'));
 
