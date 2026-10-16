@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { User, Clock, Calendar, BookOpen, Award, Zap, Timer } from 'lucide-react';
+import { User, Clock, Calendar, Award, Zap, Timer } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { formatDurationHuman } from '@/lib/utils/duration-formatter';
 import { formatVietnamDateTime } from '@/lib/utils/date';
@@ -36,150 +36,191 @@ export function CommonResultHeader({
 
   const candidateDisplayName = userName?.trim() || (isGuest ? (locale === 'vi' ? 'Khách vãng lai' : 'Guest Student') : (locale === 'vi' ? 'Học viên' : 'Student'));
 
+  // Mode badge styling & labels
+  const modeConfig = {
+    perfect: {
+      label: 'Perfect Mode',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
+      icon: Zap
+    },
+    train: {
+      label: locale === 'vi' ? 'Luyện tập (Train)' : 'Train Mode',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      icon: Timer
+    },
+    test: {
+      label: locale === 'vi' ? 'Bài thi (Test)' : 'Test Mode',
+      badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+      icon: Award
+    }
+  }[mode] || {
+    label: mode,
+    badgeClass: 'bg-slate-50 text-slate-700 border-slate-200',
+    icon: Award
+  };
+
+  const ModeIcon = modeConfig.icon;
+
   if (variant === 'dark') {
     return (
       <div 
         id="common-result-header-dark"
-        className="w-full bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 sm:p-6 mb-8 backdrop-blur-md shadow-lg shadow-black/20"
+        className="w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 mb-6 shadow-lg shadow-black/20 text-slate-100"
       >
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-800 text-amber-400 text-xs font-bold uppercase tracking-wider">
-          <Zap className="w-4 h-4 text-amber-400" />
-          <span>{t('results.summaryInformation')}</span>
-          <span className="text-slate-500 text-[10px] font-normal lowercase tracking-normal">
-            ({t('results.vietnamTimezone')})
+        {/* Top Meta Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 border-b border-slate-800 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/10 text-amber-300 border border-amber-400/30">
+              <ModeIcon className="w-3.5 h-3.5" />
+              <span>{modeConfig.label}</span>
+            </span>
+            {isGuest && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase">
+                Guest
+              </span>
+            )}
+          </div>
+          <span className="text-slate-400 text-[11px] font-medium">
+            {t('results.vietnamTimezone')} (GMT+7)
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          {/* Candidate */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="w-8 h-8 rounded-lg bg-amber-400/10 text-amber-400 flex items-center justify-center shrink-0">
-              <User className="w-4 h-4" />
+        {/* Tên bài làm là tiêu đề lớn nhất */}
+        <div className="mb-5 sm:mb-6">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            {t('results.testName')}
+          </span>
+          <h1 
+            id="common-result-test-title"
+            className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-snug break-words whitespace-normal"
+          >
+            {testTitle}
+          </h1>
+        </div>
+
+        {/* Tên người dùng to, đậm, rõ, tách khỏi thẻ nhỏ, xuống dòng thay vì cắt */}
+        <div className="pt-4 border-t border-slate-800 mb-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+              <User className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div className="min-w-0">
-              <span className="text-slate-400 text-[11px] block">{t('results.candidateName')}</span>
-              <div className="flex items-center gap-1.5 truncate">
-                <strong className="text-slate-100 font-bold truncate block">{candidateDisplayName}</strong>
-                {isGuest && (
-                  <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[9px] font-black uppercase">
-                    Guest
-                  </span>
-                )}
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                {t('results.candidateName')}
+              </span>
+              <div 
+                id="common-result-candidate-name"
+                className="text-lg sm:text-xl lg:text-2xl font-black text-slate-100 break-words whitespace-normal leading-snug"
+              >
+                {candidateDisplayName}
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Test Name */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="w-8 h-8 rounded-lg bg-indigo-400/10 text-indigo-400 flex items-center justify-center shrink-0">
-              <BookOpen className="w-4 h-4" />
+        {/* Giờ bắt đầu/kết thúc và thời lượng thành thông tin phụ, chữ nhỏ hơn */}
+        <div className="pt-4 border-t border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 text-slate-400 shrink-0">
+              <Calendar className="w-3.5 h-3.5 text-sky-400" />
+              <span className="font-medium">{t('results.startTime')} → {t('results.completionTime')}:</span>
             </div>
-            <div className="min-w-0">
-              <span className="text-slate-400 text-[11px] block">{t('results.testName')}</span>
-              <strong className="text-slate-100 font-bold truncate block" title={testTitle}>{testTitle}</strong>
-            </div>
+            <span className="font-semibold text-slate-200 break-words">
+              {formattedStartedAt} <span className="text-slate-500 mx-1">→</span> {formattedCompletedAt}
+            </span>
           </div>
 
-          {/* Time range */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="w-8 h-8 rounded-lg bg-sky-400/10 text-sky-400 flex items-center justify-center shrink-0">
-              <Calendar className="w-4 h-4" />
+          <div className="flex items-center gap-2 shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-slate-800">
+            <div className="flex items-center gap-1.5 text-slate-400">
+              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-medium">{t('results.duration')}:</span>
             </div>
-            <div className="min-w-0">
-              <span className="text-slate-400 text-[11px] block">{t('results.startTime')} → {t('results.completionTime')}</span>
-              <div className="text-slate-200 font-medium text-[11px] leading-tight">
-                <div>{formattedStartedAt}</div>
-                <div className="text-slate-400 font-normal">→ {formattedCompletedAt}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Duration */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="w-8 h-8 rounded-lg bg-emerald-400/10 text-emerald-400 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-slate-400 text-[11px] block">{t('results.duration')}</span>
-              <strong className="text-emerald-400 font-bold text-sm block">{formattedDuration}</strong>
-            </div>
+            <strong className="font-bold text-emerald-400 text-sm">
+              {formattedDuration}
+            </strong>
           </div>
         </div>
       </div>
     );
   }
 
-  // Light / Standard Theme (for Test Mode and Train Mode)
+  // Light / Standard Theme (default for Perfect, Train, and Test modes)
   return (
     <div 
       id="common-result-header-light"
-      className="w-full bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 mb-6 shadow-xs"
+      className="w-full bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-7 mb-6 shadow-xs relative overflow-hidden"
     >
-      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider">
-        {mode === 'test' ? (
-          <Award className="w-4 h-4 text-indigo-600" />
-        ) : (
-          <Timer className="w-4 h-4 text-emerald-600" />
-        )}
-        <span>{t('results.summaryInformation')}</span>
-        <span className="text-slate-400 text-[10px] font-normal lowercase tracking-normal">
-          ({t('results.vietnamTimezone')})
+      {/* Top Meta Bar: Mode Pill & Timezone */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 border-b border-slate-100 text-xs">
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${modeConfig.badgeClass}`}>
+            <ModeIcon className="w-3.5 h-3.5" />
+            <span>{modeConfig.label}</span>
+          </span>
+          {isGuest && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300 text-[10px] font-black uppercase">
+              Guest
+            </span>
+          )}
+        </div>
+        <span className="text-slate-400 text-[11px] font-medium">
+          {t('results.vietnamTimezone')} (GMT+7)
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        {/* Candidate */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <User className="w-4 h-4" />
+      {/* Tên bài làm là tiêu đề lớn nhất */}
+      <div className="mb-5 sm:mb-6">
+        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+          {t('results.testName')}
+        </span>
+        <h1 
+          id="common-result-test-title"
+          className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-snug break-words whitespace-normal"
+        >
+          {testTitle}
+        </h1>
+      </div>
+
+      {/* Tên người dùng to, đậm, rõ, tách khỏi thẻ nhỏ, xuống dòng thay vì cắt */}
+      <div className="pt-4 border-t border-slate-100/90 mb-5">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <User className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div className="min-w-0">
-            <span className="text-slate-400 text-[11px] block">{t('results.candidateName')}</span>
-            <div className="flex items-center gap-1.5 truncate">
-              <strong className="text-slate-800 font-bold truncate block">{candidateDisplayName}</strong>
-              {isGuest && (
-                <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-300 text-[9px] font-black uppercase">
-                  Guest
-                </span>
-              )}
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+              {t('results.candidateName')}
+            </span>
+            <div 
+              id="common-result-candidate-name"
+              className="text-lg sm:text-xl lg:text-2xl font-black text-slate-800 break-words whitespace-normal leading-snug"
+            >
+              {candidateDisplayName}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Test Name */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <BookOpen className="w-4 h-4" />
+      {/* Giờ bắt đầu/kết thúc và thời lượng thành thông tin phụ, chữ nhỏ hơn */}
+      <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 text-slate-400 shrink-0">
+            <Calendar className="w-3.5 h-3.5 text-amber-500" />
+            <span className="font-medium">{t('results.startTime')} → {t('results.completionTime')}:</span>
           </div>
-          <div className="min-w-0">
-            <span className="text-slate-400 text-[11px] block">{t('results.testName')}</span>
-            <strong className="text-slate-800 font-bold truncate block" title={testTitle}>{testTitle}</strong>
-          </div>
+          <span className="font-semibold text-slate-700 break-words">
+            {formattedStartedAt} <span className="text-slate-400 mx-1">→</span> {formattedCompletedAt}
+          </span>
         </div>
 
-        {/* Time range */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Calendar className="w-4 h-4" />
+        <div className="flex items-center gap-2 shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-slate-50">
+          <div className="flex items-center gap-1.5 text-slate-400">
+            <Clock className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="font-medium">{t('results.duration')}:</span>
           </div>
-          <div className="min-w-0">
-            <span className="text-slate-400 text-[11px] block">{t('results.startTime')} → {t('results.completionTime')}</span>
-            <div className="text-slate-700 font-medium text-[11px] leading-tight">
-              <div>{formattedStartedAt}</div>
-              <div className="text-slate-500 font-normal">→ {formattedCompletedAt}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Duration */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-slate-400 text-[11px] block">{t('results.duration')}</span>
-            <strong className="text-emerald-700 font-bold text-sm block">{formattedDuration}</strong>
-          </div>
+          <strong className="font-bold text-emerald-600 text-sm">
+            {formattedDuration}
+          </strong>
         </div>
       </div>
     </div>
