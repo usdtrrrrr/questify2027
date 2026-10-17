@@ -1,4 +1,4 @@
-// components/results/ResultsHeader.tsx — Bento scorecard and separated Correct/Incorrect/Skipped statistics
+// components/results/ResultsHeader.tsx — Bento scorecard and separated Correct/Incorrect/Skipped statistics sharing single source of truth with QuestionReviewSection
 'use client';
 
 import React from 'react';
@@ -15,7 +15,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { isAnswerEmpty } from './QuestionReviewSection';
+import { computeQuestionBreakdownStats, resolveGradeBand } from './types';
 
 interface ResultsHeaderProps {
   totalScore: number;
@@ -43,11 +43,13 @@ export function ResultsHeader({
 
   const percentage = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
 
-  // Separate Correct, Incorrect, and Skipped counts matching QuestionReviewSection
-  const totalQuestions = questionResults.length;
-  const correctQuestions = questionResults.filter((q) => q.correct).length;
-  const skippedQuestions = questionResults.filter((q) => !q.correct && isAnswerEmpty(q.submittedAnswer)).length;
-  const incorrectQuestions = questionResults.filter((q) => !q.correct && !isAnswerEmpty(q.submittedAnswer)).length;
+  // Shared single source of truth with QuestionReviewSection
+  const {
+    totalCount: totalQuestions,
+    correctCount: correctQuestions,
+    incorrectCount: incorrectQuestions,
+    skippedCount: skippedQuestions
+  } = computeQuestionBreakdownStats(questionResults);
 
   const isPassed = percentage >= passingThreshold && skippedQuestions === 0;
 
@@ -55,34 +57,11 @@ export function ResultsHeader({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
 
-  const gradeBandLabel =
-    skippedQuestions > 0
-      ? t('results.gradeIncomplete')
-      : percentage >= 85
-      ? t('results.gradeMaster')
-      : percentage >= 70
-      ? t('results.gradeProficient')
-      : percentage >= 40
-      ? t('results.gradeDeveloping')
-      : t('results.gradeNovice');
-
-  const gradeBandColor =
-    skippedQuestions > 0
-      ? 'text-amber-600'
-      : percentage >= 85
-      ? 'text-emerald-600'
-      : percentage >= 70
-      ? 'text-indigo-600'
-      : percentage >= 40
-      ? 'text-amber-600'
-      : 'text-rose-600';
-
-  const gradeBandSub =
-    skippedQuestions > 0
-      ? t('results.incompleteSub')
-      : percentage >= 70
-      ? t('results.targetMetSub')
-      : t('results.needsReviewSub');
+  const {
+    label: gradeBandLabel,
+    colorClass: gradeBandColor,
+    subLabel: gradeBandSub
+  } = resolveGradeBand(percentage, skippedQuestions, t);
 
   return (
     <div className="space-y-4" id="results-header-wrapper">
@@ -308,7 +287,7 @@ export function ResultsHeader({
               <MinusCircle className="w-4 h-4 text-slate-400" />
             </div>
             <div className="my-2">
-              <span id="results-stat-skipped-count" className="text-3xl font-black text-slate-600">
+              <span id="results-stat-skipped-count" className="text-3xl font-black text-slate-700">
                 {skippedQuestions}
               </span>
             </div>

@@ -1,17 +1,22 @@
+// components/results/AnswerDisplay.tsx — Unified single-column answer review renderer for all question types
 'use client';
 
 import React, { useState } from 'react';
-import { Check, X, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Check, X, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
 import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
+import { SvgColoringIllustration } from '@/components/renderers/SvgColoringIllustration';
+import { ReviewSubItemRow } from './ReviewSubItemRow';
 
-interface AnswerDisplayProps {
+export interface AnswerDisplayProps {
   question: any;
   answerData: unknown;
   isYourAnswer?: boolean;
   isCorrect?: boolean;
+  isSkipped?: boolean;
   correctAnswerData?: unknown;
+  onlyShowWrong?: boolean;
 }
 
 function isImageUrl(url: string): boolean {
@@ -39,7 +44,7 @@ function SafeReviewImage({
   src: string;
   alt?: string;
   className?: string;
-}) {
+}): React.ReactElement {
   const [hasError, setHasError] = useState(false);
   const resolved = resolveImageSrc(src);
 
@@ -62,14 +67,15 @@ function HotspotReviewCanvas({
   zones,
   correctZoneIds,
   selectedZoneIds,
-  locale
+  onlyShowWrong = false
 }: {
   imageUrl: string;
   zones: any[];
   correctZoneIds: string[];
   selectedZoneIds: string[];
-  locale: string;
-}) {
+  onlyShowWrong?: boolean;
+}): React.ReactElement {
+  const { t } = useLanguage();
   const [hasError, setHasError] = useState(false);
   const resolvedUrl = resolveImageSrc(imageUrl);
 
@@ -78,56 +84,113 @@ function HotspotReviewCanvas({
   }
 
   return (
-    <div className="relative w-fit max-w-full mx-auto rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-2xs">
-      <img
-        src={resolvedUrl}
-        alt="Hotspot review"
-        onError={() => setHasError(true)}
-        className="w-auto max-w-full max-h-[360px] object-contain block mx-auto pointer-events-none select-none"
-        draggable={false}
-      />
-      {zones.map((zone) => {
-        const zId = String(zone.id).trim();
-        const isZoneCorrect = correctZoneIds.includes(zId) || zone.isCorrect;
-        const isSelectedByUser = selectedZoneIds.includes(zId);
+    <div className="flex flex-col gap-3" id="hotspot-single-review">
+      <div className="relative w-fit max-w-full mx-auto rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-2xs">
+        <img
+          src={resolvedUrl}
+          alt="Hotspot review"
+          onError={() => setHasError(true)}
+          className="w-auto max-w-full max-h-[380px] object-contain block mx-auto pointer-events-none select-none"
+          draggable={false}
+        />
+        {zones.map((zone) => {
+          const zId = String(zone.id).trim();
+          const isZoneCorrect = correctZoneIds.includes(zId) || Boolean(zone.isCorrect);
+          const isSelectedByUser = selectedZoneIds.includes(zId);
+          const zoneName = zone.label && String(zone.label).trim() !== zId ? String(zone.label).trim() : '';
 
-        let zoneClass = 'border-slate-300/40 bg-slate-400/5';
-        let badgeText = '';
-        let badgeClass = '';
+          // 1. Selected & Correct -> Solid green frame
+          if (isZoneCorrect && isSelectedByUser) {
+            if (onlyShowWrong) return null;
+            const tag = zoneName
+              ? `✓ ${t('results.hotspotTagCorrect')}: ${zoneName}`
+              : `✓ ${t('results.hotspotTagCorrect')}`;
+            return (
+              <div
+                key={zone.id}
+                className="absolute rounded-lg border-3 border-solid border-emerald-600 bg-emerald-500/25 z-20 ring-2 ring-emerald-300/80 flex items-start justify-start p-1 pointer-events-none"
+                style={{
+                  left: `${zone.x}%`,
+                  top: `${zone.y}%`,
+                  width: `${zone.width}%`,
+                  height: `${zone.height}%`
+                }}
+              >
+                <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white shadow-xs leading-none">
+                  {tag}
+                </span>
+              </div>
+            );
+          }
 
-        if (isZoneCorrect && isSelectedByUser) {
-          zoneClass = 'border-3 border-emerald-500 bg-emerald-500/30 z-20 ring-2 ring-emerald-300';
-          badgeText = locale === 'vi' ? '✓ Bạn chọn đúng' : '✓ Correct Choice';
-          badgeClass = 'bg-emerald-600 text-white';
-        } else if (isZoneCorrect && !isSelectedByUser) {
-          zoneClass = 'border-3 border-emerald-500 bg-emerald-500/20 z-10';
-          badgeText = locale === 'vi' ? '✓ Vùng đúng' : '✓ Correct Zone';
-          badgeClass = 'bg-emerald-600 text-white';
-        } else if (!isZoneCorrect && isSelectedByUser) {
-          zoneClass = 'border-3 border-rose-500 bg-rose-500/30 z-20 ring-2 ring-rose-300';
-          badgeText = locale === 'vi' ? '✕ Bạn chọn sai' : '✕ Wrong Choice';
-          badgeClass = 'bg-rose-600 text-white';
-        }
+          // 2. Selected & Wrong -> Solid red frame
+          if (!isZoneCorrect && isSelectedByUser) {
+            const tag = zoneName
+              ? `✗ ${t('results.hotspotTagWrong')}: ${zoneName}`
+              : `✗ ${t('results.hotspotTagWrong')}`;
+            return (
+              <div
+                key={zone.id}
+                className="absolute rounded-lg border-3 border-solid border-rose-600 bg-rose-500/30 z-20 ring-2 ring-rose-300/80 flex items-start justify-start p-1 pointer-events-none"
+                style={{
+                  left: `${zone.x}%`,
+                  top: `${zone.y}%`,
+                  width: `${zone.width}%`,
+                  height: `${zone.height}%`
+                }}
+              >
+                <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white shadow-xs leading-none">
+                  {tag}
+                </span>
+              </div>
+            );
+          }
 
-        return (
-          <div
-            key={zone.id}
-            className={`absolute rounded-lg transition-all flex items-start justify-start p-1 pointer-events-none ${zoneClass}`}
-            style={{
-              left: `${zone.x}%`,
-              top: `${zone.y}%`,
-              width: `${zone.width}%`,
-              height: `${zone.height}%`
-            }}
-          >
-            {badgeText && (
-              <span className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded shadow-xs leading-none ${badgeClass}`}>
-                {badgeText}
-              </span>
-            )}
-          </div>
-        );
-      })}
+          // 3. Not selected & Correct (Missed) -> Dashed green frame
+          if (isZoneCorrect && !isSelectedByUser) {
+            const tag = zoneName
+              ? `${t('results.hotspotTagMissed')}: ${zoneName}`
+              : t('results.hotspotTagMissed');
+            return (
+              <div
+                key={zone.id}
+                className="absolute rounded-lg border-3 border-dashed border-emerald-600 bg-emerald-500/15 z-10 flex items-start justify-start p-1 pointer-events-none"
+                style={{
+                  left: `${zone.x}%`,
+                  top: `${zone.y}%`,
+                  width: `${zone.width}%`,
+                  height: `${zone.height}%`
+                }}
+              >
+                <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-700 text-white shadow-xs leading-none">
+                  {tag}
+                </span>
+              </div>
+            );
+          }
+
+          return null;
+        })}
+      </div>
+
+      {/* 3-Color Legend */}
+      <div
+        id="hotspot-review-legend"
+        className="flex flex-wrap items-center justify-center gap-4 px-3 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-slate-700"
+      >
+        <div className="inline-flex items-center gap-1.5">
+          <span className="w-4 h-3 rounded-xs border-2 border-solid border-emerald-600 bg-emerald-500/25 inline-block" />
+          <span>{t('results.hotspotLegendCorrect')}</span>
+        </div>
+        <div className="inline-flex items-center gap-1.5">
+          <span className="w-4 h-3 rounded-xs border-2 border-solid border-rose-600 bg-rose-500/30 inline-block" />
+          <span>{t('results.hotspotLegendWrong')}</span>
+        </div>
+        <div className="inline-flex items-center gap-1.5">
+          <span className="w-4 h-3 rounded-xs border-2 border-dashed border-emerald-600 bg-emerald-500/15 inline-block" />
+          <span>{t('results.hotspotLegendMissed')}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -135,306 +198,284 @@ function HotspotReviewCanvas({
 export function AnswerDisplay({
   question,
   answerData,
-  isYourAnswer = false,
   isCorrect = false,
-  correctAnswerData
-}: AnswerDisplayProps) {
+  isSkipped = false,
+  correctAnswerData,
+  onlyShowWrong = false
+}: AnswerDisplayProps): React.ReactElement {
   const { t, locale } = useLanguage();
-
   const qType = (question?.questionType || question?.question_type || '').toLowerCase();
 
-  // If answer data is completely empty
-  if (answerData === undefined || answerData === null) {
-    return <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>;
-  }
+  const resolvedCorrectData =
+    correctAnswerData !== undefined ? correctAnswerData : question?.correctAnswer ?? question?.correct_answer;
 
-  if (Array.isArray(answerData) && answerData.length === 0) {
-    return <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>;
-  }
-
-  // 1. ORDERING QUESTION TYPE
-  if (qType === 'ordering') {
-    const arr = Array.isArray(answerData) ? answerData : [answerData];
-    const correctArr = Array.isArray(correctAnswerData)
-      ? correctAnswerData
-      : Array.isArray(question?.correct_answer)
-      ? question.correct_answer
-      : [];
-
-    if (isCorrect) {
-      return (
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 mb-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{t('results.sortedCorrectly')}</span>
-          </div>
-          <div className="space-y-1.5">
-            {arr.map((item, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-sm font-semibold text-slate-900"
-              >
-                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                  {idx + 1}
-                </span>
-                <span className="flex-1">{String(item)}</span>
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    if (isYourAnswer) {
-      return (
-        <div className="space-y-1.5">
-          {arr.map((item, idx) => {
-            const targetItem = correctArr[idx];
-            const isMatch = targetItem !== undefined && String(item).trim() === String(targetItem).trim();
-            return (
-              <div
-                key={idx}
-                className={`flex items-center gap-3 p-2.5 rounded-xl border text-sm transition-colors ${
-                  isMatch
-                    ? 'bg-emerald-50/50 border-emerald-200 text-slate-900'
-                    : 'bg-rose-50/80 border-rose-300 text-rose-900'
-                }`}
-              >
-                <span
-                  className={`w-6 h-6 rounded-full font-black text-xs flex items-center justify-center shrink-0 ${
-                    isMatch
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'bg-rose-600 text-white shadow-2xs'
-                  }`}
-                >
-                  {idx + 1}
-                </span>
-                <span className={`flex-1 font-medium ${!isMatch ? 'font-bold' : ''}`}>
-                  {String(item)}
-                </span>
-                {isMatch ? (
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                ) : (
-                  <X className="w-4 h-4 text-rose-600 shrink-0" />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-
-    return (
-      <div className="space-y-1.5">
-        {arr.map((item, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200 text-sm font-semibold text-slate-900"
-          >
-            <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
-              {idx + 1}
-            </span>
-            <span className="flex-1">{String(item)}</span>
-            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  // 2. HOTSPOT QUESTION TYPE
+  // 1. HOTSPOT QUESTION TYPE (Single image + 3-color legend, no text chip lists)
   if (qType === 'hotspot') {
-    const rawImage = question.imageUrl || question.image_url || question.image;
+    const rawImage = question?.imageUrl || question?.image_url || question?.image;
     const imageUrl = resolveImageSrc(rawImage);
-    const zones: any[] = Array.isArray(question.zones) ? question.zones : [];
+    const zones: any[] = Array.isArray(question?.zones) ? question.zones : [];
 
     const selectedZoneIds: string[] = Array.isArray(answerData)
-      ? answerData.map(v => String(v).trim())
+      ? answerData.map((v) => String(v).trim())
       : answerData
       ? [String(answerData).trim()]
       : [];
 
-    const correctZoneIds: string[] = Array.isArray(correctAnswerData)
-      ? correctAnswerData.map(v => String(v).trim())
-      : Array.isArray(question.correct_answer)
-      ? question.correct_answer.map((v: any) => String(v).trim())
-      : zones.filter(z => z.isCorrect).map(z => String(z.id).trim());
+    const correctZoneIds: string[] = Array.isArray(resolvedCorrectData)
+      ? resolvedCorrectData.map((v) => String(v).trim())
+      : zones.filter((z) => z.isCorrect).map((z) => String(z.id).trim());
+
+    if (!imageUrl) {
+      return <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>;
+    }
 
     return (
-      <div className="flex flex-col gap-3">
-        {imageUrl && (
-          <HotspotReviewCanvas
-            imageUrl={imageUrl}
-            zones={zones}
-            correctZoneIds={correctZoneIds}
-            selectedZoneIds={selectedZoneIds}
-            locale={locale}
-          />
-        )}
+      <HotspotReviewCanvas
+        imageUrl={imageUrl}
+        zones={zones}
+        correctZoneIds={correctZoneIds}
+        selectedZoneIds={selectedZoneIds}
+        onlyShowWrong={onlyShowWrong}
+      />
+    );
+  }
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-bold text-slate-500">{t('results.correctZone')}:</span>
-          {zones
-            .filter(z => correctZoneIds.includes(String(z.id).trim()) || z.isCorrect)
-            .map(z => (
+  // 2. ORDERING QUESTION TYPE (Single list, wrong rows show correct position)
+  if (qType === 'ordering') {
+    const correctArr: string[] = Array.isArray(resolvedCorrectData)
+      ? resolvedCorrectData.map(String)
+      : [];
+    const submittedArr: string[] =
+      Array.isArray(answerData) && answerData.length > 0 ? answerData.map(String) : [];
+
+    const baseList = submittedArr.length > 0 ? submittedArr : correctArr;
+
+    const rows = baseList.map((item, idx) => {
+      const itemStr = String(item);
+      const expectedAtPos = correctArr[idx] !== undefined ? String(correctArr[idx]) : '';
+      const isRowCorrect =
+        !isSkipped &&
+        submittedArr.length > 0 &&
+        itemStr.trim().toLowerCase() === expectedAtPos.trim().toLowerCase();
+
+      const trueIdx = correctArr.findIndex(
+        (c) => String(c).trim().toLowerCase() === itemStr.trim().toLowerCase()
+      );
+      const correctPos = trueIdx >= 0 ? trueIdx + 1 : idx + 1;
+
+      return {
+        idx,
+        itemStr,
+        expectedAtPos,
+        isRowCorrect,
+        correctPos
+      };
+    });
+
+    const visibleRows = onlyShowWrong ? rows.filter((r) => !r.isRowCorrect) : rows;
+    const hiddenCount = rows.length - visibleRows.length;
+
+    return (
+      <div className="space-y-2" id="ordering-single-review-list">
+        {visibleRows.map((row) => (
+          <ReviewSubItemRow
+            key={row.idx}
+            isCorrect={row.isRowCorrect}
+            leadingBadge={
               <span
-                key={z.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold border border-emerald-200"
+                className={`w-6 h-6 rounded-full font-black text-xs flex items-center justify-center shrink-0 ${
+                  row.isRowCorrect
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-rose-600 text-white'
+                }`}
               >
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                {z.label || z.id}
+                {row.idx + 1}
               </span>
-            ))}
-
-          {selectedZoneIds.length > 0 && isYourAnswer && (
-            <>
-              <span className="font-bold text-slate-500 ml-2">{t('results.yourSelection')}:</span>
-              {selectedZoneIds.map(id => {
-                const matched = zones.find(z => String(z.id).trim() === id);
-                const isMatch = correctZoneIds.includes(id) || matched?.isCorrect;
-                return (
-                  <span
-                    key={id}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold border ${
-                      isMatch
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        : 'bg-rose-100 text-rose-800 border-rose-300'
-                    }`}
-                  >
-                    {isMatch ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-                    {matched ? matched.label : id}
-                  </span>
-                );
-              })}
-            </>
-          )}
-        </div>
+            }
+            label={
+              submittedArr.length > 0 ? (
+                row.itemStr
+              ) : (
+                <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>
+              )
+            }
+            correctAnswerNode={
+              !row.isRowCorrect ? (
+                <span>
+                  {submittedArr.length > 0 && (
+                    <>
+                      {t('results.orderingCorrectPos', { pos: row.correctPos })}
+                      {' · '}
+                    </>
+                  )}
+                  {t('results.orderingExpectedAtPos', {
+                    pos: row.idx + 1,
+                    item: row.expectedAtPos
+                  })}
+                </span>
+              ) : undefined
+            }
+          />
+        ))}
+        {hiddenCount > 0 && (
+          <div className="text-xs font-semibold text-slate-400 px-2">
+            {t('results.hiddenCorrectItems', { count: hiddenCount })}
+          </div>
+        )}
       </div>
     );
   }
 
-  // 3. MATCHING QUESTION TYPE (Redesigned with purple chip, clear arrow, thumbnail, left border accent, and indented correct answer)
+  // 3. MATCHING QUESTION TYPE (Single column using ReviewSubItemRow)
   if (qType === 'matching') {
-    const arr = Array.isArray(answerData) ? answerData : [answerData];
-    const correctArr: string[] = Array.isArray(correctAnswerData)
-      ? correctAnswerData.map(String)
-      : Array.isArray(question?.correct_answer)
-      ? question.correct_answer.map(String)
+    const correctArr: string[] = Array.isArray(resolvedCorrectData)
+      ? resolvedCorrectData.map(String)
       : Array.isArray(question?.matching_pairs)
       ? question.matching_pairs.map((p: any) => `${p.sideA || p.term}|${p.sideB || p.definition}`)
       : [];
 
-    const correctMap = new Map<string, string>();
-    correctArr.forEach(item => {
+    const correctMap = new Map<string, { term: string; def: string }>();
+    correctArr.forEach((item) => {
       const [tKey, ...rest] = String(item).split('|');
       if (tKey) {
-        correctMap.set(tKey.trim().toLowerCase(), rest.join('|').trim());
+        correctMap.set(tKey.trim().toLowerCase(), {
+          term: tKey.trim(),
+          def: rest.join('|').trim()
+        });
       }
     });
 
-    return (
-      <div className="space-y-2.5" id="matching-review-pairs-list">
-        {arr.map((item, idx) => {
-          const str = String(item);
-          const [term, ...defParts] = str.split('|');
-          const submittedDef = defParts.join('|').trim();
-          const expectedDef = correctMap.get((term || '').trim().toLowerCase()) || '';
-          const isPairMatch = submittedDef.toLowerCase() === expectedDef.toLowerCase();
+    const submittedArr: string[] = Array.isArray(answerData) ? answerData.map(String) : [];
+    const submittedMap = new Map<string, string>();
+    submittedArr.forEach((item) => {
+      const [tKey, ...rest] = String(item).split('|');
+      if (tKey) {
+        submittedMap.set(tKey.trim().toLowerCase(), rest.join('|').trim());
+      }
+    });
 
-          const isDefImage = isImageUrl(submittedDef);
-          const isExpectedImage = isImageUrl(expectedDef);
+    const entries =
+      correctMap.size > 0
+        ? Array.from(correctMap.entries()).map(([key, val]) => ({
+            term: val.term,
+            expectedDef: val.def,
+            submittedDef: submittedMap.get(key) ?? ''
+          }))
+        : submittedArr.map((item) => {
+            const [term, ...rest] = String(item).split('|');
+            return {
+              term: term || '',
+              expectedDef: '',
+              submittedDef: rest.join('|').trim()
+            };
+          });
+
+    const rows = entries.map((entry, idx) => {
+      const isPairMatch =
+        !isSkipped &&
+        entry.submittedDef !== '' &&
+        entry.submittedDef.trim().toLowerCase() === entry.expectedDef.trim().toLowerCase();
+      return { ...entry, idx, isPairMatch };
+    });
+
+    const visibleRows = onlyShowWrong ? rows.filter((r) => !r.isPairMatch) : rows;
+    const hiddenCount = rows.length - visibleRows.length;
+
+    return (
+      <div className="space-y-2" id="matching-review-pairs-list">
+        {visibleRows.map((row) => {
+          const isSubImg = isImageUrl(row.submittedDef);
+          const isExpImg = isImageUrl(row.expectedDef);
 
           return (
-            <div key={idx} className="flex flex-col gap-1.5">
-              {/* Main Matching Row Card */}
-              <div
-                className={`p-3 sm:p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
-                  isPairMatch || !isYourAnswer
-                    ? 'border-slate-200 border-l-4 border-l-emerald-500 bg-emerald-50/40'
-                    : 'border-slate-200 border-l-4 border-l-rose-500 bg-rose-50/40'
-                }`}
-              >
-                {/* Left side: Icon + Term chip */}
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                    {isPairMatch || !isYourAnswer ? (
-                      <Check className="w-4 h-4 text-emerald-600" />
-                    ) : (
-                      <X className="w-4 h-4 text-rose-600" />
-                    )}
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-purple-100/90 text-purple-900 border border-purple-200 font-bold text-xs sm:text-sm tracking-wide shadow-2xs">
-                    {term}
-                  </div>
-                </div>
-
-                {/* Arrow in middle */}
-                <div className="hidden sm:flex items-center justify-center text-purple-400">
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-
-                {/* Right side: Definition frame */}
-                <div className="flex-1 min-w-0 sm:max-w-[55%]">
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 font-medium">
-                    {isDefImage ? (
+            <ReviewSubItemRow
+              key={row.idx}
+              isCorrect={row.isPairMatch}
+              leadingBadge={
+                <span className="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 border border-purple-200 font-bold text-xs shrink-0">
+                  {row.term}
+                </span>
+              }
+              label={
+                row.isPairMatch ? (
+                  <span className="inline-flex items-center gap-2 text-slate-700">
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    {isSubImg ? (
                       <SafeReviewImage
-                        src={submittedDef}
-                        alt={term}
-                        className="w-20 h-14 object-contain rounded-lg border bg-slate-50"
+                        src={row.submittedDef}
+                        alt={row.term}
+                        className="w-14 h-10 object-contain rounded border bg-white"
                       />
                     ) : (
-                      <span>{submittedDef || <span className="italic text-slate-400">{t('results.unselected')}</span>}</span>
+                      <span>{row.submittedDef}</span>
                     )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sub-row for incorrect match (when isYourAnswer): Shows expected definition */}
-              {isYourAnswer && !isPairMatch && expectedDef && (
-                <div className="ml-8 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 flex items-center gap-2 text-xs text-emerald-950 font-medium shadow-2xs">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="font-bold text-emerald-800 uppercase tracking-wider text-[11px]">
-                    {locale === 'vi' ? 'Đáp án đúng:' : 'Correct pair:'}
                   </span>
-                  {isExpectedImage ? (
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-rose-900">
+                    <ArrowRight className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                    {row.submittedDef ? (
+                      isSubImg ? (
+                        <SafeReviewImage
+                          src={row.submittedDef}
+                          alt={row.term}
+                          className="w-16 h-12 object-contain rounded border bg-white"
+                        />
+                      ) : (
+                        <span>{row.submittedDef}</span>
+                      )
+                    ) : (
+                      <span className="italic text-slate-500">{t('results.unselected')}</span>
+                    )}
+                  </span>
+                )
+              }
+              correctAnswerNode={
+                !row.isPairMatch && row.expectedDef ? (
+                  isExpImg ? (
                     <SafeReviewImage
-                      src={expectedDef}
-                      alt="Correct definition"
-                      className="w-16 h-10 object-contain rounded-lg border border-emerald-200 bg-white"
+                      src={row.expectedDef}
+                      alt="Expected match"
+                      className="w-16 h-10 object-contain rounded border border-emerald-200 bg-white"
                     />
                   ) : (
-                    <span className="font-semibold text-emerald-900">{expectedDef}</span>
-                  )}
-                </div>
-              )}
-            </div>
+                    <span>{row.expectedDef}</span>
+                  )
+                ) : undefined
+              }
+            />
           );
         })}
+        {hiddenCount > 0 && (
+          <div className="text-xs font-semibold text-slate-400 px-2">
+            {t('results.hiddenCorrectItems', { count: hiddenCount })}
+          </div>
+        )}
       </div>
     );
   }
 
-  // 4. MULTIPLE TRUE / FALSE & MATRIX CHOICE QUESTION TYPE
+  // 4. MULTIPLE TRUE / FALSE & MATRIX CHOICE QUESTION TYPE (Single column using ReviewSubItemRow)
   if (qType === 'multiple_true_false' || qType === 'matrix_choice') {
     const statements: string[] =
-      Array.isArray(question.statements) && question.statements.length > 0
+      Array.isArray(question?.statements) && question.statements.length > 0
         ? question.statements
-        : Array.isArray(question.options)
+        : Array.isArray(question?.options)
         ? question.options.map((o: any) => (typeof o === 'string' ? o : o?.text || ''))
         : [];
 
-    const correctAnswers: string[] = Array.isArray(correctAnswerData)
-      ? correctAnswerData.map(String)
-      : Array.isArray(question.correct_answer)
-      ? question.correct_answer.map(String)
+    const correctAnswers: string[] = Array.isArray(resolvedCorrectData)
+      ? resolvedCorrectData.map(String)
       : [];
 
     const normalizeBool = (val: unknown): string => {
       if (val === undefined || val === null) return '';
       const s = String(val).trim().toLowerCase();
-      if (s === 'true' || s === 'đúng' || s === 'dung' || s === '1') return locale === 'vi' ? 'Đúng' : 'True';
-      if (s === 'false' || s === 'sai' || s === '0') return locale === 'vi' ? 'Sai' : 'False';
+      if (s === 'true' || s === 'đúng' || s === 'dung' || s === '1') {
+        return locale === 'vi' ? 'Đúng' : 'True';
+      }
+      if (s === 'false' || s === 'sai' || s === '0') {
+        return locale === 'vi' ? 'Sai' : 'False';
+      }
       return String(val).trim();
     };
 
@@ -447,7 +488,7 @@ export function AnswerDisplay({
       }
       if (Array.isArray(answerData)) {
         const foundPipe = answerData.find(
-          item => typeof item === 'string' && item.toLowerCase().startsWith(stmt.toLowerCase() + '|')
+          (item) => typeof item === 'string' && item.toLowerCase().startsWith(stmt.toLowerCase() + '|')
         );
         if (foundPipe) {
           return normalizeBool(String(foundPipe).split('|').slice(1).join('|'));
@@ -459,137 +500,170 @@ export function AnswerDisplay({
       return '';
     };
 
-    if (statements.length > 0) {
-      if (isYourAnswer) {
-        return (
-          <div className="space-y-2">
-            {statements.map((stmt, idx) => {
-              const userVal = getUserValForStatement(stmt, idx);
-              const correctVal = normalizeBool(correctAnswers[idx]);
-              const isAnswered = userVal !== '';
-              const isMatch = isAnswered && userVal.toLowerCase() === correctVal.toLowerCase();
+    const rows = statements.map((stmt, idx) => {
+      const userVal = getUserValForStatement(stmt, idx);
+      const correctVal = normalizeBool(correctAnswers[idx]) || (locale === 'vi' ? 'Đúng' : 'True');
+      const isMatch =
+        !isSkipped && userVal !== '' && userVal.toLowerCase() === correctVal.toLowerCase();
+      return {
+        idx,
+        stmt,
+        userVal: userVal || t('results.unselected'),
+        correctVal,
+        isMatch
+      };
+    });
 
-              return (
-                <div
-                  key={idx}
-                  className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
-                    !isAnswered
-                      ? 'bg-slate-50 border-slate-200 text-slate-500'
-                      : isMatch
-                      ? 'bg-emerald-50/50 border-emerald-200 text-slate-900'
-                      : 'bg-rose-50/80 border-rose-300 text-rose-950'
-                  }`}
-                >
-                  <span className="text-xs sm:text-sm font-semibold flex-1 leading-snug">
-                    {stmt}
-                  </span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-slate-400 text-xs">→</span>
-                    {isAnswered ? (
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black uppercase border ${
-                          isMatch
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                            : 'bg-rose-100 text-rose-800 border-rose-300'
-                        }`}
-                      >
-                        {isMatch ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        ) : (
-                          <X className="w-3.5 h-3.5 text-rose-600" />
-                        )}
-                        {userVal}
-                      </span>
-                    ) : (
-                      <span className="text-xs font-semibold italic text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
-                        {t('results.unselected')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+    const visibleRows = onlyShowWrong ? rows.filter((r) => !r.isMatch) : rows;
+    const hiddenCount = rows.length - visibleRows.length;
+
+    return (
+      <div className="space-y-2" id="matrix-tf-review-list">
+        {visibleRows.map((row) => (
+          <ReviewSubItemRow
+            key={row.idx}
+            isCorrect={row.isMatch}
+            label={row.stmt}
+            matrixFormat={
+              !row.isMatch
+                ? {
+                    userValue: row.userVal,
+                    correctValue: row.correctVal
+                  }
+                : undefined
+            }
+            correctAnswerNode={!row.isMatch ? row.correctVal : undefined}
+          />
+        ))}
+        {hiddenCount > 0 && (
+          <div className="text-xs font-semibold text-slate-400 px-2">
+            {t('results.hiddenCorrectItems', { count: hiddenCount })}
           </div>
-        );
-      }
-
-      return (
-        <div className="space-y-2">
-          {statements.map((stmt, idx) => {
-            const correctVal = normalizeBool(correctAnswers[idx]);
-            return (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-slate-900"
-              >
-                <span className="text-xs sm:text-sm font-semibold flex-1 leading-snug">
-                  {stmt}
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-slate-400 text-xs">→</span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    {correctVal || 'True'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
+        )}
+      </div>
+    );
   }
 
-  // 5. SVG COLORING QUESTION TYPE
+  // 5. SVG COLORING QUESTION TYPE (Single figure, highlights wrong regions)
   if (
     qType === 'svg_coloring' ||
     qType === 'coloring' ||
     qType === 'target_identification'
   ) {
-    if (typeof answerData === 'object' && answerData !== null && !Array.isArray(answerData)) {
-      const obj = answerData as any;
-      const coloredPaths = obj.coloredPathIds || [];
-      const robotCount = coloredPaths.filter((id: string) => id.startsWith('robot-') || id.includes('robot')).length;
-      const girlCount = coloredPaths.filter((id: string) => id.startsWith('girl-') || id.includes('girl')).length;
-      const dogCount = coloredPaths.filter((id: string) => id.startsWith('dog-') || id.includes('dog')).length;
+    const obj =
+      typeof answerData === 'object' && answerData !== null && !Array.isArray(answerData)
+        ? (answerData as any)
+        : {};
+    const rawColoredPaths: string[] = Array.isArray(obj.coloredPathIds)
+      ? obj.coloredPathIds.map(String)
+      : Array.isArray(answerData)
+      ? answerData.map(String)
+      : obj.pathColors && typeof obj.pathColors === 'object'
+      ? Object.keys(obj.pathColors)
+      : [];
 
-      return (
-        <div className="space-y-1.5 text-xs font-semibold">
-          <div className="flex items-center gap-2">
-            <span className={`px-2 py-0.5 rounded ${robotCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-50 text-slate-500'}`}>
-              {t('results.robotLabel')}: {t('results.sectionsPainted', { count: robotCount, plural: robotCount === 1 ? '' : 's' })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className={`px-2 py-0.5 rounded ${girlCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-slate-50 text-slate-500'}`}>
-              {t('results.girlLabel')}: {t('results.sectionsPainted', { count: girlCount, plural: girlCount === 1 ? '' : 's' })}
-            </span>
-            <span className={`px-2 py-0.5 rounded ${dogCount > 0 ? 'bg-rose-100 text-rose-800' : 'bg-slate-50 text-slate-500'}`}>
-              {t('results.puppyLabel')}: {t('results.sectionsPainted', { count: dogCount, plural: dogCount === 1 ? '' : 's' })}
-            </span>
-          </div>
-        </div>
+    const robotPaths = rawColoredPaths.filter(
+      (id) => id.startsWith('robot-') || id.includes('robot')
+    );
+    const girlPaths = rawColoredPaths.filter(
+      (id) => id.startsWith('girl-') || id.includes('girl')
+    );
+    const dogPaths = rawColoredPaths.filter(
+      (id) => id.startsWith('dog-') || id.includes('dog')
+    );
+
+    // Highlight wrong distractor paths in red and valid robot paths in green on a single SVG figure
+    const reviewPathColors: Record<string, string> = {};
+    robotPaths.forEach((id) => {
+      reviewPathColors[id] = '#34D399';
+    });
+    girlPaths.forEach((id) => {
+      reviewPathColors[id] = '#F87171';
+    });
+    dogPaths.forEach((id) => {
+      reviewPathColors[id] = '#F87171';
+    });
+
+    const wrongRegionBadges: string[] = [];
+    if (girlPaths.length > 0) {
+      wrongRegionBadges.push(
+        t('results.svgWrongRegionBadge', { label: t('results.girlLabel') })
+      );
+    }
+    if (dogPaths.length > 0) {
+      wrongRegionBadges.push(
+        t('results.svgWrongRegionBadge', { label: t('results.puppyLabel') })
+      );
+    }
+    if (robotPaths.length === 0) {
+      wrongRegionBadges.push(
+        t('results.svgMissedTargetBadge', { label: t('results.robotLabel') })
       );
     }
 
-    const arr = Array.isArray(answerData) ? answerData : [answerData];
     return (
-      <ul className="list-disc list-inside space-y-1">
-        {arr.map((a, i) => (
-          <li key={i}>{String(a)}</li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3" id="svg-coloring-single-review">
+        <div className="max-w-xl mx-auto w-full">
+          <SvgColoringIllustration
+            pathColors={reviewPathColors}
+            onPathClick={() => {}}
+            disabled={true}
+          />
+        </div>
+
+        {wrongRegionBadges.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2" id="svg-coloring-wrong-regions">
+            {wrongRegionBadges.map((msg, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                <span>{msg}</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold self-start">
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>{t('results.svgAllRegionsCorrect')}</span>
+          </div>
+        )}
+      </div>
     );
   }
 
-  // 6. DEFAULT / SINGLE / MULTIPLE CHOICE
-  const arr = Array.isArray(answerData) ? answerData : [answerData];
+  // 6. DEFAULT / SINGLE CHOICE / MULTIPLE CHOICE (Unified 1-column using ReviewSubItemRow)
+  const formatVal = (val: unknown): string => {
+    if (val === undefined || val === null) return '';
+    if (Array.isArray(val)) return val.map(String).filter(Boolean).join(', ');
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
+  };
+
+  const userStr = isSkipped ? '' : formatVal(answerData);
+  const correctStr = formatVal(resolvedCorrectData);
+
+  if (isCorrect && onlyShowWrong) {
+    return (
+      <div className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5 px-2">
+        <Check className="w-3.5 h-3.5 text-emerald-600" />
+        <span>{userStr || correctStr}</span>
+      </div>
+    );
+  }
+
   return (
-    <ul className="list-disc list-inside space-y-2">
-      {arr.map((a, i) => {
-        const str = String(a);
-        return <li key={i}>{str}</li>;
-      })}
-    </ul>
+    <ReviewSubItemRow
+      isCorrect={isCorrect}
+      label={
+        userStr ? (
+          <span>{userStr}</span>
+        ) : (
+          <span className="italic text-slate-500">{t('results.unansweredLabel')}</span>
+        )
+      }
+      correctAnswerNode={!isCorrect && correctStr ? <span>{correctStr}</span> : undefined}
+    />
   );
 }

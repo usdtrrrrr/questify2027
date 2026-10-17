@@ -1,7 +1,7 @@
-// components/quest/TrainModeResult.tsx — Dedicated results component for Train Mode aligned with Test results UX
+// components/quest/TrainModeResult.tsx — Dedicated results component for Train Mode sharing QuestionReviewSection and single-source-of-truth helpers
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
@@ -11,19 +11,10 @@ import {
   CheckCircle2,
   XCircle,
   RotateCcw,
-  Lightbulb,
   Target,
   ArrowLeft,
-  Check,
-  Minus,
   MinusCircle,
   AlertTriangle,
-  Award,
-  ChevronDown,
-  ChevronUp,
-  Maximize2,
-  Minimize2,
-  SkipForward,
   Compass
 } from 'lucide-react';
 import { Question } from '@/lib/types';
@@ -32,7 +23,8 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { formatDurationMMSS } from '@/lib/utils/duration-formatter';
 import { CommonResultHeader } from '@/components/results/CommonResultHeader';
 import { CategoryBreakdownSection } from '@/components/results/CategoryBreakdownSection';
-import { AnswerDisplay } from '@/components/results/AnswerDisplay';
+import { QuestionReviewSection } from '@/components/results/QuestionReviewSection';
+import { resolveGradeBand } from '@/components/results/types';
 import { CategoryScore } from '@/lib/grading';
 
 export interface TrainModeResultProps {
@@ -69,15 +61,8 @@ export function TrainModeResult({
   const viewerRole = (session?.user as { role?: string } | undefined)?.role || 'user';
   const isAdminOrEducator = viewerRole === 'admin' || viewerRole === 'educator';
 
-  // Collapsed by default, filter defaulted to 'incorrect' ("Sai")
-  const [filterMode, setFilterMode] = useState<'all' | 'incorrect' | 'skipped' | 'correct'>('incorrect');
-  const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
-  const [isAllExpanded, setIsAllExpanded] = useState<boolean>(false);
-  const [wrongPointer, setWrongPointer] = useState<number>(0);
-
   const totalQuestions = questions.length;
 
-  // Partition questions into Correct, Incorrect, Skipped so numbers strictly match the filter below
   const getQuestionState = (q: Question): 'correct' | 'incorrect' | 'skipped' => {
     const ev = evaluations[q.id];
     if (!ev) return 'skipped';
@@ -96,16 +81,28 @@ export function TrainModeResult({
 
   const wrongQuestionIds = incorrectQuestionsList.map((q) => q.id);
 
-  const wrongQuestionsWithIdx = questions
-    .map((q, idx) => ({ q, displayIndex: idx + 1, qId: q.id || String(idx + 1) }))
-    .filter(({ q }) => getQuestionState(q) === 'incorrect');
-
-  const displayedQuestions = questions.filter((q) => {
+  // Build unified questionResults for QuestionReviewSection
+  const trainQuestionResults = questions.map((q) => {
+    const ev = evaluations[q.id];
     const state = getQuestionState(q);
-    if (filterMode === 'correct') return state === 'correct';
-    if (filterMode === 'incorrect') return state === 'incorrect';
-    if (filterMode === 'skipped') return state === 'skipped';
-    return true;
+    const maxPts = q.points || 10;
+    return {
+      id: q.id,
+      category: q.category || 'General',
+      questionType: q.question_type,
+      questionText: q.question_text,
+      correct: state === 'correct',
+      submittedAnswer: state === 'skipped' ? null : (ev as any)?.submittedAnswer ?? ev?.correctAnswer ?? '__attempted__',
+      correctAnswer: ev?.correctAnswer ?? (q as any).correct_answer,
+      explanation: ev?.explanation || q.explanation,
+      pointsAwarded: state === 'correct' ? maxPts : 0,
+      maxPoints: maxPts,
+      options: (q as any).options,
+      statements: (q as any).statements,
+      imageUrl: (q as any).image_url,
+      image_url: (q as any).image_url,
+      zones: (q as any).zones
+    };
   });
 
   // Build category breakdown scores for Train mode
@@ -124,22 +121,12 @@ export function TrainModeResult({
     category,
     score: stats.correct * 10,
     maxScore: stats.total * 10,
-    percentage: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0,
     correctCount: stats.correct,
     totalCount: stats.total,
     answeredCount: stats.answered
   }));
 
-  const gradeBandLabel =
-    skippedCount > 0
-      ? t('results.gradeIncomplete')
-      : percentage >= 85
-      ? t('results.gradeMaster')
-      : percentage >= 70
-      ? t('results.gradeProficient')
-      : percentage >= 40
-      ? t('results.gradeDeveloping')
-      : t('results.gradeNovice');
+  const { label: gradeBandLabel } = resolveGradeBand(percentage, skippedCount, t);
 
   const formattedTime = formatDurationMMSS(totalTimeSeconds || 0);
   const radius = 42;
@@ -151,39 +138,6 @@ export function TrainModeResult({
     if (percentage >= 90) return t('results.encouragementMaster');
     if (percentage >= 60) return t('results.encouragementGood');
     return t('results.encouragementNeedsWork');
-  };
-
-  const toggleQuestion = (qId: string) => {
-    setExpandedQuestions((prev) => ({ ...prev, [qId]: !prev[qId] }));
-  };
-
-  const toggleAll = () => {
-    const next = !isAllExpanded;
-    setIsAllExpanded(next);
-    const updated: Record<string, boolean> = {};
-    questions.forEach((q, idx) => {
-      updated[q.id || String(idx + 1)] = next;
-    });
-    setExpandedQuestions(updated);
-  };
-
-  const handleJumpToNextIncorrect = () => {
-    if (wrongQuestionsWithIdx.length === 0) return;
-    if (filterMode !== 'incorrect' && filterMode !== 'all') {
-      setFilterMode('incorrect');
-    }
-    const targetEntry = wrongQuestionsWithIdx[wrongPointer % wrongQuestionsWithIdx.length];
-    setWrongPointer((prev) => (prev + 1) % wrongQuestionsWithIdx.length);
-    setExpandedQuestions((prev) => ({
-      ...prev,
-      [targetEntry.qId]: true
-    }));
-    setTimeout(() => {
-      const el = document.getElementById(`train-review-item-${targetEntry.displayIndex}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 60);
   };
 
   return (
@@ -312,7 +266,8 @@ export function TrainModeResult({
               <span>{t('results.accuracyLabel')}</span>
             </div>
             <div className="text-2xl font-black text-slate-900" id="train-final-score">
-              {correctCount}/{totalQuestions} <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
+              {correctCount}/{totalQuestions}{' '}
+              <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
             </div>
           </div>
 
@@ -322,7 +277,8 @@ export function TrainModeResult({
               <span>{t('results.statCorrect')}</span>
             </div>
             <div className="text-2xl font-black text-emerald-600" id="train-first-try-correct">
-              {correctCount} <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
+              {correctCount}{' '}
+              <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
             </div>
           </div>
 
@@ -332,7 +288,8 @@ export function TrainModeResult({
               <span>{t('results.statIncorrect')}</span>
             </div>
             <div className="text-2xl font-black text-rose-600" id="train-first-try-incorrect">
-              {incorrectCount} <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
+              {incorrectCount}{' '}
+              <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
             </div>
           </div>
 
@@ -342,7 +299,8 @@ export function TrainModeResult({
               <span>{t('results.statSkipped')}</span>
             </div>
             <div className="text-2xl font-black text-slate-700" id="train-skipped-count">
-              {skippedCount} <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
+              {skippedCount}{' '}
+              <span className="text-xs text-slate-500 font-bold">{t('results.questionsUnit')}</span>
             </div>
           </div>
         </div>
@@ -351,207 +309,8 @@ export function TrainModeResult({
       {/* Category Breakdown Section */}
       <CategoryBreakdownSection categoryScores={categoryScores} />
 
-      {/* Section Header & Filter Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
-        <div>
-          <h2 className="text-lg font-black text-slate-900 tracking-tight">
-            {t('results.detailedReview')}
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">{t('results.reviewSubtitle')}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap p-1 bg-slate-100 rounded-xl text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setFilterMode('all')}
-              id="train-filter-all-btn"
-              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                filterMode === 'all'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('results.filterAll')} ({totalQuestions})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('incorrect')}
-              id="train-filter-wrong-btn"
-              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                filterMode === 'incorrect'
-                  ? 'bg-white text-rose-600 shadow-2xs font-black'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('results.filterIncorrect')} ({incorrectCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('skipped')}
-              id="train-filter-skipped-btn"
-              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                filterMode === 'skipped'
-                  ? 'bg-white text-slate-700 shadow-2xs font-black'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('results.filterSkipped')} ({skippedCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('correct')}
-              id="train-filter-correct-btn"
-              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                filterMode === 'correct'
-                  ? 'bg-white text-emerald-600 shadow-2xs font-black'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t('results.filterCorrect')} ({correctCount})
-            </button>
-          </div>
-
-          {incorrectCount > 0 && (
-            <button
-              type="button"
-              id="train-next-incorrect-btn"
-              onClick={handleJumpToNextIncorrect}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors shadow-2xs cursor-pointer"
-            >
-              <SkipForward className="w-3.5 h-3.5 text-rose-600" />
-              <span>{t('results.nextIncorrectBtn')}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            id="train-toggle-all-btn"
-            onClick={toggleAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
-          >
-            {isAllExpanded ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5 text-slate-500" />
-                <span>{t('results.collapseAll')}</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
-                <span>{t('results.expandAll')}</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Review Questions Accordion List (collapsed by default) */}
-      <div className="space-y-3" id="train-review-list">
-        {displayedQuestions.length === 0 ? (
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center text-slate-500 text-sm font-semibold">
-            {t('results.noQuestionsMatchFilter')}
-          </div>
-        ) : (
-          displayedQuestions.map((q, idx) => {
-            const ev = evaluations[q.id];
-            const state = getQuestionState(q);
-            const isSkipped = state === 'skipped';
-            const isCorrect = state === 'correct';
-            const displayIndex = questions.findIndex((item) => item.id === q.id) + 1 || idx + 1;
-            const qId = q.id || String(displayIndex);
-            const isExpanded = Boolean(expandedQuestions[qId]);
-
-            return (
-              <div
-                key={qId}
-                id={`train-review-item-${displayIndex}`}
-                className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleQuestion(qId)}
-                  className="w-full text-left p-5 flex flex-col gap-3 hover:bg-slate-50/60 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-4 w-full">
-                    <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                      <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
-                        {displayIndex}
-                      </span>
-                      <span className="font-bold text-slate-600">{q.category || 'General'}</span>
-                      {isAdminOrEducator && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-[11px] font-mono text-slate-400">{q.id}</span>
-                        </>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {isSkipped ? (
-                        <span className="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
-                          <Minus className="w-3.5 h-3.5 text-slate-500" /> {t('results.skippedLabel')}
-                        </span>
-                      ) : isCorrect ? (
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> {t('results.correctLabel')}
-                        </span>
-                      ) : (
-                        <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> {t('results.incorrectLabel')}
-                        </span>
-                      )}
-                      <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500">
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </div>
-                    </div>
-                  </div>
-
-                  <h3 className="text-base font-bold text-slate-900 leading-snug whitespace-pre-wrap">
-                    {q.question_text}
-                  </h3>
-                </button>
-
-                {isExpanded && (
-                  <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/40 flex flex-col gap-3.5">
-                    {isSkipped && (
-                      <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-500">
-                        <Minus className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="font-semibold italic">{t('results.unansweredLabel')}</span>
-                      </div>
-                    )}
-
-                    {ev && ev.correctAnswer !== undefined && ev.correctAnswer !== null && (
-                      <div className="bg-emerald-50/60 border border-emerald-200/70 p-3.5 rounded-xl text-xs text-emerald-950">
-                        <div className="font-bold flex items-center gap-1.5 mb-1.5 text-[11px] text-emerald-800 uppercase tracking-wider">
-                          <Check className="w-3.5 h-3.5 text-emerald-600" /> {t('results.correctAnswer')}:
-                        </div>
-                        <div className="font-medium text-slate-800">
-                          <AnswerDisplay
-                            question={{ ...q, questionType: q.question_type }}
-                            answerData={ev.correctAnswer}
-                            isYourAnswer={false}
-                            isCorrect={true}
-                            correctAnswerData={ev.correctAnswer}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {ev && ev.explanation && (
-                      <div className="bg-slate-50 border border-slate-200/80 p-4 rounded-xl text-xs text-slate-700 leading-relaxed">
-                        <div className="font-bold text-slate-900 flex items-center gap-1.5 mb-1.5 text-xs">
-                          <Lightbulb className="w-4 h-4 text-amber-500" /> {t('results.explanation')}
-                        </div>
-                        <p className="whitespace-pre-line text-slate-600">{ev.explanation}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
+      {/* Shared Unified Question Review Section */}
+      <QuestionReviewSection questionResults={trainQuestionResults} />
 
       {/* Fixed Bottom Action Bar on Mobile, normal bar on Desktop */}
       <div
