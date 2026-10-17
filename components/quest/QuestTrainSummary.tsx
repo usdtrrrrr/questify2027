@@ -52,7 +52,7 @@ export function QuestTrainSummary({
               {t('quests.practiceTrain')}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              {testTitle || testId} • {t('quests.modePracticeDesc')}
+              {testTitle || t('quests.practiceTrain')} • {t('quests.modePracticeDesc')}
             </p>
           </div>
 

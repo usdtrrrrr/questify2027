@@ -25,6 +25,7 @@ export function GlobalAnnouncement() {
   useEffect(() => {
     if (announcement?.message && announcement.dismissible) {
       if (isMessageDismissed(announcement.message)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsLocallyDismissed(true);
       }
     }

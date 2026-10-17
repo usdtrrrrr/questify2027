@@ -86,7 +86,8 @@ export const auth = {
   studentRateLimited: 'Bạn đã nhập sai mã 5 lần liên tiếp. Tạm thời bị khóa trong {seconds} giây.',
   studentLockedNotice: 'Tài khoản đang bị khóa do nhập sai liên tiếp. Vui lòng chờ {seconds}s.',
   changeStudent: 'Đổi tên',
-  signInBtn: 'Đăng nhập',
   noClassesForSchool: 'Chưa có lớp nào thuộc trường này',
-  noMatchingStudentInClass: 'Không tìm thấy học sinh nào trong lớp khớp với "{query}"'
+  noMatchingStudentInClass: 'Không tìm thấy học sinh nào trong lớp khớp với "{query}"',
+  hideCode: 'Ẩn mã',
+  showCode: 'Hiện mã'
 };

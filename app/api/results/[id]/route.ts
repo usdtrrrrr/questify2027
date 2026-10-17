@@ -1,3 +1,4 @@
+// app/api/results/[id]/route.ts — Fetch single result by ID with enriched question category metadata
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
@@ -21,7 +22,6 @@ export async function GET(
       return NextResponse.json({ error: 'Result not found' }, { status: 404 });
     }
 
-    // Check ownership / authorization
     const session = await getServerSession(authOptions);
     const sessionUserId = (session?.user as any)?.id || null;
     const sessionUserEmail = session?.user?.email || null;
@@ -32,6 +32,7 @@ export async function GET(
     const isAnonymousOrGuest =
       docUserId === 'anonymous' ||
       docUserId === 'guest' ||
+      (typeof docUserId === 'string' && docUserId.startsWith('guest_')) ||
       docUserId === null ||
       docUserId === undefined;
 
@@ -57,13 +58,30 @@ export async function GET(
 
     const resolvedTestId = resultDoc.levelId || resultDoc.testId || '';
 
-    let attemptDoc: any = null;
-    if (resultDoc.attemptId) {
-      attemptDoc = await resultsRepo.getAttemptById(resultDoc.attemptId);
+    const [attemptDoc, testDoc, testQuestions] = await Promise.all([
+      resultDoc.attemptId ? resultsRepo.getAttemptById(resultDoc.attemptId) : Promise.resolve(null),
+      resolvedTestId ? repository.getTestById(resolvedTestId) : Promise.resolve(null),
+      resolvedTestId ? repository.getQuestionsByLevel(resolvedTestId).catch(() => []) : Promise.resolve([])
+    ]);
+
+    const testTitle = testDoc?.title || resultDoc.testTitle || resolvedTestId;
+
+    const questionCategoryMap = new Map<string, string>();
+    for (const q of testQuestions) {
+      if (q.id && q.category) {
+        questionCategoryMap.set(String(q.id), q.category);
+      }
+      if ((q as any)._id && q.category) {
+        questionCategoryMap.set(String((q as any)._id), q.category);
+      }
     }
 
-    const testDoc = await repository.getTestById(resolvedTestId);
-    const testTitle = testDoc?.title || resultDoc.testTitle || resolvedTestId;
+    const enrichedQuestionResults = Array.isArray(resultDoc.questionResults)
+      ? resultDoc.questionResults.map((qr: any) => ({
+          ...qr,
+          category: qr.category || (qr.id ? questionCategoryMap.get(String(qr.id)) : undefined) || 'Uncategorized'
+        }))
+      : [];
 
     let userName = (session?.user as any)?.name || (session?.user as any)?.username || null;
     if (!userName && resultDoc.userId && resultDoc.userId !== 'anonymous') {
@@ -88,7 +106,7 @@ export async function GET(
       totalScore: resultDoc.totalScore ?? 0,
       maxPossibleScore: resultDoc.maxPossibleScore ?? 0,
       categoryScores: resultDoc.categoryScores || [],
-      questionResults: resultDoc.questionResults || [],
+      questionResults: enrichedQuestionResults,
       levelId: resolvedTestId,
       testId: resolvedTestId,
       testTitle,
@@ -96,7 +114,8 @@ export async function GET(
       startedAt: attemptDoc?.startedAt || resultDoc.startedAt || null,
       submittedAt: resultDoc.submittedAt || attemptDoc?.completedAt || null,
       totalTimeSeconds: calculatedDurationSeconds,
-      mode: resultDoc.mode || 'test'
+      mode: resultDoc.mode || 'test',
+      viewerRole: session?.user ? sessionUserRole : 'guest'
     });
   } catch (error) {
     console.error('Error in GET /api/results/[id]:', error);

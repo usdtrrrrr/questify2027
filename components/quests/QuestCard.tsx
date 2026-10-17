@@ -79,7 +79,7 @@ export function QuestCard({
           ) : userRole === 'admin' ? (
             <span className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">
               <ShieldCheck className="w-2.5 h-2.5 text-primary" />
-              <span>Admin</span>
+              <span>{t('quests.adminBadge')}</span>
             </span>
           ) : (
             <span className="px-2 py-0.5 bg-warning/10 text-warning border border-warning/30 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">

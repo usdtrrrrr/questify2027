@@ -151,7 +151,7 @@ function SignInForm() {
 export default function SignInPage() {
   return (
     <div className="flex-1 flex items-center justify-center min-h-full py-8 px-4">
-      <Suspense fallback={<div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-[#E5E7EB] text-center text-gray-400 py-12">Loading...</div>}>
+      <Suspense fallback={<div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-[#E5E7EB] text-center text-gray-400 py-12">Đang tải...</div>}>
         <SignInForm />
       </Suspense>
     </div>

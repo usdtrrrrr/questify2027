@@ -1,9 +1,10 @@
-// components/results/AnswerDisplay.tsx — Specialized rich review renderer for all question types
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Check, X, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface AnswerDisplayProps {
   question: any;
@@ -27,6 +28,107 @@ function isImageUrl(url: string): boolean {
     clean.endsWith('.svg') ||
     clean.endsWith('.webp') ||
     clean.endsWith('.gif')
+  );
+}
+
+function SafeReviewImage({
+  src,
+  alt = 'Review image',
+  className = ''
+}: {
+  src: string;
+  alt?: string;
+  className?: string;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const resolved = resolveImageSrc(src);
+
+  if (hasError) {
+    return <QuestionImageFallback compact className={className} />;
+  }
+
+  return (
+    <img
+      src={resolved}
+      alt={alt}
+      onError={() => setHasError(true)}
+      className={className}
+    />
+  );
+}
+
+function HotspotReviewCanvas({
+  imageUrl,
+  zones,
+  correctZoneIds,
+  selectedZoneIds,
+  locale
+}: {
+  imageUrl: string;
+  zones: any[];
+  correctZoneIds: string[];
+  selectedZoneIds: string[];
+  locale: string;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const resolvedUrl = resolveImageSrc(imageUrl);
+
+  if (hasError) {
+    return <QuestionImageFallback className="my-4" />;
+  }
+
+  return (
+    <div className="relative w-fit max-w-full mx-auto rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-2xs">
+      <img
+        src={resolvedUrl}
+        alt="Hotspot review"
+        onError={() => setHasError(true)}
+        className="w-auto max-w-full max-h-[360px] object-contain block mx-auto pointer-events-none select-none"
+        draggable={false}
+      />
+      {zones.map((zone) => {
+        const zId = String(zone.id).trim();
+        const isZoneCorrect = correctZoneIds.includes(zId) || zone.isCorrect;
+        const isSelectedByUser = selectedZoneIds.includes(zId);
+
+        let zoneClass = 'border-slate-300/40 bg-slate-400/5';
+        let badgeText = '';
+        let badgeClass = '';
+
+        if (isZoneCorrect && isSelectedByUser) {
+          zoneClass = 'border-3 border-emerald-500 bg-emerald-500/30 z-20 ring-2 ring-emerald-300';
+          badgeText = locale === 'vi' ? '✓ Bạn chọn đúng' : '✓ Correct Choice';
+          badgeClass = 'bg-emerald-600 text-white';
+        } else if (isZoneCorrect && !isSelectedByUser) {
+          zoneClass = 'border-3 border-emerald-500 bg-emerald-500/20 z-10';
+          badgeText = locale === 'vi' ? '✓ Vùng đúng' : '✓ Correct Zone';
+          badgeClass = 'bg-emerald-600 text-white';
+        } else if (!isZoneCorrect && isSelectedByUser) {
+          zoneClass = 'border-3 border-rose-500 bg-rose-500/30 z-20 ring-2 ring-rose-300';
+          badgeText = locale === 'vi' ? '✕ Bạn chọn sai' : '✕ Wrong Choice';
+          badgeClass = 'bg-rose-600 text-white';
+        }
+
+        return (
+          <div
+            key={zone.id}
+            className={`absolute rounded-lg transition-all flex items-start justify-start p-1 pointer-events-none ${zoneClass}`}
+            style={{
+              left: `${zone.x}%`,
+              top: `${zone.y}%`,
+              width: `${zone.width}%`,
+              height: `${zone.height}%`
+            }}
+          >
+            {badgeText && (
+              <span className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded shadow-xs leading-none ${badgeClass}`}>
+                {badgeText}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -143,7 +245,8 @@ export function AnswerDisplay({
 
   // 2. HOTSPOT QUESTION TYPE
   if (qType === 'hotspot') {
-    const imageUrl = question.imageUrl || question.image_url || question.image;
+    const rawImage = question.imageUrl || question.image_url || question.image;
+    const imageUrl = resolveImageSrc(rawImage);
     const zones: any[] = Array.isArray(question.zones) ? question.zones : [];
 
     const selectedZoneIds: string[] = Array.isArray(answerData)
@@ -161,56 +264,13 @@ export function AnswerDisplay({
     return (
       <div className="flex flex-col gap-3">
         {imageUrl && (
-          <div className="relative w-fit max-w-full mx-auto rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-2xs">
-            <img
-              src={imageUrl}
-              alt="Hotspot review"
-              className="w-auto max-w-full max-h-[360px] object-contain block mx-auto pointer-events-none select-none"
-              draggable={false}
-            />
-            {zones.map(zone => {
-              const zId = String(zone.id).trim();
-              const isZoneCorrect = correctZoneIds.includes(zId) || zone.isCorrect;
-              const isSelectedByUser = selectedZoneIds.includes(zId);
-
-              let zoneClass = 'border-slate-300/40 bg-slate-400/5';
-              let badgeText = '';
-              let badgeClass = '';
-
-              if (isZoneCorrect && isSelectedByUser) {
-                zoneClass = 'border-3 border-emerald-500 bg-emerald-500/30 z-20 ring-2 ring-emerald-300';
-                badgeText = locale === 'vi' ? '✓ Bạn chọn đúng' : '✓ Correct Choice';
-                badgeClass = 'bg-emerald-600 text-white';
-              } else if (isZoneCorrect && !isSelectedByUser) {
-                zoneClass = 'border-3 border-emerald-500 bg-emerald-500/20 z-10';
-                badgeText = locale === 'vi' ? '✓ Vùng đúng' : '✓ Correct Zone';
-                badgeClass = 'bg-emerald-600 text-white';
-              } else if (!isZoneCorrect && isSelectedByUser) {
-                zoneClass = 'border-3 border-rose-500 bg-rose-500/30 z-20 ring-2 ring-rose-300';
-                badgeText = locale === 'vi' ? '✕ Bạn chọn sai' : '✕ Wrong Choice';
-                badgeClass = 'bg-rose-600 text-white';
-              }
-
-              return (
-                <div
-                  key={zone.id}
-                  className={`absolute rounded-lg transition-all flex items-start justify-start p-1 pointer-events-none ${zoneClass}`}
-                  style={{
-                    left: `${zone.x}%`,
-                    top: `${zone.y}%`,
-                    width: `${zone.width}%`,
-                    height: `${zone.height}%`
-                  }}
-                >
-                  {badgeText && (
-                    <span className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded shadow-xs leading-none ${badgeClass}`}>
-                      {badgeText}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <HotspotReviewCanvas
+            imageUrl={imageUrl}
+            zones={zones}
+            correctZoneIds={correctZoneIds}
+            selectedZoneIds={selectedZoneIds}
+            locale={locale}
+          />
         )}
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -318,7 +378,7 @@ export function AnswerDisplay({
                 <div className="flex-1 min-w-0 sm:max-w-[55%]">
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-800 font-medium">
                     {isDefImage ? (
-                      <img
+                      <SafeReviewImage
                         src={submittedDef}
                         alt={term}
                         className="w-20 h-14 object-contain rounded-lg border bg-slate-50"
@@ -338,7 +398,7 @@ export function AnswerDisplay({
                     {locale === 'vi' ? 'Đáp án đúng:' : 'Correct pair:'}
                   </span>
                   {isExpectedImage ? (
-                    <img
+                    <SafeReviewImage
                       src={expectedDef}
                       alt="Correct definition"
                       className="w-16 h-10 object-contain rounded-lg border border-emerald-200 bg-white"

@@ -86,7 +86,8 @@ export const auth = {
   studentRateLimited: 'You have entered the wrong code 5 times. Temporarily locked for {seconds} seconds.',
   studentLockedNotice: 'Account locked due to consecutive failed attempts. Please wait {seconds}s.',
   changeStudent: 'Change',
-  signInBtn: 'Sign In',
   noClassesForSchool: 'No classes found for this school',
-  noMatchingStudentInClass: 'No student found in this class matching "{query}"'
+  noMatchingStudentInClass: 'No student found in this class matching "{query}"',
+  hideCode: 'Hide code',
+  showCode: 'Show code'
 };

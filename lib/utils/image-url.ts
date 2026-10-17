@@ -9,14 +9,14 @@ export function isImageUrl(str: string | null | undefined): boolean {
     return true;
   }
 
+  // Standard image file extensions (with optional query string), supports relative filenames
+  if (/\.(png|jpe?g|webp|gif|svg|avif|ico|bmp)(\?.*)?$/i.test(clean)) {
+    return true;
+  }
+
   // Must begin with http://, https://, or /
   if (!/^(https?:\/\/|\/)/i.test(clean)) {
     return false;
-  }
-
-  // Standard image file extensions (with optional query string)
-  if (/\.(png|jpe?g|webp|gif|svg|avif|ico|bmp)(\?.*)?$/i.test(clean)) {
-    return true;
   }
 
   // Known image hosting / CDN providers

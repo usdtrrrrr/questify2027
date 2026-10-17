@@ -8,6 +8,7 @@ import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-typ
 import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
+import { QuestionImagePreviewBox } from '@/components/admin/QuestionImagePreviewBox';
 
 interface EditQuestionModalProps {
   isOpen: boolean;
@@ -418,6 +419,7 @@ export function EditQuestionModal({
               placeholder="https://example.com/diagram.png"
               className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-primary focus:bg-white outline-none"
             />
+            <QuestionImagePreviewBox src={form.image_url} />
           </div>
 
           {/* Footer Actions */}

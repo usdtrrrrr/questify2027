@@ -7,6 +7,7 @@ import { AnswerConfigurationEditor, validateAndFormatQuestion } from '@/componen
 import { QUESTION_TYPES, getDefaultQuestionFormByType } from '@/lib/question-types';
 import { CANONICAL_CATEGORIES } from '@/lib/utils/category-theme';
 import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
+import { QuestionImagePreviewBox } from '@/components/admin/QuestionImagePreviewBox';
 
 interface AddQuestionModalProps {
   testId?: string;
@@ -330,6 +331,7 @@ export function AddQuestionModal({
               placeholder="https://example.com/question-image.png"
               className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
             />
+            <QuestionImagePreviewBox src={form.image_url} />
           </div>
 
           {/* Explanation */}

@@ -30,6 +30,11 @@ export interface LevelSummary {
   creatorEmail?: string;
   testCategory?: string;
   categoryId?: string;
+  createdAt?: string | Date;
+  attemptStatus?: 'not_started' | 'completed';
+  highestScore?: number | null;
+  requiresCode?: boolean;
+  levelLabel?: string;
 }
 
 export type UserStatus = 'active' | 'suspended' | 'inactive';

@@ -35,5 +35,13 @@ export const home = {
     ctaHeading: 'Ready to Level Up Your Digital Competencies?',
     ctaSubtitle: 'Join learners and teachers today. Take your first interactive assessment quest or build customized tests.',
     ctaStartBtn: 'Start Taking Quests Now',
-    ctaSignInBtn: 'Sign In to Your Account'
+    ctaSignInBtn: 'Sign In to Your Account',
+    imStudentBtn: 'I am a Student',
+    teacherAdminBtn: 'Teacher / Admin',
+    roleStudentTitle: 'For Students',
+    roleStudentDesc: 'Quick sign-in with your student code or class roster account.',
+    roleStudentCta: 'Start Quest Now',
+    roleTeacherTitle: 'For Teachers & Admins',
+    roleTeacherDesc: 'Manage tests, assign classroom access codes, and monitor analytics.',
+    roleTeacherCta: 'Staff Portal'
   };

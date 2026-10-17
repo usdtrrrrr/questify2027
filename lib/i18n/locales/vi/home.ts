@@ -35,5 +35,13 @@ export const home = {
     ctaHeading: 'Sẵn sàng Nâng tầm Kỹ năng Số của Bạn?',
     ctaSubtitle: 'Tham gia cùng hàng nghìn học viên và giáo viên ngay hôm nay. Bắt đầu bài thử thách đầu tiên hoặc tự tạo bài kiểm tra.',
     ctaStartBtn: 'Bắt đầu Làm bài Ngay',
-    ctaSignInBtn: 'Đăng nhập vào Tài khoản'
+    ctaSignInBtn: 'Đăng nhập vào Tài khoản',
+    imStudentBtn: 'Tôi là học sinh',
+    teacherAdminBtn: 'Giáo viên / Quản trị',
+    roleStudentTitle: 'Dành cho Học sinh',
+    roleStudentDesc: 'Đăng nhập nhanh bằng Mã học sinh hoặc tài khoản được cấp.',
+    roleStudentCta: 'Vào làm bài ngay',
+    roleTeacherTitle: 'Dành cho Giáo viên & Quản trị',
+    roleTeacherDesc: 'Quản lý đề thi, giao mã lớp học và theo dõi tiến độ.',
+    roleTeacherCta: 'Đăng nhập hệ thống'
   };

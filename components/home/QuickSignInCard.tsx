@@ -187,19 +187,13 @@ export function QuickSignInCard() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1">
+          <div className="mb-1">
             <label 
               htmlFor="quick-signin-password-input" 
               className="block text-xs font-bold text-slate-700"
             >
               {t('auth.password')}
             </label>
-            <Link 
-              href="/signin" 
-              className="text-[11px] font-bold text-primary hover:underline"
-            >
-              {t('nav.signIn')} ↗
-            </Link>
           </div>
           <div className="relative">
             <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">

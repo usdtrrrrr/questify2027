@@ -4,6 +4,8 @@ import React, { useState, useRef } from 'react';
 import { Plus, Trash2, CheckSquare, Square, Crosshair, AlertTriangle } from 'lucide-react';
 import { HotspotZone, AnswerEditorData } from '@/lib/types';
 import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface HotspotCanvasEditorProps {
   data: AnswerEditorData;
@@ -15,7 +17,13 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
   const [currentDraw, setCurrentDraw] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [imgError, setImgError] = useState(false);
   const imageContainerRef = useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setImgError(false);
+  }, [data.image_url]);
 
   const handleAddZone = () => {
     const newZone: HotspotZone = {
@@ -145,12 +153,17 @@ export function HotspotCanvasEditor({ data, onChange }: HotspotCanvasEditorProps
                 className="relative w-fit max-w-full mx-auto cursor-crosshair select-none"
                 style={{ WebkitUserSelect: 'none', userSelect: 'none' }}
               >
-                <img
-                  src={data.image_url}
-                  alt="Hotspot Question Canvas"
-                  className="w-auto max-w-full h-auto object-contain block mx-auto pointer-events-none select-none"
-                  draggable={false}
-                />
+                {imgError ? (
+                  <QuestionImageFallback className="my-6" />
+                ) : (
+                  <img
+                    src={resolveImageSrc(data.image_url)}
+                    alt="Hotspot Question Canvas"
+                    onError={() => setImgError(true)}
+                    className="w-auto max-w-full h-auto object-contain block mx-auto pointer-events-none select-none"
+                    draggable={false}
+                  />
+                )}
 
                 {data.zones.map((zone, idx) => {
                   const isSelected = selectedZoneId === zone.id;

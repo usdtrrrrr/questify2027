@@ -438,20 +438,27 @@ export function ManageAccessModal({
               )}
             </p>
           ) : (
-            <p>
-              <span className="font-bold text-indigo-900">{isVi ? 'Giới hạn truy cập:' : 'Restricted Access:'}</span>{' '}
-              {isVi ? (
-                <>
-                  Bài thi đang được cấp quyền cho <span className="font-bold text-indigo-700">{allowedUsers.length} tài khoản</span> và thành viên của{' '}
-                  <span className="font-bold text-indigo-700">{allowedGroups.length} nhóm / lớp</span>.
-                </>
-              ) : (
-                <>
-                  This test is restricted to <span className="font-bold text-indigo-700">{allowedUsers.length} individual user(s)</span> and members of{' '}
-                  <span className="font-bold text-indigo-700">{allowedGroups.length} assigned group(s)</span>.
-                </>
-              )}
-            </p>
+            <div className="space-y-1.5">
+              <p>
+                <span className="font-bold text-indigo-900">{isVi ? 'Giới hạn truy cập:' : 'Restricted Access:'}</span>{' '}
+                {isVi ? (
+                  <>
+                    Bài thi đang được cấp quyền cho <span className="font-bold text-indigo-700">{allowedUsers.length} tài khoản</span> và thành viên của{' '}
+                    <span className="font-bold text-indigo-700">{allowedGroups.length} nhóm / lớp</span>.
+                  </>
+                ) : (
+                  <>
+                    This test is restricted to <span className="font-bold text-indigo-700">{allowedUsers.length} individual user(s)</span> and members of{' '}
+                    <span className="font-bold text-indigo-700">{allowedGroups.length} assigned group(s)</span>.
+                  </>
+                )}
+              </p>
+              <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5" id="manage-access-conflict-warning">
+                {isVi
+                  ? 'Lưu ý: Khi có danh sách tài khoản hoặc nhóm được gán, hệ thống tự động bỏ qua cờ Công khai (Public) — chỉ người dùng trong danh sách, nhóm, tác giả và Admin mới được vào.'
+                  : 'Note: When users or groups are assigned, the Public flag is ignored — only listed users, group members, the creator, and Admins can access this test.'}
+              </p>
+            </div>
           )}
         </div>
 

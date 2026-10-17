@@ -32,6 +32,7 @@ export function OrderingInput({
 
   useEffect(() => {
     if (typeof window !== 'undefined' && ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches))) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsTouch(true);
     }
   }, []);

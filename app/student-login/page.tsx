@@ -10,7 +10,7 @@ export default function StudentLoginPage() {
       <Suspense
         fallback={
           <div className="w-full max-w-xl bg-white p-8 rounded-3xl shadow-xl border border-slate-200/80 text-center text-slate-400 py-16">
-            Loading student login...
+            Đang tải trang đăng nhập học sinh...
           </div>
         }
       >

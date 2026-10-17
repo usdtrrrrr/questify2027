@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { GenerateExplanationButton } from '@/components/shared/GenerateExplanationButton';
 
 import { QuestionOption } from '@/lib/types';
+import { QuestionImagePreviewBox } from './QuestionImagePreviewBox';
 
 export const CANONICAL_CATEGORIES = [
   'Collaboration',
@@ -278,6 +279,7 @@ export function QuestionMetadataForm({
           placeholder="https://example.com/image.png"
           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50 focus:bg-white"
         />
+        <QuestionImagePreviewBox src={formData.image_url} />
       </div>
 
       <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

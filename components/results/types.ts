@@ -1,3 +1,4 @@
+// components/results/types.ts — Shared TypeScript interfaces for result pages
 'use client';
 
 import { GradeResult } from '@/lib/grading';
@@ -11,4 +12,5 @@ export interface ExtendedGradeResult extends GradeResult {
   submittedAt?: string | Date | null;
   totalTimeSeconds?: number;
   mode?: 'test' | 'train' | 'perfect' | string;
+  viewerRole?: string;
 }

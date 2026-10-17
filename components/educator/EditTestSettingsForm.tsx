@@ -432,6 +432,22 @@ export function EditTestSettingsForm({ test, onUpdated, className = '' }: EditTe
         <p className="mt-1.5 text-xs text-slate-500 font-medium">
           Để trống nếu muốn bài thi hiển thị công khai (Public). Nếu nhập mã, học sinh sẽ cần nhập mã này để làm bài. Mỗi bài thi phải có passcode duy nhất.
         </p>
+        {!formData.accessCode.trim() &&
+          ((Array.isArray(test?.allowedUsers) && test.allowedUsers.length > 0) ||
+            (Array.isArray(test?.allowedGroupIds) && test.allowedGroupIds.length > 0) ||
+            (Array.isArray(test?.allowedGroups) && test.allowedGroups.length > 0)) && (
+            <div
+              id="admin-access-conflict-warning"
+              className="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2.5"
+            >
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">Cảnh báo cấu hình quyền truy cập:</span> Bài thi này đang bật cờ Public (hoặc không đặt mã) nhưng đồng thời có danh sách giới hạn học sinh/nhóm (
+                {(Array.isArray(test?.allowedUsers) ? test.allowedUsers.length : 0)} tài khoản,{' '}
+                {(Array.isArray(test?.allowedGroupIds) ? test.allowedGroupIds.length : (Array.isArray(test?.allowedGroups) ? test.allowedGroups.length : 0))} nhóm). Hệ thống sẽ ưu tiên danh sách giới hạn và bỏ qua cờ Public (chỉ học sinh thuộc danh sách/nhóm, người tạo và Admin mới vào được).
+              </div>
+            </div>
+          )}
       </div>
 
       <div className="pt-4 border-t border-slate-200/90 flex items-center justify-end">

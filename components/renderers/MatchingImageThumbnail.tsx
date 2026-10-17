@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ImageIcon, AlertCircle } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface MatchingImageThumbnailProps {
   src: string;
@@ -16,15 +18,11 @@ export function MatchingImageThumbnail({
 }: MatchingImageThumbnailProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const resolvedSrc = resolveImageSrc(src);
 
   if (hasError) {
     return (
-      <div className="flex items-center gap-2 p-2.5 bg-slate-100/90 rounded-lg border border-slate-200 text-slate-500 text-xs w-full justify-center">
-        <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-        <span className="truncate max-w-[200px]" title={src}>
-          {src.split('/').pop() || 'Image'}
-        </span>
-      </div>
+      <QuestionImageFallback compact className={`w-full min-h-[4.5rem] ${className}`} />
     );
   }
 
@@ -38,7 +36,7 @@ export function MatchingImageThumbnail({
         </div>
       )}
       <img
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"

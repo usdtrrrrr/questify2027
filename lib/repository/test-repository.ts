@@ -10,112 +10,210 @@ import { checkPasscodeRateLimit, recordPasscodeAttempt } from '../rate-limiter';
 export class MongoTestRepository {
   async listLevels(): Promise<LevelSummary[]> {
     const { db } = await connectToDatabase();
-    
+
     const categories = [
-      "Technology Basics",
-      "Safety and Security",
-      "Digital Citizenship",
-      "Information Management",
-      "Content Creation",
-      "Communication",
-      "Collaboration"
+      'Technology Basics',
+      'Safety and Security',
+      'Digital Citizenship',
+      'Information Management',
+      'Content Creation',
+      'Communication',
+      'Collaboration'
     ];
 
-    const pipeline = [
-      {
-        $match: { levelId: { $ne: null, $exists: true } }
-      },
-      {
-        $group: {
-          _id: "$levelId",
-          questionCount: { $sum: 1 },
-          questions: { $push: "$$ROOT" }
-        }
-      },
-      {
-        $lookup: {
-          from: "tests",
-          localField: "_id",
-          foreignField: "id",
-          as: "testInfo"
+    const deletedDocs = await db.collection('deleted_tests').find({}).toArray();
+    const deletedSet = new Set<string>();
+    deletedDocs.forEach((d: any) => {
+      if (d.testId) deletedSet.add(String(d.testId));
+      if (d.testDocId) deletedSet.add(String(d.testDocId));
+      if (d.mongoId) deletedSet.add(String(d.mongoId));
+    });
+
+    const [testsDocs, allQuestions] = await Promise.all([
+      db.collection('tests').find({}).sort({ createdAt: -1, _id: -1 }).toArray(),
+      db.collection('questions').find({}).project({ id: 1, _id: 1, levelId: 1, testId: 1, category: 1 }).toArray()
+    ]);
+
+    const questionByIdMap = new Map<string, any>();
+    const questionsByLevelMap = new Map<string, any[]>();
+
+    for (const q of allQuestions) {
+      const qId = q.id || q._id.toString();
+      questionByIdMap.set(qId, q);
+      questionByIdMap.set(q._id.toString(), q);
+
+      const lids = new Set<string>();
+      if (q.levelId && typeof q.levelId === 'string') lids.add(q.levelId);
+      if (q.testId && typeof q.testId === 'string') lids.add(q.testId);
+      lids.forEach((lid) => {
+        const list = questionsByLevelMap.get(lid) || [];
+        list.push(q);
+        questionsByLevelMap.set(lid, list);
+      });
+    }
+
+    const seenTestIds = new Set<string>();
+    const summaries: LevelSummary[] = [];
+
+    for (const testDoc of testsDocs) {
+      const testId = (testDoc.id || testDoc._id.toString()) as string;
+      if (!testId || deletedSet.has(testId) || seenTestIds.has(testId)) continue;
+      seenTestIds.add(testId);
+      if (testDoc._id) seenTestIds.add(testDoc._id.toString());
+
+      const qIdsFromTest: string[] = Array.isArray(testDoc.questionIds)
+        ? testDoc.questionIds.map((qid: any) => String(qid)).filter(Boolean)
+        : [];
+
+      const matchedQuestionsMap = new Map<string, any>();
+      for (const qid of qIdsFromTest) {
+        const q = questionByIdMap.get(qid);
+        if (q) {
+          matchedQuestionsMap.set(q.id || q._id.toString(), q);
         }
       }
-    ];
 
-    const results = await db.collection('questions').aggregate(pipeline).toArray();
+      // Legacy fallback: if questionIds is empty, check questions by levelId / testId
+      if (qIdsFromTest.length === 0) {
+        const byId = questionsByLevelMap.get(testId) || [];
+        const byMongoId = testDoc._id ? (questionsByLevelMap.get(testDoc._id.toString()) || []) : [];
+        [...byId, ...byMongoId].forEach((q) => {
+          matchedQuestionsMap.set(q.id || q._id.toString(), q);
+        });
+      }
 
-    const summaries: LevelSummary[] = results.map(result => {
-      const levelId = (result._id as string) || 'unknown';
-      const testDoc = result.testInfo?.[0];
-      
-      const name = testDoc?.title || testDoc?.name || levelId;
+      const matchedQuestions = Array.from(matchedQuestionsMap.values());
+      const questionCount = qIdsFromTest.length > 0 ? qIdsFromTest.length : matchedQuestions.length;
 
-      const stats = categories.map(cat => {
-        const count = result.questions.filter((q: any) => q.category === cat).length;
-        return { name: cat, count };
-      }).filter(s => s.count > 0);
+      const stats = categories
+        .map((cat) => {
+          const count = matchedQuestions.filter((q: any) => q.category === cat).length;
+          return { name: cat, count };
+        })
+        .filter((s) => s.count > 0);
 
-      const isPublic = testDoc
-        ? (testDoc.visibility === 'public' || testDoc.accessControl === 'public' || testDoc.isPublic === true || (!testDoc.visibility && !testDoc.accessControl && (!testDoc.allowedUsers || testDoc.allowedUsers.length === 0) && (!testDoc.accessCodes || testDoc.accessCodes.length === 0) && !testDoc.accessCode))
-        : true;
+      const allowedUsers = Array.isArray(testDoc.allowedUsers) ? testDoc.allowedUsers : [];
+      const allowedGroups = Array.isArray(testDoc.allowedGroups)
+        ? testDoc.allowedGroups
+        : Array.isArray(testDoc.groups)
+        ? testDoc.groups
+        : [];
+      const allowedGroupIds = Array.isArray(testDoc.allowedGroupIds)
+        ? testDoc.allowedGroupIds
+        : allowedGroups;
+
+      const hasUserOrGroupRestrictions = allowedUsers.length > 0 || allowedGroupIds.length > 0;
+      const rawCode =
+        testDoc.accessCode ||
+        (Array.isArray(testDoc.accessCodes) && testDoc.accessCodes.length > 0
+          ? typeof testDoc.accessCodes[0] === 'string'
+            ? testDoc.accessCodes[0]
+            : testDoc.accessCodes[0]?.code
+          : '');
+      const cleanCode = typeof rawCode === 'string' ? rawCode.trim() : '';
+
+      const isExplicitPublic =
+        testDoc.visibility === 'public' ||
+        testDoc.accessControl === 'public' ||
+        testDoc.isPublic === true;
+
+      const isPublic = !hasUserOrGroupRestrictions && (isExplicitPublic || (!testDoc.visibility && !testDoc.accessControl && !cleanCode));
 
       const visibilityVal: 'public' | 'private' | 'code' = isPublic
         ? 'public'
-        : (testDoc?.visibility === 'code' || testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes.length > 0) ? 'code' : (testDoc?.visibility || 'private'));
+        : testDoc.visibility === 'code' || cleanCode
+        ? 'code'
+        : testDoc.visibility || 'private';
 
       const tagsSet = new Set<string>();
-      if (Array.isArray(testDoc?.tags)) {
-        testDoc.tags.forEach((t: any) => { if (typeof t === 'string' && t.trim()) tagsSet.add(t.trim()); });
+      if (Array.isArray(testDoc.tags)) {
+        testDoc.tags.forEach((t: any) => {
+          if (typeof t === 'string' && t.trim()) tagsSet.add(t.trim());
+        });
       }
-      if (testDoc?.level && typeof testDoc.level === 'string' && testDoc.level.trim()) {
+      if (testDoc.level && typeof testDoc.level === 'string' && testDoc.level.trim()) {
         tagsSet.add(testDoc.level.trim());
       }
-      if (testDoc?.category && /^(LV\d+|dev)/i.test(testDoc.category.trim())) {
+      if (testDoc.category && /^(LV\d+|dev)/i.test(testDoc.category.trim())) {
         tagsSet.add(testDoc.category.trim());
       }
-      if (testDoc?.grade_level && typeof testDoc.grade_level === 'string' && testDoc.grade_level.trim()) {
+      if (testDoc.grade_level && typeof testDoc.grade_level === 'string' && testDoc.grade_level.trim()) {
         tagsSet.add(testDoc.grade_level.trim());
       }
-      if (/level1/i.test(levelId)) tagsSet.add('LV1');
-      if (/level2/i.test(levelId)) tagsSet.add('LV2');
+      if (/level1/i.test(testId)) tagsSet.add('LV1');
+      if (/level2/i.test(testId)) tagsSet.add('LV2');
+      if (/level3/i.test(testId)) tagsSet.add('LV3');
 
       const summary: LevelSummary = {
-        id: levelId,
-        name,
-        questionCount: result.questionCount,
+        id: testId,
+        name: testDoc.title || testDoc.name || testId,
+        questionCount,
         stats,
-        allowedModes: (testDoc && Array.isArray(testDoc.allowedModes) && testDoc.allowedModes.length > 0)
-          ? testDoc.allowedModes
-          : ['test', 'train'],
-        allowedUsers: (testDoc && Array.isArray(testDoc.allowedUsers))
-          ? testDoc.allowedUsers
-          : [],
-        allowedGroups: (testDoc && Array.isArray(testDoc.allowedGroups))
-          ? testDoc.allowedGroups
-          : (testDoc && Array.isArray(testDoc.groups) ? testDoc.groups : []),
-        allowedGroupIds: (testDoc && Array.isArray(testDoc.allowedGroupIds))
-          ? testDoc.allowedGroupIds
-          : (testDoc && Array.isArray(testDoc.allowedGroups) ? testDoc.allowedGroups : (testDoc && Array.isArray(testDoc.groups) ? testDoc.groups : [])),
-        accessControl: isPublic ? 'public' : (testDoc?.accessControl || 'restricted'),
+        category: testDoc.category || 'General',
+        allowedModes:
+          Array.isArray(testDoc.allowedModes) && testDoc.allowedModes.length > 0
+            ? testDoc.allowedModes
+            : ['test', 'train'],
+        allowedUsers,
+        allowedGroups,
+        allowedGroupIds,
+        accessControl: isPublic ? 'public' : testDoc.accessControl || 'restricted',
         isPublic,
-        accessCode: testDoc?.accessCode || (Array.isArray(testDoc?.accessCodes) && testDoc.accessCodes[0]?.code) || '',
+        accessCode: cleanCode,
         visibility: visibilityVal,
-        accessCodes: Array.isArray(testDoc?.accessCodes) ? testDoc.accessCodes : [],
+        accessCodes: Array.isArray(testDoc.accessCodes) ? testDoc.accessCodes : [],
         tags: Array.from(tagsSet),
-        isPublished: testDoc ? testDoc.is_published !== false : true,
-        createdBy: testDoc?.createdBy,
-        creatorEmail: testDoc?.creatorEmail,
-        testCategory: testDoc?.testCategory || ''
+        isPublished: testDoc.is_published !== false && testDoc.isLive !== false,
+        createdBy: testDoc.createdBy,
+        creatorEmail: testDoc.creatorEmail,
+        testCategory: testDoc.testCategory || '',
+        categoryId: testDoc.categoryId ? String(testDoc.categoryId) : undefined,
+        createdAt: testDoc.createdAt
       };
 
-      if (testDoc) {
-        if (testDoc.difficulty) summary.difficulty = testDoc.difficulty;
-        if (testDoc.duration) summary.duration = testDoc.duration;
-        if (testDoc.passing_threshold !== undefined) summary.passingThreshold = testDoc.passing_threshold;
-      }
+      if (testDoc.difficulty) summary.difficulty = testDoc.difficulty;
+      if (testDoc.duration) summary.duration = testDoc.duration;
+      if (testDoc.passing_threshold !== undefined) summary.passingThreshold = testDoc.passing_threshold;
 
-      return summary;
-    });
+      summaries.push(summary);
+    }
+
+    // Legacy compatibility: any levelId present in questions collection that has no document in tests collection
+    for (const [legacyLevelId, qs] of questionsByLevelMap.entries()) {
+      if (!legacyLevelId || deletedSet.has(legacyLevelId) || seenTestIds.has(legacyLevelId)) continue;
+      seenTestIds.add(legacyLevelId);
+
+      const stats = categories
+        .map((cat) => ({
+          name: cat,
+          count: qs.filter((q: any) => q.category === cat).length
+        }))
+        .filter((s) => s.count > 0);
+
+      const tagsSet = new Set<string>();
+      if (/level1/i.test(legacyLevelId)) tagsSet.add('LV1');
+      if (/level2/i.test(legacyLevelId)) tagsSet.add('LV2');
+      if (/level3/i.test(legacyLevelId)) tagsSet.add('LV3');
+
+      summaries.push({
+        id: legacyLevelId,
+        name: legacyLevelId,
+        questionCount: qs.length,
+        stats,
+        allowedModes: ['test', 'train'],
+        allowedUsers: [],
+        allowedGroups: [],
+        allowedGroupIds: [],
+        accessControl: 'public',
+        isPublic: true,
+        accessCode: '',
+        visibility: 'public',
+        accessCodes: [],
+        tags: Array.from(tagsSet),
+        isPublished: true,
+        testCategory: ''
+      });
+    }
 
     return summaries.sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -328,11 +426,14 @@ export class MongoTestRepository {
 
     return tests.map(t => {
       const testId = t.id || t._id.toString();
-      const qCount = qCountMap[testId] || (t.id ? qCountMap[t.id] : 0) || (t._id ? qCountMap[t._id.toString()] : 0) || (Array.isArray(t.questionIds) ? t.questionIds.length : 0);
+      const qCount = (Array.isArray(t.questionIds) && t.questionIds.length > 0)
+        ? t.questionIds.length
+        : (qCountMap[testId] || (t.id ? qCountMap[t.id] : 0) || (t._id ? qCountMap[t._id.toString()] : 0) || 0);
       const isExplicitPublic = t.visibility === 'public' || t.accessControl === 'public' || t.isPublic === true;
       const cleanAccessCode = t.accessCode || (Array.isArray(t.accessCodes) && t.accessCodes.length > 0 ? t.accessCodes[0]?.code : '');
-      const hasRestrictions = !!cleanAccessCode || (Array.isArray(t.allowedUsers) && t.allowedUsers.length > 0) || (Array.isArray(t.allowedGroups) && t.allowedGroups.length > 0) || (Array.isArray(t.allowedGroupIds) && t.allowedGroupIds.length > 0);
-      const isPublic = isExplicitPublic || !hasRestrictions;
+      const hasUserOrGroupRestrictions = (Array.isArray(t.allowedUsers) && t.allowedUsers.length > 0) || (Array.isArray(t.allowedGroups) && t.allowedGroups.length > 0) || (Array.isArray(t.allowedGroupIds) && t.allowedGroupIds.length > 0);
+      const hasRestrictions = !!cleanAccessCode || hasUserOrGroupRestrictions;
+      const isPublic = !hasUserOrGroupRestrictions && (isExplicitPublic || !hasRestrictions);
 
       return {
         _id: t._id.toString(),
@@ -436,8 +537,9 @@ export class MongoTestRepository {
 
     const isExplicitPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
     const cleanAccessCode = test.accessCode || (Array.isArray(test.accessCodes) && test.accessCodes.length > 0 ? (typeof test.accessCodes[0] === 'string' ? test.accessCodes[0] : test.accessCodes[0]?.code) : '');
-    const hasRestrictions = !!cleanAccessCode || (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0) || (Array.isArray(test.allowedGroupIds) && test.allowedGroupIds.length > 0);
-    const isPublic = isExplicitPublic || !hasRestrictions;
+    const hasUserOrGroupRestrictions = (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) || (Array.isArray(test.allowedGroups) && test.allowedGroups.length > 0) || (Array.isArray(test.allowedGroupIds) && test.allowedGroupIds.length > 0);
+    const hasRestrictions = !!cleanAccessCode || hasUserOrGroupRestrictions;
+    const isPublic = !hasUserOrGroupRestrictions && (isExplicitPublic || !hasRestrictions);
 
     return {
       _id: test._id.toString(),
@@ -903,7 +1005,7 @@ export class MongoTestRepository {
     );
 
     // 1. LIVE / PREVIEW CHECK
-    const isLive = test.is_published !== false && test.isLive !== false;
+    const isLive = test.is_published !== false && test.isLive !== false && test.isPublished !== false;
     if (!isLive) {
       if (isAdmin || isCreator) {
         // Admin or creator can view test via preview or edit
@@ -1061,23 +1163,26 @@ export class MongoTestRepository {
       }
     }
 
-    // 6. PUBLIC ACCESS
-    const isPublic =
-      test.visibility === 'public' ||
-      test.accessControl === 'public' ||
-      test.isPublic === true;
+    // 6. PUBLIC ACCESS (Ignored if allowedUsers or allowedGroupIds is non-empty)
+    const hasUserOrGroupRestrictions =
+      (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) ||
+      testGroupIds.length > 0;
 
-    const isBuiltInOrUnrestricted =
-      !test.visibility &&
-      !test.accessControl &&
-      (!test.allowedUsers || test.allowedUsers.length === 0) &&
-      (!test.allowedGroups || test.allowedGroups.length === 0) &&
-      (!test.allowedGroupIds || test.allowedGroupIds.length === 0) &&
-      (!test.accessCodes || test.accessCodes.length === 0) &&
-      !test.accessCode;
+    if (!hasUserOrGroupRestrictions) {
+      const isPublic =
+        test.visibility === 'public' ||
+        test.accessControl === 'public' ||
+        test.isPublic === true;
 
-    if (isPublic || isBuiltInOrUnrestricted) {
-      return { allowed: true, reason: 'ok' };
+      const isBuiltInOrUnrestricted =
+        !test.visibility &&
+        !test.accessControl &&
+        (!test.accessCodes || test.accessCodes.length === 0) &&
+        !test.accessCode;
+
+      if (isPublic || isBuiltInOrUnrestricted) {
+        return { allowed: true, reason: 'ok' };
+      }
     }
 
     return {
@@ -1121,7 +1226,7 @@ export class MongoTestRepository {
     options?: { ip?: string; preview?: boolean; mode?: 'test' | 'train' | 'perfect' }
   ): boolean {
     if (!test) return false;
-    const isLive = test.is_published !== false && test.isLive !== false;
+    const isLive = test.is_published !== false && test.isLive !== false && test.isPublished !== false;
     const isAdmin = user?.userRole === 'admin';
     const isCreator = Boolean(
       (user?.userId && test.createdBy && String(test.createdBy) === String(user.userId)) ||
@@ -1204,14 +1309,19 @@ export class MongoTestRepository {
       return false;
     }
 
-    // 6. Public
+    // 6. Public (Ignored if allowedUsers or allowedGroupIds is non-empty)
+    const hasUserOrGroupRestrictions =
+      (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) ||
+      testGroupIds.length > 0;
+
+    if (hasUserOrGroupRestrictions) {
+      return false;
+    }
+
     const isPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
     const isBuiltInOrUnrestricted =
       !test.visibility &&
       !test.accessControl &&
-      (!test.allowedUsers || test.allowedUsers.length === 0) &&
-      (!test.allowedGroups || test.allowedGroups.length === 0) &&
-      (!test.allowedGroupIds || test.allowedGroupIds.length === 0) &&
       (!test.accessCodes || test.accessCodes.length === 0) &&
       !test.accessCode;
 

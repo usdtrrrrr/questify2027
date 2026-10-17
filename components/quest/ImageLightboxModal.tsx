@@ -4,6 +4,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface ImageLightboxModalProps {
   isOpen: boolean;
@@ -26,12 +28,15 @@ export function ImageLightboxModal({
   const initialTouchDistRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const [hasError, setHasError] = useState<boolean>(false);
+
   // Reset zoom & pan when opening
   useEffect(() => {
     if (isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setScale(1);
       setPosition({ x: 0, y: 0 });
+      setHasError(false);
     }
   }, [isOpen, imageUrl]);
 
@@ -224,12 +229,17 @@ export function ImageLightboxModal({
             }
           }}
         >
-          <img
-            src={imageUrl}
-            alt={altText}
-            className="max-w-[90vw] max-h-[85vh] object-contain rounded-2xl shadow-2xl pointer-events-auto"
-            draggable={false}
-          />
+          {hasError ? (
+            <QuestionImageFallback className="bg-slate-900/90 border-slate-700 text-slate-300" />
+          ) : (
+            <img
+              src={resolveImageSrc(imageUrl)}
+              alt={altText}
+              onError={() => setHasError(true)}
+              className="max-w-[90vw] max-h-[85vh] object-contain rounded-2xl shadow-2xl pointer-events-auto"
+              draggable={false}
+            />
+          )}
         </div>
       </div>
 

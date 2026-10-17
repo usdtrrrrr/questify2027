@@ -1,9 +1,10 @@
+// app/results/page.tsx — Main Test/Assessment Results page
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { adminClientCache } from '@/lib/cache/adminClientCache';
-import { 
+import {
   ExtendedGradeResult,
   ResultsHeader,
   CategoryBreakdownSection,
@@ -14,7 +15,7 @@ import {
   CommonResultHeader
 } from '@/components/results';
 
-function ResultsContent() {
+function ResultsContent(): React.ReactElement {
   const searchParams = useSearchParams();
   const idFromUrl = searchParams.get('id');
 
@@ -23,7 +24,9 @@ function ResultsContent() {
   const cachedInitial = cacheKey ? adminClientCache.getData<ExtendedGradeResult>(cacheKey) : null;
 
   const [result, setResult] = useState<ExtendedGradeResult | null>(() => cachedInitial || null);
-  const [loading, setLoading] = useState<boolean>(() => !cachedInitial && (!cacheKey || !adminClientCache.has(cacheKey)));
+  const [loading, setLoading] = useState<boolean>(
+    () => !cachedInitial && (!cacheKey || !adminClientCache.has(cacheKey))
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,9 +71,9 @@ function ResultsContent() {
         } else {
           setError(data.error || 'Failed to load results');
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (isMounted) {
-          setError(err.message || 'An error occurred loading results');
+          setError(err instanceof Error ? err.message : 'An error occurred loading results');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -93,9 +96,12 @@ function ResultsContent() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto self-center flex flex-col gap-6 py-6 px-4 sm:px-6" id="results-page-container">
-      <CommonResultHeader 
-        testTitle={result.testTitle || result.testId || 'Assessment'}
+    <div
+      className="w-full max-w-5xl mx-auto self-center flex flex-col gap-6 py-6 pb-28 sm:pb-12 px-4 sm:px-6"
+      id="results-page-container"
+    >
+      <CommonResultHeader
+        testTitle={result.testTitle || 'Bài kiểm tra'}
         userName={result.userName}
         startedAt={result.startedAt}
         completedAt={result.submittedAt}
@@ -104,29 +110,26 @@ function ResultsContent() {
         variant="light"
       />
 
-      <ResultsHeader 
-        totalScore={result.totalScore} 
-        maxPossibleScore={result.maxPossibleScore} 
+      <ResultsHeader
+        totalScore={result.totalScore}
+        maxPossibleScore={result.maxPossibleScore}
         testId={result.testId}
         questionResults={result.questionResults}
       />
 
-      <CategoryBreakdownSection 
-        categoryScores={result.categoryScores} 
+      <CategoryBreakdownSection
+        categoryScores={result.categoryScores}
+        questionResults={result.questionResults}
       />
 
-      <QuestionReviewSection 
-        questionResults={result.questionResults} 
-      />
+      <QuestionReviewSection questionResults={result.questionResults} />
 
-      <ResultsActionButtons 
-        testId={result.testId}
-      />
+      <ResultsActionButtons testId={result.testId} />
     </div>
   );
 }
 
-export default function ResultsPage() {
+export default function ResultsPage(): React.ReactElement {
   return (
     <Suspense fallback={<ResultsSuspenseFallback />}>
       <ResultsContent />

@@ -4,6 +4,8 @@ import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { AnswerEditorData, HotspotZone } from '@/lib/types';
 import { SvgColoringIllustration } from '@/components/renderers/SvgColoringIllustration';
 import { getRelativeContainerCoordinates } from '@/hooks/useCanvasCoordinates';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 import {
   Paintbrush,
   RotateCcw,
@@ -38,7 +40,13 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
   const [activeColor, setActiveColor] = useState<string>(PALETTE_COLORS[0].hex);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [draggingZoneId, setDraggingZoneId] = useState<string | null>(null);
+  const [imgError, setImgError] = useState(false);
   const imageContainerRef = useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setImgError(false);
+  }, [data.image_url]);
 
   // SVG Sandbox state (when no image_url is provided)
   const [previewFills, setPreviewFills] = useState<Record<string, string>>({
@@ -217,13 +225,20 @@ export function SvgColoringEditor({ data, onChange }: SvgColoringEditorProps) {
             className="relative w-full max-w-2xl mx-auto rounded-xl overflow-hidden border-2 border-dashed border-primary/30 hover:border-primary bg-gray-900/5 cursor-crosshair select-none shadow-xs group"
             style={{ minHeight: '320px' }}
           >
-            {/* Base Uploaded Image */}
-            <img
-              src={data.image_url}
-              alt="Coloring template"
-              crossOrigin="anonymous"
-              className="w-full h-auto object-contain block pointer-events-none"
-            />
+            {/* Base Uploaded Image or Error Fallback */}
+            {imgError ? (
+              <div className="py-12 flex justify-center">
+                <QuestionImageFallback className="my-4" />
+              </div>
+            ) : (
+              <img
+                src={resolveImageSrc(data.image_url)}
+                alt="Coloring template"
+                crossOrigin="anonymous"
+                onError={() => setImgError(true)}
+                className="w-full h-auto object-contain block pointer-events-none"
+              />
+            )}
 
             {/* Floating helper badge */}
             <div className="absolute top-3 left-3 pointer-events-none bg-black/60 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-sm opacity-90 group-hover:opacity-100 transition-opacity">

@@ -8,6 +8,8 @@ import { AnswerInput } from '@/components/AnswerInput';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { SingleQuestionEvaluation } from '@/hooks/quiz/types';
 import { ImageLightboxModal } from './ImageLightboxModal';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface QuestQuestionCardProps {
   currentQ: Question;
@@ -40,7 +42,13 @@ export function QuestQuestionCard({
 }: QuestQuestionCardProps) {
   const { t } = useLanguage();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const isInteractiveMedia = ['hotspot', 'svg_coloring', 'coloring', 'target_identification'].includes(currentQ.question_type);
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setImgError(false);
+  }, [currentQ.id, currentQ.image_url]);
 
   // Parse paragraphs for typographic hierarchy (bold instruction line + comfortable reading body)
   const rawText = currentQ.question_text || '';
@@ -108,28 +116,36 @@ export function QuestQuestionCard({
         {/* Question Image (Click to Open Lightbox) */}
         {currentQ.image_url && !isInteractiveMedia && (
           <div className="mb-8 rounded-2xl overflow-hidden border-2 border-primary/10 bg-slate-50/80 flex justify-center p-3 relative group">
-            <div
-              className="relative min-h-[200px] w-full flex items-center justify-center cursor-zoom-in"
-              onClick={() => setIsLightboxOpen(true)}
-              title={t('quests.clickToEnlarge') || 'Nhấn để xem ảnh phóng to'}
-            >
-              {!imgLoaded && (
-                <div className="absolute inset-0 bg-slate-100 animate-pulse rounded-xl" />
-              )}
-              <img
-                src={currentQ.image_url}
-                alt="Question visual reference"
-                onLoad={() => onSetImgLoaded(true)}
-                className={`max-h-72 object-contain rounded-xl transition-all duration-300 group-hover:scale-[1.015] ${
-                  imgLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              {/* Zoom overlay hint */}
-              <div className="absolute bottom-2 right-2 px-2.5 py-1 bg-slate-900/75 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity backdrop-blur-xs shadow-md">
-                <ZoomIn className="w-3.5 h-3.5 text-slate-200" />
-                <span className="hidden sm:inline">{t('quests.clickToEnlarge') || 'Phóng to'}</span>
+            {imgError ? (
+              <QuestionImageFallback className="my-2" />
+            ) : (
+              <div
+                className="relative min-h-[200px] w-full flex items-center justify-center cursor-zoom-in"
+                onClick={() => setIsLightboxOpen(true)}
+                title={t('quests.clickToEnlarge') || 'Nhấn để xem ảnh phóng to'}
+              >
+                {!imgLoaded && (
+                  <div className="absolute inset-0 bg-slate-100 animate-pulse rounded-xl" />
+                )}
+                <img
+                  src={resolveImageSrc(currentQ.image_url)}
+                  alt="Question visual reference"
+                  onLoad={() => onSetImgLoaded(true)}
+                  onError={() => {
+                    setImgError(true);
+                    onSetImgLoaded(true);
+                  }}
+                  className={`max-h-72 object-contain rounded-xl transition-all duration-300 group-hover:scale-[1.015] ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+                {/* Zoom overlay hint */}
+                <div className="absolute bottom-2 right-2 px-2.5 py-1 bg-slate-900/75 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity backdrop-blur-xs shadow-md">
+                  <ZoomIn className="w-3.5 h-3.5 text-slate-200" />
+                  <span className="hidden sm:inline">{t('quests.clickToEnlarge') || 'Phóng to'}</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -200,7 +216,7 @@ export function QuestQuestionCard({
       {currentQ.image_url && !isInteractiveMedia && (
         <ImageLightboxModal
           isOpen={isLightboxOpen}
-          imageUrl={currentQ.image_url}
+          imageUrl={resolveImageSrc(currentQ.image_url)}
           altText={currentQ.question_text}
           onClose={() => setIsLightboxOpen(false)}
         />

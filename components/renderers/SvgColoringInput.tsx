@@ -7,6 +7,7 @@ import { ImageColoringCanvas } from './ImageColoringCanvas';
 import { RotateCcw, Trash2, CheckCircle2, AlertTriangle, Sparkles, Paintbrush, Eraser, Palette } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useSvgColoring, type SvgColoringValue } from '@/hooks/useSvgColoring';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
 
 export type { SvgColoringValue };
 
@@ -154,7 +155,7 @@ export function SvgColoringInput({
       {/* Interactive Coloring Canvas: Real Image or Scalable SVG */}
       {isImageBased ? (
         <ImageColoringCanvas
-          imageUrl={question.image_url!}
+          imageUrl={resolveImageSrc(question.image_url)!}
           zones={question.zones || []}
           pathColors={pathColors}
           onZoneClick={handleColorAction}

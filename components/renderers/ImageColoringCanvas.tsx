@@ -6,6 +6,8 @@ import { Paintbrush, Loader2 } from 'lucide-react';
 import { getCanvasPixelCoordinates } from '@/hooks/useCanvasCoordinates';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { renderColoredImageData, identifyZoneAtPixel } from '@/lib/utils/flood-fill';
+import { resolveImageSrc } from '@/lib/utils/resolveImageSrc';
+import { QuestionImageFallback } from '@/components/ui/QuestionImageFallback';
 
 interface ImageColoringCanvasProps {
   imageUrl: string;
@@ -22,7 +24,7 @@ export function ImageColoringCanvas({
   onZoneClick,
   disabled = false
 }: ImageColoringCanvasProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const baseImgDataRef = useRef<ImageData | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -46,9 +48,10 @@ export function ImageColoringCanvas({
   useEffect(() => {
     let isMounted = true;
 
+    const resolvedUrl = resolveImageSrc(imageUrl);
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = imageUrl;
+    img.src = resolvedUrl;
 
     img.onload = () => {
       if (!isMounted) return;
@@ -82,14 +85,14 @@ export function ImageColoringCanvas({
 
     img.onerror = () => {
       if (!isMounted) return;
-      setError('Failed to load image');
+      setError(locale === 'vi' ? 'Không tải được ảnh' : 'Failed to load image');
       setLoading(false);
     };
 
     return () => {
       isMounted = false;
     };
-  }, [imageUrl]);
+  }, [imageUrl, locale]);
 
   // Re-draw canvas with flood fills whenever pathColors, zones, or image changes
   const renderCanvas = useCallback(() => {
@@ -157,11 +160,7 @@ export function ImageColoringCanvas({
         )}
 
         {error && (
-          <div className="p-6 text-center text-red-600 space-y-2">
-            <p className="font-bold text-sm">{error}</p>
-            <p className="text-xs text-gray-500">{t('questions.imageFallback')}</p>
-            <img src={imageUrl} alt="Fallback" className="max-h-[400px] mx-auto rounded-lg" />
-          </div>
+          <QuestionImageFallback className="my-6" message={error} />
         )}
 
         <canvas
