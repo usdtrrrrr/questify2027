@@ -1,131 +1,185 @@
 // components/results/types.ts — Shared TypeScript interfaces and single-source-of-truth helpers for result pages
 'use client';
 
-import { GradeResult } from '@/lib/grading';
+import { GradeResult, QuestionResult } from '@/lib/grading';
 
 export interface ExtendedGradeResult extends GradeResult {
   _id?: string;
+  attemptId?: string;
+  userId?: string;
+  levelId?: string;
   testId?: string;
   testTitle?: string;
-  userName?: string;
+  userName?: string | null;
   startedAt?: string | Date | null;
   submittedAt?: string | Date | null;
+  completedAt?: string | Date | null;
   totalTimeSeconds?: number;
-  mode?: 'test' | 'train' | 'perfect' | string;
+  timeSpentSeconds?: number;
+  percentage?: number;
+  passed?: boolean;
+  maxScore?: number;
+  mode?: 'test' | 'train' | 'perfect';
   viewerRole?: string;
+  questionsWithAnswers?: Array<{
+    question: Record<string, unknown>;
+    userAnswer: unknown;
+    isCorrect: boolean;
+    earnedPoints: number;
+    maxPoints: number;
+    explanation?: string;
+  }>;
 }
 
-export function isAnswerEmpty(answerData: unknown): boolean {
-  if (answerData === undefined || answerData === null) return true;
-  if (typeof answerData === 'string') return answerData.trim() === '';
-  if (Array.isArray(answerData)) {
-    if (answerData.length === 0) return true;
-    return answerData.every(
-      (item) => item === null || item === undefined || (typeof item === 'string' && item.trim() === '')
+export type ReviewFilterType = 'all' | 'correct' | 'incorrect' | 'skipped';
+export type QuestionReviewStatus = 'correct' | 'incorrect' | 'skipped';
+
+export type ReviewableQuestionItem =
+  | QuestionResult
+  | {
+      correct?: boolean;
+      isCorrect?: boolean;
+      submittedAnswer?: unknown;
+      userAnswer?: unknown;
+    };
+
+/**
+ * Checks whether a user's answer for a question is empty/unanswered (skipped).
+ */
+export function isAnswerEmpty(ans: unknown): boolean {
+  if (ans === null || ans === undefined || ans === '') return true;
+  if (typeof ans === 'string') return ans.trim() === '';
+  if (Array.isArray(ans)) {
+    if (ans.length === 0) return true;
+    return ans.every(
+      (item) =>
+        item === null ||
+        item === undefined ||
+        (typeof item === 'string' && item.trim() === '')
     );
   }
-  if (typeof answerData === 'object') {
-    const keys = Object.keys(answerData as object);
-    if (keys.length === 0) return true;
-    const obj = answerData as Record<string, unknown>;
-    const allValuesEmpty = Object.values(obj).every(
-      (val) => val === null || val === undefined || (typeof val === 'string' && val.trim() === '')
-    );
-    if (allValuesEmpty) return true;
-    if ('coloredPathIds' in obj) {
-      const paths = obj.coloredPathIds;
-      if (Array.isArray(paths) && paths.length === 0) return true;
+  if (typeof ans === 'object') {
+    const obj = ans as Record<string, unknown>;
+    const values = Object.values(obj);
+    if (values.length === 0) return true;
+    if ('coloredPathIds' in obj && Array.isArray(obj.coloredPathIds) && obj.coloredPathIds.length === 0) {
+      return true;
     }
     if ('pathColors' in obj) {
-      const pathColors = obj.pathColors as Record<string, unknown>;
-      if (!pathColors || Object.keys(pathColors).length === 0) return true;
+      const pc = obj.pathColors as Record<string, unknown> | undefined;
+      if (!pc || Object.keys(pc).length === 0) return true;
     }
+    const allEmpty = values.every(
+      (v) =>
+        v === null ||
+        v === undefined ||
+        v === '' ||
+        (Array.isArray(v) && v.length === 0)
+    );
+    if (allEmpty) return true;
   }
   return false;
 }
 
-export function getQuestionReviewStatus(q: {
-  correct?: boolean;
-  submittedAnswer?: unknown;
-}): 'correct' | 'incorrect' | 'skipped' {
-  if (q.correct) return 'correct';
-  if (isAnswerEmpty(q.submittedAnswer)) return 'skipped';
-  return 'incorrect';
+/**
+ * Single source of truth for classifying a question's review status into:
+ * - 'skipped': user left the answer blank (and not marked correct)
+ * - 'correct': user answered and got full credit
+ * - 'incorrect': user answered and got wrong
+ */
+export function getQuestionReviewStatus(item: ReviewableQuestionItem): QuestionReviewStatus {
+  const isCorrect = Boolean(
+    'correct' in item && item.correct !== undefined
+      ? item.correct
+      : 'isCorrect' in item
+      ? item.isCorrect
+      : false
+  );
+  const rawAns = 'submittedAnswer' in item ? item.submittedAnswer : 'userAnswer' in item ? item.userAnswer : undefined;
+
+  if (!isCorrect && isAnswerEmpty(rawAns)) {
+    return 'skipped';
+  }
+  return isCorrect ? 'correct' : 'incorrect';
 }
 
 export interface QuestionBreakdownStats {
-  totalCount: number;
-  correctCount: number;
-  incorrectCount: number;
-  skippedCount: number;
+  total: number;
+  correct: number;
+  incorrect: number;
+  skipped: number;
+  answered: number;
 }
 
+/**
+ * Computes Correct, Incorrect, and Skipped counts from `questionResults` (or `questionsWithAnswers`)
+ * using the exact same `getQuestionReviewStatus` predicate used by `QuestionReviewSection` filters.
+ */
 export function computeQuestionBreakdownStats(
-  questionResults: Array<{ correct?: boolean; submittedAnswer?: unknown }> = []
+  items: ReviewableQuestionItem[] = []
 ): QuestionBreakdownStats {
-  let correctCount = 0;
-  let incorrectCount = 0;
-  let skippedCount = 0;
+  let correct = 0;
+  let incorrect = 0;
+  let skipped = 0;
 
-  for (const q of questionResults) {
-    const status = getQuestionReviewStatus(q);
-    if (status === 'correct') {
-      correctCount += 1;
-    } else if (status === 'skipped') {
-      skippedCount += 1;
+  for (const item of items) {
+    const status = getQuestionReviewStatus(item);
+    if (status === 'skipped') {
+      skipped++;
+    } else if (status === 'correct') {
+      correct++;
     } else {
-      incorrectCount += 1;
+      incorrect++;
     }
   }
 
-  return {
-    totalCount: questionResults.length,
-    correctCount,
-    incorrectCount,
-    skippedCount
-  };
+  const total = items.length;
+  const answered = correct + incorrect;
+  return { total, correct, incorrect, skipped, answered };
 }
 
-export function resolveGradeBand(
-  percentage: number,
-  skippedCount: number,
-  t: (key: string) => string
-): { label: string; colorClass: string; subLabel: string } {
-  if (skippedCount > 0) {
+export interface GradeBandInfo {
+  labelKey: string;
+  subKey: string;
+  isIncomplete: boolean;
+}
+
+/**
+ * Resolves the grade classification band.
+ * When `skipped > 0`, returns `incompleteGradeLabel` ("Chưa hoàn thành") instead of Novice/Developing/etc.
+ */
+export function resolveGradeBand(pct: number, skipped: number): GradeBandInfo {
+  if (skipped > 0) {
     return {
-      label: t('results.gradeIncomplete'),
-      colorClass: 'text-amber-600',
-      subLabel: t('results.incompleteSub')
+      labelKey: 'results.incompleteGradeLabel',
+      subKey: 'results.incompleteGradeSub',
+      isIncomplete: true
     };
   }
-
-  if (percentage >= 85) {
+  if (pct >= 90) {
     return {
-      label: t('results.gradeMaster'),
-      colorClass: 'text-emerald-600',
-      subLabel: t('results.targetMetSub')
+      labelKey: 'results.gradeExpertLabel',
+      subKey: 'results.gradeExpertSub',
+      isIncomplete: false
     };
   }
-
-  if (percentage >= 70) {
+  if (pct >= 75) {
     return {
-      label: t('results.gradeProficient'),
-      colorClass: 'text-indigo-600',
-      subLabel: t('results.targetMetSub')
+      labelKey: 'results.gradeProficientLabel',
+      subKey: 'results.gradeProficientSub',
+      isIncomplete: false
     };
   }
-
-  if (percentage >= 40) {
+  if (pct >= 60) {
     return {
-      label: t('results.gradeDeveloping'),
-      colorClass: 'text-amber-600',
-      subLabel: t('results.needsReviewSub')
+      labelKey: 'results.gradeDevelopingLabel',
+      subKey: 'results.gradeDevelopingSub',
+      isIncomplete: false
     };
   }
-
   return {
-    label: t('results.gradeNovice'),
-    colorClass: 'text-rose-600',
-    subLabel: t('results.needsReviewSub')
+    labelKey: 'results.gradeNoviceLabel',
+    subKey: 'results.gradeNoviceSub',
+    isIncomplete: false
   };
 }

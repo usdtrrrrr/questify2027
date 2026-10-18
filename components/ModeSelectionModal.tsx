@@ -1,4 +1,4 @@
-// components/ModeSelectionModal.tsx — Modal for selecting quest mode (Train, Test, Perfect) with no default selection
+// components/ModeSelectionModal.tsx — Modal for selecting quest mode (Train, Test, Perfect) with no default selection and no duplicate badges
 'use client';
 
 import React, { useState } from 'react';
@@ -46,12 +46,12 @@ export function ModeSelectionModal({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json'
+          'Accept': 'application/json'
         },
         body: JSON.stringify({ testId, mode: selectedMode })
       });
 
-      let data: any = {};
+      let data: Record<string, unknown> = {};
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         try {
@@ -66,12 +66,12 @@ export function ModeSelectionModal({
       }
 
       if (!res.ok || !data.success || !data.attemptId) {
-        throw new Error(data.error || `Server returned status ${res.status}`);
+        throw new Error((data.error as string) || `Server returned status ${res.status}`);
       }
 
       handleClose();
-      router.push(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
-    } catch (err: any) {
+      router.push(`/quest/${encodeURIComponent(testId)}?attemptId=${encodeURIComponent(String(data.attemptId))}`);
+    } catch (err: unknown) {
       console.error('Error starting attempt:', err);
       handleClose();
       router.push(`/quest/${encodeURIComponent(testId)}`);
@@ -122,7 +122,7 @@ export function ModeSelectionModal({
         </div>
       }
     >
-      {/* 3 Compact Single-Row Mode Cards without duplicate small badges */}
+      {/* 3 Compact Single-Row Mode Cards */}
       <div className="flex flex-col gap-2.5 sm:gap-3 py-1" id="mode-cards-container">
         {/* Train Mode Card */}
         {hasTrain && (
@@ -137,12 +137,13 @@ export function ModeSelectionModal({
               }
             }}
             id="select-train-mode-card"
-            className={`group flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
+            className={`group flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
               selectedMode === 'train'
                 ? 'bg-indigo-50/90 dark:bg-indigo-950/40 border-indigo-600 dark:border-indigo-500 shadow-sm ring-1 ring-indigo-500/30'
                 : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-600'
             }`}
           >
+            {/* Left Icon */}
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                 selectedMode === 'train'
@@ -153,15 +154,19 @@ export function ModeSelectionModal({
               <BookOpen className="w-5 h-5" />
             </div>
 
+            {/* Title & Description (duplicate small badge removed) */}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                {t('quests.modeTrainTitle')}
+              <div className="flex items-center">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {t('quests.modeTrainTitle')}
+                </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug mt-0.5">
                 {t('quests.modeTrainDesc')}
               </p>
             </div>
 
+            {/* Right radio circle indicator */}
             <div className="shrink-0 pl-1">
               {selectedMode === 'train' ? (
                 <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 animate-in zoom-in-75 duration-150" />
@@ -185,12 +190,13 @@ export function ModeSelectionModal({
               }
             }}
             id="select-test-mode-card"
-            className={`group flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
+            className={`group flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
               selectedMode === 'test'
                 ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 dark:border-amber-500 shadow-sm ring-1 ring-amber-500/30'
                 : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-amber-300 dark:hover:border-amber-600'
             }`}
           >
+            {/* Left Icon */}
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                 selectedMode === 'test'
@@ -201,15 +207,19 @@ export function ModeSelectionModal({
               <Award className="w-5 h-5" />
             </div>
 
+            {/* Title & Description (duplicate small badge removed) */}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                {t('quests.modeTestTitle')}
+              <div className="flex items-center">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {t('quests.modeTestTitle')}
+                </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug mt-0.5">
                 {t('quests.modeTestDesc')}
               </p>
             </div>
 
+            {/* Right radio circle indicator */}
             <div className="shrink-0 pl-1">
               {selectedMode === 'test' ? (
                 <CheckCircle2 className="w-5 h-5 text-amber-500 animate-in zoom-in-75 duration-150" />
@@ -233,12 +243,13 @@ export function ModeSelectionModal({
               }
             }}
             id="select-perfect-mode-card"
-            className={`group flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
+            className={`group flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer select-none active:scale-[0.99] ${
               selectedMode === 'perfect'
                 ? 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-500 dark:border-rose-500 shadow-sm ring-1 ring-rose-500/30'
                 : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-rose-300 dark:hover:border-rose-600'
             }`}
           >
+            {/* Left Icon */}
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                 selectedMode === 'perfect'
@@ -249,15 +260,19 @@ export function ModeSelectionModal({
               <Flame className="w-5 h-5" />
             </div>
 
+            {/* Title & Description (duplicate small badge removed) */}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                {t('quests.modePerfectTitle')}
+              <div className="flex items-center">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {t('quests.modePerfectTitle')}
+                </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug mt-0.5">
                 {t('quests.modePerfectDesc')}
               </p>
             </div>
 
+            {/* Right radio circle indicator */}
             <div className="shrink-0 pl-1">
               {selectedMode === 'perfect' ? (
                 <CheckCircle2 className="w-5 h-5 text-rose-600 dark:text-rose-400 animate-in zoom-in-75 duration-150" />
