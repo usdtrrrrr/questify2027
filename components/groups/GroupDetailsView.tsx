@@ -90,7 +90,8 @@ export function GroupDetailsView({ groupId, isAdmin = false }: GroupDetailsViewP
   }, [groupId, isVi]);
 
   useEffect(() => {
-    fetchGroupDetails();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchGroupDetails();
   }, [fetchGroupDetails]);
 
   if (loading) {

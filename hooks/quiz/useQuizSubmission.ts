@@ -48,7 +48,8 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     perfectResetCount, wrongByQuestion, timerTotalTimeSeconds, lastSavedAnswersRef,
     setQuestions, setAnswers, setEvaluations, setCurrentIndex, setStreak, setBestStreak,
     setFirstTryResults, setWrongByQuestion, setPerfectResetCount, setTotalTimeSeconds,
-    setCurrentAttemptId, currentAttemptIdRef, setActiveMode, setAccessError, setLoading
+    setCurrentAttemptId, currentAttemptIdRef, setActiveMode, setAccessError, setLoading,
+    initialCompletedAt, setIsCompleted
   } = props;
 
   const router = useRouter();
@@ -56,14 +57,15 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [trainFinished, setTrainFinished] = useState(false);
-  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(() => props.initialCompletedAt || null);
+  const [completedAtTime, setCompletedAtTime] = useState<Date | null>(() => initialCompletedAt || null);
   const completedAttemptRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (props.initialCompletedAt && !completedAtTime) {
-      setCompletedAtTime(props.initialCompletedAt);
+    if (initialCompletedAt && !completedAtTime) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCompletedAtTime(initialCompletedAt);
     }
-  }, [props.initialCompletedAt, completedAtTime]);
+  }, [initialCompletedAt, completedAtTime]);
 
   const requestSubmit = useCallback(() => setShowModal(true), []);
 
@@ -71,7 +73,7 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     setShowModal(false);
     setSubmitting(true);
     setSubmitError(null);
-    props.setIsCompleted?.(true);
+    setIsCompleted?.(true);
     setCompletedAtTime(new Date());
     try {
       const effectiveTotalTime = timerTotalTimeSeconds || totalTimeSeconds;
@@ -93,7 +95,7 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
       setSubmitError(e.message || 'An error occurred.');
       setSubmitting(false);
     }
-  }, [testId, answers, currentAttemptId, timerTotalTimeSeconds, totalTimeSeconds, router]);
+  }, [testId, answers, currentAttemptId, timerTotalTimeSeconds, totalTimeSeconds, router, setIsCompleted]);
 
   // Mark attempt as completed on server when train or perfect mode finishes
   useEffect(() => {
@@ -105,7 +107,7 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     const correctCount = Object.values(evaluations).filter(e => e.correct).length;
     const finishDate = new Date();
     setCompletedAtTime(prev => prev || finishDate);
-    props.setIsCompleted?.(true);
+    setIsCompleted?.(true);
 
     const payload: Record<string, any> = {
       status: 'completed',
@@ -128,7 +130,7 @@ export function useQuizSubmission(props: UseQuizSubmissionProps) {
     patchQuestAttempt(currentAttemptId, payload)
       .then(() => { lastSavedAnswersRef.current = JSON.stringify(answers); })
       .catch(err => console.error('Failed to mark attempt as completed:', err));
-  }, [trainFinished, currentAttemptId, activeMode, answers, evaluations, firstTryResults, bestStreak, totalTimeSeconds, perfectResetCount, wrongByQuestion, displayedQuestions.length, lastSavedAnswersRef]);
+  }, [trainFinished, currentAttemptId, activeMode, answers, evaluations, firstTryResults, bestStreak, totalTimeSeconds, perfectResetCount, wrongByQuestion, displayedQuestions.length, lastSavedAnswersRef, setIsCompleted]);
 
   const handlePracticeWrongOnly = useCallback((wrongQuestionIds: string[]) => {
     if (wrongQuestionIds.length === 0) return;

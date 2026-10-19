@@ -1,21 +1,28 @@
-// components/Footer.tsx — Global Application Footer with Legal, Informational, and Assessment Navigation
+// components/Footer.tsx — Global Application Footer reading siteName and footerText from system settings
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Shield, Heart, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useSiteConfig } from '@/hooks/useSiteConfig';
 
 export function Footer() {
   const pathname = usePathname();
   const { locale } = useLanguage();
+  const { config } = useSiteConfig();
   const isVi = locale === 'vi';
 
   // Do not show on active quiz runner screen to avoid distraction
   if (pathname?.startsWith('/quest/') && !pathname.includes('/results')) {
     return null;
   }
+
+  const brandName = config?.siteName?.trim() || 'Questify';
+  const brandInitial = brandName.charAt(0).toUpperCase() || 'Q';
+  const copyrightText =
+    config?.footerText?.trim() ||
+    `© ${new Date().getFullYear()} ${brandName}. All rights reserved.`;
 
   return (
     <footer className="w-full bg-white border-t border-slate-200/80 mt-auto" id="app-global-footer">
@@ -25,14 +32,15 @@ export function Footer() {
           <div className="flex flex-col items-center md:items-start text-center md:text-left gap-2 max-w-md">
             <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight text-slate-900">
               <div className="w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center font-black text-sm">
-                Q
+                {brandInitial}
               </div>
-              <span>Questify</span>
+              <span id="footer-brand-name">{brandName}</span>
             </Link>
             <p className="text-xs text-slate-500 leading-relaxed">
-              {isVi
-                ? 'Nền tảng kiểm tra và rèn luyện kỹ năng số, chứng chỉ tin học chuẩn quốc tế với hệ thống tương tác đa dạng và phân tích thời gian thực.'
-                : 'Next-generation digital literacy assessment and certification training platform with rich interactive question engines.'}
+              {config?.siteTagline?.trim() ||
+                (isVi
+                  ? 'Nền tảng kiểm tra và rèn luyện kỹ năng số, chứng chỉ tin học chuẩn quốc tế với hệ thống tương tác đa dạng và phân tích thời gian thực.'
+                  : 'Next-generation digital literacy assessment and certification training platform with rich interactive question engines.')}
             </p>
           </div>
 
@@ -58,11 +66,15 @@ export function Footer() {
 
         {/* Sub-footer Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-          <div suppressHydrationWarning>
-            © {new Date().getFullYear()} Questify Platform. All rights reserved.
+          <div id="footer-copyright-text" suppressHydrationWarning>
+            {copyrightText}
           </div>
           <div className="flex items-center gap-1">
-            <span>Designed for digital literacy & certification excellence</span>
+            <span>
+              {isVi
+                ? 'Thiết kế cho đào tạo kỹ năng số & đánh giá chứng chỉ chuẩn quốc tế'
+                : 'Designed for digital literacy & certification excellence'}
+            </span>
           </div>
         </div>
       </div>

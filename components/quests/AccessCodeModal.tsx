@@ -13,11 +13,7 @@ export interface AccessCodeModalProps {
   onSuccess?: (testId: string, code: string) => void;
 }
 
-export function AccessCodeModal({
-  isOpen,
-  onClose,
-  onSuccess
-}: AccessCodeModalProps): React.ReactElement {
+export function AccessCodeModal({ isOpen, onClose, onSuccess }: AccessCodeModalProps): React.ReactElement {
   const { t } = useLanguage();
 
   return (

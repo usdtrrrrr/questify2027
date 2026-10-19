@@ -5,8 +5,6 @@ import { Info, AlertTriangle, AlertCircle, CheckCircle, X, ArrowRight } from 'lu
 import Link from 'next/link';
 import { useSiteConfig } from '@/hooks/useSiteConfig';
 
-const subscribe = () => () => {};
-
 function isMessageDismissed(message?: string): boolean {
   if (!message || typeof window === 'undefined') return false;
   const storageKey = `dismissed_announcement_${encodeURIComponent(message.substring(0, 32))}`;
@@ -65,10 +63,11 @@ export function GlobalAnnouncement() {
       btn: 'bg-slate-950 text-white hover:bg-slate-800'
     },
     alert: {
-      bg: 'bg-rose-600 text-white border-rose-700',
+      // Soft rose background instead of solid red
+      bg: 'bg-rose-50 text-rose-900 border-rose-200',
       icon: AlertCircle,
-      badge: 'bg-rose-700/80 text-white',
-      btn: 'bg-white text-rose-700 hover:bg-rose-50'
+      badge: 'bg-rose-100 text-rose-800 border border-rose-200',
+      btn: 'bg-rose-700 text-white hover:bg-rose-800'
     },
     success: {
       bg: 'bg-emerald-600 text-white border-emerald-700',
