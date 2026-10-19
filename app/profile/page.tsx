@@ -1,21 +1,19 @@
 'use client';
 
+import { useState } from 'react';
+import { RotateCcw, Save, Loader2 } from 'lucide-react';
 import { useProfile } from '@/hooks/useProfile';
 import { computeAvatarInitials } from '@/lib/utils/avatar';
 import { ProfileTabsNav, ProfileTabKey } from '@/components/profile/ProfileTabsNav';
 import { ProfileHeroCard } from '@/components/profile/ProfileHeroCard';
-import { 
-  ProfileLoadingState, 
-  ProfileAuthRequiredState, 
-  ProfileFeedbackBanners, 
-  ProfileOverviewHistoryCard 
+import {
+  ProfileLoadingState,
+  ProfileAuthRequiredState,
+  ProfileFeedbackBanners
 } from '@/components/profile/ProfileStatusStates';
 import { ProfileInfoForm } from '@/components/profile/ProfileInfoForm';
 import { PasswordChangeForm } from '@/components/profile/PasswordChangeForm';
-import { RoleCapabilitiesCard } from '@/components/profile/RoleCapabilitiesCard';
 import { ProfileStatsSection } from '@/components/profile/ProfileStatsSection';
-import { RotateCcw, Save, Loader2 } from 'lucide-react';
-import { useState } from 'react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
 export default function ProfilePage() {
@@ -33,6 +31,7 @@ export default function ProfilePage() {
     enrolledGroups,
     email,
     role,
+    credentialType,
     displayName,
     setDisplayName,
     username,
@@ -89,18 +88,21 @@ export default function ProfilePage() {
           username={username}
           email={email}
           role={role}
+          schoolName={schoolName}
+          gradeLevel={gradeLevel}
+          enrolledGroups={enrolledGroups}
         />
 
         {/* Tab Navigation */}
         <ProfileTabsNav activeTab={activeTab} setActiveTab={setActiveTab} />
 
         {/* Feedback Banners */}
-        <ProfileFeedbackBanners 
-          successMessage={successMessage} 
-          errorMessage={errorMessage} 
+        <ProfileFeedbackBanners
+          successMessage={successMessage}
+          errorMessage={errorMessage}
         />
 
-        {/* TAB 1: OVERVIEW */}
+        {/* TAB 1: OVERVIEW (3 metrics + 1 history button, no second history card) */}
         {activeTab === 'overview' && (
           <div className="space-y-6" id="profile-tab-content-overview">
             <ProfileStatsSection
@@ -108,11 +110,10 @@ export default function ProfilePage() {
               userStats={userStats}
               educatorStats={educatorStats}
             />
-            <ProfileOverviewHistoryCard />
           </div>
         )}
 
-        {/* TAB 2: SETTINGS */}
+        {/* TAB 2: SETTINGS (Single Personal Info card + read-only school/class/grade chips) */}
         {activeTab === 'settings' && (
           <form onSubmit={handleSave} className="space-y-6" id="profile-form">
             <ProfileInfoForm
@@ -178,10 +179,11 @@ export default function ProfilePage() {
           </form>
         )}
 
-        {/* TAB 3: SECURITY */}
+        {/* TAB 3: SECURITY (Only password or login-code change form, no capabilities card) */}
         {activeTab === 'security' && (
           <div className="space-y-6" id="profile-tab-content-security">
             <PasswordChangeForm
+              credentialType={credentialType}
               currentPassword={currentPassword}
               setCurrentPassword={setCurrentPassword}
               newPassword={newPassword}
@@ -202,8 +204,6 @@ export default function ProfilePage() {
               handleChangePassword={handleChangePassword}
               handleResetPasswordForm={handleResetPasswordForm}
             />
-
-            <RoleCapabilitiesCard role={role} />
           </div>
         )}
       </div>

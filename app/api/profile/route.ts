@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { MongoUserRepository } from '@/lib/repository/user-repository';
 import { repository, groupRepo } from '@/lib/repository';
+import { resolveAccountCredentialType } from '@/lib/utils/profile-helpers';
 
 const userRepository = new MongoUserRepository();
 
@@ -92,9 +93,30 @@ export async function GET() {
       }
     }
 
+    let rawUser = null;
+    if (userId) {
+      rawUser = await userRepository.findById(userId);
+    }
+    if (!rawUser && userEmail) {
+      rawUser = await userRepository.findByEmail(userEmail);
+    }
+
+    const credentialType = resolveAccountCredentialType({
+      role: userRole,
+      sessionAuthType: (session.user as any).authType || null,
+      email: user.email,
+      username: user.username,
+      hasLoginCode: Boolean(rawUser?.loginCodeHash || rawUser?.pinHash),
+      hasPassword: Boolean(rawUser?.passwordHash)
+    });
+
     return NextResponse.json({
       success: true,
-      profile: user,
+      profile: {
+        ...user,
+        credentialType
+      },
+      credentialType,
       userStats,
       educatorStats,
       enrolledGroups

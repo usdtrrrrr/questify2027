@@ -29,7 +29,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
     <>
       {/* Role 'user' Compact Stats Card */}
       {role === 'user' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm mb-6" id="user-stats-card">
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm" id="user-stats-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
@@ -45,7 +45,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
             <Link
               href="/results/history"
               id="user-stats-view-history-link"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-xl transition-colors self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-3.5 py-2 rounded-xl transition-colors self-start sm:self-auto"
             >
               <span>{t('profile.viewFullHistoryBtn')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
 
       {/* Role 'educator' Compact Stats Card */}
       {role === 'educator' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm mb-6" id="educator-stats-card">
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm" id="educator-stats-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-warning/10 text-warning flex items-center justify-center font-bold">
@@ -139,14 +139,24 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 </p>
               </div>
             </div>
-            <Link
-              href="/admin/tests"
-              id="educator-stats-manage-tests-link"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-warning hover:text-warning/90 bg-warning/10 hover:bg-warning/20 px-3 py-1.5 rounded-xl transition-colors self-start sm:self-auto"
-            >
-              <span>{t('profile.manageTestsBtn')}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <Link
+                href="/results/history"
+                id="user-stats-view-history-link"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>{t('profile.viewFullHistoryBtn')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/admin/tests"
+                id="educator-stats-manage-tests-link"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-warning hover:text-warning/90 bg-warning/10 hover:bg-warning/20 px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>{t('profile.manageTestsBtn')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
           {educatorStats && educatorStats.totalTestsCreated > 0 ? (
@@ -190,11 +200,15 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-semibold text-slate-500">{t('profile.mostAttemptedTest')}</div>
-                  <div className="text-sm font-black text-ink leading-snug mt-0.5 truncate" title={educatorStats.mostAttemptedAssessment?.title || 'None'} id="stat-most-attempted-value">
+                  <div
+                    className="text-sm font-black text-ink leading-snug mt-0.5 truncate"
+                    title={educatorStats.mostAttemptedAssessment?.title || t('profile.noAttemptsYet')}
+                    id="stat-most-attempted-value"
+                  >
                     {educatorStats.mostAttemptedAssessment?.title || t('profile.noAttemptsYet')}
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
-                    {educatorStats.mostAttemptedAssessment 
+                    {educatorStats.mostAttemptedAssessment
                       ? t('profile.completedSubmissions', { count: educatorStats.mostAttemptedAssessment.attemptCount })
                       : t('profile.awaitingSubmissions')}
                   </div>
@@ -223,7 +237,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
 
       {/* Role 'admin' Compact Dual Stats Card */}
       {role === 'admin' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm mb-6" id="admin-stats-card">
+        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm" id="admin-stats-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold">
@@ -236,11 +250,19 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
                 <p className="text-xs text-slate-500">{t('profile.adminOverviewSubtitle')}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <Link
+                href="/results/history"
+                id="user-stats-view-history-link"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>{t('profile.viewFullHistoryBtn')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
               <Link
                 href="/admin/users"
                 id="admin-stats-manage-users-link"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:text-accent/90 bg-accent/10 hover:bg-accent/20 px-3 py-1.5 rounded-xl transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:text-accent/90 bg-accent/10 hover:bg-accent/20 px-3.5 py-2 rounded-xl transition-colors"
               >
                 <span>{t('profile.userManagerBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -248,7 +270,7 @@ export function ProfileStatsSection({ role, userStats, educatorStats }: ProfileS
               <Link
                 href="/admin/tests"
                 id="admin-stats-manage-tests-link"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-xl transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-ink bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-colors"
               >
                 <span>{t('profile.testsBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

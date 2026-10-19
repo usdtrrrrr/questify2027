@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { adminClientCache } from '@/lib/cache/adminClientCache';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import {
+  resolveAccountCredentialType,
+  type AccountCredentialType
+} from '@/lib/utils/profile-helpers';
 
 export interface UserStatsData {
   totalAttempts: number;
@@ -44,6 +49,7 @@ export interface EnrolledGroup {
 
 interface CachedProfilePayload {
   profile: any;
+  credentialType?: AccountCredentialType;
   userStats?: UserStatsData | null;
   educatorStats?: EducatorStatsData | null;
   enrolledGroups?: EnrolledGroup[];
@@ -53,6 +59,7 @@ const PROFILE_CACHE_KEY = 'user:profile:current';
 
 export function useProfileData() {
   const { data: session, status: authStatus, update: updateSession } = useSession();
+  const { t } = useLanguage();
 
   const cached = adminClientCache.getData<CachedProfilePayload>(PROFILE_CACHE_KEY);
 
@@ -69,6 +76,17 @@ export function useProfileData() {
   // Read-only account credentials from session/profile
   const [email, setEmail] = useState(() => cached?.profile?.email || '');
   const [role, setRole] = useState(() => cached?.profile?.role || 'user');
+  const [credentialType, setCredentialType] = useState<AccountCredentialType>(
+    () =>
+      cached?.credentialType ||
+      cached?.profile?.credentialType ||
+      resolveAccountCredentialType({
+        role: cached?.profile?.role || (session?.user as any)?.role,
+        sessionAuthType: (session?.user as any)?.authType || null,
+        email: cached?.profile?.email || session?.user?.email,
+        username: cached?.profile?.username || (session?.user as any)?.username
+      })
+  );
 
   // Form fields
   const [displayName, setDisplayName] = useState(() => cached?.profile?.displayName || '');
@@ -88,7 +106,7 @@ export function useProfileData() {
     bio: cached?.profile?.bio || ''
   }));
 
-  // Password change form state
+  // Password / Login Code change form state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -114,9 +132,22 @@ export function useProfileData() {
             if (isMounted) {
               const p = cachedEntry.profile;
               if (p) {
-                setEmail(p.email || session?.user?.email || '');
-                setUsername(p.username || (session?.user as any)?.username || '');
-                setRole(p.role || (session?.user as any)?.role || 'user');
+                const resolvedEmail = p.email || session?.user?.email || '';
+                const resolvedUsername = p.username || (session?.user as any)?.username || '';
+                const resolvedRole = p.role || (session?.user as any)?.role || 'user';
+                setEmail(resolvedEmail);
+                setUsername(resolvedUsername);
+                setRole(resolvedRole);
+                setCredentialType(
+                  cachedEntry.credentialType ||
+                    p.credentialType ||
+                    resolveAccountCredentialType({
+                      role: resolvedRole,
+                      sessionAuthType: (session?.user as any)?.authType || null,
+                      email: resolvedEmail,
+                      username: resolvedUsername
+                    })
+                );
                 setDisplayName(p.displayName || '');
                 setGradeLevel(p.gradeLevel || '');
                 setSchoolName(p.schoolName || '');
@@ -142,21 +173,36 @@ export function useProfileData() {
         try {
           const res = await fetch('/api/profile');
           if (!res.ok) {
-            throw new Error('Failed to load profile');
+            throw new Error(t('profile.errLoadProfile'));
           }
           const data = await res.json();
           if (data.success && data.profile && isMounted) {
             const p = data.profile;
+            const resolvedEmail = p.email || session?.user?.email || '';
+            const resolvedUsername = p.username || (session?.user as any)?.username || '';
+            const resolvedRole = p.role || (session?.user as any)?.role || 'user';
+            const resolvedCredType: AccountCredentialType =
+              data.credentialType ||
+              p.credentialType ||
+              resolveAccountCredentialType({
+                role: resolvedRole,
+                sessionAuthType: (session?.user as any)?.authType || null,
+                email: resolvedEmail,
+                username: resolvedUsername
+              });
+
             adminClientCache.set(PROFILE_CACHE_KEY, {
               profile: p,
+              credentialType: resolvedCredType,
               userStats: data.userStats || null,
               educatorStats: data.educatorStats || null,
               enrolledGroups: Array.isArray(data.enrolledGroups) ? data.enrolledGroups : []
             });
 
-            setEmail(p.email || session?.user?.email || '');
-            setUsername(p.username || (session?.user as any)?.username || '');
-            setRole(p.role || (session?.user as any)?.role || 'user');
+            setEmail(resolvedEmail);
+            setUsername(resolvedUsername);
+            setRole(resolvedRole);
+            setCredentialType(resolvedCredType);
             setDisplayName(p.displayName || '');
             setGradeLevel(p.gradeLevel || '');
             setSchoolName(p.schoolName || '');
@@ -185,7 +231,7 @@ export function useProfileData() {
         } catch (err: any) {
           console.error('Error fetching profile:', err);
           if (isMounted) {
-            setErrorMessage(err.message || 'Error loading profile details');
+            setErrorMessage(err.message || t('profile.errLoadProfile'));
           }
         } finally {
           if (isMounted) setLoading(false);
@@ -198,7 +244,7 @@ export function useProfileData() {
     return () => {
       isMounted = false;
     };
-  }, [authStatus, session]);
+  }, [authStatus, session, t]);
 
   const hasChanges =
     displayName !== initialData.displayName ||
@@ -242,8 +288,6 @@ export function useProfileData() {
         payload.gradeLevel = gradeLevel.trim();
         payload.schoolName = schoolName.trim();
         if (bio.trim()) payload.bio = bio.trim();
-      } else {
-        // user (student) role: strictly cannot modify group, schoolName, or gradeLevel
       }
 
       const res = await fetch('/api/profile', {
@@ -257,7 +301,7 @@ export function useProfileData() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to save profile');
+        throw new Error(data.error || t('profile.saveError'));
       }
 
       const updated = data.profile;
@@ -279,12 +323,12 @@ export function useProfileData() {
 
       adminClientCache.set(PROFILE_CACHE_KEY, {
         profile: updated,
+        credentialType,
         userStats,
         educatorStats,
         enrolledGroups
       });
 
-      // Update client session state
       if (updateSession) {
         await updateSession({
           displayName: updated.displayName,
@@ -293,13 +337,13 @@ export function useProfileData() {
         });
       }
 
-      setSuccessMessage('Profile saved successfully!');
+      setSuccessMessage(t('profile.saveSuccess'));
       setTimeout(() => {
         setSuccessMessage(null);
       }, 4000);
     } catch (err: any) {
       console.error('Save profile error:', err);
-      setErrorMessage(err.message || 'Failed to update profile. Please try again.');
+      setErrorMessage(err.message || t('profile.saveError'));
     } finally {
       setSaving(false);
     }
@@ -310,29 +354,52 @@ export function useProfileData() {
     setPasswordError(null);
     setPasswordSuccess(null);
 
-    if (!currentPassword) {
-      setPasswordError('Please enter your current password.');
+    const isLoginCode = credentialType === 'login-code';
+
+    if (!currentPassword.trim()) {
+      setPasswordError(
+        isLoginCode ? t('profile.errCurrentCodeRequired') : t('profile.errCurrentPasswordRequired')
+      );
       return;
     }
 
-    if (!newPassword) {
-      setPasswordError('Please enter a new password.');
+    if (!newPassword.trim()) {
+      setPasswordError(
+        isLoginCode ? t('profile.errNewCodeRequired') : t('profile.errNewPasswordRequired')
+      );
       return;
     }
 
-    if (newPassword.length < 6) {
-      setPasswordError('New password must be at least 6 characters long.');
-      return;
-    }
+    if (isLoginCode) {
+      const cleanCurrent = currentPassword.trim().toUpperCase();
+      const cleanNew = newPassword.trim().toUpperCase();
+      const cleanConfirm = confirmPassword.trim().toUpperCase();
 
-    if (newPassword !== confirmPassword) {
-      setPasswordError('New password and confirmation do not match.');
-      return;
-    }
-
-    if (currentPassword === newPassword) {
-      setPasswordError('New password must be different from your current password.');
-      return;
+      if (!/^[A-Z0-9]{6}$/.test(cleanNew)) {
+        setPasswordError(t('profile.errCodeFormat'));
+        return;
+      }
+      if (cleanNew !== cleanConfirm) {
+        setPasswordError(t('profile.errCodeMismatch'));
+        return;
+      }
+      if (cleanCurrent === cleanNew) {
+        setPasswordError(t('profile.errCodeSameAsCurrent'));
+        return;
+      }
+    } else {
+      if (newPassword.length < 6) {
+        setPasswordError(t('profile.errPasswordMinLength'));
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setPasswordError(t('profile.errPasswordMismatch'));
+        return;
+      }
+      if (currentPassword === newPassword) {
+        setPasswordError(t('profile.errPasswordSameAsCurrent'));
+        return;
+      }
     }
 
     try {
@@ -346,16 +413,21 @@ export function useProfileData() {
         body: JSON.stringify({
           currentPassword,
           newPassword,
-          confirmPassword
+          confirmPassword,
+          credentialType
         })
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to update password.');
+        throw new Error(
+          data.error || (isLoginCode ? t('profile.loginCodeError') : t('profile.passwordError'))
+        );
       }
 
-      setPasswordSuccess('Password updated successfully!');
+      setPasswordSuccess(
+        isLoginCode ? t('profile.loginCodeSuccess') : t('profile.passwordSuccess')
+      );
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -363,8 +435,10 @@ export function useProfileData() {
         setPasswordSuccess(null);
       }, 5000);
     } catch (err: any) {
-      console.error('Password change error:', err);
-      setPasswordError(err.message || 'Failed to update password. Please verify your current password.');
+      console.error('Credential change error:', err);
+      setPasswordError(
+        err.message || (isLoginCode ? t('profile.loginCodeError') : t('profile.passwordError'))
+      );
     } finally {
       setPasswordUpdating(false);
     }
@@ -391,6 +465,7 @@ export function useProfileData() {
     enrolledGroups,
     email,
     role,
+    credentialType,
     displayName,
     setDisplayName,
     username,
@@ -406,7 +481,6 @@ export function useProfileData() {
     hasChanges,
     handleReset,
     handleSave,
-    // Password change fields
     currentPassword,
     setCurrentPassword,
     newPassword,

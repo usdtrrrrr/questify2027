@@ -2,8 +2,10 @@
 
 import { KeyRound, Lock, Key, Eye, EyeOff, CheckCircle2, AlertCircle, X, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import type { AccountCredentialType } from '@/lib/utils/profile-helpers';
 
 interface PasswordChangeFormProps {
+  credentialType?: AccountCredentialType;
   currentPassword: string;
   setCurrentPassword: (val: string) => void;
   newPassword: string;
@@ -26,6 +28,7 @@ interface PasswordChangeFormProps {
 }
 
 export function PasswordChangeForm({
+  credentialType = 'password',
   currentPassword,
   setCurrentPassword,
   newPassword,
@@ -47,9 +50,18 @@ export function PasswordChangeForm({
   handleResetPasswordForm
 }: PasswordChangeFormProps) {
   const { t } = useLanguage();
+  const isLoginCode = credentialType === 'login-code';
+
+  const normalizedNew = isLoginCode ? newPassword.trim().toUpperCase() : newPassword;
+  const normalizedConfirm = isLoginCode ? confirmPassword.trim().toUpperCase() : confirmPassword;
+  const isMatching = Boolean(normalizedNew && normalizedConfirm && normalizedNew === normalizedConfirm);
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm" id="change-password-card">
+    <div
+      className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm"
+      id="change-password-card"
+      data-credential-type={credentialType}
+    >
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
@@ -57,23 +69,25 @@ export function PasswordChangeForm({
           </div>
           <div>
             <h2 className="text-base font-black text-slate-900" id="change-password-heading">
-              {t('profile.changePasswordHeading')}
+              {isLoginCode ? t('profile.changeLoginCodeHeading') : t('profile.changePasswordHeading')}
             </h2>
-            <p className="text-xs text-slate-500">{t('profile.changePasswordSubtitle')}</p>
+            <p className="text-xs text-slate-500">
+              {isLoginCode ? t('profile.changeLoginCodeSubtitle') : t('profile.changePasswordSubtitle')}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Password Feedback Alerts */}
+      {/* Feedback Alerts */}
       {passwordSuccess && (
-        <div 
+        <div
           className="p-4 mb-5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-medium flex items-center gap-2.5 shadow-2xs"
           id="password-success-alert"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
           <span className="flex-1">{passwordSuccess}</span>
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={() => setPasswordSuccess(null)}
             className="p-1 hover:bg-emerald-100 rounded-lg text-emerald-600 cursor-pointer transition-colors"
           >
@@ -83,14 +97,14 @@ export function PasswordChangeForm({
       )}
 
       {passwordError && (
-        <div 
+        <div
           className="p-4 mb-5 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-medium flex items-center gap-2.5 shadow-2xs"
           id="password-error-alert"
         >
           <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
           <span className="flex-1">{passwordError}</span>
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={() => setPasswordError(null)}
             className="p-1 hover:bg-rose-100 rounded-lg text-rose-600 cursor-pointer transition-colors"
           >
@@ -100,86 +114,110 @@ export function PasswordChangeForm({
       )}
 
       <div className="space-y-4" id="password-change-fields">
-        {/* Current Password */}
+        {/* Current Password / Current Login Code */}
         <div>
-          <label 
+          <label
             htmlFor="current-password-input"
             className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
           >
-            {t('profile.currentPasswordLabel')}
+            {isLoginCode ? t('profile.currentLoginCodeLabel') : t('profile.currentPasswordLabel')}
           </label>
           <div className="relative">
             <input
               type={showCurrentPassword ? 'text' : 'password'}
               id="current-password-input"
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder={t('profile.currentPasswordPlaceholder')}
+              maxLength={isLoginCode ? 6 : undefined}
+              onChange={(e) =>
+                setCurrentPassword(
+                  isLoginCode
+                    ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                    : e.target.value
+                )
+              }
+              placeholder={
+                isLoginCode
+                  ? t('profile.currentLoginCodePlaceholder')
+                  : t('profile.currentPasswordPlaceholder')
+              }
               autoComplete="current-password"
-              className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10"
+              className={`w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10 ${
+                isLoginCode ? 'font-mono tracking-widest uppercase' : ''
+              }`}
             />
             <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <button
               type="button"
               onClick={() => setShowCurrentPassword(!showCurrentPassword)}
               className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
-              aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+              aria-label={showCurrentPassword ? t('profile.hidePasswordAria') : t('profile.showPasswordAria')}
             >
               {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            {t('profile.currentPasswordDesc')}
+            {isLoginCode ? t('profile.currentLoginCodeDesc') : t('profile.currentPasswordDesc')}
           </p>
         </div>
 
-        {/* New Password & Confirm Grid */}
+        {/* New Password / New Login Code & Confirm Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          {/* New Password */}
           <div>
-            <label 
+            <label
               htmlFor="new-password-input"
               className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
             >
-              {t('profile.newPasswordLabel')}
+              {isLoginCode ? t('profile.newLoginCodeLabel') : t('profile.newPasswordLabel')}
             </label>
             <div className="relative">
               <input
                 type={showNewPassword ? 'text' : 'password'}
                 id="new-password-input"
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t('profile.newPasswordPlaceholder')}
+                maxLength={isLoginCode ? 6 : undefined}
+                onChange={(e) =>
+                  setNewPassword(
+                    isLoginCode
+                      ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                      : e.target.value
+                  )
+                }
+                placeholder={
+                  isLoginCode
+                    ? t('profile.newLoginCodePlaceholder')
+                    : t('profile.newPasswordPlaceholder')
+                }
                 autoComplete="new-password"
-                className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10"
+                className={`w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10 ${
+                  isLoginCode ? 'font-mono tracking-widest uppercase' : ''
+                }`}
               />
               <Key className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
-                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                aria-label={showNewPassword ? t('profile.hidePasswordAria') : t('profile.showPasswordAria')}
               >
                 {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              {t('profile.newPasswordDesc')}
+              {isLoginCode ? t('profile.newLoginCodeDesc') : t('profile.newPasswordDesc')}
             </p>
           </div>
 
-          {/* Confirm New Password */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label 
+              <label
                 htmlFor="confirm-password-input"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700"
               >
-                {t('profile.confirmPasswordLabel')}
+                {isLoginCode ? t('profile.confirmLoginCodeLabel') : t('profile.confirmPasswordLabel')}
               </label>
               {newPassword && confirmPassword && (
-                <span className={`text-[10px] font-bold ${newPassword === confirmPassword ? 'text-emerald-600' : 'text-rose-600'}`}>
-                  {newPassword === confirmPassword ? '✓ Match' : '✗ Mismatch'}
+                <span className={`text-[10px] font-bold ${isMatching ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {isMatching ? t('profile.passwordMatch') : t('profile.passwordMismatch')}
                 </span>
               )}
             </div>
@@ -188,28 +226,41 @@ export function PasswordChangeForm({
                 type={showConfirmPassword ? 'text' : 'password'}
                 id="confirm-password-input"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t('profile.confirmPasswordPlaceholder')}
+                maxLength={isLoginCode ? 6 : undefined}
+                onChange={(e) =>
+                  setConfirmPassword(
+                    isLoginCode
+                      ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                      : e.target.value
+                  )
+                }
+                placeholder={
+                  isLoginCode
+                    ? t('profile.confirmLoginCodePlaceholder')
+                    : t('profile.confirmPasswordPlaceholder')
+                }
                 autoComplete="new-password"
-                className="w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10"
+                className={`w-full px-3.5 py-2.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all pl-9 pr-10 ${
+                  isLoginCode ? 'font-mono tracking-widest uppercase' : ''
+                }`}
               />
               <Key className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
-                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                aria-label={showConfirmPassword ? t('profile.hidePasswordAria') : t('profile.showPasswordAria')}
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              {t('profile.confirmPasswordDesc')}
+              {isLoginCode ? t('profile.confirmLoginCodeDesc') : t('profile.confirmPasswordDesc')}
             </p>
           </div>
         </div>
 
-        {/* Password Action Buttons */}
+        {/* Action Buttons */}
         <div className="flex items-center justify-between pt-3 border-t border-slate-100">
           {(currentPassword || newPassword || confirmPassword) && (
             <button
@@ -236,12 +287,16 @@ export function PasswordChangeForm({
             {passwordUpdating ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>{t('profile.updatingPasswordBtn')}</span>
+                <span>
+                  {isLoginCode ? t('profile.updatingLoginCodeBtn') : t('profile.updatingPasswordBtn')}
+                </span>
               </>
             ) : (
               <>
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>{t('profile.updatePasswordBtn')}</span>
+                <span>
+                  {isLoginCode ? t('profile.updateLoginCodeBtn') : t('profile.updatePasswordBtn')}
+                </span>
               </>
             )}
           </button>

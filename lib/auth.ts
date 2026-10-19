@@ -106,6 +106,7 @@ export const authOptions: NextAuthOptions = {
               status,
               displayName: displayName,
               avatarInitials: avatarInitials,
+              authType: 'student-code'
             };
           }
 
@@ -151,6 +152,7 @@ export const authOptions: NextAuthOptions = {
             status,
             displayName: displayName,
             avatarInitials: avatarInitials,
+            authType: 'password'
           };
         } catch (err: any) {
           if (err?.message?.startsWith('AccountSuspended:') || err?.message?.startsWith('AccountInactive:')) {
@@ -171,6 +173,7 @@ export const authOptions: NextAuthOptions = {
         token.username = (user as any).username;
         token.displayName = (user as any).displayName;
         token.avatarInitials = (user as any).avatarInitials;
+        token.authType = (user as any).authType || 'password';
       }
       if (trigger === "update" && session) {
         if (session.username !== undefined) token.username = session.username;
@@ -215,6 +218,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).username = token.username;
         (session.user as any).displayName = token.displayName;
         (session.user as any).avatarInitials = token.avatarInitials;
+        (session.user as any).authType = token.authType;
       }
       return session;
     }

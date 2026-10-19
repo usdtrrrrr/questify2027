@@ -1,24 +1,3 @@
-/**
- * ============================================================================
- * Component: ProfileDashboard
- * Description: Profile Dashboard component featuring a Chipped & Tinted design
- *              paradigm. Displays user identity, role-specific metrics (Assessments,
- *              Students, Submissions/Runs), interactive navigation tabs, and quick
- *              action controls with tactile physical feedback and smooth elevation.
- *
- * Design Specifications:
- * - Architecture: Borderless standalone card blocks with subtle tinted backgrounds.
- * - Palette: Chipped & Tinted styling (bg-gray-50 secondary cards, 10-15% opacity circular icon badges).
- * - Typography: Geometric monospace numbers (font-mono) for high-scannability metrics.
- * - Motion & Feedback:
- *   - Hover lift: transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg
- *   - Tab transitions: transition-colors duration-200
- *   - Physical button tap: active:scale-95 transition-transform
- *
- * @module components/ProfileDashboard
- * ============================================================================
- */
-
 'use client';
 
 import React, { useState } from 'react';
@@ -36,13 +15,15 @@ import {
   Shield,
   Sparkles,
   BarChart2,
-  GraduationCap
+  GraduationCap,
+  School
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useProfile } from '@/hooks/useProfile';
 import { UserRoleBadge } from '@/components/UserRoleBadge';
 import { computeAvatarInitials } from '@/lib/utils/avatar';
-import type { UserStatsData, EducatorStatsData } from '@/hooks/useProfileData';
+import { isRealUserEmail } from '@/lib/utils/profile-helpers';
+import type { UserStatsData, EducatorStatsData, EnrolledGroup } from '@/hooks/useProfileData';
 
 export interface ProfileDashboardProps {
   role?: string;
@@ -51,21 +32,24 @@ export interface ProfileDashboardProps {
   displayName?: string;
   username?: string;
   email?: string;
+  schoolName?: string;
+  enrolledGroups?: EnrolledGroup[];
   activeTab?: 'overview' | 'settings' | 'security';
   onTabChange?: (tab: 'overview' | 'settings' | 'security') => void;
 }
 
 export function ProfileDashboard(props: ProfileDashboardProps) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const profileHook = useProfile();
 
-  // Prefer props if provided, fallback to useProfile hook data
   const role = props.role ?? profileHook.role ?? 'user';
   const userStats = props.userStats !== undefined ? props.userStats : profileHook.userStats;
   const educatorStats = props.educatorStats !== undefined ? props.educatorStats : profileHook.educatorStats;
   const displayName = props.displayName ?? profileHook.displayName ?? '';
   const username = props.username ?? profileHook.username ?? '';
   const email = props.email ?? profileHook.email ?? '';
+  const schoolName = props.schoolName ?? profileHook.schoolName ?? '';
+  const enrolledGroups = props.enrolledGroups ?? profileHook.enrolledGroups ?? [];
 
   const [internalTab, setInternalTab] = useState<'overview' | 'settings' | 'security'>('overview');
   const currentTab = props.activeTab ?? internalTab;
@@ -79,18 +63,23 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
   };
 
   const previewInitials = computeAvatarInitials(displayName, email);
+  const showEmail = isRealUserEmail(email, username);
+  const classNames = enrolledGroups
+    .map((g) => g.name?.trim())
+    .filter((name): name is string => Boolean(name));
+  const resolvedSchool =
+    schoolName.trim() ||
+    enrolledGroups.find((g) => g.schoolName?.trim())?.schoolName?.trim() ||
+    '';
 
   return (
     <div className="w-full space-y-6" id="profile-dashboard-root">
-      {/* User Identity Header Card - Borderless & Chipped */}
-      <div 
+      {/* User Identity Header Card */}
+      <div
         className="rounded-3xl bg-white p-6 sm:p-8 shadow-sm relative overflow-hidden"
         id="profile-hero-card"
       >
-        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-56 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 relative z-10">
-          {/* Avatar with derived initials */}
           <div className="relative group">
             <div
               id="profile-avatar-circle"
@@ -103,33 +92,47 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
             </div>
           </div>
 
-          {/* User Info */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
               <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight truncate" id="profile-heading">
-                {displayName || username || email.split('@')[0] || 'User Profile'}
+                {displayName || username || (showEmail && email ? email.split('@')[0] : t('profile.defaultUserName'))}
               </h1>
               <UserRoleBadge role={role} />
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-neutral-500 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-neutral-500 font-medium">
               {username && (
-                <span className="flex items-center gap-1 font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
+                <span className="flex items-center gap-1 font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg">
                   <span>@{username}</span>
                 </span>
               )}
-              {email && (
+              {showEmail && (
                 <p className="flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-neutral-400" />
                   <span className="truncate">{email}</span>
                 </p>
+              )}
+              {classNames.map((clsName) => (
+                <span
+                  key={clsName}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold"
+                >
+                  <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>{clsName}</span>
+                </span>
+              ))}
+              {resolvedSchool && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold">
+                  <School className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>{resolvedSchool}</span>
+                </span>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Navigation Tabs - transition-colors duration-200 & active:scale-95 */}
-      <div 
+      {/* Navigation Tabs */}
+      <div
         className="flex items-center gap-2 sm:gap-3 p-1.5 bg-gray-50 rounded-2xl overflow-x-auto no-scrollbar shadow-xs"
         id="profile-tabs-nav"
       >
@@ -144,7 +147,7 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span>{locale === 'vi' ? 'Tổng quan' : 'Overview'}</span>
+          <span>{t('profile.tabOverview')}</span>
         </button>
 
         <button
@@ -158,7 +161,7 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
           }`}
         >
           <User className="w-4 h-4" />
-          <span>{locale === 'vi' ? 'Cài đặt' : 'Settings'}</span>
+          <span>{t('profile.tabSettings')}</span>
         </button>
 
         <button
@@ -172,16 +175,14 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
           }`}
         >
           <Shield className="w-4 h-4" />
-          <span>{locale === 'vi' ? 'Bảo mật' : 'Security'}</span>
+          <span>{t('profile.tabSecurity')}</span>
         </button>
       </div>
 
-      {/* Overview Content Area */}
+      {/* Overview Content Area (3 stats + single history button) */}
       {currentTab === 'overview' && (
         <div className="space-y-6" id="profile-tab-content-overview">
-          {/* Main Stats Block - Borderless with Chipped & Tinted Stat Cards */}
           <div className="rounded-3xl bg-white p-6 sm:p-7 shadow-sm" id="profile-stats-container">
-            {/* Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-neutral-100">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
@@ -211,8 +212,16 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                 </div>
               </div>
 
-              {/* Action Buttons for Role */}
-              <div className="flex items-center gap-2 self-start sm:self-auto">
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <Link
+                  href="/results/history"
+                  id="user-stats-view-history-link"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-500/15 hover:bg-blue-500/20 px-3.5 py-2 rounded-xl transition-colors active:scale-95 transition-transform"
+                >
+                  <span>{t('profile.viewFullHistoryBtn')}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+
                 {role === 'admin' && (
                   <>
                     <Link
@@ -226,7 +235,7 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                     <Link
                       href="/admin/tests"
                       id="admin-stats-manage-tests-link"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-500/15 hover:bg-blue-500/20 px-3.5 py-2 rounded-xl transition-colors active:scale-95 transition-transform"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-colors active:scale-95 transition-transform"
                     >
                       <span>{t('profile.testsBtn')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -244,28 +253,14 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
-
-                {role === 'user' && (
-                  <Link
-                    href="/results/history"
-                    id="user-stats-view-history-link"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-500/15 hover:bg-blue-500/20 px-3.5 py-2 rounded-xl transition-colors active:scale-95 transition-transform"
-                  >
-                    <span>{t('profile.viewFullHistoryBtn')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                )}
               </div>
             </div>
 
-            {/* Chipped & Tinted Standalone Stat Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" id="profile-stats-grid">
-              {/* CARD 1: BÀI THI (Assessments / Authored Tests) - Cam / Orange / Amber */}
               <div
                 className="p-5 rounded-2xl bg-gray-50 border-0 flex items-start gap-4 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-default"
                 id="admin-stat-tests-created"
               >
-                {/* Circular tinted icon wrapper with 10-15% opacity */}
                 <div className="w-12 h-12 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center flex-shrink-0">
                   <BookOpen className="w-6 h-6 text-amber-600" />
                 </div>
@@ -289,12 +284,10 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                 </div>
               </div>
 
-              {/* CARD 2: HỌC SINH (Students / Pass Rate) - Xanh dương / Blue */}
               <div
                 className="p-5 rounded-2xl bg-gray-50 border-0 flex items-start gap-4 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-default"
                 id="admin-stat-distinct-students"
               >
-                {/* Circular tinted icon wrapper with 10-15% opacity */}
                 <div className="w-12 h-12 rounded-full bg-blue-500/15 text-blue-600 flex items-center justify-center flex-shrink-0">
                   {role === 'user' ? (
                     <TrendingUp className="w-6 h-6 text-blue-600" />
@@ -322,12 +315,10 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                 </div>
               </div>
 
-              {/* CARD 3: LƯỢT THI (Submissions / Personal Attempts / Average Score) - Xanh lá / Green */}
               <div
                 className="p-5 rounded-2xl bg-gray-50 border-0 flex items-start gap-4 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg cursor-default"
                 id="admin-stat-personal-attempts"
               >
-                {/* Circular tinted icon wrapper with 10-15% opacity */}
                 <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center flex-shrink-0">
                   {role === 'user' ? (
                     <Target className="w-6 h-6 text-emerald-600" />
@@ -355,32 +346,6 @@ export function ProfileDashboard(props: ProfileDashboardProps) {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Learning History Call to Action Card - Borderless & Chipped */}
-          <div
-            className="p-6 rounded-3xl bg-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-            id="profile-history-cta-card"
-          >
-            <div className="space-y-1">
-              <h2 className="text-base sm:text-lg font-bold text-neutral-900">
-                {locale === 'vi' ? 'Lịch sử học tập' : 'Learning History'}
-              </h2>
-              <p className="text-xs sm:text-sm text-neutral-500 font-medium">
-                {t('profile.learningActivityDesc') ||
-                  (locale === 'vi'
-                    ? 'Xem lại toàn bộ kết quả bài kiểm tra và tiến độ luyện tập của bạn.'
-                    : 'Review all your past assessment attempts, scores, and practice progress.')}
-              </p>
-            </div>
-            <Link
-              href="/results/history"
-              id="profile-overview-history-link"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
-            >
-              <span>{t('history.title')}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
         </div>
       )}

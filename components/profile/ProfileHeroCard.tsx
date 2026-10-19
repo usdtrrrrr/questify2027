@@ -1,7 +1,10 @@
 'use client';
 
-import { User, Mail } from 'lucide-react';
+import { User, Mail, Users, School } from 'lucide-react';
 import { UserRoleBadge } from '@/components/UserRoleBadge';
+import { isRealUserEmail } from '@/lib/utils/profile-helpers';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import type { EnrolledGroupInfo } from '@/components/profile/ProfileInfoForm';
 
 interface ProfileHeroCardProps {
   previewInitials: string;
@@ -9,6 +12,9 @@ interface ProfileHeroCardProps {
   username: string;
   email: string;
   role: string;
+  schoolName?: string;
+  gradeLevel?: string;
+  enrolledGroups?: EnrolledGroupInfo[];
 }
 
 export function ProfileHeroCard({
@@ -16,17 +22,37 @@ export function ProfileHeroCard({
   displayName,
   username,
   email,
-  role
+  role,
+  schoolName = '',
+  enrolledGroups = []
 }: ProfileHeroCardProps) {
+  const { t } = useLanguage();
+
+  const showEmail = isRealUserEmail(email, username);
+  const classNames = enrolledGroups
+    .map((g) => g.name?.trim())
+    .filter((name): name is string => Boolean(name));
+  const resolvedSchool =
+    schoolName.trim() ||
+    enrolledGroups.find((g) => g.schoolName?.trim())?.schoolName?.trim() ||
+    '';
+
+  const fallbackTitle =
+    displayName ||
+    username ||
+    (showEmail && email ? email.split('@')[0] : t('profile.defaultUserName'));
+
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6 relative overflow-hidden" id="profile-hero-card">
-      <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-      
+    <div
+      className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm mb-6 relative overflow-hidden"
+      id="profile-hero-card"
+    >
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 relative z-10">
         {/* Avatar Circle with Derived Initials */}
-        <div className="relative group">
-          <div 
+        <div className="relative group shrink-0">
+          <div
             id="profile-avatar-circle"
+            aria-label={t('profile.avatarCircle')}
             className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary text-white flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md ring-4 ring-primary/10"
           >
             {previewInitials}
@@ -36,24 +62,57 @@ export function ProfileHeroCard({
           </div>
         </div>
 
-        {/* User Title & Info */}
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
-            <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight" id="profile-heading">
-              {displayName || username || email.split('@')[0]}
+        {/* User Identity: Name, Single Role Badge, @username, Real Email, Class & School Chips */}
+        <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1
+              className="text-2xl sm:text-3xl font-black text-ink tracking-tight truncate"
+              id="profile-heading"
+            >
+              {fallbackTitle}
             </h1>
             <UserRoleBadge role={role} />
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-500 font-medium">
+
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 font-medium">
             {username && (
-              <span className="flex items-center gap-1 font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
-                <span>@{username}</span>
+              <span
+                id="profile-hero-username"
+                className="inline-flex items-center font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg"
+              >
+                @{username}
               </span>
             )}
-            <p className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
-              <span>{email}</span>
-            </p>
+
+            {showEmail && (
+              <span
+                id="profile-hero-email"
+                className="inline-flex items-center gap-1.5 text-slate-500"
+              >
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">{email}</span>
+              </span>
+            )}
+
+            {classNames.map((clsName) => (
+              <span
+                key={clsName}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold"
+              >
+                <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{clsName}</span>
+              </span>
+            ))}
+
+            {resolvedSchool && (
+              <span
+                id="profile-hero-school-chip"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold"
+              >
+                <School className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{resolvedSchool}</span>
+              </span>
+            )}
           </div>
         </div>
       </div>

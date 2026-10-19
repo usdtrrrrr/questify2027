@@ -52,7 +52,7 @@ export function ProfileFeedbackBanners({ successMessage, errorMessage }: Profile
   return (
     <>
       {successMessage && (
-        <div 
+        <div
           id="profile-success-banner"
           className="mb-6 p-4 rounded-2xl bg-success/10 border border-success/20 text-success flex items-center gap-3 animate-in fade-in duration-200"
         >
@@ -62,7 +62,7 @@ export function ProfileFeedbackBanners({ successMessage, errorMessage }: Profile
       )}
 
       {errorMessage && (
-        <div 
+        <div
           id="profile-error-banner"
           className="mb-6 p-4 rounded-2xl bg-danger/10 border border-danger/20 text-danger flex items-center gap-3 animate-in fade-in duration-200"
         >
@@ -71,33 +71,5 @@ export function ProfileFeedbackBanners({ successMessage, errorMessage }: Profile
         </div>
       )}
     </>
-  );
-}
-
-export function ProfileOverviewHistoryCard() {
-  const { t, locale } = useLanguage();
-
-  return (
-    <div 
-      className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-      id="profile-history-cta-card"
-    >
-      <div className="space-y-1">
-        <h2 className="text-base sm:text-lg font-bold text-ink">
-          {locale === 'vi' ? 'Lịch sử học tập' : 'Learning History'}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          {t('profile.learningActivityDesc') || (locale === 'vi' ? 'Xem lại toàn bộ kết quả bài kiểm tra và tiến độ luyện tập của bạn.' : 'Review all your past assessment attempts, scores, and practice progress.')}
-        </p>
-      </div>
-      <Link
-        href="/results/history"
-        id="profile-overview-history-link"
-        className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-      >
-        <span>{t('history.title')}</span>
-        <ArrowRight className="w-4 h-4" />
-      </Link>
-    </div>
   );
 }

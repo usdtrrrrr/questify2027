@@ -11,10 +11,13 @@ interface ProfileTabsNavProps {
 }
 
 export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps) {
-  const { locale } = useLanguage();
+  const { t } = useLanguage();
 
   return (
-    <div className="flex border-b border-slate-200/90 mb-6 overflow-x-auto no-scrollbar gap-2 sm:gap-6" id="profile-tabs-nav">
+    <div
+      className="flex border-b border-slate-200/90 mb-6 overflow-x-auto no-scrollbar gap-2 sm:gap-6"
+      id="profile-tabs-nav"
+    >
       <button
         type="button"
         id="profile-tab-overview"
@@ -26,7 +29,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         }`}
       >
         <Sparkles className="w-4 h-4" />
-        <span>{locale === 'vi' ? 'Tổng quan' : 'Overview'}</span>
+        <span>{t('profile.tabOverview')}</span>
       </button>
 
       <button
@@ -40,7 +43,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         }`}
       >
         <User className="w-4 h-4" />
-        <span>{locale === 'vi' ? 'Cài đặt' : 'Settings'}</span>
+        <span>{t('profile.tabSettings')}</span>
       </button>
 
       <button
@@ -54,7 +57,7 @@ export function ProfileTabsNav({ activeTab, setActiveTab }: ProfileTabsNavProps)
         }`}
       >
         <Shield className="w-4 h-4" />
-        <span>{locale === 'vi' ? 'Bảo mật' : 'Security'}</span>
+        <span>{t('profile.tabSecurity')}</span>
       </button>
     </div>
   );
