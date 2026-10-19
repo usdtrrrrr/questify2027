@@ -11,13 +11,15 @@ interface UseQuizInitProps {
   queryAttemptId: string | null;
   providedCode: string | null;
   preview?: boolean | string | null;
+  queryMode?: string | null;
 }
 
 export function useQuizInit({
   testId,
   queryAttemptId,
   providedCode,
-  preview
+  preview,
+  queryMode
 }: UseQuizInitProps) {
   const router = useRouter();
   const isPreviewParam = preview === true || preview === 'true';
@@ -85,7 +87,7 @@ export function useQuizInit({
             return;
           }
 
-          const serverMode = data.attempt?.mode || 'test';
+          const serverMode = data.attempt?.mode || (queryMode === 'train' || queryMode === 'test' || queryMode === 'perfect' ? queryMode : 'test');
           setActiveMode(serverMode);
           const resolvedAttemptId = data.attempt?.id || queryAttemptId;
           setCurrentAttemptId(resolvedAttemptId);
@@ -113,7 +115,29 @@ export function useQuizInit({
           const modes = Array.isArray(data.allowedModes) && data.allowedModes.length > 0 ? data.allowedModes : ['test'];
           setAllowedModes(modes);
 
-          if (modes.length === 1) {
+          const requestedMode =
+            queryMode === 'train' || queryMode === 'test' || queryMode === 'perfect'
+              ? queryMode
+              : null;
+
+          if (requestedMode && modes.includes(requestedMode)) {
+            const startData = await startQuestAttempt({ testId, mode: requestedMode, code: providedCode, preview: isPreviewParam });
+            if (!isMounted) return;
+
+            setActiveMode(requestedMode);
+            setCurrentAttemptId(startData.attemptId);
+            currentAttemptIdRef.current = startData.attemptId;
+            const startMoment = startData.attempt?.startedAt || startData.startedAt ? new Date(startData.attempt?.startedAt || startData.startedAt!) : new Date();
+            setStartedAtTime(startMoment);
+            if (data.duration) setTestDuration(data.duration);
+            setShowModePicker(false);
+            setQuestions(requestedMode === 'train' ? [...data.questions] : shuffleArray(data.questions));
+
+            const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+            const previewParam = isPreviewParam ? '&preview=true' : '';
+            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}&mode=${requestedMode}${codeParam}${previewParam}`);
+            setLoading(false);
+          } else if (modes.length === 1) {
             const targetMode: 'train' | 'test' | 'perfect' = modes[0] === 'train' ? 'train' : modes[0] === 'perfect' ? 'perfect' : 'test';
             const startData = await startQuestAttempt({ testId, mode: targetMode, code: providedCode, preview: isPreviewParam });
             if (!isMounted) return;
@@ -129,7 +153,7 @@ export function useQuizInit({
 
             const codeParam = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
             const previewParam = isPreviewParam ? '&preview=true' : '';
-            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}${codeParam}${previewParam}`);
+            router.replace(`/quest/${encodeURIComponent(testId)}?attemptId=${startData.attemptId}&mode=${targetMode}${codeParam}${previewParam}`);
             setLoading(false);
           } else {
             setQuestions([...data.questions]);
@@ -148,7 +172,7 @@ export function useQuizInit({
 
     initQuest();
     return () => { isMounted = false; };
-  }, [testId, queryAttemptId, providedCode, isPreviewParam, router, retryTrigger]);
+  }, [testId, queryAttemptId, providedCode, isPreviewParam, queryMode, router, retryTrigger]);
 
   const handleSelectMode = async (mode: 'train' | 'test' | 'perfect', customGuestName?: string) => {
     try {

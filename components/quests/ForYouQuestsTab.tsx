@@ -5,20 +5,26 @@ import React, { useState, useMemo } from 'react';
 import { Compass } from 'lucide-react';
 import type { LevelSummary } from '@/lib/repository';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { ForYouQuestCard } from '@/components/quests/ForYouQuestCard';
+import { QuestCard, type QuestPlayMode } from '@/components/quests/QuestCard';
 
 export interface ForYouQuestsTabProps {
   quests: LevelSummary[];
+  userId?: string | null;
+  userRole?: string;
   isGuest?: boolean;
-  startingLevelId: string | null;
-  onStartQuest: (level: LevelSummary) => void;
+  startingTestId: string | null;
+  startingMode?: QuestPlayMode | null;
+  onStartQuest: (level: LevelSummary, mode: QuestPlayMode) => void;
   onOpenCodeModal: () => void;
 }
 
 export function ForYouQuestsTab({
   quests,
+  userId = null,
+  userRole = 'user',
   isGuest = false,
-  startingLevelId,
+  startingTestId,
+  startingMode = null,
   onStartQuest,
   onOpenCodeModal
 }: ForYouQuestsTabProps): React.ReactElement {
@@ -144,7 +150,7 @@ export function ForYouQuestsTab({
         </div>
       </div>
 
-      {/* Flat Cards Grid */}
+      {/* Shared QuestCard Grid */}
       {filteredQuests.length === 0 ? (
         <div
           id="for-you-empty-state"
@@ -175,11 +181,14 @@ export function ForYouQuestsTab({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5" id="for-you-quests-grid">
           {filteredQuests.map((level) => (
-            <ForYouQuestCard
+            <QuestCard
               key={level.id}
               level={level}
+              userId={userId}
+              userRole={userRole}
               isGuest={isGuest}
-              isStarting={startingLevelId === level.id}
+              isStarting={startingTestId === level.id}
+              startingMode={startingTestId === level.id ? startingMode : null}
               onStart={onStartQuest}
               onOpenCodeModal={onOpenCodeModal}
             />

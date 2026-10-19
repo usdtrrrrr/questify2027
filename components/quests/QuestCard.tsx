@@ -1,178 +1,197 @@
-// components/quests/QuestCard.tsx — Minimal and compact catalog test card for quests listing
+// components/quests/QuestCard.tsx — Shared level-tinted test card for "Dành cho bạn" and "Theo cấp độ" tabs
+'use client';
+
 import React from 'react';
-import { ArrowRight, Sparkles, Hash, ShieldCheck, Lock, Clock } from 'lucide-react';
-import { getCategoryTheme } from '@/lib/utils/category-theme';
+import { Lock, EyeOff, BookOpen, Award, Zap, Loader2 } from 'lucide-react';
+import { getQuestLevelTheme } from '@/lib/utils/category-theme';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 import type { LevelSummary } from '@/lib/repository';
+
+export type QuestPlayMode = 'train' | 'test' | 'perfect';
 
 export interface QuestCardProps {
   level: LevelSummary;
-  userId: string | null;
+  userId?: string | null;
   userRole?: string;
-  onStart: (level: LevelSummary) => void;
+  isGuest?: boolean;
   isStarting: boolean;
-  t: (key: string) => string;
-  index: number;
-}
-
-/**
- * Deduplicate equivalent tags (e.g. Level 3 vs LV3) and cap display to max 3 items
- */
-function getSanitizedTags(tags?: string[]): { displayTags: string[]; extraCount: number } {
-  if (!Array.isArray(tags) || tags.length === 0) {
-    return { displayTags: [], extraCount: 0 };
-  }
-
-  const seen = new Set<string>();
-  const unique: string[] = [];
-
-  for (const raw of tags) {
-    const tag = raw.trim();
-    if (!tag) continue;
-    const norm = tag.toLowerCase().replace(/\s+/g, '');
-    const altNorm = norm.replace(/^level/, 'lv').replace(/^lv/, 'level');
-    if (!seen.has(norm) && !seen.has(altNorm)) {
-      seen.add(norm);
-      unique.push(tag);
-    }
-  }
-
-  const MAX_TAGS = 3;
-  return {
-    displayTags: unique.slice(0, MAX_TAGS),
-    extraCount: Math.max(0, unique.length - MAX_TAGS)
-  };
+  startingMode?: QuestPlayMode | null;
+  onStart: (level: LevelSummary, mode: QuestPlayMode) => void;
+  onOpenCodeModal?: () => void;
 }
 
 export function QuestCard({
   level,
-  userId,
+  userId = null,
   userRole = 'user',
-  onStart,
+  isGuest = false,
   isStarting,
-  t
-}: QuestCardProps) {
-  const modes: string[] = (Array.isArray(level.allowedModes) && level.allowedModes.length > 0)
-    ? level.allowedModes
-    : ['test', 'train'];
-  
-  const isDualMode = modes.length > 1;
-  const categoryTheme = getCategoryTheme(level.category);
-  const { displayTags, extraCount } = getSanitizedTags(level.tags);
+  startingMode = null,
+  onStart,
+  onOpenCodeModal
+}: QuestCardProps): React.ReactElement {
+  const { t } = useLanguage();
+
+  const effectiveGuest = Boolean(isGuest || userRole === 'guest');
+  const isAdminOrCreator =
+    !effectiveGuest &&
+    (userRole === 'admin' ||
+      (Boolean(userId) && Boolean(level.createdBy) && String(level.createdBy) === String(userId)));
+
+  const isDraft = level.isPublished === false;
+  const showDraftBadge = isDraft && isAdminOrCreator;
+
+  const hasAccessCode = Boolean(
+    level.accessCode || (Array.isArray(level.accessCodes) && level.accessCodes.length > 0)
+  );
+  const requiresCode = Boolean(level.requiresCode ?? (hasAccessCode && !level.isPublic));
+
+  const levelTheme = getQuestLevelTheme(level);
+  const chipLabel = levelTheme.canonicalLabel || t('quests.categoryOther');
+
+  const isCompleted = level.attemptStatus === 'completed';
+  const highestScore = typeof level.highestScore === 'number' ? level.highestScore : null;
+
+  const statusOrScoreText =
+    highestScore !== null
+      ? t('quests.bestScoreLabel', { score: highestScore })
+      : isCompleted
+      ? t('quests.statusCompleted')
+      : t('quests.statusNotStarted');
+
+  const durationText = level.duration || `40 ${t('quests.minutes')}`;
+
+  const rawModes: string[] =
+    Array.isArray(level.allowedModes) && level.allowedModes.length > 0
+      ? level.allowedModes
+      : ['train', 'test'];
+
+  const orderedAllowedModes: QuestPlayMode[] = effectiveGuest
+    ? ['train']
+    : (['train', 'test', 'perfect'] as const).filter((m) => rawModes.includes(m));
+
+  const visibleModes: QuestPlayMode[] =
+    orderedAllowedModes.length > 0 ? orderedAllowedModes : ['train'];
+
+  const primaryMode: QuestPlayMode = visibleModes.includes('test')
+    ? 'test'
+    : visibleModes[0];
+
+  const handleModeClick = (mode: QuestPlayMode) => {
+    if (isStarting) return;
+    onStart(level, mode);
+  };
 
   return (
-    <div
+    <article
       id={`quest-card-${level.id}`}
-      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 flex flex-col hover:border-primary/40 dark:hover:border-primary/40 hover:shadow-md transition-all duration-150 relative overflow-hidden group shadow-xs"
+      className={`rounded-2xl border ${levelTheme.cardSurface} ${levelTheme.cardBorder} p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-colors duration-150 shadow-2xs`}
     >
-      {/* Top Row: Title + Badges in 1 compact header */}
-      <div className="flex items-start justify-between gap-2.5 mb-2">
-        <h2 className="text-base font-bold text-ink dark:text-slate-100 group-hover:text-primary transition-colors line-clamp-1 flex-1 leading-snug">
+      <div className="space-y-2.5">
+        {/* Top Row: Solid Level Chip + Lock Icon + Admin/Creator Draft Indicator */}
+        <div className="flex items-center justify-between gap-2">
+          <span
+            id={`quest-level-chip-${level.id}`}
+            className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold tracking-tight whitespace-nowrap shrink-0 ${levelTheme.solidChip}`}
+          >
+            {chipLabel}
+          </span>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {showDraftBadge && (
+              <span
+                id={`quest-draft-badge-${level.id}`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-xs font-bold whitespace-nowrap"
+              >
+                <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('quests.draftBadge')}</span>
+              </span>
+            )}
+
+            {requiresCode && (
+              <button
+                type="button"
+                id={`quest-lock-indicator-${level.id}`}
+                onClick={() => onOpenCodeModal?.()}
+                title={t('quests.requiresCodeBadge')}
+                aria-label={t('quests.requiresCodeBadge')}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Lock className="w-3.5 h-3.5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                <span>{t('quests.requiresCodeBadge')}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Quest Title */}
+        <h3 className="text-base sm:text-lg font-bold text-ink dark:text-slate-50 leading-snug line-clamp-2">
           {level.name}
-        </h2>
+        </h3>
 
-        <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-          {level.createdBy && userId && String(level.createdBy) === String(userId) ? (
-            <span className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5 text-primary" />
-              <span>{t('quests.yourTest')}</span>
-            </span>
-          ) : userRole === 'admin' ? (
-            <span className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">
-              <ShieldCheck className="w-2.5 h-2.5 text-primary" />
-              <span>{t('quests.adminBadge')}</span>
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 bg-warning/10 text-warning border border-warning/30 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">
-              <Lock className="w-2.5 h-2.5 text-warning" />
-              <span>{t('quests.assignedToYou')}</span>
-            </span>
-          )}
-          
-          {isDualMode ? (
-            <span className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold rounded-md uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5 text-warning" />
-              <span>{t('quests.dualModeBadge')}</span>
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] font-bold rounded-md uppercase tracking-wider">
-              {modes[0] === 'train'
-                ? t('quests.trainModeOnly')
-                : modes[0] === 'perfect'
-                ? t('quests.perfectModeOnly')
-                : t('quests.testModeOnly')}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Tags: Max 3 unique tags + extra indicator */}
-      {displayTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 mb-2.5">
-          {displayTags.map((tag) => (
-            <span
-              key={tag}
-              className="px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50 rounded-md text-[10px] font-semibold uppercase tracking-tight whitespace-nowrap flex items-center gap-0.5"
-            >
-              <Hash className="w-2.5 h-2.5" />
-              <span>{tag}</span>
-            </span>
-          ))}
-          {extraCount > 0 && (
-            <span className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-md text-[10px] font-bold">
-              +{extraCount}
-            </span>
-          )}
-        </div>
-      )}
-      
-      {/* Info chips: Questions, Difficulty, Duration, Threshold */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
-        {level.category && (
-          <span className={`font-bold px-2 py-0.5 rounded-md border ${categoryTheme.badge}`}>
-            {level.category}
-          </span>
-        )}
-        <span className="font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-          {level.questionCount} {t('quests.questions')}
-        </span>
-        {level.difficulty && (
-          <span className="font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase tracking-tight">
-            {level.difficulty}
-          </span>
-        )}
-        {level.duration && (
-          <span className="font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
-            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-            <span>{level.duration}</span>
-          </span>
-        )}
-        {level.passingThreshold !== undefined && (
-          <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md">
-            {t('quests.passThreshold')}: {level.passingThreshold}%
-          </span>
-        )}
-      </div>
-      
-      {/* Footer: Compact Start button */}
-      <div className="mt-auto pt-2.5 flex items-center justify-end">
-        <button
-          type="button"
-          id={`start-quest-btn-${level.id}`}
-          disabled={isStarting}
-          onClick={() => onStart(level)}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer ${
-            isStarting
-              ? 'bg-primary/50 cursor-not-allowed'
-              : 'bg-primary hover:bg-primary/90 active:bg-primary/95'
-          }`}
+        {/* Unboxed Metadata Line: "số câu · thời gian · trạng thái/điểm cao nhất" */}
+        <p
+          id={`quest-meta-${level.id}`}
+          className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-1 leading-normal"
         >
-          {isStarting ? (
-            <>{t('common.loading')}</>
-          ) : (
-            <>{t('quests.startQuestBtn')} <ArrowRight className="w-3 h-3" /></>
-          )}
-        </button>
+          <span>
+            {level.questionCount} {t('quests.questionsUnit')}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{durationText}</span>
+          <span aria-hidden="true">·</span>
+          <span
+            id={`quest-status-score-${level.id}`}
+            className={
+              highestScore !== null || isCompleted
+                ? 'font-bold text-slate-900 dark:text-white'
+                : 'text-slate-700 dark:text-slate-200'
+            }
+          >
+            {statusOrScoreText}
+          </span>
+        </p>
       </div>
-    </div>
+
+      {/* Mode Action Buttons Row: Luyện / Thi / Hoàn hảo (Single row on mobile, min-h 44px) */}
+      <div
+        id={`quest-modes-row-${level.id}`}
+        className={`pt-3 border-t ${levelTheme.divider} flex flex-row items-center gap-2 w-full`}
+      >
+        {visibleModes.map((mode) => {
+          const isPrimary = mode === primaryMode;
+          const isThisModeStarting = isStarting && (startingMode === mode || !startingMode);
+
+          const modeLabel =
+            mode === 'train'
+              ? t('quests.modeBtnTrain')
+              : mode === 'test'
+              ? t('quests.modeBtnTest')
+              : t('quests.modeBtnPerfect');
+
+          const ModeIcon = mode === 'train' ? BookOpen : mode === 'test' ? Award : Zap;
+
+          return (
+            <button
+              key={mode}
+              type="button"
+              id={`quest-mode-btn-${mode}-${level.id}`}
+              disabled={isStarting}
+              onClick={() => handleModeClick(mode)}
+              className={`flex-1 min-w-0 min-h-[44px] h-11 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed ${
+                isPrimary ? levelTheme.primaryBtn : levelTheme.secondaryBtn
+              }`}
+            >
+              {isThisModeStarting ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+              ) : (
+                <ModeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span className="truncate">{modeLabel}</span>
+            </button>
+          );
+        })}
+      </div>
+    </article>
   );
 }

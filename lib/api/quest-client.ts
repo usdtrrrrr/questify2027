@@ -35,7 +35,6 @@ export async function startQuestAttempt(params: StartQuestParams): Promise<Start
         },
         body: JSON.stringify({
           testId,
-          levelId: testId,
           mode,
           code: code || null,
           guestName: guestName || null,

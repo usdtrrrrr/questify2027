@@ -143,7 +143,7 @@ export function AccessCodeInput({
         return;
       }
 
-      const targetTestId = data.testId || data.levelId;
+      const targetTestId = data.testId;
       if (!targetTestId) {
         handleFailedAttempt('Không tìm thấy bài thi tương ứng với mã này.');
         return;

@@ -24,6 +24,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
   const { testId } = use(params);
   const searchParams = useSearchParams();
   const queryAttemptId = searchParams.get('attemptId');
+  const queryMode = searchParams.get('mode');
   const code = searchParams.get('code');
   const preview = searchParams.get('preview');
   const { t } = useLanguage();
@@ -76,7 +77,7 @@ export default function QuestLevelPage({ params }: { params: Promise<{ testId: s
     }
   };
 
-  const engine = useQuizEngine(testId, queryAttemptId, code, preview);
+  const engine = useQuizEngine(testId, queryAttemptId, code, preview, queryMode);
   const { data: session } = useSession();
   const userName = session?.user?.name || (session?.user as any)?.username || session?.user?.email || null;
 

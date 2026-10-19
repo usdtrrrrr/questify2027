@@ -1,6 +1,6 @@
 {
-  "summary": "Kế hoạch toàn diện triển khai Responsive tối ưu cho toàn bộ hệ thống Questify trên điện thoại di động (Mobile-First Optimization Plan), bao gồm chuyển đổi bảng dữ liệu lớn sang thẻ di động (Mobile Cards), tổ chức bộ lọc và thanh tác vụ xếp chồng/popover, tối ưu vùng ngón tay cái (Thumb-zone) và tương tác chạm cho học sinh và giảng viên.",
-  "updatedAt": "2026-10-06T14:07:31.681800640Z",
+  "summary": "Kế hoạch triển khai toàn diện cho trang Cài đặt hệ thống (i18n song ngữ Việt/Anh, khung điều hướng dọc kèm thanh lưu nổi và xác nhận chuyển mục, cùng các tinh chỉnh nội dung Thông báo, Bảo trì, Mặc định bài thi, Đăng ký và Thương hiệu Footer).",
+  "updatedAt": "2026-10-19T03:06:24.464269593Z",
   "requestFeedback": true,
   "userFacing": true
 }

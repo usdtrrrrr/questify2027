@@ -40,7 +40,6 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       testId,
-      levelId: testId,
       codeName: matchedCode.name || undefined
     });
   } catch (error: any) {

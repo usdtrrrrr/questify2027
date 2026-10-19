@@ -1,14 +1,14 @@
-// components/QuestsListClient.tsx — Tabbed Quests hub ("Dành cho bạn", "Theo cấp độ", "Bài của tôi") with Access Code ModalShell
+// components/QuestsListClient.tsx — Tabbed Quests hub ("Dành cho bạn", "Theo cấp độ", "Bài của tôi") with direct mode navigation & confirmation
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { LevelSummary, AttemptRecord } from '@/lib/repository';
-import { ModeSelectionModal } from '@/components/ModeSelectionModal';
 import {
   Compass,
   Clock,
   CheckCircle2,
+  AlertCircle,
   X,
   Search,
   Filter,
@@ -23,12 +23,13 @@ import {
   KeyRound
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { QuestCard } from '@/components/quests/QuestCard';
+import { QuestCard, type QuestPlayMode } from '@/components/quests/QuestCard';
 import { InProgressQuestCard } from '@/components/quests/InProgressQuestCard';
 import { LevelCategoryCards } from '@/components/quests/LevelCategoryCards';
 import { ForYouQuestsTab } from '@/components/quests/ForYouQuestsTab';
 import { MyQuestsTab } from '@/components/quests/MyQuestsTab';
 import { AccessCodeModal } from '@/components/quests/AccessCodeModal';
+import { ConfirmQuestModeModal } from '@/components/quests/ConfirmQuestModeModal';
 
 export type QuestsTabKey = 'for-you' | 'levels' | 'mine';
 
@@ -53,8 +54,17 @@ export function QuestsListClient({
   const searchParams = useSearchParams();
   const { t } = useLanguage();
 
-  const [selectedLevel, setSelectedLevel] = useState<LevelSummary | null>(null);
-  const [startingLevelId, setStartingLevelId] = useState<string | null>(null);
+  const [startingTestId, setStartingTestId] = useState<string | null>(null);
+  const [startingMode, setStartingMode] = useState<QuestPlayMode | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    level: LevelSummary;
+    mode: Extract<QuestPlayMode, 'test' | 'perfect'>;
+  } | null>(null);
+  const [pendingCodeLaunch, setPendingCodeLaunch] = useState<{
+    level: LevelSummary;
+    mode: QuestPlayMode;
+  } | null>(null);
+
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -65,6 +75,7 @@ export function QuestsListClient({
 
   const [deletedAttemptIds, setDeletedAttemptIds] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const selectedCategoryQuery = searchParams.get('category') || '';
   const tabParam = searchParams.get('tab');
@@ -99,6 +110,14 @@ export function QuestsListClient({
     }, 3500);
     return () => clearTimeout(timer);
   }, [toastMessage]);
+
+  useEffect(() => {
+    if (!errorMessage) return;
+    const timer = setTimeout(() => {
+      setErrorMessage(null);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [errorMessage]);
 
   const filterKey = `${searchQuery}|${categoryFilter}|${selectedTag}|${sortBy}`;
   const [prevFilterKey, setPrevFilterKey] = useState<string>(filterKey);
@@ -252,54 +271,96 @@ export function QuestsListClient({
     setSortBy('newest');
   };
 
-  const handleStartQuest = async (level: LevelSummary) => {
-    const rawModes = isGuest ? ['train'] : level.allowedModes;
-    const modes: string[] = Array.isArray(rawModes) && rawModes.length > 0 ? rawModes : ['test', 'train'];
+  /**
+   * Execute server-verified quest launch with selected mode (`train` | `test` | `perfect`).
+   * Preserves server-side access checks (`evaluateTestAccess`), rate-limits (429), and passcode flow (403).
+   */
+  const executeStartQuest = async (
+    level: LevelSummary,
+    mode: QuestPlayMode,
+    providedCode?: string
+  ) => {
     const testId = level.id;
+    const targetMode: QuestPlayMode = isGuest ? 'train' : mode;
 
-    if (modes.length > 1) {
-      setSelectedLevel({
-        ...level,
-        allowedModes: modes
+    try {
+      setErrorMessage(null);
+      setStartingTestId(testId);
+      setStartingMode(targetMode);
+
+      const res = await fetch('/api/quest/start', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          testId,
+          mode: targetMode,
+          ...(providedCode ? { code: providedCode } : {})
+        })
       });
-    } else {
-      const targetMode = modes[0] || (isGuest ? 'train' : 'test');
-      try {
-        setStartingLevelId(testId);
-        const res = await fetch('/api/quest/start', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({ testId, mode: targetMode })
-        });
 
-        let data: any = {};
-        const contentType = res.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
-          try {
-            data = await res.json();
-          } catch {
-            data = {};
-          }
-        } else {
-          const text = await res.text();
-          const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
-          throw new Error(cleanMsg);
+      let data: any = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
         }
-
-        if (!res.ok || !data.success || !data.attemptId) {
-          throw new Error(data.error || `Server returned status ${res.status}`);
-        }
-
-        router.push(`/quest/${encodeURIComponent(testId)}?attemptId=${data.attemptId}`);
-      } catch (err: any) {
-        console.error('Error starting single-mode quest:', err);
-        router.push(`/quest/${encodeURIComponent(testId)}`);
-        setStartingLevelId(null);
+      } else {
+        const text = await res.text();
+        const cleanMsg = text && !text.trim().startsWith('<') ? text : `Request failed with status ${res.status}`;
+        throw new Error(cleanMsg);
       }
+
+      // Access code required or invalid -> open AccessCodeModal for this test + mode
+      if (res.status === 403 && data.code === 'PASSCODE_INVALID') {
+        setStartingTestId(null);
+        setStartingMode(null);
+        setPendingConfirm(null);
+        setPendingCodeLaunch({ level, mode: targetMode });
+        setIsCodeModalOpen(true);
+        return;
+      }
+
+      // Rate limit (429) or permission error (401/403) -> preserve server check & notify user
+      if (!res.ok || !data.success || !data.attemptId) {
+        setStartingTestId(null);
+        setStartingMode(null);
+        setPendingConfirm(null);
+        setErrorMessage(data.error || `Không thể bắt đầu bài thi (${res.status})`);
+        return;
+      }
+
+      setPendingConfirm(null);
+      setPendingCodeLaunch(null);
+
+      const codeQuery = providedCode ? `&code=${encodeURIComponent(providedCode)}` : '';
+      const targetUrl = `/quest/${encodeURIComponent(testId)}?attemptId=${encodeURIComponent(String(data.attemptId))}&mode=${encodeURIComponent(targetMode)}${codeQuery}`;
+      router.push(targetUrl);
+    } catch (err: any) {
+      console.error('Error starting quest:', err);
+      setStartingTestId(null);
+      setStartingMode(null);
+      setPendingConfirm(null);
+      setErrorMessage(err?.message || 'Không thể kết nối đến máy chủ. Vui lòng thử lại.');
     }
+  };
+
+  /**
+   * Mode button click handler from QuestCard:
+   * - 'train' (Luyện): enters immediately.
+   * - 'test' (Thi) / 'perfect' (Hoàn hảo): opens short ModalShell confirmation first.
+   */
+  const handleStartQuest = (level: LevelSummary, mode: QuestPlayMode) => {
+    const effectiveMode: QuestPlayMode = isGuest ? 'train' : mode;
+    if (effectiveMode === 'train') {
+      void executeStartQuest(level, 'train');
+      return;
+    }
+    setPendingConfirm({ level, mode: effectiveMode });
   };
 
   const resolvedForYouQuests = useMemo(() => {
@@ -393,7 +454,10 @@ export function QuestsListClient({
         <button
           type="button"
           id="open-access-code-modal-btn"
-          onClick={() => setIsCodeModalOpen(true)}
+          onClick={() => {
+            setPendingCodeLaunch(null);
+            setIsCodeModalOpen(true);
+          }}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/15 text-primary border border-primary/20 text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0"
         >
           <KeyRound className="w-4 h-4 shrink-0" />
@@ -405,14 +469,20 @@ export function QuestsListClient({
       {activeTab === 'for-you' && (
         <ForYouQuestsTab
           quests={resolvedForYouQuests}
+          userId={userId || null}
+          userRole={userRole}
           isGuest={isGuest}
-          startingLevelId={startingLevelId}
+          startingTestId={startingTestId}
+          startingMode={startingMode}
           onStartQuest={handleStartQuest}
-          onOpenCodeModal={() => setIsCodeModalOpen(true)}
+          onOpenCodeModal={() => {
+            setPendingCodeLaunch(null);
+            setIsCodeModalOpen(true);
+          }}
         />
       )}
 
-      {/* TAB 2: THEO CẤP ĐỘ (Existing flow preserved) */}
+      {/* TAB 2: THEO CẤP ĐỘ */}
       {activeTab === 'levels' && (
         <div>
           {attempts && attempts.length > 0 && (
@@ -438,7 +508,7 @@ export function QuestsListClient({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="in-progress-grid">
                 {attempts.map((attempt) => {
-                  const matchingLevel = levels.find((l) => l.id === (attempt.testId || attempt.levelId));
+                  const matchingLevel = levels.find((l) => l.id === attempt.testId);
                   const totalQuestions = attempt.totalQuestions || matchingLevel?.questionCount || 0;
 
                   return (
@@ -620,10 +690,14 @@ export function QuestsListClient({
                     level={level}
                     userId={userId || null}
                     userRole={userRole}
+                    isGuest={isGuest}
+                    isStarting={startingTestId === level.id}
+                    startingMode={startingTestId === level.id ? startingMode : null}
                     onStart={handleStartQuest}
-                    isStarting={startingLevelId === level.id}
-                    t={t}
-                    index={index}
+                    onOpenCodeModal={() => {
+                      setPendingCodeLaunch(null);
+                      setIsCodeModalOpen(true);
+                    }}
                   />
                 ))}
 
@@ -748,21 +822,38 @@ export function QuestsListClient({
         />
       )}
 
-      {selectedLevel && (
-        <ModeSelectionModal
-          isOpen={!!selectedLevel}
-          onClose={() => setSelectedLevel(null)}
-          testId={selectedLevel.id}
-          levelTitle={selectedLevel.name}
-          allowedModes={
-            selectedLevel.allowedModes && selectedLevel.allowedModes.length > 0
-              ? selectedLevel.allowedModes
-              : ['test', 'train']
-          }
-        />
-      )}
+      {/* Short Confirmation ModalShell for Mode Thi ("tính giờ") and Mode Hoàn hảo ("sai là làm lại từ đầu") */}
+      <ConfirmQuestModeModal
+        isOpen={Boolean(pendingConfirm)}
+        level={pendingConfirm?.level || null}
+        mode={pendingConfirm?.mode || null}
+        isStarting={Boolean(startingTestId && pendingConfirm && startingTestId === pendingConfirm.level.id)}
+        onClose={() => setPendingConfirm(null)}
+        onConfirm={(lvl, confirmedMode) => {
+          void executeStartQuest(lvl, confirmedMode);
+        }}
+      />
 
-      <AccessCodeModal isOpen={isCodeModalOpen} onClose={() => setIsCodeModalOpen(false)} />
+      <AccessCodeModal
+        isOpen={isCodeModalOpen}
+        onClose={() => {
+          setIsCodeModalOpen(false);
+          setPendingCodeLaunch(null);
+        }}
+        onSuccess={(matchedTestId, cleanCode) => {
+          setIsCodeModalOpen(false);
+          if (pendingCodeLaunch && pendingCodeLaunch.level.id === matchedTestId) {
+            void executeStartQuest(pendingCodeLaunch.level, pendingCodeLaunch.mode, cleanCode);
+            return;
+          }
+          const matchedLevel = levels.find((l) => l.id === matchedTestId);
+          if (matchedLevel && pendingCodeLaunch) {
+            void executeStartQuest(matchedLevel, pendingCodeLaunch.mode, cleanCode);
+            return;
+          }
+          router.push(`/quest/${encodeURIComponent(matchedTestId)}?code=${encodeURIComponent(cleanCode)}`);
+        }}
+      />
 
       {toastMessage && (
         <div
@@ -775,6 +866,24 @@ export function QuestsListClient({
             type="button"
             onClick={() => setToastMessage(null)}
             className="p-1 text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 dark:hover:text-emerald-100 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer ml-1"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div
+          role="alert"
+          id="quest-start-error-toast"
+          className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl text-sm font-semibold flex items-center gap-3 bg-rose-50 text-rose-900 border border-rose-200 dark:bg-rose-950/90 dark:text-rose-200 dark:border-rose-800 shadow-xl transition-all animate-in slide-in-from-bottom-5 duration-200 max-w-md"
+        >
+          <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="p-1 text-rose-700 hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-100 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer ml-1"
           >
             <X className="w-4 h-4" />
           </button>

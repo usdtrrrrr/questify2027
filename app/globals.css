@@ -13,6 +13,28 @@
   --color-warning: #F59E0B;
   --color-success: #059669;
   --color-danger: #E11D48;
+
+  /* Level Color Tokens (AA Contrast Verified) */
+  --color-level-1: #047857;
+  --color-level-1-surface: #ECFDF5;
+  --color-level-1-border: #A7F3D0;
+  --color-level-1-text: #065F46;
+
+  --color-level-2: #1D4ED8;
+  --color-level-2-surface: #EFF6FF;
+  --color-level-2-border: #BFDBFE;
+  --color-level-2-text: #1E40AF;
+
+  --color-level-3: #6D28D9;
+  --color-level-3-surface: #F5F3FF;
+  --color-level-3-border: #DDD6FE;
+  --color-level-3-text: #5B21B6;
+
+  --color-level-none: #334155;
+  --color-level-none-surface: #F1F5F9;
+  --color-level-none-border: #CBD5E1;
+  --color-level-none-text: #1E293B;
+
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 

@@ -33,9 +33,10 @@ export async function GET(req: NextRequest) {
     // 1. Fetch eligible groups based on role
     const groupQuery: any = {};
     if (userRole !== 'admin') {
-      const orClauses: any[] = [{ educatorId: String(userId) }, { createdBy: String(userId) }];
-      if (ObjectId.isValid(userId) && userId.length === 24) {
-        orClauses.push({ educatorId: new ObjectId(userId) }, { createdBy: new ObjectId(userId) });
+      const uidStr = String(userId || '');
+      const orClauses: any[] = [{ educatorId: uidStr }, { createdBy: uidStr }];
+      if (uidStr && ObjectId.isValid(uidStr) && uidStr.length === 24) {
+        orClauses.push({ educatorId: new ObjectId(uidStr) }, { createdBy: new ObjectId(uidStr) });
       }
       groupQuery.$or = orClauses;
     }

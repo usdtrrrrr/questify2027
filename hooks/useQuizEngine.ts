@@ -19,14 +19,16 @@ export function useQuizEngine(
   testId: string,
   queryAttemptId: string | null,
   providedCode: string | null = null,
-  preview: boolean | string | null = null
+  preview: boolean | string | null = null,
+  queryMode: string | null = null
 ) {
   // 1. Initialization and mode selection hook
   const init = useQuizInit({
     testId,
     queryAttemptId,
     providedCode,
-    preview
+    preview,
+    queryMode
   });
 
   const [currentIndex, setCurrentIndex] = useState(0);

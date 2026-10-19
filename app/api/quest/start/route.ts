@@ -11,7 +11,6 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const {
       testId: inputTestId,
-      levelId,
       mode,
       code,
       guestName,
@@ -19,7 +18,7 @@ export async function POST(req: Request) {
       preview
     } = body;
 
-    const testId = (inputTestId || levelId || '').trim();
+    const testId = (inputTestId || '').trim();
 
     if (!testId || !mode) {
       return NextResponse.json(
@@ -219,7 +218,6 @@ export async function POST(req: Request) {
       success: true,
       attemptId: attempt.attemptId,
       testId: attempt.testId,
-      levelId: attempt.levelId,
       mode: attempt.mode,
       isGuest,
       guestName: attempt.guestName,

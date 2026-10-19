@@ -10,9 +10,14 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 export interface AccessCodeModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: (testId: string, code: string) => void;
 }
 
-export function AccessCodeModal({ isOpen, onClose }: AccessCodeModalProps): React.ReactElement {
+export function AccessCodeModal({
+  isOpen,
+  onClose,
+  onSuccess
+}: AccessCodeModalProps): React.ReactElement {
   const { t } = useLanguage();
 
   return (
@@ -25,7 +30,7 @@ export function AccessCodeModal({ isOpen, onClose }: AccessCodeModalProps): Reac
       description={t('quests.enterAccessCodeModalDesc')}
     >
       <div className="py-1" id="quests-access-code-modal">
-        <AccessCodeInput />
+        <AccessCodeInput onSuccess={onSuccess} />
       </div>
     </ModalShell>
   );
