@@ -19,6 +19,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useRouter } from 'next/navigation';
 import { CreateEditGroupModal } from './CreateEditGroupModal';
 import { ManageGroupMembersModal } from './ManageGroupMembersModal';
 import { adminClientCache } from '@/lib/cache/adminClientCache';
@@ -43,6 +44,7 @@ interface GroupsManagerProps {
 }
 
 export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
+  const router = useRouter();
   const { t, locale } = useLanguage();
 
   const [viewAll, setViewAll] = useState(isAdmin);
@@ -51,6 +53,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
 
   // Data & filters
   const [groups, setGroups] = useState<GroupItem[]>(() => cachedData || []);
+  const [groupStatsMap, setGroupStatsMap] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(!cachedData && !adminClientCache.has(cacheKey));
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,6 +106,23 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
           setGroups(loadedGroups);
           setError(null);
         }
+
+        // Fetch Cohort Metrics from Stats API
+        try {
+          const statsRes = await fetch('/api/groups/stats');
+          if (statsRes.ok) {
+            const statsData = await statsRes.json();
+            if (!ignore && Array.isArray(statsData.groups)) {
+              const map: Record<string, any> = {};
+              for (const s of statsData.groups) {
+                map[s.groupId] = s;
+              }
+              setGroupStatsMap(map);
+            }
+          }
+        } catch {
+          // ignore transient stats error
+        }
       } catch (err: any) {
         if (!ignore) {
           console.error('Error loading groups:', err);
@@ -135,6 +155,23 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
       adminClientCache.set(cacheKey, loadedGroups);
       setGroups(loadedGroups);
       setError(null);
+
+      // Refresh Stats
+      try {
+        const statsRes = await fetch('/api/groups/stats');
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          if (Array.isArray(statsData.groups)) {
+            const map: Record<string, any> = {};
+            for (const s of statsData.groups) {
+              map[s.groupId] = s;
+            }
+            setGroupStatsMap(map);
+          }
+        }
+      } catch {
+        // ignore
+      }
     } catch (err: any) {
       console.error('Error loading groups:', err);
       setError(err?.message || (isVi ? 'Không thể tải danh sách nhóm' : 'Failed to load groups'));
@@ -196,9 +233,11 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
     }
   };
 
-  // 6. Member Management
+  // 6. Member Management — Navigates to the group details 3-tab view
   const handleOpenMembers = (group: GroupItem) => {
-    setManagingMembersGroup(group);
+    const gid = getGroupId(group);
+    if (!gid) return;
+    router.push(isAdmin ? `/admin/groups/${gid}` : `/educator/groups/${gid}`);
   };
 
   return (
@@ -245,7 +284,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
                   {isAdmin && (
                     <span className="text-xs px-2 py-0.5 font-semibold bg-purple-50 text-purple-700 border border-purple-200 rounded-md inline-flex items-center gap-1">
                       <Shield className="w-3 h-3 text-purple-600" />
-                      Admin View
+                      {isVi ? 'Chế độ Quản trị' : 'Admin View'}
                     </span>
                   )}
                 </h1>
@@ -444,6 +483,35 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
                       {isVi ? 'Không có mô tả thêm' : 'No description provided'}
                     </p>
                   )}
+
+                  {/* Dòng chỉ số thống kê từ API (Đã làm/tổng, Điểm TB, Lượt 7 ngày) */}
+                  {(() => {
+                    const stat = groupStatsMap[groupId];
+                    return (
+                      <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+                        <span title={isVi ? 'Số học sinh đã có bài nộp hoàn thành / Tổng số' : 'Completed / Total students'}>
+                          {isVi ? 'Đã làm:' : 'Done:'}{' '}
+                          <strong className="font-bold text-slate-800">
+                            {stat ? `${stat.studentsCompleted}/${stat.totalMembers || memberCount}` : `0/${memberCount}`}
+                          </strong>
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span title={isVi ? 'Điểm trung bình các bài thi' : 'Cohort Average Score'}>
+                          {isVi ? 'Điểm TB:' : 'Avg:'}{' '}
+                          <strong className="font-bold text-indigo-600">
+                            {stat ? `${stat.averageScore}%` : '0%'}
+                          </strong>
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span title={isVi ? 'Số lượt làm bài trong 7 ngày qua' : 'Attempts in last 7 days'}>
+                          {isVi ? '7 ngày:' : '7d:'}{' '}
+                          <strong className="font-bold text-slate-800">
+                            {stat ? stat.attemptsLast7Days : 0} {isVi ? 'lượt' : ''}
+                          </strong>
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Card Footer & Action Buttons */}
@@ -491,6 +559,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
                   <th className="px-4 py-3.5 font-bold text-xs uppercase tracking-wider">{isVi ? 'Trường / Đơn vị' : 'School / Institution'}</th>
                   <th className="px-4 py-3.5 font-bold text-xs uppercase tracking-wider">{isVi ? 'Lớp / Khối' : 'Class / Grade'}</th>
                   <th className="px-4 py-3.5 font-bold text-xs uppercase tracking-wider text-center">{isVi ? 'Học sinh' : 'Students'}</th>
+                  <th className="px-4 py-3.5 font-bold text-xs uppercase tracking-wider text-center">{isVi ? 'Tiến độ & Điểm TB' : 'Progress & Avg'}</th>
                   <th className="px-5 py-3.5 font-bold text-xs uppercase tracking-wider text-right">{isVi ? 'Thao tác' : 'Actions'}</th>
                 </tr>
               </thead>
@@ -498,6 +567,7 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
                 {filteredGroups.map((group) => {
                   const memberCount = group.studentCount ?? group.studentEmails?.length ?? 0;
                   const groupId = getGroupId(group);
+                  const stat = groupStatsMap[groupId];
 
                   return (
                     <tr key={groupId} className="hover:bg-slate-50/70 transition-colors">
@@ -530,11 +600,21 @@ export function GroupsManager({ isAdmin = false }: GroupsManagerProps) {
                       <td className="px-4 py-3.5 text-center">
                         <button
                           onClick={() => handleOpenMembers(group)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors inline-flex items-center gap-1"
+                          className="px-2.5 py-1 text-xs font-bold rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Users className="w-3 h-3" />
                           <span>{memberCount}</span>
                         </button>
+                      </td>
+                      <td className="px-4 py-3.5 text-center">
+                        <div className="text-xs">
+                          <span className="font-semibold text-slate-800">
+                            {isVi ? 'Đã làm:' : 'Done:'} {stat ? `${stat.studentsCompleted}/${stat.totalMembers || memberCount}` : `0/${memberCount}`}
+                          </span>
+                          <div className="text-[11px] text-indigo-600 font-bold">
+                            {isVi ? 'Điểm TB:' : 'Avg:'} {stat ? `${stat.averageScore}%` : '0%'} • {isVi ? '7 ngày:' : '7d:'} {stat ? stat.attemptsLast7Days : 0}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">

@@ -209,6 +209,24 @@ export class MongoUserRepository {
     return result.matchedCount > 0 || result.modifiedCount > 0;
   }
 
+  async recordLastLogin(id: string): Promise<void> {
+    try {
+      const { db } = await connectToDatabase();
+      let query: any;
+      if (/^[0-9a-fA-F]{24}$/.test(id)) {
+        query = { _id: new ObjectId(id) };
+      } else {
+        query = { id };
+      }
+      await db.collection('users').updateOne(
+        query,
+        { $set: { lastLogin: new Date() } }
+      );
+    } catch {
+      // non-blocking
+    }
+  }
+
   async updateUserRole(id: string, role: string): Promise<boolean> {
     const { db } = await connectToDatabase();
     let query: any;

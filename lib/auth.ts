@@ -95,6 +95,8 @@ export const authOptions: NextAuthOptions = {
             const displayName = user.displayName || user.username || '';
             const avatarInitials = user.avatarInitials || computeAvatarInitials(displayName, user.email || user.username);
 
+            userRepo.recordLastLogin(user._id.toString()).catch(() => {});
+
             return {
               id: user._id.toString(),
               email: user.email || '',
@@ -137,6 +139,8 @@ export const authOptions: NextAuthOptions = {
 
           const displayName = user.displayName || '';
           const avatarInitials = user.avatarInitials || (displayName ? displayName.split(/\s+/).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : (user.email ? user.email.substring(0, 2).toUpperCase() : (cleanUsername.substring(0, 2).toUpperCase() || 'U')));
+
+          userRepo.recordLastLogin(user._id.toString()).catch(() => {});
 
           return {
             id: user._id.toString(),
