@@ -174,5 +174,11 @@ export const quests = {
     guestMyQuestsSignInTitle: 'Sign in to save progress & history',
     guestMyQuestsSignInDesc: 'A student account lets you save in-progress quests, track highest scores, and review every submission.',
     studentLoginBtn: 'I am a Student',
-    teacherAdminLoginBtn: 'Educator / Admin'
+    teacherAdminLoginBtn: 'Educator / Admin',
+    viewCard: 'Card',
+    viewList: 'List',
+    viewModeAria: 'Switch view mode',
+    draftGroupTitle: 'Drafts ({count})',
+    levelAllOption: 'Level: All ({count})',
+    statusAllOption: 'Status: All'
   };

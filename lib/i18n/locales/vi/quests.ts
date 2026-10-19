@@ -174,5 +174,11 @@ export const quests = {
     guestMyQuestsSignInTitle: 'Đăng nhập để lưu tiến độ & lịch sử làm bài',
     guestMyQuestsSignInDesc: 'Tài khoản học sinh giúp bạn lưu lại bài đang làm dở, điểm số cao nhất và xem lại chi tiết từng lần thi.',
     studentLoginBtn: 'Tôi là học sinh',
-    teacherAdminLoginBtn: 'Giáo viên / Quản trị'
+    teacherAdminLoginBtn: 'Giáo viên / Quản trị',
+    viewCard: 'Thẻ',
+    viewList: 'Danh sách',
+    viewModeAria: 'Chuyển chế độ hiển thị',
+    draftGroupTitle: 'Bản nháp ({count})',
+    levelAllOption: 'Cấp độ: Tất cả ({count})',
+    statusAllOption: 'Trạng thái: Tất cả'
   };

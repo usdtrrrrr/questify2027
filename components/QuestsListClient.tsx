@@ -40,6 +40,7 @@ interface QuestsListClientProps {
   userRole?: string;
   userId?: string | null;
   isGuest?: boolean;
+  isAdminOrCreator?: boolean;
 }
 
 export function QuestsListClient({
@@ -48,7 +49,8 @@ export function QuestsListClient({
   inProgressAttempts = [],
   userRole,
   userId,
-  isGuest = false
+  isGuest = false,
+  isAdminOrCreator
 }: QuestsListClientProps): React.ReactElement {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -472,6 +474,7 @@ export function QuestsListClient({
           userId={userId || null}
           userRole={userRole}
           isGuest={isGuest}
+          isAdminOrCreator={isAdminOrCreator}
           startingTestId={startingTestId}
           startingMode={startingMode}
           onStartQuest={handleStartQuest}

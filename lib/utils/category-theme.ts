@@ -26,16 +26,45 @@ export interface CategoryTheme {
 }
 
 export type QuestLevelKey = 'level1' | 'level2' | 'level3' | 'none';
+export type SharedQuestPlayMode = 'train' | 'test' | 'perfect';
 
 export interface QuestLevelTheme {
   key: QuestLevelKey;
   canonicalLabel: string | null;
+  topBar: string;
   cardSurface: string;
   cardBorder: string;
   solidChip: string;
   primaryBtn: string;
   secondaryBtn: string;
   divider: string;
+}
+
+export function resolveQuestAllowedModes(
+  allowedModes?: string[] | null,
+  effectiveGuest = false
+): { visibleModes: SharedQuestPlayMode[]; primaryMode: SharedQuestPlayMode } {
+  if (effectiveGuest) {
+    return { visibleModes: ['train'], primaryMode: 'train' };
+  }
+
+  const rawModes: string[] =
+    Array.isArray(allowedModes) && allowedModes.length > 0
+      ? allowedModes
+      : ['train', 'test'];
+
+  const orderedAllowedModes: SharedQuestPlayMode[] = (
+    ['train', 'perfect', 'test'] as const
+  ).filter((m) => rawModes.includes(m));
+
+  const visibleModes: SharedQuestPlayMode[] =
+    orderedAllowedModes.length > 0 ? orderedAllowedModes : ['train'];
+
+  const primaryMode: SharedQuestPlayMode = visibleModes.includes('test')
+    ? 'test'
+    : visibleModes[visibleModes.length - 1];
+
+  return { visibleModes, primaryMode };
 }
 
 export const CANONICAL_CATEGORIES = [
@@ -129,16 +158,26 @@ export function getQuestLevelTheme(
 ): QuestLevelTheme {
   const { key, customLabel } = detectQuestLevelKey(input);
 
+  const sharedCardSurface = 'bg-white dark:bg-slate-900';
+  const sharedCardBorder =
+    'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700';
+  const sharedPrimaryBtn =
+    'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 shadow-2xs focus-visible:ring-slate-700';
+  const sharedSecondaryBtn =
+    'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white border-0 focus-visible:ring-slate-500';
+  const sharedDivider = 'border-slate-100 dark:border-slate-800/80';
+
   if (key === 'level1') {
     return {
       key: 'level1',
       canonicalLabel: 'Level 1',
-      cardSurface: 'bg-level-1-surface dark:bg-emerald-950/40',
-      cardBorder: 'border-level-1-border dark:border-emerald-800/80 hover:border-emerald-500 dark:hover:border-emerald-500',
+      topBar: 'bg-level-1 dark:bg-emerald-500',
+      cardSurface: sharedCardSurface,
+      cardBorder: sharedCardBorder,
       solidChip: 'bg-level-1 dark:bg-emerald-600 text-white',
-      primaryBtn: 'bg-level-1 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white focus-visible:ring-emerald-600',
-      secondaryBtn: 'bg-white dark:bg-slate-900 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50 text-ink dark:text-slate-100 border border-emerald-300 dark:border-emerald-700/80 focus-visible:ring-emerald-600',
-      divider: 'border-emerald-200/80 dark:border-emerald-800/60'
+      primaryBtn: sharedPrimaryBtn,
+      secondaryBtn: sharedSecondaryBtn,
+      divider: sharedDivider
     };
   }
 
@@ -146,12 +185,13 @@ export function getQuestLevelTheme(
     return {
       key: 'level2',
       canonicalLabel: 'Level 2',
-      cardSurface: 'bg-level-2-surface dark:bg-blue-950/40',
-      cardBorder: 'border-level-2-border dark:border-blue-800/80 hover:border-blue-500 dark:hover:border-blue-500',
+      topBar: 'bg-level-2 dark:bg-blue-500',
+      cardSurface: sharedCardSurface,
+      cardBorder: sharedCardBorder,
       solidChip: 'bg-level-2 dark:bg-blue-600 text-white',
-      primaryBtn: 'bg-level-2 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white focus-visible:ring-blue-600',
-      secondaryBtn: 'bg-white dark:bg-slate-900 hover:bg-blue-100/70 dark:hover:bg-blue-900/50 text-ink dark:text-slate-100 border border-blue-300 dark:border-blue-700/80 focus-visible:ring-blue-600',
-      divider: 'border-blue-200/80 dark:border-blue-800/60'
+      primaryBtn: sharedPrimaryBtn,
+      secondaryBtn: sharedSecondaryBtn,
+      divider: sharedDivider
     };
   }
 
@@ -159,24 +199,26 @@ export function getQuestLevelTheme(
     return {
       key: 'level3',
       canonicalLabel: 'Level 3',
-      cardSurface: 'bg-level-3-surface dark:bg-purple-950/40',
-      cardBorder: 'border-level-3-border dark:border-purple-800/80 hover:border-purple-500 dark:hover:border-purple-500',
+      topBar: 'bg-level-3 dark:bg-purple-500',
+      cardSurface: sharedCardSurface,
+      cardBorder: sharedCardBorder,
       solidChip: 'bg-level-3 dark:bg-purple-600 text-white',
-      primaryBtn: 'bg-level-3 hover:bg-purple-800 dark:bg-purple-600 dark:hover:bg-purple-500 text-white focus-visible:ring-purple-600',
-      secondaryBtn: 'bg-white dark:bg-slate-900 hover:bg-purple-100/70 dark:hover:bg-purple-900/50 text-ink dark:text-slate-100 border border-purple-300 dark:border-purple-700/80 focus-visible:ring-purple-600',
-      divider: 'border-purple-200/80 dark:border-purple-800/60'
+      primaryBtn: sharedPrimaryBtn,
+      secondaryBtn: sharedSecondaryBtn,
+      divider: sharedDivider
     };
   }
 
   return {
     key: 'none',
     canonicalLabel: customLabel,
-    cardSurface: 'bg-level-none-surface dark:bg-slate-900',
-    cardBorder: 'border-level-none-border dark:border-slate-700/90 hover:border-slate-400 dark:hover:border-slate-500',
-    solidChip: 'bg-level-none dark:bg-slate-600 text-white',
-    primaryBtn: 'bg-level-none hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white focus-visible:ring-slate-600',
-    secondaryBtn: 'bg-white dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-ink dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus-visible:ring-slate-600',
-    divider: 'border-slate-200 dark:border-slate-800'
+    topBar: 'bg-slate-300 dark:bg-slate-700',
+    cardSurface: sharedCardSurface,
+    cardBorder: sharedCardBorder,
+    solidChip: 'bg-slate-500 dark:bg-slate-600 text-white',
+    primaryBtn: sharedPrimaryBtn,
+    secondaryBtn: sharedSecondaryBtn,
+    divider: sharedDivider
   };
 }
 

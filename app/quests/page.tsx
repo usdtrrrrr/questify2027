@@ -41,6 +41,7 @@ export default async function QuestsPage() {
         userRole={isGuest ? 'guest' : userRole}
         userId={userId}
         isGuest={isGuest}
+        isAdminOrCreator={catalog.isAdminOrCreator}
       />
     </div>
   );
