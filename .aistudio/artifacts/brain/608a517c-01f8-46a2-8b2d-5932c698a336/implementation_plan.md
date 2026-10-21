@@ -1,97 +1,151 @@
-# Nâng Cấp Toàn Diện Trang Cài Đặt Hệ Thống (i18n, Khung Điều Hướng & Tinh Chỉnh Nghiệp Vụ)
+# Hệ Thống Xuất PDF Đề Thi, Đáp Án, Phiếu Điểm & Báo Cáo Lớp (Questify PDF Platform)
 
-Bản kế hoạch này hợp nhất ba giai đoạn nâng cấp trang Cài đặt Hệ thống của Questify: chuyển đổi toàn bộ chuỗi văn bản sang hệ thống đa ngôn ngữ (`vi` / `en`), tái cấu trúc bố cục sang khung điều hướng dọc kèm thanh lưu nổi theo dõi thay đổi toàn trang, và hoàn thiện chi tiết nghiệp vụ của 5 phân mục cùng phần chân trang (Footer) toàn cục.
+Hệ thống kết xuất tài liệu PDF chất lượng in ấn (A4, 15mm margin, chuẩn typography tiếng Việt) cho toàn bộ nền tảng Questify. Hỗ trợ 4 luồng nghiệp vụ cốt lõi: Đề thi in trắc nghiệm đa dạng câu hỏi không lộ đáp án, Đáp án chi tiết đồng bộ seed mã đề A/B/C/D, Phiếu kết quả cá nhân bảo mật, và Báo cáo tổng hợp lớp học tối ưu truy vấn aggregation.
 
 ---
 
-### Quyết Định Đã Xác Nhận Từ Người Dùng
+## User Review & Critical Decisions
 
 > [!IMPORTANT]
-> Các quyết định dưới đây đã được xác nhận trực tiếp và sẽ được áp dụng chính xác khi triển khai:
+> Các quyết định cốt lõi đã được xác nhận từ giai đoạn làm rõ yêu cầu:
 
-- **Hộp thoại xác nhận khi chuyển mục có thay đổi chưa lưu**: Cung cấp hai lựa chọn rõ ràng là **Bỏ thay đổi để chuyển mục** (khôi phục về trạng thái đã lưu gần nhất và chuyển sang mục mới) hoặc **Ở lại** (tiếp tục chỉnh sửa ở mục hiện tại).
-- **Kiểm tra tùy chọn Guest Quest Practice & Public Self-Registration**: Báo cáo chi tiết kết quả kiểm tra bằng `grep` trên mã nguồn thực tế, giữ nguyên hành vi làm bài hiện tại của khách mà không tự ý thay đổi luồng API làm bài.
-- **Xác nhận khi bật Chế độ Bảo trì**: Hiển thị hộp thoại xác nhận (`ModalShell`) cả khi người quản trị gạt công tắc bật bảo trì trực tiếp lẫn khi bấm vào một trong các nút mẫu cài sẵn (vì các nút mẫu này cũng kích hoạt trạng thái bảo trì).
-
----
-
-### 1. Tổng Quan & Mục Tiêu Cốt Lõi
-
-- **Chức năng chính**: Cung cấp bảng điều khiển cấu hình hệ thống hoàn chỉnh bằng tiếng Việt và tiếng Anh, giao diện hai cột hiện đại (thanh mục dọc bên trái trên máy tính, thanh chip cuộn ngang trên thiết bị di động), cơ chế bảo vệ dữ liệu đang sửa (thanh lưu nổi ở đáy và cảnh báo khi chuyển mục), cùng các cải tiến hiển thị và đồng bộ dữ liệu thực tế cho từng mục cài đặt.
-- **Đối tượng sử dụng**: Quản trị viên hệ thống (Administrators) vận hành nền tảng thi và đánh giá kỹ năng số.
-- **Giá trị mang lại**: Loại bỏ hoàn toàn chữ cứng tiếng Anh, tối ưu không gian màn hình bằng việc bỏ thẻ tiêu đề lớn dư thừa, ngăn ngừa mất mát cấu hình do chuyển tab nhầm, giảm độ chói thị giác cho thông báo khẩn cấp, và đồng bộ tức thời thông tin thương hiệu xuống chân trang toàn hệ thống.
+- **Bộ Font Tiếng Việt**: Nhúng font **Roboto Regular & Bold** (TrueType `.ttf`) tĩnh trực tiếp trong thư mục `public/fonts/`, đăng ký qua `Font.register()` của `@react-pdf/renderer` để đảm bảo 100% hiển thị chuẩn toàn bộ dấu thanh tiếng Việt (ă, â, ê, ô, ơ, ư, đ, hỏi, ngã, nặng) không lỗi glyph, không phụ thuộc font hệ thống máy in.
+- **Phương thức Xuất & Tương tác**: Trả về trực tiếp dạng stream PDF trên tab mới của trình duyệt (`Content-Disposition: inline; filename="..."`) với MIME `application/pdf`, người dùng có thể xem trước tức thì, in trực tiếp hoặc lưu về máy theo nhu cầu.
+- **Quy ước Mã Đề Thi (Test Variants)**: Thiết lập bộ 4 mã đề cố định chuẩn **A, B, C, D** (hoặc 101, 102, 103, 104) với seed sinh ngẫu nhiên xác định (deterministic PRNG Mulberry32) được bảo toàn nhất quán giữa bản Đề thi in và bản Đáp án giải thích.
 
 ---
 
-### 2. Trải Nghiệm Người Dùng & Thiết Kế Giao Diện
+## 1. Overview & Core Concept
 
-- **Luồng Tương Tác Chính**:
-  1. **Điều hướng phân mục**: Trên màn hình lớn, quản trị viên chọn giữa 5 mục (*Bảo trì*, *Thông báo*, *Đăng ký & Truy cập*, *Mặc định bài thi*, *Thương hiệu*) qua thanh danh mục dọc bên trái có chỉ báo trạng thái hoạt động. Trên màn hình nhỏ (mobile), danh mục hiển thị dạng dải chip cuộn ngang mượt mà.
-  2. **Theo dõi thay đổi & Thanh lưu nổi**: Ngay khi bất kỳ trường nào khác với bản gốc đã lưu từ máy chủ, thanh công cụ nổi sẽ trượt lên từ đáy màn hình (hiệu ứng chuyển động 250ms, tự động tắt hiệu ứng nếu thiết bị bật `prefers-reduced-motion`). Thanh nổi gồm nút **Hoàn tác** (khôi phục dữ liệu về bản đã lưu) và **Lưu thay đổi**.
-  3. **Bảo vệ khi chuyển mục**: Nếu đang có thay đổi chưa lưu mà người dùng bấm sang mục khác, hộp thoại xác nhận (`ModalShell`) sẽ xuất hiện để hỏi người dùng muốn **Ở lại** hay **Bỏ thay đổi để chuyển mục**.
-  4. **Thông báo toàn hệ thống**: Khung xem trước trực tiếp (Live Preview) phản ánh tức thời tiêu đề, nội dung, nhãn nút và đường dẫn đang gõ. Khi chọn loại **Khẩn cấp (Alert)**, khung xem trước và thanh thông báo dùng nền hồng/đỏ nhạt (`bg-rose-50`, viền `border-rose-200`, chữ `text-rose-900`) đảm bảo độ tương phản cao mà không gây chói mắt như nền đỏ đặc cũ.
-  5. **Chế độ Bảo trì**: Khi công tắc bảo trì đang tắt và quản trị viên gạt bật (hoặc bấm một trong 3 mẫu bảo trì nhanh), hệ thống mở hộp thoại xác nhận nêu rõ tác động đối với học sinh và khách trước khi áp dụng trạng thái bật. Khi tắt bảo trì thì thực hiện ngay không cần hỏi lại.
-  6. **Mặc định bài thi**: Thanh trượt ngưỡng điểm đạt mặc định (`min = 10%`, `max = 100%`) được căn chỉnh lại các mốc nhãn bên dưới theo đúng tỷ lệ vị trí thực tế trên thanh trượt (`10%` ở đầu trái, `50%` tại vị trí `44.4%`, `70%` tại vị trí `66.7%`, và `100%` ở đầu phải) hoặc chia mốc chuẩn xác để con chạy luôn khớp với nhãn phần trăm bên dưới.
-  7. **Đăng ký & Truy cập**: Do hệ thống xác thực hiện tại đăng nhập bằng tên tài khoản (`username`) hoặc mã học sinh + PIN chứ không đăng nhập bằng email, mục giới hạn tên miền email (`Allowed Email Domains`) được ẩn khỏi giao diện để tránh gây hiểu nhầm cho quản trị viên.
-  8. **Thương hiệu & Chân trang (Footer)**: Phần chân trang toàn cục đọc trực tiếp tên thương hiệu (`siteName`), khẩu hiệu (`siteTagline`) và dòng bản quyền (`footerText`) từ cấu hình hệ thống; khi quản trị viên lưu cài đặt mới, bộ nhớ đệm cấu hình sẽ làm mới để chân trang cập nhật ngay lập tức.
-
-- **Định Hướng Thẩm Mỹ & Bố Cục**:
-  - *Phong cách*: Bảng điều khiển SaaS chuẩn mực, bề mặt phẳng sắc nét với viền mảnh `1px`, phân cấp thị giác rõ ràng và sử dụng số liệu dạng `tabular-nums` cho các chỉ số phần trăm/thời gian.
-  - *Chuyển động & Trợ năng*: Mọi công tắc gạt (toggle switch) và thanh lưu nổi ở đáy sử dụng chuyển động mượt `duration-200` / `duration-300 ease-out` kèm `motion-reduce:transition-none` để tôn trọng thiết lập `prefers-reduced-motion` của hệ điều hành.
+- **Mục tiêu**: Cung cấp giải pháp in ấn đề thi giấy và báo cáo kết quả hoàn chỉnh cho giáo viên, quản trị viên và học sinh mà không cần dựa vào tính năng In (Ctrl+P) web thiếu ổn định.
+- **Đối tượng sử dụng**:
+  - **Giáo viên & Quản trị viên**: Xuất bản đề thi giấy đa mã đề cho học sinh làm bài trên lớp; xuất đáp án/giải thích để chấm thi; xuất báo cáo lớp tổng hợp để đánh giá chất lượng dạy học.
+  - **Học sinh**: Xuất phiếu kết quả bài thi cá nhân lưu trữ hoặc nộp lại cho phụ huynh/nhà trường.
+- **Phạm vi 5 Giai đoạn (Prompt 1/5 → 5/5)**:
+  1. **Prompt 1/5 - PDF Foundation**: Cài `@react-pdf/renderer`, nhúng font tĩnh tiếng Việt trong `public/fonts`, tạo component khung trang chuẩn A4 (header tên bài, footer `Trang x/y`, mã đề, ngày giờ ICT), route thử nghiệm.
+  2. **Prompt 2/5 - Đề Thi In**: Route server kiểm tra quyền admin/creator; tiêu đề Họ tên, Lớp, Ngày, thời gian, hướng dẫn; khung trả lời riêng cho từng loại câu hỏi (`single`, `multiple`, `multiple_true_false`, `matrix`, `matching`, `ordering`, `hotspot`, `svg_coloring`); ảnh xử lý qua `resolveImageSrc`; hoán vị câu & đáp án theo seed mã đề; **tuyệt đối không đọc hoặc xuất `correctAnswer`**.
+  3. **Prompt 3/5 - Đáp Án & Giải Thích**: Trang 1 là bảng đáp án nhanh (Quick Answer Matrix), các trang tiếp theo là từng câu hỏi kèm đáp án đúng và lời giải thích; thứ tự câu hỏi khớp 100% với mã đề tương ứng.
+  4. **Prompt 4/5 - Phiếu Kết Quả Cá Nhân**: Tái sử dụng chính xác logic chấm và phân loại (`computeQuestionBreakdownStats`, `resolveGradeBand`, `getQuestionReviewStatus`); bảng điểm, xếp loại, biểu đồ thanh danh mục, danh sách câu sai; kiểm soát quyền truy cập chặt chẽ (học sinh chỉ xem bài của mình, 403 nếu truy cập bài người khác).
+  5. **Prompt 5/5 - Báo Cáo Lớp**: Thống kê số lượng tham gia, điểm TB, cao/thấp nhất; bảng danh sách điểm kèm trạng thái/cờ gian lận, danh sách học sinh chưa làm bài; truy vấn tối ưu MongoDB aggregation (loại bỏ `isSeedData`), nút xuất gắn tại trang chi tiết nhóm và trang bài thi.
 
 ---
 
-### 3. Các Quyết Định Sản Phẩm & Đánh Đổi Kỹ Thuật
+## 2. User Experience & Visual Design
 
-- **Quyết định 1: So sánh trạng thái thay đổi (Dirty State) toàn trang**
-  - *Cách tiếp cận*: Lưu một bản chụp chuẩn (`savedSettings`) mỗi khi tải dữ liệu từ máy chủ hoặc sau khi lưu thành công, và so sánh sâu (deep comparison) với trạng thái đang chỉnh sửa (`settings`).
-  - *Lý do*: Đảm bảo thanh lưu nổi chỉ xuất hiện khi thực sự có điểm khác biệt; nếu người dùng sửa một trường rồi trả lại giá trị cũ, thanh lưu nổi sẽ tự động ẩn đi chính xác.
-- **Quyết định 2: Căn chỉnh nhãn mốc trên thanh trượt ngưỡng điểm đạt (`10%` – `100%`)**
-  - *Cách tiếp cận*: Định vị các nhãn mốc (`10%`, `50%`, `70%`, `100%`) theo đúng tọa độ phần trăm thực tế trên dải `10..100` (`(val - 10) / 90 * 100%`) thay vì dùng `flex justify-between` chia đều khoảng cách.
-  - *Lý do*: Trước đây `flex justify-between` đặt 4 nhãn cách đều nhau (`0%`, `33.3%`, `66.7%`, `100%` chiều rộng), khiến khi kéo thanh trượt đến `50%` (nằm ở `44.4%` chiều rộng) con chạy bị lệch hẳn so với chữ `50%`. Định vị theo tỷ lệ thực giúp vị trí con chạy khớp tuyệt đối với nhãn hiển thị.
-- **Quyết định 3: Đồng bộ tức thời cấu hình Thương hiệu với Footer**
-  - *Cách tiếp cận*: Kết nối component chân trang với store cấu hình chung (`useSiteConfig`) và gọi làm mới (`refetch`) ngay sau khi trang Cài đặt lưu thành công.
-  - *Lý do*: Tận dụng cơ chế `useSyncExternalStore` sẵn có mà không tạo thêm truy vấn mạng trùng lặp, đồng thời giúp quản trị viên thấy ngay tên hệ thống và dòng bản quyền mới ở chân trang sau khi bấm Lưu.
+### 2.1. Quy chuẩn Khung Trang (Page Shell & Geometry)
+- **Kích thước**: Khổ giấy `A4` chuẩn (`595.28 x 841.89 pt`).
+- **Lề (Margins)**: `15mm` tương đương `42.5pt` đều 4 cạnh, tối ưu diện tích trình bày bài thi.
+- **Header (Đầu trang)**:
+  - Góc trái: Tên bài kiểm tra / kỳ thi (rút gọn nếu quá dài).
+  - Góc phải: Mã đề (`Mã đề: [A/B/C/D]`) và nhãn phân loại tài liệu (`ĐỀ THI CHÍNH THỨC` / `ĐÁP ÁN & HƯỚNG DẪN CHẤM`).
+  - Đường kẻ chỉ phân tách 0.5pt tinh tế màu xám nhạt (`#cbd5e1`).
+- **Footer (Chân trang)**:
+  - Góc trái: Hệ thống Questify · Ngày giờ xuất (theo múi giờ Việt Nam `ICT / GMT+7`, định dạng `DD/MM/YYYY HH:mm`).
+  - Góc phải: Đánh số trang động dạng `Trang render(({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`)`.
+
+### 2.2. Khung Trình Bày Câu Hỏi (Question Layout & Anti-Page-Break)
+- Tôn trọng thuộc tính `wrap={false}` trên từng khối câu hỏi hoặc khối câu hỏi có kèm ảnh (`resolveImageSrc`), ngăn chặn việc câu hỏi bị ngắt ngang gây khó khăn cho học sinh khi làm bài giấy.
+- Trình bày ô điền thông tin thí sinh trang nhã tại đầu Đề thi:
+  ```text
+  ┌────────────────────────────────────────────────────────────────────────┐
+  │ HỌ VÀ TÊN: .......................................  LỚP: ............. │
+  │ SỐ BÁO DANH: .....................................  NGÀY: ............ │
+  │ Thời gian làm bài: 45 phút (không kể thời gian phát đề) · Số câu: 30   │
+  └────────────────────────────────────────────────────────────────────────┘
+  ```
 
 ---
 
-### 4. Kiến Trúc Kỹ Thuật & Luồng Dữ Liệu
+## 3. Key Product Decisions & Trade-Offs
+
+### 3.1. An Toàn Dữ Liệu & Chống Rò Rỉ Đáp Án (Prompt 2/5)
+- **Vấn đề**: Route xuất đề thi in nếu vô tình trả về hoặc đọc trường `correctAnswer` có thể bị rò rỉ qua payload JSON hoặc cache.
+- **Giải pháp**: Xây dựng hàm làm sạch dữ liệu `stripAnswersForPrint(questions)` tại server trước khi đưa vào component PDF. Toàn bộ các trường `correctAnswer`, `correctAnswers`, `explanation`, `scoringCriteria` bị loại bỏ triệt để. File PDF của đề thi in tuyệt đối không chứa dữ liệu đáp án.
+
+### 3.2. Tính Nhất Quán Giữa Đề Thi và Bảng Đáp Án (Prompt 2/5 & 3/5)
+- **Vấn đề**: Khi xáo đề (shuffle), nếu mã đề A và mã đề B dùng seed ngẫu nhiên khác nhau mỗi lần tải lại, giáo viên in đề A lần 1 sẽ khác đề A lần 2.
+- **Giải pháp**: Sử dụng mã hash xác định kết hợp giữa `testId` và ký hiệu mã đề `variant` (`${testId}_variant_A`, `${testId}_variant_B`, ...) làm seed cho PRNG Mulberry32 (`lib/shuffle-options.ts`). Bất kỳ lúc nào xuất mã đề A thì thứ tự câu hỏi và thứ tự các đáp án lựa chọn luôn luôn trùng khớp tuyệt đối.
+
+### 3.3. Tái Sử Dụng Hoàn Toàn Hàm Tính Điểm Của Kết Quả (Prompt 4/5)
+- **Vấn đề**: Tránh xung đột kết quả (chênh lệch điểm, số câu đúng/sai/bỏ qua) giữa màn hình web `/results` và file PDF phiếu điểm.
+- **Giải pháp**: Nhập và gọi trực tiếp `computeQuestionBreakdownStats`, `resolveGradeBand`, `getQuestionReviewStatus` từ `@/components/results/types`. Tuyệt đối không viết lại logic đếm hay phân loại điểm số.
+
+### 3.4. Hiệu Năng Báo Cáo Lớp Với 50+ Học Sinh (Prompt 5/5)
+- **Vấn đề**: Nếu truy vấn lần lượt 50 học sinh (N+1 queries), thời gian tạo PDF sẽ vượt ngưỡng timeout của serverless/Next.js.
+- **Giải pháp**: Sử dụng một truy vấn MongoDB `$lookup` / `$facet` duy nhất gom nhóm toàn bộ học sinh trong group, kết hợp với các bài làm chính thức gần nhất (`isOfficial !== false`, `isSeedData !== true`), hoàn tất trong < 200ms trước khi đưa dữ liệu vào React-PDF stream.
+
+---
+
+## 4. Technical Architecture & Data Strategy
+
+### 4.1. Sơ đồ Kiến trúc Hệ thống PDF
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                        Khung Trang Cài Đặt Hệ Thống                          │
-│        (Quản lý: settings, savedSettings, isDirty, activeTab, saving)        │
-└───────────────┬──────────────────────────────────────────────┬───────────────┘
-                │                                              │
-                ▼                                              ▼
-┌───────────────────────────────┐              ┌───────────────────────────────┐
-│   Thanh Điều Hướng Phân Mục   │              │    Khung Nội Dung Phân Mục    │
-│  • Desktop: Cột dọc bên trái  │              │  1. Mục Bảo Trì               │
-│  • Mobile: Thanh chip ngang   │              │     └─► Hộp Xác Nhận Bảo Trì  │
-│  • Kiểm tra isDirty khi bấm   │              │  2. Mục Thông Báo Toàn Cục    │
-└───────────────┬───────────────┘              │     └─► Xem Trước (Nền Nhạt)  │
-                │                              │  3. Mục Đăng Ký & Truy Cập    │
-                ▼                              │     └─► Ẩn Email Domains      │
-┌───────────────────────────────┐              │  4. Mục Mặc Định Bài Thi      │
-│  Hộp Xác Nhận Chuyển Phân Mục │              │     └─► Thanh Trượt Khớp Mốc  │
-│  • Ở lại chỉnh sửa            │              │  5. Mục Thương Hiệu           │
-│  • Bỏ thay đổi & Chuyển mục   │              └───────────────┬───────────────┘
-└───────────────────────────────┘                              │
-                                                               ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                 Thanh Lưu Nổi Đáy Màn Hình (Khi isDirty = true)              │
-│             [ Hoàn tác (Khôi phục savedSettings) ]   [ Lưu thay đổi ]        │
-└──────────────────────────────────────────────┬───────────────────────────────┘
-                                               │
-                                               ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│              Store Cấu Hình Toàn Cục (useSiteConfig) ──► Chân Trang (Footer) │
-│                     Cập nhật siteName, siteTagline, footerText               │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                          Questify Client UI                            │
+│  - Trang Quests (Nút Xuất đề in / Đáp án cho Giáo viên)               │
+│  - Trang Results (Nút Xuất phiếu kết quả cá nhân cho Học sinh)         │
+│  - Trang Group Detail (Nút Xuất báo cáo lớp học cho Giáo viên/Admin)   │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │ window.open('/api/pdf/...', '_blank')
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                     Next.js API PDF Stream Routes                      │
+│                                                                        │
+│  ├── /api/pdf/preview-sample      (Prompt 1: Kiểm tra font & khung A4) │
+│  ├── /api/pdf/test-exam           (Prompt 2: Đề thi in đa mã đề A/B/C) │
+│  ├── /api/pdf/answer-key          (Prompt 3: Bảng đáp án & lời giải)   │
+│  ├── /api/pdf/student-result      (Prompt 4: Phiếu điểm cá nhân)       │
+│  └── /api/pdf/class-report        (Prompt 5: Báo cáo kết quả cả lớp)   │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+    ┌───────────────────────────────┴───────────────────────────────┐
+    ▼                                                               ▼
+┌─────────────────────────────────────┐  ┌───────────────────────────────┐
+│       Core Data & Security Layer    │  │       React-PDF Template      │
+│  - checkTestAccessAsync (Auth/Role) │  │  - PdfPageShell (A4, ICT, 15m)│
+│  - Seeded Shuffle (Mulberry32 PRNG) │  │  - QuestionPrintRenderer      │
+│  - Results grading types reuse      │  │  - AnswerKeyTable & Explanati │
+│  - Mongo Aggregation (Class Group)  │  │  - StudentScorecardTemplate   │
+│  - resolveImageSrc URL conversion   │  │  - ClassRosterReportTemplate  │
+└─────────────────────────────────────┘  └───────────────────────────────┘
 ```
 
-- **Ánh xạ trạng thái và tương tác**:
-  - **Từ điển Đa ngôn ngữ (`vi` & `en`)**: Bổ sung nhánh cấu trúc lồng nhau đầy đủ cho toàn bộ 5 phân mục, trạng thái, nút hành động, nhãn, gợi ý ô nhập (placeholder), chú thích (tooltip), thông báo thành công/lỗi và các hộp thoại xác nhận.
-  - **Kiểm toán `allowRegistration` & `allowGuestPractice`**:
-    - `allowRegistration` (*Public Self-Registration*): Được đọc và kiểm tra chặn ở API đăng ký tài khoản (`POST /api/auth/signup`), trả về mã lỗi `403` khi bị tắt.
-    - `allowGuestPractice` (*Guest Quest Practice*): Hiện chỉ được lưu trữ và trả về qua API cấu hình chung, chưa có lệnh đọc kiểm tra trong API khởi tạo lượt làm bài. Báo cáo kèm kết quả `grep` nguyên văn theo đúng yêu cầu.
+### 4.2. Danh sách Files & Cấu trúc Thư mục
+
+```text
+public/
+  fonts/
+    Roboto-Regular.ttf             (Font tĩnh chuẩn tiếng Việt đầy đủ)
+    Roboto-Bold.ttf                (Font đậm cho tiêu đề và câu hỏi)
+
+lib/
+  pdf/
+    fonts.ts                       (Đăng ký Font.register với Roboto)
+    PdfPageShell.tsx               (Khung trang A4, lề 15mm, header/footer ICT)
+    variants.ts                    (Bộ seed và hoán vị mã đề A, B, C, D)
+    renderers/
+      SingleChoicePrint.tsx        (Trình bày câu hỏi 1 đáp án dạng chữ cái)
+      MultipleChoicePrint.tsx      (Trình bày câu nhiều đáp án dạng ô kiểm)
+      MultipleTrueFalsePrint.tsx   (Bảng Đúng/Sai 2 cột)
+      MatrixChoicePrint.tsx        (Bảng ma trận hàng/cột)
+      MatchingPrint.tsx            (2 cột nối đôi A-1, B-2)
+      OrderingPrint.tsx            (Danh sách thứ tự ô trống)
+      HotspotPrint.tsx             (Vùng đánh dấu trên hình ảnh)
+      SvgColoringPrint.tsx         (Tranh nét viền đen trắng kèm bảng màu)
+
+app/api/pdf/
+  preview-sample/route.ts          (Prompt 1: Route test mẫu tiếng Việt có dấu)
+  test-exam/route.ts               (Prompt 2: Route xuất đề thi in)
+  answer-key/route.ts              (Prompt 3: Route xuất đáp án & giải thích)
+  student-result/route.ts          (Prompt 4: Route xuất phiếu điểm học sinh)
+  class-report/route.ts            (Prompt 5: Route xuất báo cáo lớp học)
+```
+
+### 4.3. Kế hoạch Thực hiện Tuần tự
+
+- **Bước 1 (Prompt 1/5)**: Cài đặt `@react-pdf/renderer`, chuẩn bị font Roboto TTF tĩnh trong `public/fonts`, tạo `lib/pdf/fonts.ts`, `lib/pdf/PdfPageShell.tsx`, route `/api/pdf/preview-sample`, chạy `npm run build` xác thực biên dịch.
+- **Bước 2 (Prompt 2/5)**: Xây dựng trình kết xuất câu hỏi không có đáp án, hàm hoán vị mã đề xác định A/B/C/D, route `/api/pdf/test-exam` có kiểm tra quyền admin/creator, bảo đảm không ngắt câu có ảnh, chạy grep chứng minh không đọc `correctAnswer`.
+- **Bước 3 (Prompt 3/5)**: Xây dựng bảng ma trận đáp án nhanh trang 1 và các trang giải thích chi tiết, đồng bộ seed hoán vị của mã đề, route `/api/pdf/answer-key`.
+- **Bước 4 (Prompt 4/5)**: Xây dựng phiếu điểm cá nhân, liên kết hàm tính điểm chuẩn của trang kết quả, chặn truy cập 403 nếu không phải chủ sở hữu hoặc giáo viên/admin phụ trách, route `/api/pdf/student-result`.
+- **Bước 5 (Prompt 5/5)**: Xây dựng báo cáo lớp học với aggregation pipeline tốc độ cao cho nhóm 50 học sinh, thêm nút "Xuất PDF" vào UI trang nhóm và trang bài thi, kiểm thử toàn diện `npm run build`.

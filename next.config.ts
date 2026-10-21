@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   turbopack: {},
+  serverExternalPackages: ['@react-pdf/renderer'],
   // Allow access to remote image placeholder.
   images: {
     remotePatterns: [
