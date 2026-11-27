@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { gradeSingleQuestion } from '@/lib/grading';
-import { getOptionalAuth } from '@/lib/auth-guard';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
 
 /**
@@ -14,6 +14,10 @@ import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
  */
 export async function POST(req: Request) {
   try {
+    const auth = await getRequestAuth(req as any);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer, clientResult, clientEvaluatedCorrect } = await req.json();
     const testId = inputTestId || legacyLevelId;
     const clientOutcome = typeof clientResult === 'boolean' ? clientResult : (typeof clientEvaluatedCorrect === 'boolean' ? clientEvaluatedCorrect : null);
@@ -42,7 +46,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await getOptionalAuth(req as any);
     const userId = user?.id || null;
     const userEmail = user?.email || null;
     const username = user?.username || null;

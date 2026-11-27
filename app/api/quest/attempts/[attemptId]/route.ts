@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOptionalAuth } from '@/lib/auth-guard';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { resultsRepo } from '@/lib/repository';
 
 export async function DELETE(
@@ -7,6 +7,10 @@ export async function DELETE(
   { params }: { params: Promise<{ attemptId: string }> }
 ) {
   try {
+    const auth = await getRequestAuth(req);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { attemptId } = await params;
 
     if (!attemptId) {
@@ -25,7 +29,6 @@ export async function DELETE(
       );
     }
 
-    const user = await getOptionalAuth(req);
     const userId = user?.id || null;
     const userEmail = user?.email || null;
     const userRole = user?.role || 'user';
@@ -73,6 +76,10 @@ export async function PATCH(
   { params }: { params: Promise<{ attemptId: string }> }
 ) {
   try {
+    const auth = await getRequestAuth(req);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { attemptId } = await params;
 
     if (!attemptId) {
@@ -102,7 +109,6 @@ export async function PATCH(
       );
     }
 
-    const user = await getOptionalAuth(req);
     const userId = user?.id || null;
     const userEmail = user?.email || null;
     const userRole = user?.role || 'user';

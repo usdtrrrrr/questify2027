@@ -1,0 +1,184 @@
+import {
+  GATEWAY_TTL_MS,
+  buildCandidateOrder,
+  buildRedirectUrl,
+  checkServerAlive,
+  getCachedServer,
+  parseForcedServerIndex,
+  parseServerList,
+  saveCachedServer,
+  selectAliveServer,
+} from '../lib/gateway';
+
+class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
+  private map = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.map.has(key) ? this.map.get(key)! : null;
+  }
+  setItem(key: string, value: string): void {
+    this.map.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.map.delete(key);
+  }
+}
+
+async function main() {
+  const rawEnv =
+    ' https://s1.questify.edu.vn/ , , http://insecure.example.com , https://s2.questify.edu.vn , https://s3.questify.edu.vn/ , https://s4.questify.edu.vn , ';
+  const servers = parseServerList(rawEnv);
+
+  console.log('==============================================================');
+  console.log('SIMULATION: /go GATEWAY (1000 RUNS + BEHAVIOR CHECKS)');
+  console.log('==============================================================');
+
+  // 1. Parse NEXT_PUBLIC_SERVER_LIST
+  const parsePass =
+    servers.length === 4 &&
+    servers[0] === 'https://s1.questify.edu.vn' &&
+    servers[1] === 'https://s2.questify.edu.vn' &&
+    servers[2] === 'https://s3.questify.edu.vn' &&
+    servers[3] === 'https://s4.questify.edu.vn';
+  console.log(
+    `[1. parseServerList] ${parsePass ? 'PASS' : 'FAIL'} | parsed (${servers.length}): ${JSON.stringify(servers)}`
+  );
+
+  // 2. 1000 uniform random selections
+  const RUNS = 1000;
+  const counts = new Map<string, number>(servers.map((s) => [s, 0]));
+
+  for (let i = 0; i < RUNS; i++) {
+    const { ordered, source } = buildCandidateOrder(servers);
+    if (source !== 'random') {
+      throw new Error(`Expected random source, got ${source}`);
+    }
+    const chosen = ordered[0];
+    counts.set(chosen, (counts.get(chosen) || 0) + 1);
+  }
+
+  const expected = RUNS / servers.length;
+  let chiSquared = 0;
+  let maxDeviationPct = 0;
+
+  console.log(`\n[2. Phân bố chọn ngẫu nhiên (${RUNS} lần trên ${servers.length} server, kỳ vọng ${expected}/server)]`);
+  for (const [idx, server] of servers.entries()) {
+    const count = counts.get(server) || 0;
+    const pct = (count / RUNS) * 100;
+    const devPct = Math.abs(count - expected) / expected * 100;
+    maxDeviationPct = Math.max(maxDeviationPct, devPct);
+    chiSquared += Math.pow(count - expected, 2) / expected;
+    const bar = '#'.repeat(Math.round(pct));
+    console.log(
+      `  Server ${idx + 1} (${server}): ${String(count).padStart(3)} / ${RUNS} (${pct.toFixed(1)}%) ${bar}`
+    );
+  }
+  // Chi-squared critical value for df=3 at p=0.001 is 16.27
+  const uniformPass = chiSquared < 16.27;
+  console.log(
+    `  => Chi-squared (df=${servers.length - 1}) = ${chiSquared.toFixed(3)} (< 16.27) | Max deviation = ${maxDeviationPct.toFixed(2)}% | ${uniformPass ? 'PASS' : 'FAIL'}`
+  );
+
+  // 3. 8-hour localStorage stickiness
+  const store = new MemoryStorage();
+  const t0 = 1_700_000_000_000;
+  saveCachedServer(servers[2], t0, store);
+  const within8h = getCachedServer(servers, t0 + GATEWAY_TTL_MS - 1000, store);
+  const after8h = getCachedServer(servers, t0 + GATEWAY_TTL_MS + 1000, store);
+  const stickyPass = within8h === servers[2] && after8h === null;
+  console.log(
+    `\n[3. localStorage TTL 8 giờ] ${stickyPass ? 'PASS' : 'FAIL'} | +7h59m59s=${within8h} | +8h00m01s=${after8h}`
+  );
+
+  // 4. ?s=2 forces server #2 even if server #3 is cached
+  saveCachedServer(servers[2], t0, store);
+  const forcedIdx = parseForcedServerIndex('2', servers.length);
+  const forcedOrder = buildCandidateOrder(servers, {
+    forcedIndex: forcedIdx,
+    cachedUrl: getCachedServer(servers, t0 + 1000, store),
+  });
+  const forcedPass =
+    forcedOrder.source === 'forced' &&
+    forcedOrder.ordered[0] === servers[1] &&
+    forcedOrder.ordered[1] === servers[2];
+  console.log(
+    `[4. ?s=2 ép server số 2] ${forcedPass ? 'PASS' : 'FAIL'} | source=${forcedOrder.source} | order=${JSON.stringify(forcedOrder.ordered)}`
+  );
+
+  // 5. Health check failover (server 2 dead / timeout -> tries server 3)
+  const deadServers = new Set<string>([servers[1]]);
+  const failoverRes = await selectAliveServer(servers, {
+    forcedIndex: 1, // start at s2
+    timeoutMs: 200,
+    probeServer: async (url) => !deadServers.has(url),
+  });
+  const failoverPass =
+    failoverRes.server === servers[2] &&
+    failoverRes.failed.length === 1 &&
+    failoverRes.failed[0] === servers[1];
+  console.log(
+    `[5. Failover khi server chết] ${failoverPass ? 'PASS' : 'FAIL'} | tried=${JSON.stringify(failoverRes.tried)} | failed=${JSON.stringify(failoverRes.failed)} | chosen=${failoverRes.server}`
+  );
+
+  // 6. Real checkServerAlive timeout check (simulating hung fetch > 50ms)
+  const startMs = Date.now();
+  const hungAlive = await checkServerAlive(
+    servers[0],
+    50,
+    ((_input: unknown, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new Error('Aborted')));
+      })) as typeof fetch
+  );
+  const elapsedMs = Date.now() - startMs;
+  const timeoutPass = hungAlive === false && elapsedMs >= 40 && elapsedMs < 500;
+  console.log(
+    `[6. Abort timeout /favicon.ico] ${timeoutPass ? 'PASS' : 'FAIL'} | alive=${hungAlive} | elapsed=${elapsedMs}ms`
+  );
+
+  // 7. Redirect URL building (?to=, keep other query params, strip to & s, block open redirect)
+  const urlDefault = buildRedirectUrl(servers[0], '');
+  const urlWithParams = buildRedirectUrl(servers[1], '?to=/student-login&s=2&class=6.9&ref=qr');
+  const urlMergedParams = buildRedirectUrl(servers[2], '?to=%2Fquests%3Fcat%3Dic3&utm=zalo&s=3');
+  const urlBlockedOpenRedirect = buildRedirectUrl(servers[0], '?to=https://evil.com/phish&foo=1');
+  const urlPass =
+    urlDefault === 'https://s1.questify.edu.vn/' &&
+    urlWithParams === 'https://s2.questify.edu.vn/student-login?class=6.9&ref=qr' &&
+    urlMergedParams === 'https://s3.questify.edu.vn/quests?cat=ic3&utm=zalo' &&
+    urlBlockedOpenRedirect === 'https://s1.questify.edu.vn/?foo=1';
+  console.log(
+    `[7. buildRedirectUrl (?to= + query)] ${urlPass ? 'PASS' : 'FAIL'}`
+  );
+  console.log(`    default      -> ${urlDefault}`);
+  console.log(`    ?to+&class   -> ${urlWithParams}`);
+  console.log(`    merged query -> ${urlMergedParams}`);
+  console.log(`    open-redir   -> ${urlBlockedOpenRedirect}`);
+
+  // 8. Empty server list -> [] (component redirects to "/")
+  const emptyList = parseServerList(' ,  , ');
+  const emptyPass = emptyList.length === 0;
+  console.log(
+    `[8. Danh sách rỗng -> về /] ${emptyPass ? 'PASS' : 'FAIL'} | parsed=${JSON.stringify(emptyList)}`
+  );
+
+  const allPass =
+    parsePass &&
+    uniformPass &&
+    stickyPass &&
+    forcedPass &&
+    failoverPass &&
+    timeoutPass &&
+    urlPass &&
+    emptyPass;
+
+  console.log('==============================================================');
+  console.log(`SUMMARY: ${allPass ? 'ALL PASS' : 'FAILED'}`);
+  console.log('==============================================================');
+  if (!allPass) {
+    process.exit(1);
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

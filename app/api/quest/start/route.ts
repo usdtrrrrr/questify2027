@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
-import { getOptionalAuth } from '@/lib/auth-guard';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { testRepo, resultsRepo } from '@/lib/repository';
 import { checkAttemptIpRateLimit, recordAttemptIp } from '@/lib/rate-limiter';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
   try {
+    const auth = await getRequestAuth(req as any);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const body = await req.json().catch(() => ({}));
     const {
       testId: inputTestId,
@@ -50,7 +54,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await getOptionalAuth(req as any);
     let userId = user?.id || null;
     let userEmail = user?.email || null;
     let username = user?.username || null;
