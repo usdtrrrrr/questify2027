@@ -1,16 +1,12 @@
 // app/api/grade/route.ts — Full quiz grading and submission result persistence API route
 import { NextResponse } from 'next/server';
 import { gradeAnswers } from '@/lib/grading';
-import { getRequestAuth } from '@/lib/auth-guard';
+import { getOptionalAuth } from '@/lib/auth-guard';
 import { testRepo, resultsRepo } from '@/lib/repository';
 import { parseDurationMinutes } from '@/lib/utils/duration-formatter';
 
 export async function POST(req: Request) {
   try {
-    const auth = await getRequestAuth(req as any);
-    if ('error' in auth) return auth.error;
-    const { user } = auth;
-
     const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code, totalTimeSeconds } = await req.json();
     const testId = inputTestId || legacyLevelId;
     
@@ -21,6 +17,7 @@ export async function POST(req: Request) {
       );
     }
 
+    const user = await getOptionalAuth(req as any);
     const userId = user?.id || null;
     const userEmail = user?.email || null;
     const username = user?.username || null;
