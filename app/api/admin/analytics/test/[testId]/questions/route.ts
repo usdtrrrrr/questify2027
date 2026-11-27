@@ -1,20 +1,16 @@
 // app/api/admin/analytics/test/[testId]/questions/route.ts — Admin endpoint for per-question error analytics
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { NextRequest, NextResponse } from 'next/server';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { getTestQuestionAnalytics } from '@/lib/analytics/question-analytics';
 import { testRepo } from '@/lib/repository';
 
 export async function GET(
-  req: Request,
+  req: NextRequest,
   { params }: { params: Promise<{ testId: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    const role = (session?.user as any)?.role;
-    if (!session || role !== 'admin') {
-      return NextResponse.json({ error: 'Unauthorized. Admin access required.' }, { status: 403 });
-    }
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
     const { testId } = await params;
     if (!testId || !testId.trim()) {

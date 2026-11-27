@@ -48,9 +48,9 @@ async function run() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': 'test-runner-perfect',
-      'x-test-user-email': 'tester@questify.app',
-      'x-test-user-role': 'user'
+      'x-dev-user-id': 'test-runner-perfect',
+      'x-dev-user-email': 'tester@questify.app',
+      'x-dev-user-role': 'user'
     },
     body: JSON.stringify({
       testId: TEST_ID,
@@ -82,9 +82,9 @@ async function run() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': 'test-runner-perfect',
-      'x-test-user-email': 'tester@questify.app',
-      'x-test-user-role': 'user'
+      'x-dev-user-id': 'test-runner-perfect',
+      'x-dev-user-email': 'tester@questify.app',
+      'x-dev-user-role': 'user'
     },
     body: JSON.stringify({
       attemptId,
@@ -112,9 +112,9 @@ async function run() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': 'test-runner-perfect',
-      'x-test-user-email': 'tester@questify.app',
-      'x-test-user-role': 'user'
+      'x-dev-user-id': 'test-runner-perfect',
+      'x-dev-user-email': 'tester@questify.app',
+      'x-dev-user-role': 'user'
     },
     body: JSON.stringify({
       attemptId,
@@ -161,9 +161,9 @@ async function run() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-test-user-id': 'test-runner-perfect',
-        'x-test-user-email': 'tester@questify.app',
-        'x-test-user-role': 'user'
+        'x-dev-user-id': 'test-runner-perfect',
+        'x-dev-user-email': 'tester@questify.app',
+        'x-dev-user-role': 'user'
       },
       body: JSON.stringify({
         attemptId,
@@ -185,9 +185,9 @@ async function run() {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': 'test-runner-perfect',
-      'x-test-user-email': 'tester@questify.app',
-      'x-test-user-role': 'user'
+      'x-dev-user-id': 'test-runner-perfect',
+      'x-dev-user-email': 'tester@questify.app',
+      'x-dev-user-role': 'user'
     },
     body: JSON.stringify({
       status: 'completed',

@@ -72,7 +72,7 @@ async function runTests() {
 
   // 2a. Educator 1 reads their own test (Expect 200)
   const reqOwnerGet = new NextRequest(`http://localhost:3000/api/educator/tests/${testId}`, {
-    headers: { 'x-test-user-id': educator1Id, 'x-test-user-role': 'educator', 'x-test-user-email': 'educator1@test.com' }
+    headers: { 'x-dev-user-id': educator1Id, 'x-dev-user-role': 'educator', 'x-dev-user-email': 'educator1@test.com' }
   });
   const resOwnerGet = await educatorGetTest(reqOwnerGet, { params: Promise.resolve({ id: testId }) });
   const dataOwnerGet = await resOwnerGet.json();
@@ -80,7 +80,7 @@ async function runTests() {
 
   // 2b. Educator 2 attempts to read Educator 1's test (Expect 403)
   const reqOtherGet = new NextRequest(`http://localhost:3000/api/educator/tests/${testId}`, {
-    headers: { 'x-test-user-id': educator2Id, 'x-test-user-role': 'educator', 'x-test-user-email': 'educator2@test.com' }
+    headers: { 'x-dev-user-id': educator2Id, 'x-dev-user-role': 'educator', 'x-dev-user-email': 'educator2@test.com' }
   });
   const resOtherGet = await educatorGetTest(reqOtherGet, { params: Promise.resolve({ id: testId }) });
   const dataOtherGet = await resOtherGet.json();
@@ -89,7 +89,7 @@ async function runTests() {
   // 2c. Educator 2 attempts to edit Educator 1's test (Expect 403)
   const reqOtherPut = new NextRequest(`http://localhost:3000/api/educator/tests/${testId}`, {
     method: 'PUT',
-    headers: { 'x-test-user-id': educator2Id, 'x-test-user-role': 'educator', 'x-test-user-email': 'educator2@test.com', 'Content-Type': 'application/json' },
+    headers: { 'x-dev-user-id': educator2Id, 'x-dev-user-role': 'educator', 'x-dev-user-email': 'educator2@test.com', 'Content-Type': 'application/json' },
     body: JSON.stringify({ title: 'Hacked Title' })
   });
   const resOtherPut = await educatorPutTest(reqOtherPut, { params: Promise.resolve({ id: testId }) });
@@ -99,7 +99,7 @@ async function runTests() {
   // 2d. Educator 1 duplicates their own test (Expect 201/200)
   const reqOwnerDup = new NextRequest(`http://localhost:3000/api/educator/tests/${testId}/duplicate`, {
     method: 'POST',
-    headers: { 'x-test-user-id': educator1Id, 'x-test-user-role': 'educator', 'x-test-user-email': 'educator1@test.com' }
+    headers: { 'x-dev-user-id': educator1Id, 'x-dev-user-role': 'educator', 'x-dev-user-email': 'educator1@test.com' }
   });
   const resOwnerDup = await duplicateTestHandler(reqOwnerDup, { params: Promise.resolve({ id: testId }) });
   const dataOwnerDup = await resOwnerDup.json();
@@ -108,7 +108,7 @@ async function runTests() {
   // 2e. Educator 2 attempts to duplicate Educator 1's test (Expect 403)
   const reqOtherDup = new NextRequest(`http://localhost:3000/api/educator/tests/${testId}/duplicate`, {
     method: 'POST',
-    headers: { 'x-test-user-id': educator2Id, 'x-test-user-role': 'educator', 'x-test-user-email': 'educator2@test.com' }
+    headers: { 'x-dev-user-id': educator2Id, 'x-dev-user-role': 'educator', 'x-dev-user-email': 'educator2@test.com' }
   });
   const resOtherDup = await duplicateTestHandler(reqOtherDup, { params: Promise.resolve({ id: testId }) });
   const dataOtherDup = await resOtherDup.json();
@@ -158,8 +158,8 @@ async function runTests() {
   const gradeReq = new NextRequest('http://localhost:3000/api/grade', {
     method: 'POST',
     headers: {
-      'x-test-user-id': educator1Id,
-      'x-test-user-email': 'educator1@test.com',
+      'x-dev-user-id': educator1Id,
+      'x-dev-user-email': 'educator1@test.com',
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(gradePayload)
@@ -256,9 +256,9 @@ async function runTests() {
   const createStudentReq = new NextRequest('http://localhost:3000/api/admin/users', {
     method: 'POST',
     headers: {
-      'x-test-user-id': 'admin_tester',
-      'x-test-user-role': 'admin',
-      'x-test-user-email': 'admin@questify.edu',
+      'x-dev-user-id': 'admin_tester',
+      'x-dev-user-role': 'admin',
+      'x-dev-user-email': 'admin@questify.edu',
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
@@ -288,9 +288,9 @@ async function runTests() {
   const createEducatorReq = new NextRequest('http://localhost:3000/api/admin/users', {
     method: 'POST',
     headers: {
-      'x-test-user-id': 'admin_tester',
-      'x-test-user-role': 'admin',
-      'x-test-user-email': 'admin@questify.edu',
+      'x-dev-user-id': 'admin_tester',
+      'x-dev-user-role': 'admin',
+      'x-dev-user-email': 'admin@questify.edu',
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
@@ -323,9 +323,9 @@ async function runTests() {
   const duplicateReq = new NextRequest('http://localhost:3000/api/admin/users', {
     method: 'POST',
     headers: {
-      'x-test-user-id': 'admin_tester',
-      'x-test-user-role': 'admin',
-      'x-test-user-email': 'admin@questify.edu',
+      'x-dev-user-id': 'admin_tester',
+      'x-dev-user-role': 'admin',
+      'x-dev-user-email': 'admin@questify.edu',
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({

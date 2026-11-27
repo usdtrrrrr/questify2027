@@ -103,7 +103,7 @@ function SampleDocument() {
           <Text style={sampleStyles.paragraph}>
             Đoạn văn kiểm tra âm điệu:{' '}
             <Text style={sampleStyles.boldText}>
-              "Việt Nam đất nước ta ơi! Mênh mông biển lúa đâu trời đẹp hơn. Cánh cò bay lả rập rờn, mây mờ che đỉnh Trường Sơn sớm chiều."
+              &ldquo;Việt Nam đất nước ta ơi! Mênh mông biển lúa đâu trời đẹp hơn. Cánh cò bay lả rập rờn, mây mờ che đỉnh Trường Sơn sớm chiều.&rdquo;
             </Text>
           </Text>
 
@@ -134,8 +134,9 @@ function SampleDocument() {
 }
 
 export async function GET(req: NextRequest) {
+  const sampleDoc = <SampleDocument />;
   try {
-    const pdfBuffer = await renderToBuffer(<SampleDocument />);
+    const pdfBuffer = await renderToBuffer(sampleDoc);
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,

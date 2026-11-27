@@ -110,7 +110,7 @@ export function PdfPageShell({
       {/* Repeating Top Header */}
       <View style={styles.header} fixed>
         <View style={styles.headerTitleGroup}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
+          <Text style={styles.headerTitle}>
             {testTitle}
           </Text>
           {documentKindLabel && (

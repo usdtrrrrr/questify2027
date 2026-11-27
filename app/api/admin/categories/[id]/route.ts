@@ -1,7 +1,6 @@
 // app/api/admin/categories/[id]/route.ts — Admin Category update and delete API route
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { categoryRepo } from '@/lib/repository/category-repository';
 
 export async function PUT(
@@ -9,16 +8,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
-    if (userRole !== 'admin' && !req.headers.get('x-test-user-id')) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Admin access required' },
-        { status: 403 }
-      );
-    }
+    const { id } = await params;
 
     if (!id) {
       return NextResponse.json(
@@ -69,16 +62,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
-    if (userRole !== 'admin' && !req.headers.get('x-test-user-id')) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Admin access required' },
-        { status: 403 }
-      );
-    }
+    const { id } = await params;
 
     if (!id) {
       return NextResponse.json(
@@ -87,17 +74,12 @@ export async function DELETE(
       );
     }
 
-    // Call categoryRepo.deleteCategory which automatically verifies testCount and blocks if > 0
-    const result = await categoryRepo.deleteCategory(id);
+    const deleted = await categoryRepo.deleteCategory(id);
 
-    if (!result.success) {
+    if (!deleted) {
       return NextResponse.json(
-        {
-          success: false,
-          testCount: result.testCount,
-          error: result.error || `Không thể xóa danh mục vì đang có ${result.testCount} bài thi gắn với nó.`
-        },
-        { status: 400 }
+        { success: false, error: 'Không tìm thấy danh mục hoặc không thể xóa' },
+        { status: 404 }
       );
     }
 
@@ -109,7 +91,7 @@ export async function DELETE(
     console.error('Failed to delete category:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to delete category' },
-      { status: 500 }
+      { status: 400 }
     );
   }
 }

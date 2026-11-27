@@ -1,13 +1,15 @@
-// app/api/quest/start/route.ts — Initialize server-verified quest attempt record with Guest & Rate-limit support
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { testRepo, resultsRepo } from '@/lib/repository';
 import { checkAttemptIpRateLimit, recordAttemptIp } from '@/lib/rate-limiter';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
   try {
+    const auth = await getRequestAuth(req as any);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const body = await req.json().catch(() => ({}));
     const {
       testId: inputTestId,
@@ -52,19 +54,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const session = await getServerSession(authOptions);
-    let userId = (session?.user as any)?.id || null;
-    let userEmail = session?.user?.email || null;
-    let username = (session?.user as any)?.username || null;
-    let userRole = (session?.user as any)?.role;
-
-    // Header override for test environments
-    if (!userId && req.headers.get('x-test-user-id')) {
-      userId = req.headers.get('x-test-user-id');
-      userEmail = req.headers.get('x-test-user-email') || userEmail;
-      username = req.headers.get('x-test-username') || username;
-      userRole = req.headers.get('x-test-user-role') || userRole || 'user';
-    }
+    let userId = user?.id || null;
+    let userEmail = user?.email || null;
+    let username = user?.username || null;
+    let userRole = user?.role;
 
     // Check if test exists
     const test = await testRepo.getTestById(testId);
@@ -75,7 +68,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const isGuest = !session?.user && !userId;
+    const isGuest = !user && !userId;
     let guestSessionId = inputGuestSessionId || null;
 
     if (isGuest && !guestSessionId) {

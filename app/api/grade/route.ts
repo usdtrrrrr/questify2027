@@ -1,13 +1,16 @@
 // app/api/grade/route.ts — Full quiz grading and submission result persistence API route
 import { NextResponse } from 'next/server';
 import { gradeAnswers } from '@/lib/grading';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { testRepo, resultsRepo } from '@/lib/repository';
 import { parseDurationMinutes } from '@/lib/utils/duration-formatter';
 
 export async function POST(req: Request) {
   try {
+    const auth = await getRequestAuth(req as any);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code, totalTimeSeconds } = await req.json();
     const testId = inputTestId || legacyLevelId;
     
@@ -18,19 +21,10 @@ export async function POST(req: Request) {
       );
     }
 
-    let session: any = null;
-    try {
-      session = await getServerSession(authOptions);
-    } catch (e) {
-      // Non-HTTP context fallback
-    }
-
-    const testUserId = req.headers.get('x-test-user-id');
-    const testUserEmail = req.headers.get('x-test-user-email');
-    const userId = (session?.user as any)?.id || testUserId || null;
-    const userEmail = session?.user?.email || testUserEmail || null;
-    const username = (session?.user as any)?.username || null;
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
+    const userId = user?.id || null;
+    const userEmail = user?.email || null;
+    const username = user?.username || null;
+    const userRole = user?.role || undefined;
 
     // Check per-test access control
     const test = await testRepo.getTestById(testId);

@@ -1,20 +1,12 @@
 // app/api/admin/attempts/route.ts — Admin endpoints for listing, filtering, and bulk deleting attempts
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { resultsRepo } from '@/lib/repository';
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
-
-    if (userRole !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Admin access required.' },
-        { status: 403 }
-      );
-    }
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get('page') || '1', 10);
@@ -50,34 +42,41 @@ export async function GET(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
-
-    if (userRole !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Admin access required.' },
-        { status: 403 }
-      );
-    }
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
     const body = await req.json().catch(() => ({}));
-    const attemptIds: string[] = Array.isArray(body.attemptIds) ? body.attemptIds : [];
-    const preserveFlagged = body.preserveFlagged !== false;
+    const { attemptIds, ids, isStaleBatch, preserveFlagged } = body;
 
-    if (attemptIds.length === 0) {
+    if (isStaleBatch) {
+      const cleanup = await resultsRepo.cleanupExpiredAttempts(0);
+      return NextResponse.json({
+        success: true,
+        deletedCount: cleanup.deletedCount,
+        expiredCount: cleanup.expiredCount,
+        preservedFlaggedCount: cleanup.preservedFlaggedCount,
+        message: `Đã xử lý thành công ${cleanup.deletedCount} lượt làm bài quá hạn/treo.`
+      });
+    }
+
+    const targetIds = Array.isArray(attemptIds) ? attemptIds : Array.isArray(ids) ? ids : [];
+    if (targetIds.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'No attempt IDs provided for deletion.' },
+        { success: false, error: 'Vui lòng cung cấp danh sách attemptIds cần xóa.' },
         { status: 400 }
       );
     }
 
-    const result = await resultsRepo.deleteAttemptsBulkAdmin(attemptIds, preserveFlagged);
+    const result = await resultsRepo.deleteAttemptsBulkAdmin(
+      targetIds,
+      preserveFlagged !== false
+    );
 
     return NextResponse.json({
       success: true,
       deletedCount: result.deletedCount,
       preservedFlaggedCount: result.preservedFlaggedCount,
-      message: `Successfully deleted ${result.deletedCount} attempt(s).`
+      message: `Đã xóa thành công ${result.deletedCount} lượt làm bài.`
     });
   } catch (error: any) {
     console.error('Error in DELETE /api/admin/attempts:', error);

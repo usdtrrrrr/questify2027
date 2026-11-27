@@ -35,8 +35,8 @@ async function main() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': qaUser1,
-      'x-test-user-role': 'admin'
+      'x-dev-user-id': qaUser1,
+      'x-dev-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -60,8 +60,8 @@ async function main() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': qaUser1,
-      'x-test-user-role': 'admin'
+      'x-dev-user-id': qaUser1,
+      'x-dev-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -84,8 +84,8 @@ async function main() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-test-user-id': qaUser1,
-      'x-test-user-role': 'admin'
+      'x-dev-user-id': qaUser1,
+      'x-dev-user-role': 'admin'
     },
     body: JSON.stringify({
       testId,
@@ -123,8 +123,8 @@ async function main() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-test-user-id': qaUser2,
-        'x-test-user-role': 'admin',
+        'x-dev-user-id': qaUser2,
+        'x-dev-user-role': 'admin',
         'x-real-ip': '192.168.1.100' // Distinct IP so user limit triggers before IP limit
       },
       body: JSON.stringify({
@@ -157,8 +157,8 @@ async function main() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-test-user-id': rotatingUser,
-        'x-test-user-role': 'admin',
+        'x-dev-user-id': rotatingUser,
+        'x-dev-user-role': 'admin',
         'x-real-ip': testIp
       },
       body: JSON.stringify({

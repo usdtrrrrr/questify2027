@@ -266,7 +266,7 @@ interface IpAttemptRecord {
 }
 
 const ipAttemptStore = new Map<string, IpAttemptRecord>();
-const MAX_ATTEMPTS_PER_IP = 20; // Max 20 attempts per IP across 10 minutes
+const MAX_ATTEMPTS_PER_IP = 250; // Allow school computer lab (50+ concurrent students on shared NAT IP) without false blocking
 const IP_ATTEMPT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const IP_LOCKOUT_MS = 10 * 60 * 1000; // 10 minutes lockout
 

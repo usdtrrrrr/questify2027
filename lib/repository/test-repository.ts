@@ -877,13 +877,15 @@ export class MongoTestRepository {
 
     const [testRes, qRes] = await Promise.all([
       db.collection('tests').deleteMany(testFilter),
-      db.collection('questions').deleteMany(questionFilter),
+      db.collection('questions').updateMany(questionFilter, {
+        $unset: { testId: '', levelId: '' }
+      }),
       db.collection('results').deleteMany(resultsFilter)
     ]);
 
     return {
       testDeleted: testRes.deletedCount > 0,
-      questionsDeletedCount: qRes.deletedCount
+      questionsDeletedCount: 0
     };
   }
 

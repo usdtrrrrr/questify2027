@@ -1,17 +1,12 @@
 // app/api/admin/categories/route.ts — Admin Category listing and creation API route
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { categoryRepo } from '@/lib/repository/category-repository';
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
-
-    if (userRole !== 'admin' && userRole !== 'educator' && !req.headers.get('x-test-user-id')) {
-      // Return list for authenticated or public views
-    }
+    const auth = await getRequestAuth(['admin', 'educator'], req);
+    if ('error' in auth) return auth.error;
 
     const categories = await categoryRepo.listCategories();
     
@@ -41,15 +36,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role');
-
-    if (userRole !== 'admin' && !req.headers.get('x-test-user-id')) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Admin access required' },
-        { status: 403 }
-      );
-    }
+    const auth = await getRequestAuth(['admin'], req);
+    if ('error' in auth) return auth.error;
 
     const body = await req.json().catch(() => ({}));
     const { name, slug, icon, color, order, description } = body;
@@ -62,28 +50,26 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await categoryRepo.createCategory({
-      name: name.trim(),
-      slug: slug ? slug.trim() : undefined,
-      icon: icon || 'BookOpen',
-      color: color || 'indigo',
-      order: order !== undefined ? Number(order) : 0,
-      description: description ? description.trim() : ''
+      name,
+      slug,
+      icon,
+      color,
+      order: order !== undefined ? Number(order) : undefined,
+      description
     });
-
-    const testCount = await categoryRepo.countTestsUsingCategory(created.id);
 
     return NextResponse.json({
       success: true,
       category: {
         ...created,
-        testCount
+        testCount: 0
       }
     });
   } catch (error: any) {
     console.error('Failed to create category:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to create category' },
-      { status: 500 }
+      { status: 400 }
     );
   }
 }

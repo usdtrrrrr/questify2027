@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
+import { getRequestAuth } from '@/lib/auth-guard';
 import { resultsRepo } from '@/lib/repository';
 
 export async function DELETE(
@@ -8,6 +7,10 @@ export async function DELETE(
   { params }: { params: Promise<{ attemptId: string }> }
 ) {
   try {
+    const auth = await getRequestAuth(req);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { attemptId } = await params;
 
     if (!attemptId) {
@@ -17,7 +20,7 @@ export async function DELETE(
       );
     }
 
-    // Retrieve attempt to verify existence and check permissions
+    // Retrieve attempt to verify ownership
     const attempt = await resultsRepo.getAttemptById(attemptId);
     if (!attempt) {
       return NextResponse.json(
@@ -26,10 +29,9 @@ export async function DELETE(
       );
     }
 
-    const session = await getServerSession(authOptions);
-    const userId = (session?.user as any)?.id || req.headers.get('x-test-user-id') || null;
-    const userEmail = session?.user?.email || req.headers.get('x-test-user-email') || null;
-    const userRole = (session?.user as any)?.role || req.headers.get('x-test-user-role') || 'user';
+    const userId = user?.id || null;
+    const userEmail = user?.email || null;
+    const userRole = user?.role || 'user';
 
     // Verify ownership or administrative privileges
     const isOwner =
@@ -74,6 +76,10 @@ export async function PATCH(
   { params }: { params: Promise<{ attemptId: string }> }
 ) {
   try {
+    const auth = await getRequestAuth(req);
+    if ('error' in auth) return auth.error;
+    const { user } = auth;
+
     const { attemptId } = await params;
 
     if (!attemptId) {
@@ -103,13 +109,9 @@ export async function PATCH(
       );
     }
 
-    const session = await getServerSession(authOptions);
-    const testUserId = req.headers.get('x-test-user-id');
-    const testUserEmail = req.headers.get('x-test-user-email');
-    const testUserRole = req.headers.get('x-test-user-role');
-    const userId = (session?.user as any)?.id || testUserId || null;
-    const userEmail = session?.user?.email || testUserEmail || null;
-    const userRole = (session?.user as any)?.role || testUserRole || 'user';
+    const userId = user?.id || null;
+    const userEmail = user?.email || null;
+    const userRole = user?.role || 'user';
 
     // Verify ownership or administrative privileges
     const isOwner =
@@ -121,28 +123,23 @@ export async function PATCH(
 
     if (!isOwner && !isPrivileged) {
       return NextResponse.json(
-        { success: false, error: 'Unauthorized: You do not have permission to update this attempt.' },
+        { success: false, error: 'Unauthorized: You do not have permission to modify this attempt.' },
         { status: 403 }
       );
     }
 
-    let updated = true;
     if (answers && typeof answers === 'object') {
-      updated = await resultsRepo.updateAttemptAnswers(attemptId, answers);
+      await resultsRepo.updateAttemptAnswers(attemptId, answers);
+    }
+    if (status === 'completed') {
+      await resultsRepo.markAttemptCompleted(attemptId);
     }
 
-    if (status === 'completed' || body?.totalTimeSeconds !== undefined || body?.bestStreak !== undefined || body?.resetCount !== undefined || body?.finalScore !== undefined) {
-      const completed = await resultsRepo.markAttemptCompleted(attemptId, body);
-      updated = updated && completed;
-
-      if (status === 'completed') {
-        await resultsRepo.checkAndFlagRapidSubmissions(attempt.userId, 1, 10);
-      }
-    }
+    const updated = await resultsRepo.getAttemptById(attemptId);
 
     return NextResponse.json({
-      success: updated,
-      message: updated ? 'Attempt updated successfully' : 'Failed to update attempt'
+      success: true,
+      attempt: updated
     });
   } catch (error: any) {
     console.error('Error updating quest attempt:', error);
