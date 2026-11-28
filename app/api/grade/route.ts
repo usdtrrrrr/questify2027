@@ -1,15 +1,13 @@
 // app/api/grade/route.ts — Full quiz grading and submission result persistence API route
 import { NextResponse } from 'next/server';
 import { gradeAnswers } from '@/lib/grading';
-import { getRequestAuth } from '@/lib/auth-guard';
+import { getOptionalAuth } from '@/lib/auth-guard';
 import { testRepo, resultsRepo } from '@/lib/repository';
 import { parseDurationMinutes } from '@/lib/utils/duration-formatter';
 
 export async function POST(req: Request) {
   try {
-    const auth = await getRequestAuth(req as any);
-    if ('error' in auth) return auth.error;
-    const { user } = auth;
+    const user = await getOptionalAuth(req as any);
 
     const { testId: inputTestId, levelId: legacyLevelId, answers, attemptId, code, totalTimeSeconds } = await req.json();
     const testId = inputTestId || legacyLevelId;
@@ -25,19 +23,20 @@ export async function POST(req: Request) {
     const userEmail = user?.email || null;
     const username = user?.username || null;
     const userRole = user?.role || undefined;
+    const isGuestUser = !userId && !userEmail;
 
     // Check per-test access control
     const test = await testRepo.getTestById(testId);
     if (test) {
       const hasAccess = await testRepo.checkTestAccessAsync(
         test,
-        { userId, userEmail, username, userRole },
+        { userId, userEmail, username, userRole, isGuest: isGuestUser },
         code || undefined
       );
       if (!hasAccess && !attemptId) {
         return NextResponse.json(
           { success: false, error: 'Access Restricted: You do not have permission to take this test.' },
-          { status: 403 }
+          { status: isGuestUser ? 401 : 403 }
         );
       }
     }
@@ -67,14 +66,20 @@ export async function POST(req: Request) {
         );
       }
 
+      if (isGuestUser && attemptRecord.mode === 'test') {
+        return NextResponse.json(
+          { success: false, error: 'Unauthorized: Test mode requires authentication' },
+          { status: 403 }
+        );
+      }
+
       if (attemptRecord.userId && attemptRecord.userId !== 'anonymous') {
         const isOwner =
           userRole === 'admin' ||
           (userId && attemptRecord.userId === userId) ||
           (userEmail && attemptRecord.userId === userEmail) ||
           attemptRecord.isGuest === true ||
-          String(attemptRecord.userId).startsWith('guest_') ||
-          Boolean(code);
+          String(attemptRecord.userId).startsWith('guest_');
         if (!isOwner) {
           return NextResponse.json(
             { success: false, error: 'Unauthorized: Attempt belongs to another user' },

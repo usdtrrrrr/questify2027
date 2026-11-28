@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRequestAuth } from '@/lib/auth-guard';
+import { getOptionalAuth } from '@/lib/auth-guard';
 import { resultsRepo } from '@/lib/repository';
 
 /**
@@ -8,9 +8,7 @@ import { resultsRepo } from '@/lib/repository';
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await getRequestAuth(req);
-    if ('error' in auth) return auth.error;
-    const { user } = auth;
+    const user = await getOptionalAuth(req);
     const currentUserId = user?.id || null;
     const currentUserEmail = user?.email || null;
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { gradeSingleQuestion } from '@/lib/grading';
-import { getRequestAuth } from '@/lib/auth-guard';
+import { getOptionalAuth } from '@/lib/auth-guard';
 import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
 
 /**
@@ -14,9 +14,7 @@ import { testRepo, questionBankRepo, resultsRepo } from '@/lib/repository';
  */
 export async function POST(req: Request) {
   try {
-    const auth = await getRequestAuth(req as any);
-    if ('error' in auth) return auth.error;
-    const { user } = auth;
+    const user = await getOptionalAuth(req as any);
 
     const { attemptId, testId: inputTestId, levelId: legacyLevelId, questionId, answer, clientResult, clientEvaluatedCorrect } = await req.json();
     const testId = inputTestId || legacyLevelId;
@@ -50,13 +48,16 @@ export async function POST(req: Request) {
     const userEmail = user?.email || null;
     const username = user?.username || null;
     const userRole = user?.role || undefined;
+    const isGuestUser = !userId && !userEmail;
 
     // Verify ownership of the attempt
     if (attempt.userId && attempt.userId !== 'anonymous') {
       const isOwner =
         userRole === 'admin' ||
         (userId && attempt.userId === userId) ||
-        (userEmail && attempt.userId === userEmail);
+        (userEmail && attempt.userId === userEmail) ||
+        attempt.isGuest === true ||
+        String(attempt.userId).startsWith('guest_');
       if (!isOwner) {
         return NextResponse.json(
           { success: false, error: 'Unauthorized: Quest attempt belongs to another user.' },
@@ -83,7 +84,13 @@ export async function POST(req: Request) {
     }
 
     // Check per-test access control
-    const hasAccess = await testRepo.checkTestAccessAsync(test, { userId, userEmail, username, userRole });
+    const hasAccess = await testRepo.checkTestAccessAsync(test, {
+      userId,
+      userEmail,
+      username,
+      userRole,
+      isGuest: isGuestUser
+    });
     if (!hasAccess) {
       return NextResponse.json(
         { success: false, error: 'Access Restricted: You do not have permission to access this quest.' },

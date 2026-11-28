@@ -81,14 +81,24 @@ export async function resolveAuthUser(req?: NextRequest): Promise<AuthenticatedU
   const user: AuthenticatedUser = { ...(session.user as AuthenticatedUser) };
   let userRole = user.role || 'user';
 
-  if (user.email) {
+  if (user.email || user.id || user.username) {
     try {
       const { userRepo } = await import('@/lib/repository/user-repository');
-      const dbUser = await userRepo.findByEmail(user.email);
+      let dbUser: any = null;
+      if (user.email) {
+        dbUser = await userRepo.findByEmail(user.email);
+      }
+      if (!dbUser && user.id) {
+        dbUser = await userRepo.getUserById(user.id);
+      }
+      if (!dbUser && user.username) {
+        dbUser = await userRepo.findByUsername(user.username);
+      }
       if (dbUser) {
         userRole = dbUser.role || userRole;
         user.role = userRole;
         if (dbUser._id) user.id = dbUser._id.toString();
+        if (dbUser.email && !user.email) user.email = dbUser.email;
         if (dbUser.username) user.username = dbUser.username;
         if (dbUser.gradeLevel) user.gradeLevel = dbUser.gradeLevel;
         if (dbUser.schoolName) user.schoolName = dbUser.schoolName;

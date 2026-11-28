@@ -1,15 +1,13 @@
 // app/api/quests/route.ts — Server-filtered quests catalog & For-You endpoint supporting session and role testing
 import { NextResponse } from 'next/server';
-import { getRequestAuth } from '@/lib/auth-guard';
+import { getOptionalAuth } from '@/lib/auth-guard';
 import { getQuestsCatalogForUser } from '@/lib/utils/quests-catalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   try {
-    const auth = await getRequestAuth(req as any);
-    if ('error' in auth) return auth.error;
-    const { user } = auth;
+    const user = await getOptionalAuth(req as any);
     const userId = user?.id || null;
     const userEmail = user?.email || null;
     const username = user?.username || null;
