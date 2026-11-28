@@ -160,6 +160,66 @@ async function main() {
     `[8. Danh sách rỗng -> về /] ${emptyPass ? 'PASS' : 'FAIL'} | parsed=${JSON.stringify(emptyList)}`
   );
 
+  // 9. Extra Case 1: ?to= only accepts single leading "/" (blocks //, /\, javascript:, full URL, /go)
+  const blockedTargets = [
+    '//evil.com/phish',
+    '/\\evil.com',
+    'javascript:alert(1)',
+    'https://evil.com/login',
+    '/go',
+    '/go/',
+    '/go?s=2',
+    '/go/nested',
+  ];
+  const blockedResults = blockedTargets.map((t) =>
+    buildRedirectUrl(servers[0], `?to=${encodeURIComponent(t)}&ref=1`)
+  );
+  const blockAllPass = blockedResults.every(
+    (url) => url === 'https://s1.questify.edu.vn/?ref=1'
+  );
+  const validSubpathUrl = buildRedirectUrl(servers[0], '?to=/quests/ic3&ref=1');
+  const case9Pass =
+    blockAllPass && validSubpathUrl === 'https://s1.questify.edu.vn/quests/ic3?ref=1';
+  console.log(
+    `[9. Ca thêm 1 - Chặn ?to= (//, /\\, javascript:, URL đầy đủ, /go)] ${case9Pass ? 'PASS' : 'FAIL'}`
+  );
+  for (let i = 0; i < blockedTargets.length; i++) {
+    console.log(`    ${blockedTargets[i]} -> ${blockedResults[i]}`);
+  }
+
+  // 10. Extra Case 2: localStorage throws SecurityError / QuotaExceededError -> try/catch recovers
+  const throwingStorage = {
+    getItem() {
+      throw new Error('SecurityError: localStorage disabled');
+    },
+    setItem() {
+      throw new Error('QuotaExceededError: storage full');
+    },
+    removeItem() {
+      throw new Error('SecurityError: localStorage disabled');
+    },
+  };
+  let storageExceptionCaught = true;
+  let fallbackCached: string | null = 'UNSET';
+  try {
+    fallbackCached = getCachedServer(servers, Date.now(), throwingStorage);
+    saveCachedServer(servers[0], Date.now(), throwingStorage);
+  } catch {
+    storageExceptionCaught = false;
+  }
+  const failoverWithBrokenStorage = await selectAliveServer(servers, {
+    cachedUrl: fallbackCached,
+    randomIndex: 0,
+    probeServer: async (url) => url === servers[1],
+  });
+  const case10Pass =
+    storageExceptionCaught &&
+    fallbackCached === null &&
+    failoverWithBrokenStorage.server === servers[1];
+  console.log(
+    `[10. Ca thêm 2 - localStorage ném lỗi vẫn chạy bình thường] ${case10Pass ? 'PASS' : 'FAIL'} | cached=${fallbackCached} | chosen=${failoverWithBrokenStorage.server}`
+  );
+
   const allPass =
     parsePass &&
     uniformPass &&
@@ -168,7 +228,9 @@ async function main() {
     failoverPass &&
     timeoutPass &&
     urlPass &&
-    emptyPass;
+    emptyPass &&
+    case9Pass &&
+    case10Pass;
 
   console.log('==============================================================');
   console.log(`SUMMARY: ${allPass ? 'ALL PASS' : 'FAILED'}`);

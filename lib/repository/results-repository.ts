@@ -656,7 +656,6 @@ export class MongoResultsRepository {
         { attemptId: 1 },
         {
           unique: true,
-          sparse: true,
           partialFilterExpression: { attemptId: { $type: 'string' } },
           name: 'unique_attempt_id_idx'
         }

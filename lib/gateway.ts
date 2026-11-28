@@ -108,6 +108,20 @@ export function pickUniformIndex(
   return Math.min(count - 1, Math.floor(randomValue * count));
 }
 
+function getSafeLocalStorage(
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): Partial<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>> | undefined {
+  if (storage) return storage;
+  try {
+    if (typeof window !== 'undefined') {
+      return window.localStorage;
+    }
+  } catch {
+    // Accessing window.localStorage itself throws SecurityError in restricted contexts
+  }
+  return undefined;
+}
+
 /**
  * Reads cached server selection from localStorage if still within 8-hour TTL
  * and still present in the active server list.
@@ -117,10 +131,12 @@ export function getCachedServer(
   now: number = Date.now(),
   storage?: Pick<Storage, 'getItem' | 'removeItem'>
 ): string | null {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
-  if (!store || servers.length === 0) return null;
+  if (servers.length === 0) return null;
 
   try {
+    const store = getSafeLocalStorage(storage);
+    if (!store?.getItem) return null;
+
     const raw = store.getItem(GATEWAY_STORAGE_KEY);
     if (!raw) return null;
 
@@ -149,9 +165,6 @@ export function saveCachedServer(
   now: number = Date.now(),
   storage?: Pick<Storage, 'setItem'>
 ): void {
-  const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
-  if (!store) return;
-
   const payload: CachedServerSelection = {
     url,
     selectedAt: now,
@@ -159,6 +172,8 @@ export function saveCachedServer(
   };
 
   try {
+    const store = getSafeLocalStorage(storage);
+    if (!store?.setItem) return;
     store.setItem(GATEWAY_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore restricted/private-mode storage errors
@@ -216,19 +231,32 @@ export function buildCandidateOrder(
 }
 
 /**
- * Validates ?to= so only safe relative internal paths are allowed (prevents open redirect).
+ * Validates ?to= so only safe single-leading-slash relative paths are allowed.
+ * Blocks //, /\, javascript:, full URLs, control chars, and /go (loop prevention).
  * Defaults to "/".
  */
 export function sanitizeTargetPath(rawTo: string | null): string {
   if (!rawTo) return '/';
   const trimmed = rawTo.trim();
-  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
+  if (
+    !trimmed ||
+    !/^\/(?!\/)/.test(trimmed) ||
+    trimmed.includes('\\') ||
+    /[\x00-\x1f\x7f]/.test(trimmed)
+  ) {
     return '/';
   }
 
   try {
     const parsed = new URL(trimmed, 'https://gateway.local');
     if (parsed.origin !== 'https://gateway.local') {
+      return '/';
+    }
+    if (
+      !/^\/(?!\/)/.test(parsed.pathname) ||
+      parsed.pathname === '/go' ||
+      parsed.pathname.startsWith('/go/')
+    ) {
       return '/';
     }
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
