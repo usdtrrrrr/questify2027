@@ -1086,8 +1086,12 @@ export class MongoTestRepository {
     if (providedCode) {
       const clientIp = options?.ip || '127.0.0.1';
       const testKey = String(test.id || test._id || 'test');
+      const rateLimitUserId =
+        !user?.isGuest && !String(user?.userId || '').startsWith('guest_')
+          ? (user?.userId || user?.userEmail || user?.username || null)
+          : null;
 
-      const rateLimit = checkPasscodeRateLimit(clientIp, testKey);
+      const rateLimit = checkPasscodeRateLimit(clientIp, testKey, rateLimitUserId);
       if (!rateLimit.allowed) {
         return {
           allowed: false,
@@ -1149,10 +1153,10 @@ export class MongoTestRepository {
       }
 
       if (isCodeValid) {
-        recordPasscodeAttempt(clientIp, testKey, true); // reset rate limit on success
+        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId); // reset rate limit on success
         return { allowed: true, reason: 'ok' };
       } else {
-        const attemptResult = recordPasscodeAttempt(clientIp, testKey, false);
+        const attemptResult = recordPasscodeAttempt(clientIp, testKey, false, rateLimitUserId);
         return {
           allowed: false,
           reason: 'passcode_invalid',
@@ -1279,20 +1283,24 @@ export class MongoTestRepository {
     if (providedCode) {
       const clientIp = options?.ip || '127.0.0.1';
       const testKey = String(test.id || test._id || 'test');
-      const rl = checkPasscodeRateLimit(clientIp, testKey);
+      const rateLimitUserId =
+        !user?.isGuest && !String(user?.userId || '').startsWith('guest_')
+          ? (user?.userId || user?.userEmail || user?.username || null)
+          : null;
+      const rl = checkPasscodeRateLimit(clientIp, testKey, rateLimitUserId);
       if (!rl.allowed) return false;
 
       const clean = String(providedCode).trim().toLowerCase();
       if (test.accessCode && String(test.accessCode).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true);
+        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
         return true;
       }
       if (test.access_code && String(test.access_code).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true);
+        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
         return true;
       }
       if (test.code && String(test.code).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true);
+        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
         return true;
       }
       if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
@@ -1302,12 +1310,12 @@ export class MongoTestRepository {
         });
         if (m) {
           if (typeof m === 'string' || !m.expiresAt || new Date(m.expiresAt).getTime() > Date.now()) {
-            recordPasscodeAttempt(clientIp, testKey, true);
+            recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
             return true;
           }
         }
       }
-      recordPasscodeAttempt(clientIp, testKey, false);
+      recordPasscodeAttempt(clientIp, testKey, false, rateLimitUserId);
       return false;
     }
 

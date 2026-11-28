@@ -5,6 +5,7 @@ import { testRepo, questionBankRepo, resultsRepo, isAttemptOverdue } from '@/lib
 import { connectToDatabase } from '@/lib/repository/db';
 import { Question, stripAnswerKey } from '@/lib/types';
 import { getServerSession } from 'next-auth/next';
+import { headers } from 'next/headers';
 import { authOptions } from '@/lib/auth';
 
 export interface QuestAttemptData {
@@ -66,11 +67,20 @@ export async function getQuestData(
   const userRole = (session?.user as any)?.role;
   const isPreviewRequested = preview === true || preview === 'true';
 
+  let clientIp = '127.0.0.1';
+  try {
+    const hdrs = await headers();
+    const fwd = hdrs.get('x-forwarded-for');
+    clientIp = fwd ? fwd.split(',')[0].trim() : (hdrs.get('x-real-ip') || '127.0.0.1');
+  } catch {
+    // outside request scope
+  }
+
   const evalResult = test ? await testRepo.evaluateTestAccess(
     test,
     { userId, userEmail, username, userRole },
     providedCode || undefined,
-    { preview: isPreviewRequested }
+    { ip: clientIp, preview: isPreviewRequested }
   ) : { allowed: false, reason: 'restricted', message: 'Test not found' };
 
   if (!evalResult.allowed) {

@@ -1,4 +1,4 @@
-// lib/rate-limiter.ts — Rate limiter for passcode access attempts (IP + testId)
+// lib/rate-limiter.ts — Rate limiter for passcode access attempts (userId + testId for signed-in users, IP + testId for guests)
 interface RateLimitRecord {
   failedAttempts: number;
   lockedUntil: number | null; // timestamp ms
@@ -27,22 +27,31 @@ function cleanExpiredRecords(): void {
   }
 }
 
-export function getRateLimitKey(ip: string, testId: string): string {
-  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+export function getRateLimitKey(
+  ip: string,
+  testId: string,
+  userId?: string | null
+): string {
   const cleanTestId = (testId || 'unknown').trim().toLowerCase();
-  return `${cleanIp}:${cleanTestId}`;
+  const cleanUserId = typeof userId === 'string' ? userId.trim().toLowerCase() : '';
+  if (cleanUserId && !cleanUserId.startsWith('guest_')) {
+    return `user:${cleanUserId}:${cleanTestId}`;
+  }
+  const cleanIp = (ip || '127.0.0.1').trim().toLowerCase();
+  return `ip:${cleanIp}:${cleanTestId}`;
 }
 
 export function checkPasscodeRateLimit(
   ip: string,
-  testId: string
+  testId: string,
+  userId?: string | null
 ): {
   allowed: boolean;
   remainingAttempts: number;
   retryAfterSeconds: number;
 } {
   cleanExpiredRecords();
-  const key = getRateLimitKey(ip, testId);
+  const key = getRateLimitKey(ip, testId, userId);
   const record = memoryStore.get(key);
 
   if (!record) {
@@ -77,14 +86,15 @@ export function checkPasscodeRateLimit(
 export function recordPasscodeAttempt(
   ip: string,
   testId: string,
-  success: boolean
+  success: boolean,
+  userId?: string | null
 ): {
   allowed: boolean;
   locked: boolean;
   retryAfterSeconds: number;
   remainingAttempts: number;
 } {
-  const key = getRateLimitKey(ip, testId);
+  const key = getRateLimitKey(ip, testId, userId);
   const now = Date.now();
   let record = memoryStore.get(key);
 
@@ -140,8 +150,12 @@ export function recordPasscodeAttempt(
   };
 }
 
-export function resetPasscodeRateLimit(ip: string, testId: string): void {
-  const key = getRateLimitKey(ip, testId);
+export function resetPasscodeRateLimit(
+  ip: string,
+  testId: string,
+  userId?: string | null
+): void {
+  const key = getRateLimitKey(ip, testId, userId);
   memoryStore.delete(key);
 }
 

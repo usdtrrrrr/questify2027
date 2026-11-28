@@ -5,7 +5,13 @@ import { getToken } from 'next-auth/jwt';
 export async function middleware(req: NextRequest) {
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) {
-    // If secret is not set in development or edge runtime, pass through
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Authentication service is not configured' },
+        { status: 503 }
+      );
+    }
+    // In non-production local development without secret configured, pass through
     return NextResponse.next();
   }
 
