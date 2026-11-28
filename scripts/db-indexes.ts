@@ -45,7 +45,15 @@ async function runDbIndexes(): Promise<void> {
   try {
     console.log(`[db:indexes] Database: ${db.databaseName}`);
 
-    const resultsIndexes = await db.collection('results').indexes();
+    let resultsIndexes: Awaited<ReturnType<ReturnType<typeof db.collection>['indexes']>> = [];
+    try {
+      resultsIndexes = await db.collection('results').indexes();
+    } catch (err: unknown) {
+      const mongoErr = err as { code?: number; codeName?: string };
+      if (mongoErr?.code !== 26 && mongoErr?.codeName !== 'NamespaceNotFound') {
+        throw err;
+      }
+    }
     console.log('[db:indexes] results.getIndexes():');
     console.log(JSON.stringify(resultsIndexes, null, 2));
 

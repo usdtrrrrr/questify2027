@@ -288,8 +288,8 @@ export function buildRedirectUrl(serverUrl: string, search: string): string {
 }
 
 /**
- * Probes server liveness via GET /favicon.ico with a strict timeout (default 2s).
- * Uses mode: 'no-cors' so cross-origin servers without CORS headers still resolve as opaque when alive.
+ * Probes server liveness via GET /api/health using CORS with a strict timeout (default 2s).
+ * Only returns true when res.ok and status === 200; network errors, timeouts, or non-200 statuses (404, 502, etc.) return false.
  */
 export async function checkServerAlive(
   serverUrl: string,
@@ -300,14 +300,14 @@ export async function checkServerAlive(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const probeUrl = `${serverUrl}/favicon.ico?_t=${Date.now()}`;
+    const probeUrl = `${serverUrl}/api/health?_t=${Date.now()}`;
     const res = await fetchImpl(probeUrl, {
       method: 'GET',
-      mode: 'no-cors',
+      mode: 'cors',
       cache: 'no-store',
       signal: controller.signal,
     });
-    return res.type === 'opaque' || res.ok || res.status < 500;
+    return Boolean(res && res.ok && res.status === 200);
   } catch {
     return false;
   } finally {

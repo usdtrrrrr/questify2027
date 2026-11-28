@@ -5,7 +5,10 @@ let cachedDb: Db | null = null;
 let cachedDbName: string | undefined = undefined;
 
 export async function connectToDatabase(): Promise<{ client: MongoClient; db: Db }> {
-  const targetDbName = process.env.MONGODB_DB_TEST?.trim() || undefined;
+  const targetDbName =
+    process.env.MONGODB_DB_TEST?.trim() ||
+    process.env.MONGODB_DB?.trim() ||
+    undefined;
 
   if (cachedClient && cachedDb && cachedDbName === targetDbName) {
     return { client: cachedClient, db: cachedDb };

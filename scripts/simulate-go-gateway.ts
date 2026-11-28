@@ -132,7 +132,7 @@ async function main() {
   const elapsedMs = Date.now() - startMs;
   const timeoutPass = hungAlive === false && elapsedMs >= 40 && elapsedMs < 500;
   console.log(
-    `[6. Abort timeout /favicon.ico] ${timeoutPass ? 'PASS' : 'FAIL'} | alive=${hungAlive} | elapsed=${elapsedMs}ms`
+    `[6. Abort timeout /api/health] ${timeoutPass ? 'PASS' : 'FAIL'} | alive=${hungAlive} | elapsed=${elapsedMs}ms`
   );
 
   // 7. Redirect URL building (?to=, keep other query params, strip to & s, block open redirect)
@@ -220,6 +220,47 @@ async function main() {
     `[10. Ca thêm 2 - localStorage ném lỗi vẫn chạy bình thường] ${case10Pass ? 'PASS' : 'FAIL'} | cached=${fallbackCached} | chosen=${failoverWithBrokenStorage.server}`
   );
 
+  // 11. /api/health status 502 & 404 handling (cors + res.ok + status === 200)
+  let capturedMode: RequestMode | undefined;
+  let capturedUrl = '';
+  const statusMap = new Map<string, number>([
+    [servers[0], 502],
+    [servers[1], 404],
+    [servers[2], 200],
+    [servers[3], 200],
+  ]);
+  const mockStatusFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const urlStr = String(input);
+    capturedMode = init?.mode;
+    capturedUrl = urlStr;
+    const matchedServer = servers.find((s) => urlStr.startsWith(`${s}/api/health`));
+    const status = matchedServer ? (statusMap.get(matchedServer) ?? 500) : 500;
+    return new Response(JSON.stringify({ ok: status === 200 }), { status });
+  }) as typeof fetch;
+
+  const alive502 = await checkServerAlive(servers[0], 2000, mockStatusFetch);
+  const alive404 = await checkServerAlive(servers[1], 2000, mockStatusFetch);
+  const alive200 = await checkServerAlive(servers[2], 2000, mockStatusFetch);
+  const failover502Then404 = await selectAliveServer(servers, {
+    forcedIndex: 0,
+    timeoutMs: 2000,
+    probeServer: (url, ms) => checkServerAlive(url, ms, mockStatusFetch),
+  });
+
+  const case11Pass =
+    capturedMode === 'cors' &&
+    capturedUrl.includes('/api/health') &&
+    alive502 === false &&
+    alive404 === false &&
+    alive200 === true &&
+    failover502Then404.server === servers[2] &&
+    failover502Then404.failed.length === 2 &&
+    failover502Then404.failed[0] === servers[0] &&
+    failover502Then404.failed[1] === servers[1];
+  console.log(
+    `[11. /api/health mode=cors: 502 & 404 bị coi là chết, failover sang 200] ${case11Pass ? 'PASS' : 'FAIL'} | mode=${capturedMode} | 502=${alive502} | 404=${alive404} | 200=${alive200} | failed=${JSON.stringify(failover502Then404.failed)} | chosen=${failover502Then404.server}`
+  );
+
   const allPass =
     parsePass &&
     uniformPass &&
@@ -230,7 +271,8 @@ async function main() {
     urlPass &&
     emptyPass &&
     case9Pass &&
-    case10Pass;
+    case10Pass &&
+    case11Pass;
 
   console.log('==============================================================');
   console.log(`SUMMARY: ${allPass ? 'ALL PASS' : 'FAILED'}`);
