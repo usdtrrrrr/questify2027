@@ -4,14 +4,15 @@ const isLowMemoryBuild = process.env.BUILD_LOW_MEMORY === 'true';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  ...(isLowMemoryBuild
-    ? {
-        experimental: {
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
+    ...(isLowMemoryBuild
+      ? {
           webpackMemoryOptimizations: true,
           cpus: 1,
-        },
-      }
-    : {}),
+        }
+      : {}),
+  },
   env: {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL || process.env.APP_URL || 'http://localhost:3000',
   },

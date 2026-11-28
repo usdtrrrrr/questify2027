@@ -109,7 +109,7 @@ export function pickUniformIndex(
 }
 
 function getSafeLocalStorage(
-  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+  storage?: Partial<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>>
 ): Partial<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>> | undefined {
   if (storage) return storage;
   try {

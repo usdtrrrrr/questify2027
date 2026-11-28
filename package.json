@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
-    "prebuild:db": "tsx scripts/prebuild-db.ts",
-    "build": "tsx scripts/prebuild-db.ts && NODE_ENV=production next build",
+    "build": "NODE_ENV=production next build",
+    "db:indexes": "tsx scripts/db-indexes.ts",
     "start": "next start -p 3000 -H 0.0.0.0",
     "lint": "eslint .",
     "clean": "next clean",
