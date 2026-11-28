@@ -26,17 +26,13 @@ A Next.js, TypeScript, and Tailwind CSS application for running structured quest
   2. Run `npm run normalize`
   3. The script parses defensively, ignoring malformed JSON and skipping invalid rows. Valid rows matching the `Question` type exactly are exported to `/data/level1_gm_1.json`, while bad rows are logged to `/data/raw/normalize-errors.log`.
 
-## Cấu hình cân bằng tải (Load Balancing)
-Cấu hình được đọc tập trung qua `lib/load-balance-config.ts` từ 3 biến môi trường (xem `.env.example`):
+## Cổng điều hướng máy chủ (`/go`)
+Trang tĩnh `/go` (không gọi DB, không cần đăng nhập) đọc danh sách máy chủ từ biến môi trường `NEXT_PUBLIC_SERVER_LIST` (các URL `https://` cách nhau bằng dấu phẩy, tự `trim`, bỏ mục rỗng):
 
-- `IS_PRIMARY`: Mặc định `false`. Đặt `true` trên bản triển khai chính (Primary); giữ `false` trên các bản dự phòng (Backup) để tránh vòng lặp chuyển hướng.
-- `BACKUP_URLS`: Danh sách URL các bản dự phòng cách nhau bằng dấu phẩy (ví dụ: `https://backup1.example.com,https://backup2.example.com`). Hệ thống tự `trim`, bỏ mục rỗng, chỉ giữ URL hợp lệ dùng `https://` và bỏ dấu `/` ở cuối.
-- `REDIRECT_PERCENT`: Tỷ lệ `%` lưu lượng chuyển hướng sang các bản dự phòng, tự động kẹp trong khoảng `0–100` (mặc định `0`; giá trị trống hoặc sai định dạng đều về `0`).
+- Ghi nhớ máy chủ đã chọn trong `localStorage` 8 giờ; nếu hết hạn hoặc chưa chọn thì phân phối ngẫu nhiên đều.
+- Kiểm tra máy chủ còn sống qua `fetch /favicon.ico` (timeout 2 giây), tự động chuyển sang máy chủ kế tiếp nếu không phản hồi.
+- Hỗ trợ `?to=/duong-dan` (mặc định `/`, giữ nguyên các query khác) và `?s=2` để ép chọn máy chủ thứ 2. Danh sách trống thì chuyển về `/`.
 
-Ví dụ cấu hình trên Primary:
 ```env
-IS_PRIMARY="true"
-BACKUP_URLS="https://backup1.example.com,https://backup2.example.com"
-REDIRECT_PERCENT="30"
+NEXT_PUBLIC_SERVER_LIST="https://s1.example.com,https://s2.example.com"
 ```
-

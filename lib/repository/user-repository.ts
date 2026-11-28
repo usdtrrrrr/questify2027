@@ -76,13 +76,26 @@ export class MongoUserRepository {
     return mapUserDocument(user);
   }
 
+  async ensureIndexes(): Promise<void> {
+    const { db } = await connectToDatabase();
+    const col = db.collection('users');
+    await col.createIndex({ username: 1 }, { unique: true, background: true, name: 'username_1' });
+    await col.createIndex({ email: 1 }, { sparse: true, background: true, name: 'email_1' });
+  }
+
   async getUserByEmail(email: string): Promise<UserSummary | null> {
     const { db } = await connectToDatabase();
     const cleanEmail = email.trim().toLowerCase();
-    const user = await db.collection('users').findOne(
-      { email: { $regex: `^${cleanEmail}$`, $options: 'i' } },
-      { projection: { passwordHash: 0, password: 0 } }
-    );
+    if (!cleanEmail) return null;
+    const projection = { passwordHash: 0, password: 0 };
+    let user = await db.collection('users').findOne({ email: cleanEmail }, { projection });
+    if (!user) {
+      const escaped = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      user = await db.collection('users').findOne(
+        { email: { $regex: `^${escaped}$`, $options: 'i' } },
+        { projection }
+      );
+    }
     if (!user) return null;
 
     return mapUserDocument(user);
@@ -92,10 +105,15 @@ export class MongoUserRepository {
     const { db } = await connectToDatabase();
     const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
     if (!cleanUsername) return null;
-    const user = await db.collection('users').findOne(
-      { username: { $regex: `^${cleanUsername}$`, $options: 'i' } },
-      { projection: { passwordHash: 0, password: 0 } }
-    );
+    const projection = { passwordHash: 0, password: 0 };
+    let user = await db.collection('users').findOne({ username: cleanUsername }, { projection });
+    if (!user) {
+      const escaped = cleanUsername.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      user = await db.collection('users').findOne(
+        { username: { $regex: `^${escaped}$`, $options: 'i' } },
+        { projection }
+      );
+    }
     if (!user) return null;
 
     return mapUserDocument(user);
@@ -332,9 +350,14 @@ export class MongoUserRepository {
   async findByEmail(email: string): Promise<any | null> {
     const { db } = await connectToDatabase();
     const cleanEmail = email.trim().toLowerCase();
-    const user = await db.collection('users').findOne({
-      email: { $regex: `^${cleanEmail}$`, $options: 'i' }
-    });
+    if (!cleanEmail) return null;
+    let user = await db.collection('users').findOne({ email: cleanEmail });
+    if (!user) {
+      const escaped = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      user = await db.collection('users').findOne({
+        email: { $regex: `^${escaped}$`, $options: 'i' }
+      });
+    }
     return user || null;
   }
 
@@ -345,14 +368,18 @@ export class MongoUserRepository {
     const { db } = await connectToDatabase();
     const cleanUsername = username.trim().toLowerCase().replace(/^@/, '');
     if (!cleanUsername) return null;
-    const user = await db.collection('users').findOne({
-      username: { $regex: `^${cleanUsername}$`, $options: 'i' }
-    });
+    let user = await db.collection('users').findOne({ username: cleanUsername });
+    if (!user) {
+      const escaped = cleanUsername.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      user = await db.collection('users').findOne({
+        username: { $regex: `^${escaped}$`, $options: 'i' }
+      });
+    }
     return user || null;
   }
 
   /**
-   * Find raw user document by either email or username (case-insensitive)
+   * Find raw user document by either email or username (uses indexed exact match first)
    */
   async findByEmailOrUsername(identifier: string): Promise<any | null> {
     const { db } = await connectToDatabase();
@@ -361,12 +388,22 @@ export class MongoUserRepository {
 
     const cleanUsername = clean.startsWith('@') ? clean.slice(1) : clean;
 
-    const user = await db.collection('users').findOne({
+    let user = await db.collection('users').findOne({
       $or: [
-        { email: { $regex: `^${clean}$`, $options: 'i' } },
-        { username: { $regex: `^${cleanUsername}$`, $options: 'i' } }
+        { email: clean },
+        { username: cleanUsername }
       ]
     });
+    if (!user) {
+      const escapedEmail = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escapedUser = cleanUsername.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      user = await db.collection('users').findOne({
+        $or: [
+          { email: { $regex: `^${escapedEmail}$`, $options: 'i' } },
+          { username: { $regex: `^${escapedUser}$`, $options: 'i' } }
+        ]
+      });
+    }
     return user || null;
   }
 

@@ -1,11 +1,17 @@
 import type {NextConfig} from 'next';
 
+const isLowMemoryBuild = process.env.BUILD_LOW_MEMORY === 'true';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  experimental: {
-    webpackMemoryOptimizations: true,
-    cpus: 1,
-  },
+  ...(isLowMemoryBuild
+    ? {
+        experimental: {
+          webpackMemoryOptimizations: true,
+          cpus: 1,
+        },
+      }
+    : {}),
   env: {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL || process.env.APP_URL || 'http://localhost:3000',
   },

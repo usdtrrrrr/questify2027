@@ -36,34 +36,42 @@ export async function POST(req: Request) {
       );
     }
 
+    const userId = user?.id || null;
+    const userEmail = user?.email || null;
+    const username = user?.username || null;
+    const userRole = user?.role || undefined;
+    const isGuestUser = !userId && !userEmail;
+    const isGuestAttempt =
+      attempt.isGuest === true || String(attempt.userId || '').startsWith('guest_');
+
+    if (isGuestUser && !isGuestAttempt) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: Quest attempt belongs to another user.' },
+        { status: 403 }
+      );
+    }
+
+    // Verify ownership of the attempt BEFORE revealing test match or mode
+    if (attempt.userId && attempt.userId !== 'anonymous') {
+      const isOwner =
+        userRole === 'admin' ||
+        (userId && attempt.userId === userId) ||
+        (userEmail && attempt.userId === userEmail) ||
+        isGuestAttempt;
+      if (!isOwner) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Quest attempt belongs to another user.' },
+          { status: 403 }
+        );
+      }
+    }
+
     const matchesTest = (attempt.testId || attempt.levelId) === testId;
     if (!matchesTest) {
       return NextResponse.json(
         { success: false, error: 'Quest attempt does not match the requested test' },
         { status: 400 }
       );
-    }
-
-    const userId = user?.id || null;
-    const userEmail = user?.email || null;
-    const username = user?.username || null;
-    const userRole = user?.role || undefined;
-    const isGuestUser = !userId && !userEmail;
-
-    // Verify ownership of the attempt
-    if (attempt.userId && attempt.userId !== 'anonymous') {
-      const isOwner =
-        userRole === 'admin' ||
-        (userId && attempt.userId === userId) ||
-        (userEmail && attempt.userId === userEmail) ||
-        attempt.isGuest === true ||
-        String(attempt.userId).startsWith('guest_');
-      if (!isOwner) {
-        return NextResponse.json(
-          { success: false, error: 'Unauthorized: Quest attempt belongs to another user.' },
-          { status: 403 }
-        );
-      }
     }
 
     // Verify that the server-recorded attempt is in 'train' or 'perfect' mode

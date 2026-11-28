@@ -1,31 +1,16 @@
 // app/api/admin/attempts/cron/route.ts — Vercel Hobby-compliant maintenance cron endpoint
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/auth-guard';
-import { getLoadBalanceConfig } from '@/lib/load-balance-config';
 import { resultsRepo } from '@/lib/repository';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // Max allowed duration on Vercel Serverless
 
 export async function GET(req: NextRequest) {
-  const { isPrimary } = getLoadBalanceConfig();
-  if (!isPrimary) {
-    return NextResponse.json({ skipped: true }, { status: 200 });
-  }
   return handleCleanup(req);
 }
 
 export async function POST(req: NextRequest) {
-  const { isPrimary } = getLoadBalanceConfig();
-  if (!isPrimary) {
-    // Không chặn nút dọn thủ công của admin (/admin/attempts gọi POST kèm session admin),
-    // nhưng bỏ qua mọi cron tự động (không có session admin) khi IS_PRIMARY != true.
-    const auth = await getRequestAuth(['admin'], req);
-    if ('error' in auth) {
-      return NextResponse.json({ skipped: true }, { status: 200 });
-    }
-    return executeCleanup();
-  }
   return handleCleanup(req);
 }
 

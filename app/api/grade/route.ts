@@ -48,8 +48,36 @@ export async function POST(req: Request) {
       if (!attemptRecord) {
         return NextResponse.json(
           { success: false, error: 'Invalid or non-existent attempt record' },
-          { status: 400 }
+          { status: 404 }
         );
+      }
+
+      const isGuestAttempt =
+        attemptRecord.isGuest === true || String(attemptRecord.userId || '').startsWith('guest_');
+
+      if (isGuestUser && (!isGuestAttempt || attemptRecord.mode === 'test')) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: Attempt belongs to another user or requires authentication' },
+          { status: 403 }
+        );
+      }
+
+      if (attemptRecord.userId && attemptRecord.userId !== 'anonymous') {
+        const cookieGuestSessionId = (req as any).cookies?.get?.('guestSessionId')?.value || null;
+        const isOwner =
+          userRole === 'admin' ||
+          (userId && attemptRecord.userId === userId) ||
+          (userEmail && attemptRecord.userId === userEmail) ||
+          (isGuestAttempt &&
+            (!attemptRecord.guestSessionId ||
+              !cookieGuestSessionId ||
+              cookieGuestSessionId === attemptRecord.guestSessionId));
+        if (!isOwner) {
+          return NextResponse.json(
+            { success: false, error: 'Forbidden: Attempt belongs to another user' },
+            { status: 403 }
+          );
+        }
       }
 
       let matchesTest = (attemptRecord.testId || attemptRecord.levelId) === testId;
@@ -64,28 +92,6 @@ export async function POST(req: Request) {
           { success: false, error: 'Attempt does not match this test' },
           { status: 400 }
         );
-      }
-
-      if (isGuestUser && attemptRecord.mode === 'test') {
-        return NextResponse.json(
-          { success: false, error: 'Unauthorized: Test mode requires authentication' },
-          { status: 403 }
-        );
-      }
-
-      if (attemptRecord.userId && attemptRecord.userId !== 'anonymous') {
-        const isOwner =
-          userRole === 'admin' ||
-          (userId && attemptRecord.userId === userId) ||
-          (userEmail && attemptRecord.userId === userEmail) ||
-          attemptRecord.isGuest === true ||
-          String(attemptRecord.userId).startsWith('guest_');
-        if (!isOwner) {
-          return NextResponse.json(
-            { success: false, error: 'Unauthorized: Attempt belongs to another user' },
-            { status: 403 }
-          );
-        }
       }
 
       // IDEMPOTENCY CHECK:
