@@ -1,4 +1,6 @@
 import { MongoClient, ObjectId } from 'mongodb';
+import prodGuard from './lib/prod-guard.cjs';
+const { assertSafeScriptDatabase, resolveScriptDbName } = prodGuard;
 
 function shuffleArray(array) {
   const shuffled = [...array];
@@ -21,9 +23,11 @@ async function run() {
   if (!mongoUri) {
     throw new Error('MONGODB_URI is not defined');
   }
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, mongoUri));
   const client = new MongoClient(mongoUri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   // 1. Verify test document
   const testDoc = await db.collection('tests').findOne({ id: TEST_ID });

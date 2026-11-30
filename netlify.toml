@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Omit only non-secret public URLs, database names, and short boolean/mode flags.
+  # True secrets (MONGODB_URI, DATABASE_URL, NEXTAUTH_SECRET, GEMINI_API_KEY,
+  # CRON_SECRET, ADMIN_SECRET, TEST_AUTH_SECRET) remain scanned by Netlify.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SERVER_LIST,NEXTAUTH_URL,APP_URL,MONGODB_DB,MONGODB_DB_TEST,ENABLE_TEST_AUTH,BUILD_LOW_MEMORY,ALLOW_PROD_SCRIPT,DISABLE_HMR,NODE_ENV"

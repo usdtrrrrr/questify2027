@@ -1,10 +1,14 @@
 import { MongoClient } from 'mongodb';
+import prodGuard from './lib/prod-guard.cjs';
+const { assertSafeScriptDatabase, resolveScriptDbName } = prodGuard;
 
 async function run() {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('--- Sample Test doc ---');
   const sampleTest = await db.collection('tests').findOne();

@@ -3,9 +3,12 @@ import { userRepo } from '@/lib/repository/user-repository';
 import { connectToDatabase } from '@/lib/repository/db';
 import { authOptions } from '@/lib/auth';
 import bcrypt from 'bcryptjs';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('==================== AUTH REPOSITORY REGRESSION TEST ====================');
 

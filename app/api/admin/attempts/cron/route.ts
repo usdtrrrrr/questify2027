@@ -20,12 +20,11 @@ async function handleCleanup(req: NextRequest) {
     const isAuthorizedAdmin = !('error' in auth);
 
     const authHeader = req.headers.get('authorization') || '';
-    const cronSecret = process.env.CRON_SECRET || process.env.ADMIN_SECRET || 'questify_cron_secret';
-    const hasVercelCronHeader = req.headers.get('x-vercel-cron') === '1' || req.headers.get('user-agent')?.includes('vercel-cron');
+    const cronSecret = (process.env.CRON_SECRET || process.env.ADMIN_SECRET || '').trim();
 
-    const isBearerAuthorized = authHeader === `Bearer ${cronSecret}`;
-    const isQueryKeyAuthorized = req.nextUrl.searchParams.get('key') === cronSecret;
-    const isCronAuthorized = isBearerAuthorized || isQueryKeyAuthorized || (hasVercelCronHeader && (!process.env.CRON_SECRET || isBearerAuthorized));
+    const isBearerAuthorized = Boolean(cronSecret) && authHeader === `Bearer ${cronSecret}`;
+    const isQueryKeyAuthorized = Boolean(cronSecret) && req.nextUrl.searchParams.get('key') === cronSecret;
+    const isCronAuthorized = isBearerAuthorized || isQueryKeyAuthorized;
 
     if (!isAuthorizedAdmin && !isCronAuthorized) {
       return NextResponse.json(

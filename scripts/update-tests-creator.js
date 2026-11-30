@@ -1,11 +1,14 @@
 const { MongoClient } = require('mongodb');
+const { assertSafeScriptDatabase, resolveScriptDbName } = require('./lib/prod-guard.cjs');
 
 const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/applet';
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('Connected to MongoDB');
 

@@ -2,8 +2,10 @@
 import { testRepo, resultsRepo } from '../lib/repository';
 import { checkPasscodeRateLimit, recordPasscodeAttempt, resetPasscodeRateLimit } from '../lib/rate-limiter';
 import { getQuestData } from '../app/quest/[testId]/actions';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function runVerification() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   console.log('===============================================================');
   console.log('STARTING VERIFICATION: ACCESS HIERARCHY, RATE LIMIT, GUEST & PREVIEW MODE');
   console.log('===============================================================\n');
@@ -16,10 +18,10 @@ async function runVerification() {
   console.log('--- TEST 1: PASSCODE RATE LIMITING (5 ATTEMPTS -> 60s LOCK) ---');
   const testIp = '192.168.1.99';
   const testId = 'TEST_RATE_LIMIT_DEMO';
-  resetPasscodeRateLimit(testIp, testId);
+  await resetPasscodeRateLimit(testIp, testId);
 
   for (let i = 1; i <= 4; i++) {
-    const res = recordPasscodeAttempt(testIp, testId, false);
+    const res = await recordPasscodeAttempt(testIp, testId, false);
     console.log(`[Attempt ${i}] Wrong passcode -> Allowed: ${res.allowed}, Locked: ${res.locked}, Remaining: ${res.remainingAttempts}`);
     if (res.locked || res.remainingAttempts !== 5 - i) {
       console.error(`❌ Attempt ${i} expected remaining ${5 - i}, got ${res.remainingAttempts}`);
@@ -28,7 +30,7 @@ async function runVerification() {
   }
 
   // 5th attempt should trigger lock
-  const fifthRes = recordPasscodeAttempt(testIp, testId, false);
+  const fifthRes = await recordPasscodeAttempt(testIp, testId, false);
   console.log(`[Attempt 5] Wrong passcode -> Allowed: ${fifthRes.allowed}, Locked: ${fifthRes.locked}, RetryAfter: ${fifthRes.retryAfterSeconds}s`);
   if (!fifthRes.locked || fifthRes.allowed || fifthRes.retryAfterSeconds < 55) {
     console.error('❌ 5th attempt failed to lock user!');
@@ -38,7 +40,7 @@ async function runVerification() {
   }
 
   // Check state while locked
-  const lockCheck = checkPasscodeRateLimit(testIp, testId);
+  const lockCheck = await checkPasscodeRateLimit(testIp, testId);
   console.log(`[Lock Check] Client allowed: ${lockCheck.allowed}, RetryAfter: ${lockCheck.retryAfterSeconds}s`);
   if (lockCheck.allowed) {
     console.error('❌ Locked client was wrongly allowed!');
@@ -46,8 +48,8 @@ async function runVerification() {
   }
 
   // Reset and verify successful recovery
-  resetPasscodeRateLimit(testIp, testId);
-  const resetCheck = checkPasscodeRateLimit(testIp, testId);
+  await resetPasscodeRateLimit(testIp, testId);
+  const resetCheck = await checkPasscodeRateLimit(testIp, testId);
   console.log(`[After Reset] Client allowed: ${resetCheck.allowed}, Remaining: ${resetCheck.remainingAttempts}`);
   if (!resetCheck.allowed || resetCheck.remainingAttempts !== 5) {
     console.error('❌ Reset failed to restore full attempts!');

@@ -1,8 +1,11 @@
 import { connectToDatabase } from '../lib/repository/db';
 import { computeAnswerHashServer, computeAnswerHashClient } from '../lib/answer-hash';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('=== ITEM 1: PASSCODE UNIQUE INDEX ===');
   const testIndexes = await db.collection('tests').indexes();

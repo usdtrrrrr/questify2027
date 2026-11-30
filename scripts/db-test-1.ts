@@ -40,6 +40,7 @@ import {
   recordStudentLoginAttempt,
   resetStudentLoginRateLimit
 } from '../lib/rate-limiter';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 function normalizeName(name: string): string {
   return name.replace(/\s+/g, ' ').trim();
@@ -134,7 +135,9 @@ async function runBulkBatch(
 }
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { client, db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('==============================================================');
   console.log('DB-TEST-1: USERS, BULK 51, GROUPS, LOGIN CODE & LOCKOUT');
@@ -341,20 +344,20 @@ async function main() {
   // ----------------------------------------------------------------
   const testIp = '198.51.100.42';
   const targetStudent = 'hs_donle_1';
-  resetStudentLoginRateLimit(testIp, targetStudent);
+  await resetStudentLoginRateLimit(testIp, targetStudent);
 
-  const beforeLockCheck = checkStudentLoginRateLimit(testIp, targetStudent);
+  const beforeLockCheck = await checkStudentLoginRateLimit(testIp, targetStudent);
   const strikeResults: Array<{ attempt: number; locked: boolean; remaining: number }> = [];
 
   for (let attempt = 1; attempt <= 5; attempt++) {
     const verified = await userRepo.verifyStudentLoginCode(targetStudent, `BAD00${attempt}`);
     if (!verified) {
-      const rl = recordStudentLoginAttempt(testIp, targetStudent, false);
+      const rl = await recordStudentLoginAttempt(testIp, targetStudent, false);
       strikeResults.push({ attempt, locked: rl.locked, remaining: rl.remainingAttempts });
     }
   }
 
-  const after5StrikesCheck = checkStudentLoginRateLimit(testIp, targetStudent);
+  const after5StrikesCheck = await checkStudentLoginRateLimit(testIp, targetStudent);
   const pass8 =
     beforeLockCheck.allowed === true &&
     strikeResults.slice(0, 4).every((s) => !s.locked) &&
@@ -365,7 +368,7 @@ async function main() {
     `[Step 8 - Khóa sau 5 lần sai] ${pass8 ? 'PASS' : 'FAIL'} | Trước khi sai: allowed=${beforeLockCheck.allowed} (remaining=${beforeLockCheck.remainingAttempts}) -> Sau 5 lần sai: allowed=${after5StrikesCheck.allowed}, locked=${strikeResults[4].locked}, retryAfter=${after5StrikesCheck.retryAfterSeconds}s`
   );
 
-  resetStudentLoginRateLimit(testIp, targetStudent);
+  await resetStudentLoginRateLimit(testIp, targetStudent);
   await client.close();
 }
 

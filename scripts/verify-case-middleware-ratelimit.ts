@@ -2,6 +2,7 @@ import fs from 'fs';
 import { spawn } from 'child_process';
 import bcrypt from 'bcryptjs';
 import { MongoClient, ObjectId } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 function loadEnvFromRunningNextServer(): Record<string, string> {
   const env: Record<string, string> = {};
@@ -118,6 +119,9 @@ async function main() {
     env.NEXTAUTH_SECRET = 'temporary_local_verification_secret_only';
   }
 
+  const targetDb = resolveScriptDbName(undefined, env.MONGODB_URI);
+  assertSafeScriptDatabase(targetDb);
+
   const runId = Date.now().toString(36);
   const PORT_MAIN = 3005;
   const BASE_MAIN = `http://127.0.0.1:${PORT_MAIN}`;
@@ -128,6 +132,7 @@ async function main() {
     cwd: process.cwd(),
     env: {
       ...env,
+      MONGODB_DB: targetDb,
       NODE_ENV: 'production',
       NEXTAUTH_URL: BASE_MAIN,
       ENABLE_TEST_AUTH: 'false',
@@ -141,6 +146,7 @@ async function main() {
     cwd: process.cwd(),
     env: {
       ...noSecretEnv,
+      MONGODB_DB: targetDb,
       NODE_ENV: 'production',
       NEXTAUTH_URL: BASE_NO_SECRET,
       ENABLE_TEST_AUTH: 'false',
@@ -160,7 +166,8 @@ async function main() {
       client.connect(),
     ]);
 
-    const db = client.db();
+    const db = client.db(targetDb);
+    assertSafeScriptDatabase(db.databaseName);
 
     // 1) Uppercase username login check
     const lowerUserA = `verify_stud_a_${runId}`;

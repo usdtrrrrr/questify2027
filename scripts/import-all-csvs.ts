@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { MongoClient } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 import { computeAnswerHashServer } from '../lib/answer-hash';
 import { normalizeQuestionType, extractQuestionCorrectAnswer } from '../lib/question-types';
 
@@ -326,9 +327,11 @@ const TEST_CONFIGS: TestConfig[] = [
 async function main() {
   console.log('=== Starting Full CSV Import to MongoDB ===');
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   const qCollection = db.collection('questions');
   const testCollection = db.collection('tests');

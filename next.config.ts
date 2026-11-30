@@ -13,9 +13,6 @@ const nextConfig: NextConfig = {
         }
       : {}),
   },
-  env: {
-    NEXTAUTH_URL: process.env.NEXTAUTH_URL || process.env.APP_URL || 'http://localhost:3000',
-  },
   typescript: {
     ignoreBuildErrors: false,
   },

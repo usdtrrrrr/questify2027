@@ -2,8 +2,10 @@ import { repository } from '../lib/repository';
 import { gradeAnswers } from '../lib/grading';
 import { computeAnswerHashClient } from '../lib/answer-hash';
 import { stripAnswerKey } from '../lib/types';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function verify() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   console.log('--- 1. Testing repository.getTestById ---');
   const test = await repository.getTestById('test_qa_all_types');
   if (!test) {

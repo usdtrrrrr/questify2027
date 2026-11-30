@@ -1,6 +1,8 @@
 // scripts/test-instant-hash-and-flagging.mjs — Real verification script for correctAnswerHash & cross-validation flagging
 import { MongoClient, ObjectId } from 'mongodb';
 import crypto from 'crypto';
+import prodGuard from './lib/prod-guard.cjs';
+const { assertSafeScriptDatabase, resolveScriptDbName } = prodGuard;
 
 const ANSWER_SALT = 'questify_salt_2026_v1';
 const MONGODB_URI = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
@@ -22,9 +24,11 @@ function computeAnswerHash(type, answer) {
 
 async function run() {
   console.log('Connecting to MongoDB...');
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, MONGODB_URI));
   const client = new MongoClient(MONGODB_URI);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('\n--- 1. Testing Hashing for Multiple Question Types ---');
   const testSingle = computeAnswerHash('single_choice', ['Option A']);

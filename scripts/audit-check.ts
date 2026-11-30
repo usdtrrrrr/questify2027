@@ -2,10 +2,13 @@
 import { connectToDatabase } from '../lib/repository/db';
 import { computeAnswerHashServer, computeAnswerHashClient } from '../lib/answer-hash';
 import { resultsRepo, testRepo, questionBankRepo } from '../lib/repository';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function runAudit() {
   console.log('=== STARTING AUDIT VERIFICATION ===');
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   // 1. Passcode unique index
   console.log('\n--- 1. PASSCODE UNIQUE INDEX ---');

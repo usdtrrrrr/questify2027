@@ -1,12 +1,15 @@
 import { MongoClient } from 'mongodb';
 import { computeAnswerHash } from '../lib/answer-hash';
 import { stripAnswerKey } from '../lib/types';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function main() {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   const testId = 'test_qa_all_types';
   const now = new Date().toISOString();

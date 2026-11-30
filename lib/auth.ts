@@ -66,23 +66,34 @@ export const authOptions: NextAuthOptions = {
               return null;
             }
 
-            // Enforce rate-limit: 5 consecutive failures = 60s lock, escalating
-            const rateLimit = checkStudentLoginRateLimit(clientIp, studentId);
+            // Key student login lockout by username (plus IP ceiling inside rate-limiter)
+            let rateLimitUsername = ((credentials as any)?.username || '').trim();
+            if (!rateLimitUsername) {
+              if (/^[0-9a-fA-F]{24}$/.test(studentId)) {
+                const lookedUp = await userRepo.getUserById(studentId);
+                rateLimitUsername = lookedUp?.username || studentId;
+              } else {
+                rateLimitUsername = studentId;
+              }
+            }
+
+            // Enforce rate-limit: 5 consecutive failures per username = 60s lock, escalating + IP ceiling
+            const rateLimit = await checkStudentLoginRateLimit(clientIp, rateLimitUsername);
             if (!rateLimit.allowed) {
               throw new Error(`RateLimited:${rateLimit.retryAfterSeconds}`);
             }
 
             const user = await userRepo.verifyStudentLoginCode(studentId, code);
             if (!user) {
-              const attempt = recordStudentLoginAttempt(clientIp, studentId, false);
+              const attempt = await recordStudentLoginAttempt(clientIp, rateLimitUsername, false);
               if (attempt.locked) {
                 throw new Error(`RateLimited:${attempt.retryAfterSeconds}`);
               }
               return null;
             }
 
-            // Success resets rate limit counter for this IP + student
-            recordStudentLoginAttempt(clientIp, studentId, true);
+            // Success resets rate limit counter for this student username
+            await recordStudentLoginAttempt(clientIp, rateLimitUsername, true);
 
             const status = user.status || 'active';
             if (status === 'suspended') {
@@ -155,7 +166,11 @@ export const authOptions: NextAuthOptions = {
             authType: 'password'
           };
         } catch (err: any) {
-          if (err?.message?.startsWith('AccountSuspended:') || err?.message?.startsWith('AccountInactive:')) {
+          if (
+            err?.message?.startsWith('AccountSuspended:') ||
+            err?.message?.startsWith('AccountInactive:') ||
+            err?.message?.startsWith('RateLimited:')
+          ) {
             throw err;
           }
           console.error("Auth authorize error:", err);

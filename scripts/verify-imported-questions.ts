@@ -3,8 +3,10 @@ import { MongoQuestionBankRepository } from '../lib/repository/question-bank-rep
 import { MongoTestRepository } from '../lib/repository/test-repository';
 import { evaluateQuestionAnswer, extractQuestionCorrectAnswer, normalizeQuestionType } from '../lib/question-types';
 import { computeAnswerHashServer } from '../lib/answer-hash';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function verify() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   console.log('=== Verifying Question Bank & Tests Repository ===');
   const questionRepo = new MongoQuestionBankRepository();
   const testRepo = new MongoTestRepository();

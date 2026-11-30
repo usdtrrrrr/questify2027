@@ -2,9 +2,12 @@
 import { connectToDatabase } from '../lib/repository/db';
 import { testRepo, resultsRepo } from '../lib/repository';
 import { checkPasscodeRateLimit, recordPasscodeAttempt, resetPasscodeRateLimit } from '../lib/rate-limiter';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function runAccessAndGuestAudit() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
   console.log('=== STARTING PART 1 & PART 2 ACCESS & GUEST AUDIT ===\n');
 
   const testIp = '192.168.10.99';
@@ -50,7 +53,7 @@ async function runAccessAndGuestAudit() {
   const liveTestDoc = await testRepo.getTestById(testId);
 
   console.log('\n--- TEST 2: PASSCODE RATE LIMITING (5 Consecutive Failures Lock for 60s) ---');
-  resetPasscodeRateLimit(testIp, testId);
+  await resetPasscodeRateLimit(testIp, testId);
 
   for (let i = 1; i <= 6; i++) {
     const wrongCode = `WRONG_${i}`;
@@ -85,7 +88,7 @@ async function runAccessAndGuestAudit() {
 
   console.log('\n--- TEST 3: GUEST FLOW & TEST MODE BLOCKING ---');
   // Reset rate limit for clean test
-  resetPasscodeRateLimit(testIp, testId);
+  await resetPasscodeRateLimit(testIp, testId);
 
   // Guest in Train Mode
   const guestAttemptTrain = await resultsRepo.createAttempt({

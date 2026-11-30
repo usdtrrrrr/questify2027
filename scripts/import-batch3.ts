@@ -6,6 +6,7 @@ import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
 import { computeAnswerHashServer } from '../lib/answer-hash';
 import { evaluateQuestionAnswer, extractQuestionCorrectAnswer } from '../lib/question-types';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 if (fs.existsSync('.env.local')) {
   dotenv.config({ path: '.env.local' });
@@ -91,10 +92,12 @@ function generateQuestionId(batchIdx: number, seq: number): string {
 }
 
 async function run() {
-  console.log('Connecting to MongoDB via .env.local URI...');
+  console.log('Connecting to MongoDB...');
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, mongoUri));
   const client = new MongoClient(mongoUri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
   const questionsColl = db.collection('questions');
   const testsColl = db.collection('tests');
 

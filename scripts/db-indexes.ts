@@ -1,5 +1,6 @@
 import type { CreateIndexesOptions, IndexSpecification } from 'mongodb';
 import { connectToDatabase } from '../lib/repository/db';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 function isIndexConflictError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
@@ -41,8 +42,11 @@ async function runDbIndexes(): Promise<void> {
     return;
   }
 
+  assertSafeScriptDatabase(resolveScriptDbName());
+
   const { client, db } = await connectToDatabase();
   try {
+    assertSafeScriptDatabase(db.databaseName);
     console.log(`[db:indexes] Database: ${db.databaseName}`);
 
     let resultsIndexes: Awaited<ReturnType<ReturnType<typeof db.collection>['indexes']>> = [];
@@ -91,6 +95,19 @@ async function runDbIndexes(): Promise<void> {
       { email: 1 },
       { sparse: true, background: true, name: 'email_1' },
       'users.email_1'
+    );
+
+    await safeCreateIndex(
+      'rate_limits',
+      { key: 1 },
+      { unique: true, name: 'rate_limits_key_unique_idx' },
+      'rate_limits.rate_limits_key_unique_idx'
+    );
+    await safeCreateIndex(
+      'rate_limits',
+      { expireAt: 1 },
+      { expireAfterSeconds: 0, name: 'rate_limits_ttl_idx' },
+      'rate_limits.rate_limits_ttl_idx'
     );
 
     console.log(`[db:indexes] Hoàn tất trên database "${db.databaseName}".`);

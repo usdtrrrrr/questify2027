@@ -2,6 +2,7 @@
 import { connectToDatabase } from '../lib/repository/db';
 import { slugify, CategoryDoc } from '../lib/repository/category-repository';
 import crypto from 'crypto';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 interface CategoryPreset {
   icon: string;
@@ -13,7 +14,9 @@ interface CategoryPreset {
 async function main() {
   console.log('=== STARTING CATEGORY COLLECTION MIGRATION ===\n');
 
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   // Ensure unique index on slug
   await db.collection('categories').createIndex({ slug: 1 }, { unique: true });

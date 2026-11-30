@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 // Load .env if present
 dotenv.config();
@@ -14,9 +15,11 @@ async function migrate() {
   }
 
   console.log('Connecting to MongoDB...');
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
   const collection = db.collection('questions');
 
   const dataDir = path.join(process.cwd(), 'data');

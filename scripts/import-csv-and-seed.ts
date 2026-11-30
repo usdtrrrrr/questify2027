@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { MongoClient } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 import { computeAnswerHashServer } from '../lib/answer-hash';
 import { normalizeQuestionType } from '../lib/question-types';
 
@@ -300,9 +301,11 @@ async function run() {
   // Connect to MongoDB
   console.log('\n=== 2. Seeding to MongoDB ===');
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   // Upsert all questions
   const qCollection = db.collection('questions');

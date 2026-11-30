@@ -39,12 +39,14 @@ import {
   recordAttemptIp,
   resetAttemptIpRateLimit
 } from '../lib/rate-limiter';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 function toObjId(id: string): any {
   return /^[0-9a-fA-F]{24}$/.test(id) ? new ObjectId(id) : id;
 }
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { client, db } = await connectToDatabase();
 
   console.log('==============================================================');
@@ -52,10 +54,7 @@ async function main() {
   console.log(`Target Test Database: ${db.databaseName}`);
   console.log('==============================================================');
 
-  if (db.databaseName === 'questify') {
-    console.error('ABORT: Refusing to run test script on production database "questify"!');
-    process.exit(1);
-  }
+  assertSafeScriptDatabase(db.databaseName);
 
   // Clean any leftover attempts/results in test database
   await db.collection('attempts').deleteMany({});
@@ -353,12 +352,12 @@ async function main() {
   // STEP 7: 50 user song song cùng IP không bị rate-limit nhầm
   // ----------------------------------------------------------------
   const sharedLabIp = '203.0.113.88';
-  resetAttemptIpRateLimit(sharedLabIp);
+  await resetAttemptIpRateLimit(sharedLabIp);
   const attemptsBefore7 = await db.collection('attempts').countDocuments({ isSeedData: true });
 
   const parallelLabTasks = Array.from({ length: 50 }, async (_, idx) => {
     const labUserId = `lab_student_${idx + 1}`;
-    const ipLimit = checkAttemptIpRateLimit(sharedLabIp);
+    const ipLimit = await checkAttemptIpRateLimit(sharedLabIp);
     if (!ipLimit.allowed) {
       return { userId: labUserId, allowed: false, reason: 'IP_RATE_LIMITED' };
     }
@@ -366,7 +365,7 @@ async function main() {
     if (userRecent >= 5) {
       return { userId: labUserId, allowed: false, reason: 'USER_RATE_LIMITED' };
     }
-    recordAttemptIp(sharedLabIp);
+    await recordAttemptIp(sharedLabIp);
     const created = await resultsRepo.createAttempt({
       userId: labUserId,
       testId,
@@ -462,7 +461,7 @@ async function main() {
     console.log(`  - ${col}: ${countsBeforeCleanup[col]} -> ${countsAfterCleanup[col]}`);
   }
 
-  resetAttemptIpRateLimit(sharedLabIp);
+  await resetAttemptIpRateLimit(sharedLabIp);
   await client.close();
 }
 

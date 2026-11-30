@@ -37,6 +37,7 @@ import { testRepo } from '../lib/repository/test-repository';
 import { questionBankRepo } from '../lib/repository/question-bank-repository';
 import { groupRepo } from '../lib/repository/group-repository';
 import { normalizeQuestionType } from '../lib/question-types';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 const SAMPLE_8_TYPES_CSV = `id,question_text,question_type,options,correct_answer,order_group,metadata,points,explanation
 LEGACY_Q1,"Đơn vị đo dung lượng bộ nhớ nhỏ nhất là gì?",single_choice,"[""Bit"",""Byte"",""Kilobyte"",""Megabyte""]","[""Bit""]",,,10,"Bit là đơn vị nhỏ nhất."
@@ -49,6 +50,7 @@ LEGACY_Q7,"Sắp xếp các bước bật máy tính đúng thứ tự:",orderin
 LEGACY_Q8,"Kéo thả giao thức vào cổng mặc định tương ứng:",drag_drop_classification,"[""80"",""443""]","[""HTTP:80"",""HTTPS:443""]",,"{""zones"":[""HTTP"",""HTTPS""]}",10,"HTTP dùng cổng 80, HTTPS dùng cổng 443."`;
 
 async function main() {
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { client, db } = await connectToDatabase();
 
   console.log('==============================================================');
@@ -56,10 +58,7 @@ async function main() {
   console.log(`Target Test Database: ${db.databaseName}`);
   console.log('==============================================================');
 
-  if (db.databaseName === 'questify') {
-    console.error('ABORT: Refusing to run test script on production database "questify"!');
-    process.exit(1);
-  }
+  assertSafeScriptDatabase(db.databaseName);
 
   // Clean previous seed artifacts in test database for categories/tests/questions/backups
   await db.collection('categories').deleteMany({ isSeedData: true });

@@ -2,13 +2,16 @@
 import { MongoClient } from 'mongodb';
 import { computeAnswerHashServer } from '../lib/answer-hash';
 import { extractQuestionCorrectAnswer, evaluateQuestionAnswer } from '../lib/question-types';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function verify() {
   console.log('=== Verifying Database Integrity ===');
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   const questions = await db.collection('questions').find({}).toArray();
   const tests = await db.collection('tests').find({}).toArray();

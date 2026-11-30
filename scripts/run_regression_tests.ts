@@ -5,10 +5,13 @@ import { POST as duplicateTestHandler } from '../app/api/educator/tests/[id]/dup
 import { POST as gradeHandler } from '../app/api/grade/route';
 import { getQuestData, getLevelQuestions } from '../app/quest/[testId]/actions';
 import { NextRequest } from 'next/server';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function runTests() {
   console.log('=== QUESTIFY REPOSITORY PATTERN REGRESSION TESTS ===\n');
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   // -------------------------------------------------------------
   // TEST 1: Admin Dashboard Data Cross-checked with Direct Mongo Counts

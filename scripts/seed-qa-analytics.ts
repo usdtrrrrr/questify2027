@@ -1,5 +1,6 @@
 // scripts/seed-qa-analytics.ts — Script generating realistic dummy attempts/results for analytics testing
 import { MongoClient, ObjectId } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 const MONGODB_URI = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/applet';
 
@@ -14,14 +15,16 @@ interface SeedUser {
 }
 
 export async function runSeed() {
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, MONGODB_URI));
   const client = new MongoClient(MONGODB_URI);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   console.log('=====================================================');
   console.log('🚀 BẮT ĐẦU SEED DỮ LIỆU ATTEMPTS/RESULTS KIỂM THỬ');
   console.log('=====================================================');
-  console.log(`📍 Môi trường kết nối: ${MONGODB_URI}`);
+  console.log(`📍 Database mục tiêu: ${db.databaseName}`);
   const isLocal = !MONGODB_URI.includes('mongodb+srv') && (MONGODB_URI.includes('localhost') || MONGODB_URI.includes('127.0.0.1'));
   console.log(`🛡️ Xác nhận an toàn: ${isLocal ? 'ĐANG CHẠY TRÊN DATABASE LOCAL / STAGING (AN TOÀN)' : 'DATABASE HOSTING'}`);
 

@@ -2,6 +2,7 @@ import fs from 'fs';
 import { spawn } from 'child_process';
 import bcrypt from 'bcryptjs';
 import { MongoClient, ObjectId } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 function loadEnvFromRunningNextServer(): Record<string, string> {
   const env: Record<string, string> = {};
@@ -142,10 +143,14 @@ async function main() {
     env.NEXTAUTH_SECRET = 'temporary_local_regression_check_secret_only';
   }
 
+  const targetDb = resolveScriptDbName(undefined, env.MONGODB_URI);
+  assertSafeScriptDatabase(targetDb);
+
   const child = spawn('./node_modules/.bin/next', ['start', '-p', String(PORT), '-H', '127.0.0.1'], {
     cwd: process.cwd(),
     env: {
       ...env,
+      MONGODB_DB: targetDb,
       NODE_ENV: 'production',
       NEXTAUTH_URL: BASE_URL,
       ENABLE_TEST_AUTH: 'false',
@@ -161,7 +166,8 @@ async function main() {
 
   try {
     await Promise.all([waitForServer(BASE_URL), client.connect()]);
-    const db = client.db();
+    const db = client.db(targetDb);
+    assertSafeScriptDatabase(db.databaseName);
 
     console.log('==============================================================');
     console.log('AUTH REGRESSION VERIFICATION (next start, NODE_ENV=production)');

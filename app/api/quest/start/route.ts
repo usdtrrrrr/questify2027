@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : (req.headers.get('x-real-ip') || '127.0.0.1');
 
     // 1. IP-level rate limit for attempt creation (independent from user account)
-    const ipCheck = checkAttemptIpRateLimit(clientIp);
+    const ipCheck = await checkAttemptIpRateLimit(clientIp);
     if (!ipCheck.allowed) {
       return NextResponse.json(
         {
@@ -203,7 +203,7 @@ export async function POST(req: Request) {
     });
 
     // Record attempt for IP rate limit tracking
-    recordAttemptIp(clientIp);
+    await recordAttemptIp(clientIp);
 
     const response = NextResponse.json({
       success: true,

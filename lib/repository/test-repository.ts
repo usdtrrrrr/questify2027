@@ -1091,7 +1091,7 @@ export class MongoTestRepository {
           ? (user?.userId || user?.userEmail || user?.username || null)
           : null;
 
-      const rateLimit = checkPasscodeRateLimit(clientIp, testKey, rateLimitUserId);
+      const rateLimit = await checkPasscodeRateLimit(clientIp, testKey, rateLimitUserId);
       if (!rateLimit.allowed) {
         return {
           allowed: false,
@@ -1153,10 +1153,10 @@ export class MongoTestRepository {
       }
 
       if (isCodeValid) {
-        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId); // reset rate limit on success
+        await recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId); // reset rate limit on success
         return { allowed: true, reason: 'ok' };
       } else {
-        const attemptResult = recordPasscodeAttempt(clientIp, testKey, false, rateLimitUserId);
+        const attemptResult = await recordPasscodeAttempt(clientIp, testKey, false, rateLimitUserId);
         return {
           allowed: false,
           reason: 'passcode_invalid',
@@ -1225,117 +1225,13 @@ export class MongoTestRepository {
     return res.allowed;
   }
 
-  checkTestAccess(
+  async checkTestAccess(
     test: any,
     user: any,
     providedCode?: string,
     options?: { ip?: string; preview?: boolean; mode?: 'test' | 'train' | 'perfect' }
-  ): boolean {
-    if (!test) return false;
-    const isLive = test.is_published !== false && test.isLive !== false && test.isPublished !== false;
-    const isAdmin = user?.userRole === 'admin';
-    const isCreator = Boolean(
-      (user?.userId && test.createdBy && String(test.createdBy) === String(user.userId)) ||
-      (user?.userEmail && test.creatorEmail && String(test.creatorEmail).toLowerCase() === String(user.userEmail).toLowerCase())
-    );
-
-    // 1. Live / Preview
-    if (!isLive) {
-      if (isAdmin || isCreator) return true;
-      return false;
-    }
-
-    // 2. Admin & Creator
-    if (isAdmin || isCreator) return true;
-
-    // 3. Allowed users
-    if (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) {
-      if (user?.userId && test.allowedUsers.some((u: any) => String(u) === String(user.userId))) return true;
-      if (user?.userEmail && test.allowedUsers.some((u: any) => String(u).toLowerCase() === String(user.userEmail).toLowerCase())) return true;
-      if (user?.username) {
-        const clean = String(user.username).toLowerCase().replace(/^@/, '');
-        if (test.allowedUsers.some((u: any) => String(u).toLowerCase().replace(/^@/, '') === clean)) return true;
-      }
-    }
-
-    // 4. Allowed groups (sync check)
-    const testGroupIds = [
-      ...(Array.isArray(test.allowedGroupIds) ? test.allowedGroupIds : []),
-      ...(Array.isArray(test.allowedGroups) ? test.allowedGroups : []),
-      ...(Array.isArray(test.groups) ? test.groups : [])
-    ].map(g => String(g).trim()).filter(Boolean);
-
-    if (testGroupIds.length > 0) {
-      const userGroupCandidates: string[] = [
-        ...(Array.isArray(user?.groups) ? user.groups : []),
-        ...(Array.isArray(user?.groupIds) ? user.groupIds : []),
-        user?.group || '',
-        user?.gradeLevel || '',
-        user?.schoolName || ''
-      ].filter(Boolean).map(g => String(g).trim().toLowerCase());
-
-      if (testGroupIds.some((tg: any) => userGroupCandidates.includes(String(tg).trim().toLowerCase()))) {
-        return true;
-      }
-    }
-
-    // 5. Passcode (sync check with rate limit)
-    if (providedCode) {
-      const clientIp = options?.ip || '127.0.0.1';
-      const testKey = String(test.id || test._id || 'test');
-      const rateLimitUserId =
-        !user?.isGuest && !String(user?.userId || '').startsWith('guest_')
-          ? (user?.userId || user?.userEmail || user?.username || null)
-          : null;
-      const rl = checkPasscodeRateLimit(clientIp, testKey, rateLimitUserId);
-      if (!rl.allowed) return false;
-
-      const clean = String(providedCode).trim().toLowerCase();
-      if (test.accessCode && String(test.accessCode).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
-        return true;
-      }
-      if (test.access_code && String(test.access_code).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
-        return true;
-      }
-      if (test.code && String(test.code).trim().toLowerCase() === clean) {
-        recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
-        return true;
-      }
-      if (Array.isArray(test.accessCodes) && test.accessCodes.length > 0) {
-        const m = test.accessCodes.find((ac: any) => {
-          const val = typeof ac === 'string' ? ac : ac?.code;
-          return val && String(val).trim().toLowerCase() === clean;
-        });
-        if (m) {
-          if (typeof m === 'string' || !m.expiresAt || new Date(m.expiresAt).getTime() > Date.now()) {
-            recordPasscodeAttempt(clientIp, testKey, true, rateLimitUserId);
-            return true;
-          }
-        }
-      }
-      recordPasscodeAttempt(clientIp, testKey, false, rateLimitUserId);
-      return false;
-    }
-
-    // 6. Public (Ignored if allowedUsers or allowedGroupIds is non-empty)
-    const hasUserOrGroupRestrictions =
-      (Array.isArray(test.allowedUsers) && test.allowedUsers.length > 0) ||
-      testGroupIds.length > 0;
-
-    if (hasUserOrGroupRestrictions) {
-      return false;
-    }
-
-    const isPublic = test.visibility === 'public' || test.accessControl === 'public' || test.isPublic === true;
-    const isBuiltInOrUnrestricted =
-      !test.visibility &&
-      !test.accessControl &&
-      (!test.accessCodes || test.accessCodes.length === 0) &&
-      !test.accessCode;
-
-    return isPublic || isBuiltInOrUnrestricted;
+  ): Promise<boolean> {
+    return this.checkTestAccessAsync(test, user, providedCode, options);
   }
 
   async getAccessProfiles(allowedUsers: string[]): Promise<any[]> {

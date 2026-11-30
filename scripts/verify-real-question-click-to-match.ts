@@ -3,6 +3,7 @@ import { MongoClient } from 'mongodb';
 import { stripAnswerKey } from '../lib/types';
 import { gradeSingleQuestion } from '../lib/grading';
 import { computeAnswerHashServer } from '../lib/answer-hash';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 async function verifyRealQuestionClickToMatch() {
   console.log('===============================================================');
@@ -10,9 +11,11 @@ async function verifyRealQuestionClickToMatch() {
   console.log('===============================================================\n');
 
   const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/questify';
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, uri));
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   const realQ = await db.collection('questions').findOne({ id: 'Q_1790596319627_4_12_7X8W' });
   if (!realQ) {

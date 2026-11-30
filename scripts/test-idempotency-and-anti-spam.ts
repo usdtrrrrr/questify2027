@@ -1,13 +1,16 @@
 // scripts/test-idempotency-and-anti-spam.ts — Verification of submit idempotency, attempt rate-limiting, and rapid submission flagging
 import { connectToDatabase } from '../lib/repository/db';
 import { resultsRepo, testRepo } from '../lib/repository';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 const BASE_URL = 'http://127.0.0.1:3000';
 
 async function main() {
   console.log('=== STARTING IDEMPOTENCY & ANTI-SPAM VERIFICATION ===\n');
 
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
 
   // Find an available public live test for testing
   const targetTest = await db.collection('tests').findOne({

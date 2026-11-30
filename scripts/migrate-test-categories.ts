@@ -1,5 +1,6 @@
 // scripts/migrate-test-categories.ts — One-time migration for populating testCategory from existing Level tags
 import { connectToDatabase } from '../lib/repository/db';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 
 export function deduceTestCategory(test: { tags?: string[]; title?: string; id?: string }): string {
   const tags = Array.isArray(test.tags) ? test.tags : [];
@@ -32,7 +33,9 @@ async function runMigration() {
   console.log('STARTING ONE-TIME TEST CATEGORY MIGRATION');
   console.log('===============================================================\n');
 
+  assertSafeScriptDatabase(resolveScriptDbName());
   const { db } = await connectToDatabase();
+  assertSafeScriptDatabase(db.databaseName);
   const tests = await db.collection('tests').find({}).toArray();
   console.log(`Found ${tests.length} tests in collection 'tests'.\n`);
 

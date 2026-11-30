@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { MongoClient } from 'mongodb';
+import { assertSafeScriptDatabase, resolveScriptDbName } from './lib/prod-guard';
 import dotenv from 'dotenv';
 import { computeAnswerHashServer } from '../lib/answer-hash';
 import { normalizeQuestionType, extractQuestionCorrectAnswer, evaluateQuestionAnswer } from '../lib/question-types';
@@ -104,10 +105,12 @@ const CSV_JOBS: CsvFileJob[] = [
 ];
 
 async function run() {
-  console.log('Connecting to MongoDB via .env.local URI...');
+  console.log('Connecting to MongoDB...');
+  assertSafeScriptDatabase(resolveScriptDbName(undefined, MONGODB_URI));
   const client = new MongoClient(MONGODB_URI);
   await client.connect();
-  const db = client.db();
+  const db = process.env.MONGODB_DB?.trim() ? client.db(process.env.MONGODB_DB.trim()) : client.db();
+  assertSafeScriptDatabase(db.databaseName);
 
   const qCollection = db.collection('questions');
   const testCollection = db.collection('tests');
