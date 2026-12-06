@@ -22,5 +22,10 @@
 - Never leave a raw native `<select>` unstyled. Always use `appearance-none` + a custom chevron icon, matching existing patterns (see `CohortFieldsSection.tsx`).
 
 ## Reporting
-- Every report back must include literal evidence: real `npm run build`/lint output (not "build succeeded"), or real pasted JSON/network response — never a paraphrased summary claiming success.
+- Every report file must be created inside `report/` with a timestamp-first filename (`report/<YYYY-MM-DDTHH-MM-SSZ>-<slug>.md`) and must never overwrite existing report files.
+- Every report must include literal evidence: real `npm run build`/lint output (not "build succeeded"), real `git diff --stat` against the previous commit (`git diff --stat HEAD~1` when a parent commit exists), or real pasted JSON/network response — never a paraphrased summary claiming success.
 - State what's done, what's next, and flag anything uncertain instead of guessing.
+
+## Git Workflow
+- Commit after each completed task with a clear, descriptive commit message.
+- Never stage or commit secrets (`.env*` other than `.env.example`), build artifacts, logs, or ignored `report/` / `backups/` outputs.
