@@ -4,8 +4,21 @@ import { userRepo, computeAvatarInitials } from "@/lib/repository/user-repositor
 import { checkStudentLoginRateLimit, recordStudentLoginAttempt } from "@/lib/rate-limiter"
 import bcrypt from "bcryptjs"
 
+export function assertNextAuthSecret(): string {
+  const secret = process.env.NEXTAUTH_SECRET?.trim()
+  if (!secret) {
+    throw new Error("NEXTAUTH_SECRET environment variable is required")
+  }
+  return secret
+}
+
+const nextAuthSecret =
+  process.env.NEXT_PHASE === "phase-production-build"
+    ? process.env.NEXTAUTH_SECRET
+    : assertNextAuthSecret()
+
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: nextAuthSecret,
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
@@ -49,6 +62,7 @@ export const authOptions: NextAuthOptions = {
         authType: { label: "Auth Type", type: "text" }
       },
       async authorize(credentials, req) {
+        assertNextAuthSecret();
         try {
           const forwarded = (req?.headers?.['x-forwarded-for'] as string) || '';
           const clientIp = forwarded ? forwarded.split(',')[0].trim() : ((req?.headers?.['x-real-ip'] as string) || '127.0.0.1');
@@ -181,6 +195,7 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user, trigger, session }) {
+      assertNextAuthSecret();
       if (user) {
         token.role = (user as any).role;
         token.status = (user as any).status || 'active';
@@ -226,6 +241,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async session({ session, token }) {
+      assertNextAuthSecret();
       if (session?.user) {
         (session.user as any).role = token.role;
         (session.user as any).status = token.status || 'active';
