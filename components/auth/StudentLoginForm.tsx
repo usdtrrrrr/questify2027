@@ -6,7 +6,6 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  School,
   Users,
   UserCheck,
   KeyRound,
@@ -18,11 +17,10 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
-  CheckCircle2,
-  X,
   Clock
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { SchoolAutocomplete } from './SchoolAutocomplete';
 
 export interface SchoolItem {
   name: string;
@@ -271,9 +269,9 @@ export function StudentLoginForm() {
   };
 
   return (
-    <div className="w-full max-w-lg bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200/90 relative overflow-hidden">
-      {/* Decorative gradient glow */}
-      <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600"></div>
+    <div className="w-full max-w-lg bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200/90 relative overflow-visible">
+      {/* Decorative gradient accent */}
+      <div className="absolute top-0 left-0 right-0 h-2 rounded-t-3xl bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600"></div>
 
       {/* Header */}
       <div className="text-center mb-6">
@@ -308,34 +306,13 @@ export function StudentLoginForm() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Step 1: Select School (Dropdown with appearance-none + custom chevron per RULES.md) */}
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <School className="w-3.5 h-3.5 text-indigo-600" />
-              <span>1. {t('auth.stepSchool')}</span>
-            </span>
-            {loadingSchools && <Loader2 className="w-3 h-3 animate-spin text-slate-400" />}
-          </label>
-          <div className="relative">
-            <select
-              value={selectedSchool}
-              disabled={loadingSchools || schools.length === 0}
-              onChange={(e) => handleSchoolChange(e.target.value)}
-              className="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 outline-none transition-all cursor-pointer disabled:opacity-60"
-            >
-              <option value="">{t('auth.selectSchoolPlaceholder')}</option>
-              {schools.map((s) => (
-                <option key={s.name} value={s.name}>
-                  {s.name} ({s.classCount} {t('auth.classesCount', { count: String(s.classCount) })})
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-              <ChevronDown className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
+        {/* Step 1: Searchable School Autocomplete */}
+        <SchoolAutocomplete
+          schools={schools}
+          selectedSchool={selectedSchool}
+          loading={loadingSchools}
+          onSelectSchool={handleSchoolChange}
+        />
 
         {/* Step 2: Select Class (Dropdown filtered by school) */}
         <div>
